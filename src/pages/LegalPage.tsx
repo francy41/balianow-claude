@@ -124,7 +124,7 @@ const CONTENT: Record<LegalType, LegalDoc> = {
       },
       {
         heading: '5. Destinatarios y Encargados del Tratamiento',
-        body: `Compartimos tus datos solo con quien sea estrictamente necesario:\n\n• Stripe Inc. (procesamiento de pagos) — irlanda/USA.\n• PayPal Holdings — Luxemburgo.\n• Supabase Inc. — USA (alojamiento BD + auth + storage).\n• Vercel Inc. — USA (hosting frontend y edge functions).\n• Sentry Inc. — USA (monitorización de errores).\n• GoHighLevel (chat, social media, newsletter) — USA.\n• Cloudinary (CDN de imágenes/videos) — USA.\n• Mapbox/OpenStreetMap (mapas) — USA/UE.\n\nNo vendemos tus datos a terceros con fines comerciales.\n\nOtros usuarios de la Plataforma verán tu perfil público y los datos que decidas hacer públicos. Tienes control granular en /perfil → Privacidad.`,
+        body: `Compartimos tus datos solo con quien sea estrictamente necesario:\n\n• Stripe Inc. (procesamiento de pagos) — irlanda/USA.\n• PayPal Holdings — Luxemburgo.\n• Supabase Inc. — USA (alojamiento BD + auth + storage).\n• Vercel Inc. — USA (hosting frontend y edge functions).\n• Sentry Inc. — USA (monitorización de errores).\n• GoHighLevel (chat, social media, newsletter) — USA.\n• Cloudflare Inc. (registro del dominio y DNS) — USA.\n• Mapbox/OpenStreetMap (mapas) — USA/UE.\n\nNo vendemos tus datos a terceros con fines comerciales.\n\nOtros usuarios de la Plataforma verán tu perfil público y los datos que decidas hacer públicos. Tienes control granular en /perfil → Privacidad.`,
       },
       {
         heading: '6. Transferencias Internacionales',

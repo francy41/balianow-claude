@@ -1,35 +1,26 @@
 /**
- * uploadHelper — sistema robusto y unificado para subir archivos
+ * uploadHelper — sistema unificado para subir archivos
  *
  * Estrategia (en orden):
- *  1) Supabase Storage (si hay sesión) — gratis, propio, control total
- *  2) Cloudinary unsigned upload (público) — gratis 25GB, ultraconfiable
- *  3) Base64 dataURL — fallback final, solo imágenes pequeñas
+ *  1) Supabase Storage (si hay sesión) — nuestro, con control de acceso
+ *  2) Base64 dataURL — último recurso, solo imágenes pequeñas
  *
  * Devuelve siempre { url, error } — nunca lanza
+ *
+ * HUBO UN TERCER DESTINO Y SE QUITÓ. Entre medias se intentaba Cloudinary con
+ * `cloud_name: 'demo'` y el preset `ml_default`: esa es la cuenta pública de
+ * demostración de Cloudinary, no una nuestra. Cuando Supabase fallaba, o cuando
+ * no había sesión, las fotos de la gente acababan en un depósito compartido por
+ * todo internet, legible por cualquiera y borrable sin aviso — y la subida
+ * parecía haber ido bien, porque devolvía una URL válida. Un fallo silencioso
+ * que manda ficheros ajenos fuera es peor que un error a la cara.
  */
 import { supabase } from './supabase';
 
-// ── Cloudinary config (cuenta pública gratuita, sin auth) ─────────────
-const CLOUDINARY_CLOUD = 'demo'; // Reemplazar con tu cloud name si quieres tu cuenta propia
-const CLOUDINARY_PRESET = 'ml_default'; // Preset unsigned
-
-async function uploadToCloudinary(file: File): Promise<{ url: string | null; error: string | null }> {
-  try {
-    const fd = new FormData();
-    fd.append('file', file);
-    fd.append('upload_preset', CLOUDINARY_PRESET);
-    const resourceType = file.type.startsWith('video/') ? 'video' : 'image';
-    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/${resourceType}/upload`, {
-      method: 'POST', body: fd,
-    });
-    const data = await res.json();
-    if (data.secure_url) return { url: data.secure_url, error: null };
-    return { url: null, error: data.error?.message || 'Cloudinary error' };
-  } catch (e: any) {
-    return { url: null, error: e.message };
-  }
-}
+// Un dataURL se guarda ENTERO en la columna de la base de datos, y en base64
+// ocupa un tercio más que el fichero. Sin tope, una foto de 10 MB se convierte
+// en 13 MB de texto dentro de una fila que luego se lee en cada carga.
+const MAX_BASE64_MB = 2;
 
 export interface UploadOptions {
   bucket?: 'covers' | 'avatars' | 'gallery' | 'media';
@@ -111,6 +102,7 @@ export async function uploadFile(file: File, options: UploadOptions = {}): Promi
   }
 
   // ── 1) Try Supabase Storage (si hay sesión) ──────────────────
+  let fallo: string | null = null;
   if (session) {
     try {
       const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -132,23 +124,29 @@ export async function uploadFile(file: File, options: UploadOptions = {}): Promi
       console.log('[upload] success (Supabase)', data.publicUrl);
       return { url: data.publicUrl, error: null };
     } catch (err: any) {
-      console.warn('[upload] Supabase falló, intentando Cloudinary:', err.message);
-      // Continúa al fallback Cloudinary
+      fallo = err?.message || 'error desconocido';
+      console.warn('[upload] Supabase Storage falló:', fallo);
     }
   }
 
-  // ── 2) Fallback: Cloudinary unsigned (siempre disponible) ────
-  const cld = await uploadToCloudinary(file);
-  if (cld.url) {
-    console.log('[upload] success (Cloudinary)', cld.url);
-    return { url: cld.url, error: null };
-  }
-  console.warn('[upload] Cloudinary también falló:', cld.error);
-
-  // ── 3) Fallback final: base64 ────────────────────────────────
+  // ── 2) Último recurso: base64 ────────────────────────────────
+  // Solo para imágenes pequeñas, y diciendo la verdad cuando no se puede.
   if (!opts.base64Fallback) {
-    return { url: null, error: 'Servidores no disponibles. Reintenta.' };
+    return {
+      url: null,
+      error: session
+        ? `No se pudo subir el archivo (${fallo || 'almacenamiento no disponible'}). Reinténtalo.`
+        : 'Debes iniciar sesión para subir archivos',
+    };
   }
+
+  if (file.size > MAX_BASE64_MB * 1024 * 1024) {
+    return {
+      url: null,
+      error: `No se pudo subir el archivo y pesa más de ${MAX_BASE64_MB}MB. Reinténtalo o usa una imagen más ligera.`,
+    };
+  }
+
   try {
     const dataUrl = await fileToBase64(file);
     console.log('[upload] fallback base64', `${(dataUrl.length / 1024).toFixed(0)}kb`);
