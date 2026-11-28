@@ -12,21 +12,50 @@
 - Desarrollo: `npm run dev` (puerto 3000)
 - Build: `npm run build`
 - Typecheck: `npx tsc --noEmit`
-- Deploy: **automático** — todo push/merge a `master` en GitHub dispara build + deploy en Cloudflare Workers (~1-2 min). NO hay comando manual (ya no se usa Vercel).
-- Ver despliegues: panel Cloudflare → proyecto `balianow-claude` → pestaña "Despliegues"
+- Deploy: **automático** — todo push/merge a `master` construye en Vercel Y en Cloudflare (~1-2 min). NO hay comando manual.
+- Ver despliegues: Vercel → proyecto `balianow` · Cloudflare → Worker `balianow-claude` → "Despliegues"
 - Gestor de paquetes: npm (no usar pnpm/yarn)
 
-## Hosting / Deploy (Cloudflare Workers)
-- Web servida como assets estáticos SPA por Cloudflare Workers. GitHub conectado → deploy automático desde `master`.
-- Config en `wrangler.jsonc`: `assets.not_found_handling: single-page-application` (fallback SPA sin `404.html`), `nodejs_compat`.
-- Build command: `npm run build` · salida: `dist/` · Vite usa `@cloudflare/vite-plugin`.
-- Dominios personalizados en el Worker: `bailanow.com` + `www.bailanow.com` (DNS + SSL gestionados por Cloudflare). Registros MX/TXT del correo (Amazon SES/Resend) intactos.
+## Hosting / Deploy — quién sirve bailanow.com AHORA
+**Desde el 28/11/2026 la web la sirve VERCEL, no el Worker de Cloudflare.**
+
+El motivo no es técnico. Durante las emisiones de LaLiga, los operadores españoles
+bloquean **IPs enteras** por orden del Juzgado de lo Mercantil nº 6 de Barcelona. El
+bloqueo va por IP, no por dominio: cuando una IP de Cloudflare sirve una emisión pirata,
+caen con ella todas las webs que la comparten. Según OONI, Cloudflare tenía 2.218 IPs
+bloqueadas pero el **90% de los dominios afectados** (501.305), justo por amontonar miles
+de webs en cada IP. bailanow.com era una de ellas y se caía en España cada jornada.
+
+- **DNS y registrador siguen en Cloudflare.** Solo cambió a dónde apunta.
+- Registros: `bailanow.com` y `www` son **CNAME a `cname.vercel-dns.com` en nube GRIS
+  (DNS only)**. La nube naranja devolvería el tráfico a las IPs de Cloudflare y con ello
+  el bloqueo: es el punto que no se puede tocar.
+- Los dominios personalizados se **quitaron del Worker**; mientras los reclame, Cloudflare
+  deja el registro DNS bloqueado y no se puede editar.
+- Config de Vercel en `vercel.json`: framework vite, salida `dist/`, rewrites de SPA y las
+  cabeceras de seguridad. **Ahí viven ahora las cabeceras**, no en el panel de Cloudflare.
+- Correo intacto: MX/TXT de Amazon SES y Resend no se tocaron ni se tocan.
+- **El Worker de Cloudflare sigue vivo y construyendo** desde `master`, sin dominio. Es la
+  red de seguridad: volver atrás es reconectarle el dominio. Ver `deploy/CAMBIAR-HOSTING.md`.
+
+**Vercel es un parche, no la cura.** Sus IPs también han sido bloqueadas (y las de AWS, que
+es el proveedor con más IPs afectadas). Lo único que inmuniza de verdad es una **IP dedicada
+que no comparta nadie**: `deploy/bootstrap.sh` lo deja montado en un servidor propio con un
+solo comando, y `deploy/MIGRACION-VPS.md` explica el cambio.
+
+- Config heredada del Worker en `wrangler.jsonc`: `assets.not_found_handling:
+  single-page-application`, `nodejs_compat`. Sigue ahí para el despliegue de respaldo.
 - Sitemap: `scripts/gen-sitemap.mjs` genera `public/sitemap.xml` en build tomando la Edge Function `sitemap` de Supabase (envía `VITE_SUPABASE_ANON_KEY` por si hay verify_jwt). Es no-fatal: si falla, el build continúa.
-- Variables `VITE_*` viven en el panel de Cloudflare (Settings → Environment variables), no en Vercel.
+- Variables `VITE_*`: en el panel de Cloudflare para su build, y en Vercel para el suyo. Si
+  faltan, `src/lib/supabase.ts` trae URL y anon key de respaldo en el código y la web arranca igual.
 - **Fusionar a `master` despliega SOLO la web.** Las Edge Functions de Supabase van aparte
   (MCP `deploy_edge_function` o el panel). Un arreglo en `supabase/functions/` no está vivo
   por haberlo fusionado.
-- Cabeceras de seguridad y CSP en `public/_headers`, que Cloudflare sirve con los assets.
+- Cabeceras de seguridad y CSP: **las que sirve producción salen de `vercel.json`**.
+  `public/_headers` solo lo usa el despliegue de respaldo de Cloudflare, y únicamente lleva
+  reglas de caché: las de seguridad las ponía el panel de Cloudflare y no estaban en el
+  repositorio, por lo que la migración las habría perdido en silencio. Están rescatadas en
+  `vercel.json` y en `deploy/Caddyfile`. **Al tocar una, tocarla en los tres sitios.**
   La CSP está **probada en un navegador real**, no escrita a ojo: se sirve `dist/` con ella
   puesta y se cargan las rutas principales mirando la consola. Una CSP mal ajustada no da
   error visible — simplemente deja de funcionar el pago o el reproductor.
