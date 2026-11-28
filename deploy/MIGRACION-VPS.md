@@ -1,139 +1,169 @@
 # Sacar bailanow.com de las IPs compartidas
 
-## Por qué
+## El problema en dos líneas
 
-Durante las emisiones de LaLiga, los operadores españoles bloquean IPs por orden
-del Juzgado de lo Mercantil nº 6 de Barcelona. El bloqueo es **por dirección IP**,
-no por dominio: cuando una IP de Cloudflare sirve una emisión pirata, caen todas
-las webs que comparten esa IP. `bailanow.com` resuelve a `104.21.18.84` y
-`172.67.181.127`, IPs compartidas por miles de sitios.
+Durante las emisiones de LaLiga, los operadores españoles bloquean **IPs enteras**
+por orden del Juzgado de lo Mercantil nº 6 de Barcelona. `bailanow.com` comparte
+las IPs de Cloudflare con miles de sitios y cae con ellas. La web no se avería:
+la bloquean por el camino, y por eso vuelve sola al acabar el partido.
 
 Según OONI, en el primer semestre de 2026 se bloquearon 7.441 IPs de 36
-proveedores. Cloudflare solo tenía 2.218 de ellas, pero concentraba **501.305 de
-los dominios afectados (el 90 %)**, justo por meter tantas webs en cada IP.
+proveedores. Cloudflare tenía solo 2.218 de ellas pero el **90 % de los dominios
+afectados** (501.305), justo por meter tantas webs en cada IP.
 
-**Vercel no es alternativa**: también ha sido bloqueado, incluso después de abrir
-un canal propio para que LaLiga denunciara. AWS es el proveedor con más IPs
-afectadas. El problema no es el proveedor, es **compartir IP**.
+**Vercel y AWS también están bloqueados.** El problema no es el proveedor: es
+compartir IP. La única defensa es una dirección que no comparta nadie.
 
-La única defensa real es una IP que no comparta nadie.
+> Una IP residencial (la de tu casa u oficina) juega a favor: los bloqueos van
+> contra rangos de *hosting*, que es donde viven las emisiones piratas. Un
+> servidor propio en una línea doméstica es, para este problema concreto, mejor
+> sitio que un VPS de centro de datos.
 
-## Qué se migra
+---
 
-La web es una SPA estática: el Worker de Cloudflare no tiene código de servidor,
-solo sirve ficheros con fallback a `index.html`. Por eso la mudanza es sencilla y
-no hay backend que mover — Supabase sigue igual, no se toca.
+# CAMINO RÁPIDO (unos 20 minutos)
 
-**Ojo con las cabeceras de seguridad.** No estaban en el repositorio: las añadía
-el panel de Cloudflare. Están copiadas en `deploy/Caddyfile` tal cual se servían.
-Si no se replicaran, la web perdería CSP, HSTS y el resto al migrar.
+Estrena en un **subdominio de prueba**. Así compruebas desde España que el
+bloqueo ha desaparecido **antes** de tocar el dominio bueno, y si algo sale mal
+la web de verdad sigue intacta.
 
-## Pasos
+## Paso 1 — Un registro DNS (1 minuto)
 
-### 1. Alquilar el VPS
+En Cloudflare → **DNS** → *Add record*:
 
-Cualquiera con IP fija dedicada sirve. Lo más barato que va de sobra para una SPA
-estática: Hetzner CX22 (~4 €/mes) o DigitalOcean (~6 $/mes). Elige **Debian 12 o
-Ubuntu 24.04** y una ubicación europea (Alemania o España) por latencia.
-
-Apunta la IP pública: la necesitas en los pasos 4 y 5.
-
-### 2. Preparar el servidor
-
-Copia `deploy/setup-vps.sh` al VPS y ejecútalo como root:
-
-```bash
-scp deploy/setup-vps.sh root@TU_IP:/root/
-ssh root@TU_IP 'bash /root/setup-vps.sh'
-```
-
-Instala Caddy con el módulo DNS de Cloudflare, crea el usuario `deploy`, la raíz
-web y el cortafuegos.
-
-### 3. Token de Cloudflare y configuración
-
-En Cloudflare → *My Profile* → *API Tokens* → *Create Token*, con permisos
-**Zone:DNS:Edit** y **Zone:Zone:Read** sobre `bailanow.com`. Luego, en el VPS:
-
-```bash
-# pega el token
-nano /etc/caddy/cloudflare.env     # CF_API_TOKEN=...
-
-# sube la configuración
-scp deploy/Caddyfile root@TU_IP:/etc/caddy/Caddyfile
-
-# VALIDAR ANTES DE ARRANCAR — si hay un error de sintaxis, aquí se ve
-ssh root@TU_IP 'caddy validate --config /etc/caddy/Caddyfile'
-ssh root@TU_IP 'systemctl restart caddy && systemctl status caddy --no-pager'
-```
-
-El token sirve para pedir el certificado **por DNS**, lo que permite tenerlo listo
-**antes** de mover el dominio. Esto importa: la web manda HSTS a un año, así que
-si alguien que ya ha entrado se encuentra un fallo de TLS, el navegador no le deja
-continuar. Con el certificado emitido de antemano, el cambio no deja hueco.
-
-### 4. Clave de despliegue y secretos de GitHub
-
-```bash
-ssh-keygen -t ed25519 -f bailanow-deploy -N ""
-ssh-copy-id -i bailanow-deploy.pub deploy@TU_IP     # o pega la .pub a mano
-```
-
-En GitHub → *Settings* → *Secrets and variables* → *Actions*:
-
-| Secreto | Valor |
+| Campo | Valor |
 |---|---|
-| `VPS_HOST` | la IP del servidor |
-| `VPS_USER` | `deploy` |
-| `VPS_SSH_KEY` | contenido de `bailanow-deploy` (la privada) |
-| `VITE_SUPABASE_URL` | el mismo que hay en Cloudflare |
-| `VITE_SUPABASE_ANON_KEY` | el mismo que hay en Cloudflare |
+| Type | `A` |
+| Name | `srv` |
+| IPv4 | la IP pública de tu servidor |
+| Proxy status | **DNS only (nube GRIS)** ← imprescindible |
 
-### 5. Primer despliegue y prueba REAL antes de tocar el DNS
+La nube gris es lo esencial. Con la naranja el tráfico seguiría pasando por las
+IPs de Cloudflare y el bloqueo seguiría igual.
 
-Lanza el workflow **Deploy a VPS** a mano desde la pestaña Actions. Fallará en el
-último paso (comprueba `https://bailanow.com`, que todavía apunta a Cloudflare):
-es lo esperado. Lo que importa es que los ficheros lleguen.
+## Paso 2 — Un comando en el servidor (todo lo demás)
 
-Comprueba el servidor nuevo sin mover el dominio, forzando la resolución:
+En una máquina **Debian 12 o Ubuntu 24.04** limpia (en Proxmox: una VM o un
+contenedor LXC, no el host), como root:
 
 ```bash
-curl -sS --resolve bailanow.com:443:TU_IP https://bailanow.com/ -o /dev/null -w '%{http_code}\n'
-curl -sS --resolve bailanow.com:443:TU_IP https://bailanow.com/ -D- -o /dev/null | grep -i "content-security\|strict-transport"
+curl -fsSL https://raw.githubusercontent.com/francy41/balianow-claude/master/deploy/bootstrap.sh \
+  | bash -s srv.bailanow.com
 ```
 
-Debe dar `200` y mostrar las cabeceras. **No sigas hasta que esto funcione.**
+Instala Node y Caddy, clona el repositorio, compila la web, la publica y obtiene
+el certificado de Let's Encrypt. Comprueba que el build no esté vacío antes de
+publicar nada y valida la configuración antes de arrancar.
 
-### 6. Cambiar el DNS
+## Paso 3 — Comprobar
 
-En Cloudflare → *DNS*, en los registros de `bailanow.com` y `www`:
+Desde el móvil **con datos, sin WiFi**, y mejor **durante un partido**:
 
-1. Cambia el tipo a **A** con valor **TU_IP**.
-2. Pon la **nube gris** (DNS only). Esto es lo esencial: con la nube naranja el
-   tráfico seguiría pasando por las IPs de Cloudflare y el bloqueo seguiría igual.
-3. Baja el TTL a 5 minutos un rato antes, para poder revertir rápido.
+```
+https://srv.bailanow.com
+```
 
-El dominio sigue gestionándose en Cloudflare: solo deja de pasar por su proxy.
+Si carga mientras `bailanow.com` está bloqueado, está resuelto. Esa es la prueba
+que importa: ya no dependes de las IPs de Cloudflare.
 
-### 7. Rematar
+## Paso 4 — Mover el dominio bueno
 
-- Descomenta el disparador `push` en `.github/workflows/deploy-vps.yml`.
+Solo cuando el paso 3 funcione. En Cloudflare → DNS, en `bailanow.com` y `www`:
+
+1. Baja el TTL a 5 minutos un rato antes, para poder revertir rápido.
+2. Cambia los registros a **A** apuntando a la IP de tu servidor.
+3. Ponlos en **nube gris (DNS only)**.
+
+Y en el servidor, relanza el script con el dominio definitivo:
+
+```bash
+bash /opt/bailanow/deploy/bootstrap.sh bailanow.com
+```
+
+El dominio se sigue gestionando en Cloudflare: solo deja de pasar por su proxy.
+Los registros MX y TXT del correo no se tocan.
+
+## Paso 5 — Rematar
+
 - Desconecta el despliegue automático del Worker en Cloudflare, para no publicar
   en dos sitios a la vez.
-- Actualiza `CLAUDE.md`: la sección de hosting quedará obsoleta.
+- Descomenta el disparador `push` en `.github/workflows/deploy-vps.yml` si
+  quieres despliegue automático por SSH; si no, cada actualización es volver a
+  lanzar el script.
+- Actualiza la sección de hosting de `CLAUDE.md`, que quedará obsoleta.
 
-## Qué se pierde
+---
 
-- **La CDN de Cloudflare.** Con un VPS europeo y una SPA pequeña no se nota, pero
-  deja de haber caché en el borde.
-- **La protección DDoS gratuita.** Si hace falta, se puede recuperar con
-  Cloudflare en nube gris para el DNS y un cortafuegos en el VPS.
-- **Ahora el servidor es tuyo**: actualizaciones de seguridad incluidas.
-  `unattended-upgrades` cubre lo básico.
+# Antes de empezar: ¿sirve tu servidor?
 
-## Honestamente
+Tres condiciones. Compruébalas **en el servidor**:
 
-Una IP dedicada reduce muchísimo el riesgo, pero **no es una garantía jurídica**:
-si esa IP acabara alguna vez en la lista, el bloqueo te alcanzaría igual. La
-diferencia es que ya no dependes de lo que hagan los otros miles de inquilinos de
-tu IP, que es exactamente lo que te ha tumbado la web.
+```bash
+curl -s ifconfig.me; echo          # tu IP pública
+sudo ss -lntp | grep -E ':80 |:443 ' || echo "puertos libres"
+```
+
+Y desde fuera de tu red (móvil con datos):
+
+```bash
+nc -zv TU_IP 443
+```
+
+Lo que puede tumbar la idea:
+
+1. **CGNAT** — si la IP que ve tu router no coincide con la de `ifconfig.me`, no
+   tienes IP pública propia. Pídesela al operador (suele ser gratis) o ve a VPS.
+2. **Puertos 80/443 cerrados** por el operador. Poco común en fibra, pero pasa.
+3. **IP dinámica** — se arregla con DDNS actualizando el registro de Cloudflare
+   por API.
+
+Si algo de esto falla: un VPS de ~4 €/mes (Hetzner CX22, Debian 12) y los mismos
+pasos, idénticos.
+
+---
+
+# Camino largo: cambio sin un segundo de hueco
+
+El camino rápido tiene una ventana de unos segundos entre que el DNS apunta al
+servidor nuevo y Caddy obtiene el certificado. Importa porque la web manda **HSTS
+a un año**: un visitante que ya haya entrado y pille ese momento verá un error de
+seguridad que **no puede saltarse**.
+
+Para evitarlo del todo se pide el certificado **por DNS-01**, que no necesita que
+el dominio apunte aún al servidor. Es lo que hacen `deploy/Caddyfile` y
+`deploy/setup-vps.sh`: compilan Caddy con el módulo de Cloudflare
+(`xcaddy build --with github.com/caddy-dns/cloudflare`) y usan un token de API con
+permisos **Zone:DNS:Edit** y **Zone:Zone:Read**.
+
+Con el camino rápido esa ventana solo afecta a quien entre justo en esos segundos,
+y el subdominio de prueba ya habrá validado todo lo demás.
+
+---
+
+# Qué se pierde al salir de Cloudflare
+
+- **La CDN.** Con un servidor europeo y una SPA pequeña apenas se nota, pero deja
+  de haber caché en el borde.
+- **La protección DDoS gratuita.**
+- **El servidor pasa a ser tuyo**: actualizaciones incluidas. `unattended-upgrades`
+  cubre lo básico.
+- **Si se va la luz o el operador reinicia la línea, la web se cae de verdad** —
+  eso con Cloudflare no pasaba. Si BailaNow empieza a facturar en serio, lo
+  sensato es un VPS.
+
+# Honestamente
+
+Una IP dedicada reduce muchísimo el riesgo pero **no es una garantía jurídica**:
+si esa IP acabara en la lista, el bloqueo te alcanzaría igual. La diferencia es
+que dejas de depender de lo que hagan los otros miles de inquilinos de tu IP, que
+es exactamente lo que ha tumbado la web.
+
+# Estado de verificación
+
+- `deploy/bootstrap.sh` — sintaxis comprobada; el Caddyfile que genera está
+  **validado con Caddy real** (`caddy validate` → *Valid configuration*).
+- `deploy/Caddyfile` — validado salvo el bloque `tls`, que necesita el módulo de
+  Cloudflare presente en el servidor.
+- `.github/workflows/deploy-vps.yml` — YAML validado con parser.
+- Lo que **no** se ha podido probar desde aquí: la instalación completa en un
+  servidor real y el comportamiento desde una conexión española.

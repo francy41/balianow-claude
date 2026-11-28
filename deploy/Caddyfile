@@ -10,7 +10,6 @@
 # Cloudflare. Están copiadas aquí tal cual se servían en producción para que la
 # mudanza no las pierda. Si cambias una, cámbiala también en Cloudflare mientras
 # convivan los dos.
-
 {
 	email solfamendez41@gmail.com
 	# El reto DNS-01 permite emitir el certificado ANTES de mover el DNS, así que
