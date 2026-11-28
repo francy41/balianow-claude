@@ -1,6 +1,6 @@
 {
-  "github": { "silent": true, "enabled": false },
-  "git": { "deploymentEnabled": false },
+  "github": { "silent": true, "enabled": true },
+  "git": { "deploymentEnabled": true },
   "buildCommand": "npm run build",
   "framework": "vite",
   "outputDirectory": "dist",
