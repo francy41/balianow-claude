@@ -1,0 +1,75 @@
+# Despliegue a VPS con IP dedicada.
+#
+# Sustituye al despliegue automático de Cloudflare Workers: la web comparte IP
+# en Cloudflare y los bloqueos judiciales de LaLiga tumban la IP entera durante
+# los partidos. Los bloqueos van por IP, así que servir desde una propia es lo
+# único que lo evita.
+#
+# Secretos que hay que crear en GitHub (Settings → Secrets → Actions):
+#   VPS_HOST  — IP del servidor
+#   VPS_USER  — deploy
+#   VPS_SSH_KEY — clave PRIVADA de despliegue (la pública va en el servidor)
+name: Deploy a VPS
+
+# De momento solo manual. El disparador por push queda comentado a propósito:
+# mientras no existan el VPS y los secretos, cada push a master daría un fallo
+# rojo en Actions sin aportar nada. Descoméntalo el día del cambio de DNS, y
+# quita entonces el despliegue de Cloudflare para no publicar en dos sitios.
+on:
+  workflow_dispatch:
+  # push:
+  #   branches: [master]
+
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: npm run build
+
+      # Si el build sale vacío, un rsync con --delete borraría la web entera del
+      # servidor. Se comprueba antes de tocar nada.
+      - name: Comprobar que el build tiene contenido
+        run: |
+          test -f dist/index.html || { echo "dist/index.html no existe: build inválido"; exit 1; }
+          n=$(find dist/assets -type f | wc -l)
+          echo "ficheros en dist/assets: $n"
+          test "$n" -gt 0 || { echo "dist/assets vacío: build inválido"; exit 1; }
+
+      - name: Preparar SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      # --delete deja el servidor idéntico a dist/, sin restos de despliegues
+      # viejos. Va después de la comprobación de arriba, nunca antes.
+      - name: Subir al servidor
+        run: |
+          rsync -az --delete --chmod=D755,F644 \
+            -e "ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes" \
+            dist/ "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/var/www/bailanow/"
+
+      - name: Comprobar que la web responde
+        run: |
+          sleep 3
+          code=$(curl -sS -o /dev/null -w '%{http_code}' https://bailanow.com/)
+          echo "HTTP $code"
+          test "$code" = "200"

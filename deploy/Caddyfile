@@ -1,0 +1,71 @@
+# Caddyfile — BailaNow servido desde VPS con IP dedicada.
+#
+# POR QUÉ EXISTE ESTE FICHERO: en Cloudflare la web comparte IP con miles de
+# sitios, y los bloqueos judiciales de LaLiga tumban la IP entera durante los
+# partidos. Los bloqueos son por IP concreta, así que la única defensa real es
+# una dirección que no comparta nadie. Esto sirve la misma SPA desde una IP
+# propia.
+#
+# Las cabeceras de seguridad NO estaban en el repositorio: las ponía el panel de
+# Cloudflare. Están copiadas aquí tal cual se servían en producción para que la
+# mudanza no las pierda. Si cambias una, cámbiala también en Cloudflare mientras
+# convivan los dos.
+
+{
+	email solfamendez41@gmail.com
+	# El reto DNS-01 permite emitir el certificado ANTES de mover el DNS, así que
+	# el cambio no deja ni un segundo sin HTTPS. Importa porque el sitio manda
+	# HSTS a un año: si el navegador de alguien que ya ha entrado se encuentra un
+	# fallo de TLS, no le deja continuar. Necesita un binario de Caddy con el
+	# módulo de Cloudflare (xcaddy build --with github.com/caddy-dns/cloudflare).
+	# Sin ese módulo, borra el bloque `tls` de abajo y Caddy usará HTTP-01, que
+	# solo funciona una vez el DNS ya apunta aquí.
+}
+
+bailanow.com {
+	root * /var/www/bailanow
+
+	tls {
+		dns cloudflare {env.CF_API_TOKEN}
+	}
+
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com https://cdn.jsdelivr.net https://imasdk.googleapis.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: https:; worker-src 'self' blob:; connect-src 'self' https: wss:; frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://m.stripe.network https://iframe.videodelivery.net https://www.youtube.com https://www.youtube-nocookie.com https://player.twitch.tv https://open.spotify.com https://w.soundcloud.com https://meet.jit.si https://www.google.com"
+		Cross-Origin-Opener-Policy "same-origin-allow-popups"
+		Permissions-Policy "camera=(self), microphone=(self), geolocation=(self), payment=(self), usb=(), magnetometer=(), gyroscope=(self), accelerometer=(self), interest-cohort=()"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+
+	# Vite pone un hash en el nombre de cada asset, así que un fichero de /assets
+	# nunca cambia de contenido: se cachea para siempre. El HTML, en cambio, se
+	# revalida siempre; si se cacheara, el navegador seguiría pidiendo los assets
+	# del despliegue anterior y la web "no se actualizaría" pese a un deploy
+	# correcto. Es la misma regla que había en public/_headers.
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	@html path / /index.html
+	header @html Cache-Control "no-cache, must-revalidate"
+
+	# La SPA resuelve sus propias rutas: cualquier ruta que no sea un fichero real
+	# devuelve index.html. Equivale a not_found_handling single-page-application
+	# del Worker y al rewrite de vercel.json.
+	try_files {path} /index.html
+	file_server
+}
+
+# El dominio desnudo manda y www redirige, que es como funciona hoy. Lleva su
+# propio bloque tls porque también necesita certificado para poder redirigir por
+# HTTPS: sin él, quien entre por www se encontraría un aviso de seguridad.
+www.bailanow.com {
+	tls {
+		dns cloudflare {env.CF_API_TOKEN}
+	}
+	redir https://bailanow.com{uri} permanent
+}
