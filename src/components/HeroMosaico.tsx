@@ -1,0 +1,236 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { MapPin } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+
+// Mosaico del hero: fotos REALES del catálogo —locales, eventos, bailarines,
+// artistas, profes y clases— cada una con su etiqueta y su enlace.
+//
+// Sustituye al vídeo de marca que había antes. El vídeo era vertical servido en
+// un marco apaisado, así que salía recortado (el logotipo se leía "BailaNo"),
+// pesaba megas en la primera pantalla y no se podía tocar: enseñaba la marca,
+// no el producto. Airbnb y Booking ponen en el hero fotos del inventario real
+// por eso mismo — lo que convence es ver aquello a lo que vas a ir.
+//
+// Mezcla los tipos a propósito: el titular promete "todo el baile latino en un
+// solo lugar", y un mosaico de solo locales lo desmiente. Alternando tipos, el
+// hero DEMUESTRA el catálogo en vez de describirlo.
+//
+// No hay datos inventados: si la BD no devuelve fotos, el mosaico no se pinta y
+// el hero se queda solo con su titular, que es su trabajo.
+
+type Tipo = 'local' | 'evento' | 'bailarin' | 'artista' | 'profe' | 'clase' | 'servicio';
+
+interface Pieza {
+  id: string;
+  tipo: Tipo;
+  nombre: string;
+  lugar: string | null;
+  foto: string;
+  ruta: string;
+}
+
+// Etiqueta de cada tipo. El color es el del propio tipo, no el de la marca:
+// con seis etiquetas naranjas no se distinguiría nada.
+const ETIQUETAS: Record<Tipo, { texto: string; clase: string }> = {
+  local:    { texto: 'Local',     clase: 'bg-brand text-white' },
+  evento:   { texto: 'Evento',    clase: 'bg-rose-500 text-white' },
+  bailarin: { texto: 'Bailarín',  clase: 'bg-violet-500 text-white' },
+  artista:  { texto: 'Artista',   clase: 'bg-sky-500 text-white' },
+  profe:    { texto: 'Profe',     clase: 'bg-emerald-500 text-white' },
+  clase:    { texto: 'Clase',     clase: 'bg-amber-500 text-white' },
+  servicio: { texto: 'Servicio',  clase: 'bg-slate-600 text-white' },
+};
+
+// Cada hueco cambia de foto por su cuenta y en momentos distintos. Rotar los
+// tres a la vez se lee como un pase de diapositivas y distrae del titular;
+// escalonado parece que el sitio respira.
+const CICLO_MS = 5200;
+
+// Tope por tipo: hay 139 locales y 27 bailarines. Sin tope, el azar enseñaría
+// locales casi siempre y volvería a parecer un directorio de salas.
+const TOPE_POR_TIPO = 14;
+
+function barajar<T>(xs: T[]): T[] {
+  const a = [...xs];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+async function cargarPiezas(): Promise<Pieza[]> {
+  const [locales, eventos, artistas, servicios] = await Promise.all([
+    supabase.from('venues').select('id, name, city, image_url, cover').limit(40),
+    supabase.from('events').select('id, title, city, location, image_url, cover').limit(40),
+    supabase.from('artists').select('id, name, type, city, cover, avatar').limit(50),
+    supabase.from('services').select('id, title, name, category, location, image_url, cover, artist_avatar').limit(25),
+  ]);
+
+  const grupos: Record<Tipo, Pieza[]> = {
+    local: [], evento: [], bailarin: [], artista: [], profe: [], clase: [], servicio: [],
+  };
+
+  const meter = (p: Pieza) => { if (p.foto && p.nombre) grupos[p.tipo].push(p); };
+
+  (locales.data || []).forEach((v: any) => meter({
+    id: v.id, tipo: 'local', nombre: v.name || '', lugar: v.city || null,
+    foto: v.image_url || v.cover || '', ruta: `/venues/${v.id}`,
+  }));
+
+  (eventos.data || []).forEach((e: any) => meter({
+    id: e.id, tipo: 'evento', nombre: e.title || '', lugar: e.city || e.location || null,
+    foto: e.image_url || e.cover || '', ruta: `/eventos/${e.id}`,
+  }));
+
+  (artistas.data || []).forEach((a: any) => {
+    // Un mismo registro es bailarín, profe o artista según su tipo: la etiqueta
+    // tiene que decir la verdad, porque es lo que el usuario va a tocar.
+    const tipo: Tipo = a.type === 'dancer' ? 'bailarin' : a.type === 'instructor' ? 'profe' : 'artista';
+    meter({
+      id: a.id, tipo, nombre: a.name || '', lugar: a.city || null,
+      foto: a.cover || a.avatar || '', ruta: `/artistas/${a.id}`,
+    });
+  });
+
+  (servicios.data || []).forEach((s: any) => {
+    const cat = String(s.category || '');
+    const tipo: Tipo = /clase/i.test(cat) ? 'clase' : 'servicio';
+    meter({
+      id: s.id, tipo, nombre: s.title || s.name || '', lugar: s.location || null,
+      foto: s.image_url || s.cover || s.artist_avatar || '', ruta: `/marketplace/${s.id}`,
+    });
+  });
+
+  // Reparto redondo: se recorren los grupos por turnos, así dos fotos seguidas
+  // casi nunca son del mismo tipo y el primer vistazo ya enseña variedad.
+  const orden: Tipo[] = ['local', 'bailarin', 'evento', 'clase', 'artista', 'profe', 'servicio'];
+  const colas = orden.map(t => barajar(grupos[t]).slice(0, TOPE_POR_TIPO));
+  const mezcla: Pieza[] = [];
+  for (let i = 0; mezcla.length < colas.reduce((n, c) => n + c.length, 0); i++) {
+    colas.forEach(c => { if (c[i]) mezcla.push(c[i]); });
+  }
+  return mezcla;
+}
+
+export const HeroMosaico: React.FC<{
+  className?: string;
+  huecos?: number;
+  onAbrir: (ruta: string) => void;
+}> = ({ className, huecos = 3, onAbrir }) => {
+  const [piezas, setPiezas] = useState<Pieza[]>([]);
+  const [indices, setIndices] = useState<number[]>([]);
+  const [listo, setListo] = useState(false);
+  const temporizadores = useRef<number[]>([]);
+
+  useEffect(() => {
+    let cancelado = false;
+    cargarPiezas()
+      .then(ps => {
+        if (cancelado) return;
+        setPiezas(ps);
+        setIndices(Array.from({ length: huecos }, (_, i) => i));
+        setListo(true);
+      })
+      .catch(() => { if (!cancelado) setListo(true); });
+    return () => { cancelado = true; };
+  }, [huecos]);
+
+  // Rotación escalonada. Se detiene si la pestaña no está visible: animar algo
+  // que nadie mira solo gasta batería.
+  useEffect(() => {
+    if (piezas.length <= huecos) return;
+    const parar = () => { temporizadores.current.forEach(clearInterval); temporizadores.current = []; };
+    const arrancar = () => {
+      parar();
+      for (let h = 0; h < huecos; h++) {
+        const t = window.setInterval(() => {
+          setIndices(prev => {
+            const siguiente = [...prev];
+            let cand = (siguiente[h] + huecos) % piezas.length;
+            // No repetir una foto que ya está en pantalla en otro hueco.
+            let vueltas = 0;
+            while (siguiente.includes(cand) && vueltas < piezas.length) { cand = (cand + 1) % piezas.length; vueltas++; }
+            siguiente[h] = cand;
+            return siguiente;
+          });
+        }, CICLO_MS + h * 1700);
+        temporizadores.current.push(t);
+      }
+    };
+    const alCambiarVisibilidad = () => (document.visibilityState === 'hidden' ? parar() : arrancar());
+    arrancar();
+    document.addEventListener('visibilitychange', alCambiarVisibilidad);
+    return () => { parar(); document.removeEventListener('visibilitychange', alCambiarVisibilidad); };
+  }, [piezas, huecos]);
+
+  // Mientras carga, un esqueleto con la forma final: así el hero no da un salto
+  // de altura cuando llegan las fotos.
+  if (!listo) {
+    return (
+      <div className={`${className || ''} grid gap-2`} style={{ gridTemplateColumns: `repeat(${huecos}, minmax(0,1fr))` }} aria-hidden>
+        {Array.from({ length: huecos }).map((_, i) => (
+          <div key={i} className="rounded-2xl bg-black/5 dark:bg-white/5 animate-pulse" />
+        ))}
+      </div>
+    );
+  }
+  if (piezas.length === 0) return null;
+
+  return (
+    <div className={`${className || ''} grid gap-2`} style={{ gridTemplateColumns: `repeat(${huecos}, minmax(0,1fr))` }}>
+      {indices.map((idx, h) => {
+        const p = piezas[idx % piezas.length];
+        if (!p) return null;
+        const et = ETIQUETAS[p.tipo];
+        return (
+          <button
+            key={h}
+            onClick={() => onAbrir(p.ruta)}
+            title={`${et.texto}: ${p.nombre}`}
+            aria-label={`${et.texto}: ${p.nombre}`}
+            className="group relative rounded-2xl overflow-hidden bg-brand-deep ring-1 ring-black/5
+              focus:outline-none focus-visible:ring-2 focus-visible:ring-brand
+              transition-transform duration-300 hover:-translate-y-0.5"
+          >
+            {/* key en la imagen: al cambiar de pieza, React la remonta y la
+                animación de entrada se vuelve a ejecutar. */}
+            <img
+              key={p.foto}
+              src={p.foto}
+              alt={p.nombre}
+              loading="lazy"
+              decoding="async"
+              className="hero-mosaico-foto absolute inset-0 w-full h-full object-cover
+                group-hover:scale-105 transition-transform duration-500"
+              onError={e => { (e.currentTarget as HTMLImageElement).style.visibility = 'hidden'; }}
+            />
+            <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/20" />
+            <span
+              aria-hidden
+              className={`absolute top-1.5 left-1.5 px-1.5 py-[1px] rounded-full text-[9px] sm:text-[10px]
+                font-bold tracking-wide uppercase shadow-sm ${et.clase}`}
+            >
+              {et.texto}
+            </span>
+            <span className="absolute inset-x-1.5 bottom-1.5 text-left">
+              {/* truncate, no line-clamp: el hueco del móvil mide 96 px de alto
+                  y un nombre en dos líneas empuja la ciudad fuera de la foto. */}
+              <span className="block text-white text-[11px] sm:text-xs font-bold leading-tight truncate drop-shadow">
+                {p.nombre}
+              </span>
+              {p.lugar && (
+                <span className="flex items-center gap-0.5 text-white/75 text-[10px] leading-tight">
+                  <MapPin className="w-2.5 h-2.5 flex-shrink-0" />
+                  <span className="truncate">{p.lugar}</span>
+                </span>
+              )}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+export default HeroMosaico;

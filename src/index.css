@@ -182,6 +182,22 @@
   .banner-brillo { animation: none; opacity: 0; }
 }
 
+/* ── Entrada de las fotos del mosaico del hero ────────────────────
+   Las fotos del mosaico se relevan solas. Un cambio seco parpadea y
+   parece un fallo de carga; un fundido con un punto de zoom se lee
+   como que la pieza está viva. Solo a la entrada: no hay animación
+   en bucle, que es lo que cansa. */
+@keyframes hero-mosaico-entra {
+  from { opacity: 0; transform: scale(1.06); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.hero-mosaico-foto {
+  animation: hero-mosaico-entra 700ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-mosaico-foto { animation: none; }
+}
+
 /* ── MOBILE SAFE AREA & VIEWPORT ── */
 :root {
   --sat: env(safe-area-inset-top, 0px);

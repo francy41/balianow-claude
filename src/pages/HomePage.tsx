@@ -15,6 +15,7 @@ import { fixText } from '../lib/text';
 import NewsletterForm from '../components/NewsletterForm';
 import HomeFabStack from '../components/HomeFabStack';
 import PremiumBanner from '../components/PremiumBanner';
+import HeroMosaico from '../components/HeroMosaico';
 import RadioWidgetModal from '../components/RadioWidgetModal';
 import TvPreviewModal from '../components/TvPreviewModal';
 import HomeBackground from '../components/HomeBackground';
@@ -44,7 +45,6 @@ interface Category {
 // /eventos, /parejas y /clases — no se inventa ningún destino.
 // Vídeo del hero. Va en una constante y no incrustado en el JSX para que se
 // vea de un vistazo qué se está cargando y se pueda cambiar en un sitio.
-const HERO_VIDEO = 'https://assets.cdn.filesafe.space/7Q3BuQ8WwUJ79DqqX78C/media/6a8f6b7c14ad347ccb716fdf.mp4';
 
 // ── SPONSORS ─────────────────────────────────────────────────────────────
 const SPONSORS = [
@@ -1710,59 +1710,6 @@ const BailaNowTVRow: React.FC<{ navigate: any }> = ({ navigate }) => {
 //                    banner de móvil.
 //   contener       — cabe entero y el póster difuminado rellena los lados.
 // Con un vídeo horizontal los tres dan el mismo resultado: sin recorte.
-type AjusteVideo = 'cubrir-arriba' | 'cubrir-banner' | 'contener';
-
-const HeroVideo: React.FC<{
-  poster?: string;
-  className?: string;
-  ajuste?: AjusteVideo;
-}> = ({ poster, className, ajuste = 'cubrir-arriba' }) => {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [conSonido, setConSonido] = useState(false);
-  const [oculto, setOculto] = useState(false);
-
-  const alternarSonido = () => {
-    const v = ref.current;
-    if (!v) return;
-    v.muted = conSonido;
-    setConSonido(!conSonido);
-    if (!conSonido) v.play().catch(() => {});
-  };
-
-  if (oculto) return null;
-
-  return (
-    <div className={className || ''}>
-      {poster && (
-        <img src={poster} alt="" aria-hidden={ajuste === 'contener' || undefined}
-          className={`absolute inset-0 w-full h-full object-cover ${
-            ajuste === 'contener' ? 'scale-110 blur-xl' : ''
-          }`}
-          onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
-      )}
-      <video
-        ref={ref}
-        className={`absolute inset-0 w-full h-full ${
-          ajuste === 'contener' ? 'object-contain object-center'
-            : ajuste === 'cubrir-banner' ? 'object-cover [object-position:50%_25%]'
-            : 'object-cover object-top'
-        }`}
-        src={HERO_VIDEO}
-        poster={poster || undefined}
-        autoPlay muted loop playsInline preload="metadata"
-        aria-hidden
-        onError={() => setOculto(true)}
-      />
-      <button onClick={alternarSonido}
-        aria-label={conSonido ? 'Silenciar el vídeo' : 'Activar el sonido del vídeo'}
-        className="absolute bottom-3 right-3 z-10 w-10 h-10 rounded-full bg-black/55 backdrop-blur-sm
-          text-white grid place-items-center hover:bg-black/75 transition-colors">
-        {conSonido ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
-      </button>
-    </div>
-  );
-};
-
 // ── ONDAS DE EMISIÓN ────────────────────────────────────────────────────────
 // Se pintan POR ENCIMA de la ilustración (dibujada o subida) y por debajo del
 // texto, para que la tarjeta se lea como una señal en directo. El trazado tiene
@@ -2443,22 +2390,22 @@ const HomePage: React.FC = () => {
                   ahora también va en la primera pantalla. El hero se queda con
                   el titular, que es su trabajo. */}
 
-              {/* En móvil no hay columna derecha: el vídeo va debajo del texto,
-                  como banner apaisado y como pieza aparte. Sin degradado de
-                  fundido ni sangrado: aquí el texto queda encima del vídeo y
-                  montarlos ensucia los dos. La proporción la fija el marco
-                  (4/3) y no el fichero, que es vertical. */}
-              <HeroVideo poster={heroImage} ajuste="cubrir-banner"
-                className="md:hidden relative w-full mt-5 rounded-2xl overflow-hidden aspect-[4/3] bg-brand-deep" />
+              {/* En móvil, una tira baja con tres piezas reales del catálogo
+                  —local, bailarín, evento, clase...— cada una etiquetada y con
+                  su enlace. El vídeo que había aquí ocupaba un 4/3 entero:
+                  empujaba todo lo demás fuera de la primera pantalla y lo
+                  primero que veía el usuario era un logotipo, no el producto. */}
+              <HeroMosaico huecos={3} onAbrir={ruta => navigate(ruta)}
+                className="md:hidden w-full mt-5 h-24 [&>button]:h-24" />
             </div>
 
-            {/* Vídeo a la derecha. En escritorio va dentro de la fila, con el
-                mismo difuminado que tenía la foto para que no haya corte duro.
-                La foto queda debajo como cartel: se ve mientras el vídeo carga
-                y es lo que queda si el vídeo falla o el navegador no lo permite. */}
-            <div className="hidden md:block relative w-[42%] flex-shrink-0">
-              <HeroVideo poster={heroImage} className="absolute inset-0" />
-              <div className="absolute inset-0 bg-gradient-to-r from-surface-elevated via-surface-elevated/40 to-transparent pointer-events-none" />
+            {/* En escritorio ocupa la columna derecha, en vertical, con el
+                mismo difuminado de antes para que no haya corte duro contra
+                el panel. */}
+            <div className="hidden md:block relative w-[42%] flex-shrink-0 p-3">
+              <HeroMosaico huecos={2} onAbrir={ruta => navigate(ruta)}
+                className="h-full min-h-[200px]" />
+              <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-surface-elevated to-transparent pointer-events-none" />
             </div>
           </div>
         </div>
