@@ -31,14 +31,18 @@ interface Pieza {
 
 // Etiqueta de cada tipo. El color es el del propio tipo, no el de la marca:
 // con seis etiquetas naranjas no se distinguiría nada.
+// Blanco sobre ámbar daba 2,15:1 y sobre esmeralda 2,54:1, muy por debajo del
+// 4,5:1 de AA: esas dos etiquetas no se leían. Los colores claros llevan texto
+// oscuro de su propia familia, que además se ve mejor; los oscuros siguen con
+// texto blanco. Medido, no estimado.
 const ETIQUETAS: Record<Tipo, { texto: string; clase: string }> = {
   local:    { texto: 'Local',     clase: 'bg-brand text-white' },
-  evento:   { texto: 'Evento',    clase: 'bg-rose-500 text-white' },
-  bailarin: { texto: 'Bailarín',  clase: 'bg-violet-500 text-white' },
-  artista:  { texto: 'Artista',   clase: 'bg-sky-500 text-white' },
-  profe:    { texto: 'Profe',     clase: 'bg-emerald-500 text-white' },
-  clase:    { texto: 'Clase',     clase: 'bg-amber-500 text-white' },
-  servicio: { texto: 'Servicio',  clase: 'bg-slate-600 text-white' },
+  evento:   { texto: 'Evento',    clase: 'bg-rose-600 text-white' },
+  bailarin: { texto: 'Bailarín',  clase: 'bg-violet-600 text-white' },
+  artista:  { texto: 'Artista',   clase: 'bg-sky-600 text-white' },
+  profe:    { texto: 'Profe',     clase: 'bg-emerald-300 text-emerald-950' },
+  clase:    { texto: 'Clase',     clase: 'bg-amber-300 text-amber-950' },
+  servicio: { texto: 'Servicio',  clase: 'bg-slate-700 text-white' },
 };
 
 // Cada hueco cambia de foto por su cuenta y en momentos distintos. Rotar los

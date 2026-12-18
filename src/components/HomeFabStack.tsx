@@ -11,6 +11,7 @@
  * Único componente para no llenar la pantalla de FABs sueltos.
  */
 import React, { useState } from 'react';
+import useOcultarAlBajar from '../hooks/useOcultarAlBajar';
 import { useNavigate } from 'react-router-dom';
 import { Plus, X, Radio, Map, Search, MessageCircle, Megaphone, Calendar, Music } from 'lucide-react';
 import GoLiveModal from './GoLiveModal';
@@ -72,6 +73,8 @@ const HomeFabStack: React.FC = () => {
     },
   ];
 
+  const oculto = useOcultarAlBajar();
+
   return (
     <>
       {/* Backdrop al abrir */}
@@ -107,7 +110,7 @@ const HomeFabStack: React.FC = () => {
       {/* Botón principal toggle */}
       <button
         onClick={() => setOpen(o => !o)}
-        className={`fixed bottom-20 right-4 z-40 w-16 h-16 rounded-full shadow-2xl flex items-center justify-center text-white transition-all duration-300 active:scale-95 ${open ? 'bg-gray-800 rotate-45' : 'bg-brand-orange hover:scale-110 shadow-pink-500/50'}`}
+        className={`bn-flotante ${oculto && !open ? 'bn-flotante-fuera' : ''} fixed bottom-20 right-4 z-40 w-16 h-16 rounded-full shadow-2xl flex items-center justify-center text-white transition-all duration-300 active:scale-95 ${open ? 'bg-gray-800 rotate-45' : 'bg-brand-orange hover:scale-110 shadow-pink-500/50'}`}
         aria-label={open ? 'Cerrar menú' : 'Abrir acciones rápidas'}
       >
         {open ? <X className="w-7 h-7" /> : <Plus className="w-7 h-7" />}

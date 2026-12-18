@@ -75,7 +75,7 @@ const PremiumBanner: React.FC<{ navigate: ReturnType<typeof useNavigate> }> = ({
               mueve lo justo para que el ojo vuelva a ella. */}
           <button
             onClick={() => navigate('/rutas')}
-            className="bn-brillo group inline-flex items-center gap-3 rounded-2xl bg-white px-7 py-4 sm:px-9 sm:py-5 text-gray-950 font-display font-black text-base sm:text-lg shadow-[0_8px_40px_-8px_rgba(255,255,255,0.35)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
+            className="bn-brillo btn-pastilla-clara group inline-flex items-center gap-3 rounded-2xl px-7 py-4 sm:px-9 sm:py-5 font-display font-black text-base sm:text-lg shadow-[0_8px_40px_-8px_rgba(255,255,255,0.35)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
           >
             <MapPin className="w-5 h-5 text-brand" />
             Bailar esta noche

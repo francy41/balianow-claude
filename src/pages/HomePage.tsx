@@ -1151,12 +1151,15 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
           };
           const visibles = scoped.filter(matches);
           // Insignia de estado, siempre derivada del tipo/fecha reales del item.
+          // Las insignias llevan texto blanco. Sobre esmeralda-500 eso daba
+          // 2,54:1 y sobre ambar-500 todavia menos: ilegible a 9 px. Los tonos
+          // claros bajan a su version 600/700, que con blanco si pasa AA.
           const badgeOf = (it: DiscoverItem) => {
-            if (it.kind === 'vivo')  return { label: 'EN VIVO',       cls: 'bg-red-500' };
-            if (it.kind === 'venue') return { label: 'ABIERTO AHORA', cls: 'bg-emerald-500' };
-            if (it.kind === 'evento')return { label: 'EVENTO',        cls: 'bg-violet-500' };
-            if (it.kind === 'pareja')return { label: 'PAREJA',        cls: 'bg-fuchsia-500' };
-            if (it.isToday)          return { label: 'HOY',           cls: 'bg-amber-500' };
+            if (it.kind === 'vivo')  return { label: 'EN VIVO',       cls: 'bg-red-600' };
+            if (it.kind === 'venue') return { label: 'ABIERTO AHORA', cls: 'bg-emerald-700' };
+            if (it.kind === 'evento')return { label: 'EVENTO',        cls: 'bg-violet-600' };
+            if (it.kind === 'pareja')return { label: 'PAREJA',        cls: 'bg-fuchsia-700' };
+            if (it.isToday)          return { label: 'HOY',           cls: 'bg-amber-700' };
             return { label: 'PLAN', cls: 'bg-accent' };
           };
           return (
@@ -1359,16 +1362,13 @@ const DynamicCategoriesSection: React.FC<{ navigate: any }> = ({ navigate }) => 
     return (
       <button
         onClick={() => navigate(cat.route)}
-        className="bn-toque group w-full h-full flex flex-col items-center justify-center gap-1.5 px-1.5 py-3
-          rounded-2xl bg-white text-gray-800 border border-gray-200 shadow-sm
+        className="bn-toque cat-tarjeta group w-full h-full flex flex-col items-center justify-center gap-1.5 px-1.5 py-3
+          rounded-2xl bg-white text-gray-800 border shadow-sm
           hover:shadow-lg hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200"
-        style={{ borderColor: `${c}33` }}
+        style={{ ['--tono' as any]: c }}
       >
-        <span
-          className="w-9 h-9 rounded-full grid place-items-center flex-shrink-0 text-lg leading-none
-            transition-transform duration-200 group-hover:scale-110"
-          style={{ background: `${c}24`, boxShadow: `0 0 0 1px ${c}3d, 0 4px 12px -4px ${c}66` }}
-        >
+        <span className="cat-burbuja w-9 h-9 rounded-full grid place-items-center flex-shrink-0 text-lg leading-none
+            transition-transform duration-200 group-hover:scale-110">
           {cat.icon}
         </span>
         <span className="w-full text-[11px] font-extrabold leading-[1.15] text-center text-balance hyphens-auto break-words">
@@ -1393,7 +1393,10 @@ const DynamicCategoriesSection: React.FC<{ navigate: any }> = ({ navigate }) => 
               </div>
             </div>
             {/* Cuadrícula de 3 x 3; el resto de categorías se ven en "Ver todas" */}
-            <div className="grid grid-cols-3 gap-2 auto-rows-fr">
+            {/* Dos columnas por debajo de 360 px. Con zoom de pantalla activado,
+                un movil puede quedarse en 240 px CSS: a tres columnas el nombre
+                dispone de 57 px y "Discotecas Latinas" se parte en "Discote-cas". */}
+            <div className="grid grid-cols-2 min-[360px]:grid-cols-3 gap-2 auto-rows-fr">
               {visibleCats.slice(0, VISIBLES).map(cat => (
                 <CategoryButton key={cat.id} cat={cat} />
               ))}
