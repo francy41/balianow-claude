@@ -42,7 +42,7 @@ const ETIQUETAS: Record<Tipo, { texto: string; clase: string }> = {
 };
 
 // Cada hueco cambia de foto por su cuenta y en momentos distintos. Rotar los
-// tres a la vez se lee como un pase de diapositivas y distrae del titular;
+// seis a la vez se lee como un pase de diapositivas y distrae del titular;
 // escalonado parece que el sitio respira.
 const CICLO_MS = 5200;
 
@@ -115,9 +115,15 @@ async function cargarPiezas(): Promise<Pieza[]> {
 
 export const HeroMosaico: React.FC<{
   className?: string;
-  huecos?: number;
+  columnas?: number;
+  filas?: number;
   onAbrir: (ruta: string) => void;
-}> = ({ className, huecos = 3, onAbrir }) => {
+}> = ({ className, columnas = 3, filas = 2, onAbrir }) => {
+  const huecos = columnas * filas;
+  const rejilla: React.CSSProperties = {
+    gridTemplateColumns: `repeat(${columnas}, minmax(0,1fr))`,
+    gridTemplateRows: `repeat(${filas}, minmax(0,1fr))`,
+  };
   const [piezas, setPiezas] = useState<Pieza[]>([]);
   const [indices, setIndices] = useState<number[]>([]);
   const [listo, setListo] = useState(false);
@@ -154,7 +160,7 @@ export const HeroMosaico: React.FC<{
             siguiente[h] = cand;
             return siguiente;
           });
-        }, CICLO_MS + h * 1700);
+        }, CICLO_MS + h * 900);
         temporizadores.current.push(t);
       }
     };
@@ -168,7 +174,7 @@ export const HeroMosaico: React.FC<{
   // de altura cuando llegan las fotos.
   if (!listo) {
     return (
-      <div className={`${className || ''} grid gap-2`} style={{ gridTemplateColumns: `repeat(${huecos}, minmax(0,1fr))` }} aria-hidden>
+      <div className={`${className || ''} grid gap-2`} style={rejilla} aria-hidden>
         {Array.from({ length: huecos }).map((_, i) => (
           <div key={i} className="rounded-2xl bg-black/5 dark:bg-white/5 animate-pulse" />
         ))}
@@ -178,7 +184,7 @@ export const HeroMosaico: React.FC<{
   if (piezas.length === 0) return null;
 
   return (
-    <div className={`${className || ''} grid gap-2`} style={{ gridTemplateColumns: `repeat(${huecos}, minmax(0,1fr))` }}>
+    <div className={`${className || ''} grid gap-2`} style={rejilla}>
       {indices.map((idx, h) => {
         const p = piezas[idx % piezas.length];
         if (!p) return null;
