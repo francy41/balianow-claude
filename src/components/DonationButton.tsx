@@ -53,11 +53,16 @@ const DonationButton: React.FC = () => {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} aria-label="Donar a BailaNow" className="fixed left-3 bottom-44 lg:bottom-6 z-[45] flex items-center gap-2 group">
+      {/* En móvil se sienta junto al interruptor de tema, en la esquina
+          inferior izquierda. Antes flotaba a 176 px del borde, o sea en mitad
+          de la pantalla, y tapaba titulares y tarjetas al desplazarse.
+          El halo que latía sin parar también se va: un botón de donar que
+          parpadea siempre se lee como un anuncio. Queda un aro fijo, que se
+          ve igual y no compite con el contenido. */}
+      <button onClick={() => setOpen(true)} aria-label="Donar a BailaNow" className="fixed left-[3.75rem] bottom-20 lg:left-3 lg:bottom-6 z-[45] flex items-center gap-2 group">
         <span className="relative flex items-center justify-center">
-          <span className="absolute inline-flex h-full w-full rounded-full bg-pink-500 opacity-60 animate-ping" />
-          <span className="relative w-12 h-12 rounded-full bg-brand-orange shadow-lg shadow-fuchsia-600/40 flex items-center justify-center animate-pulse group-hover:animate-none">
-            <Heart className="w-5 h-5 text-white" fill="currentColor" />
+          <span className="relative w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-brand-orange shadow-lg shadow-fuchsia-600/40 ring-2 ring-pink-500/30 flex items-center justify-center transition-transform group-hover:scale-110 group-active:scale-95">
+            <Heart className="w-4 h-4 lg:w-5 lg:h-5 text-white" fill="currentColor" />
           </span>
         </span>
         <span className="hidden sm:inline bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm font-bold rounded-full px-3 py-1.5 shadow-md border border-gray-100 dark:border-gray-700">Donar ❤️</span>

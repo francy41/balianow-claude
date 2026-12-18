@@ -541,3 +541,59 @@ html.dark [class*="divide-gray-100"] > :not([hidden]) ~ :not([hidden]),
 html.dark [class*="divide-gray-200"] > :not([hidden]) ~ :not([hidden]) {
   border-color: #2a2a4a !important;
 }
+
+/* ─────────────────────────────────────────────────────────────────
+   VIDA EN LA PORTADA
+   Movimiento que hace que la página se sienta un sitio, no un folleto.
+   Todo va envuelto en prefers-reduced-motion: quien pide menos animación
+   recibe la página entera quieta, nunca a medias ni en blanco.
+   ───────────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* Las secciones llegan, no estaban. La clase .bn-reveal solo la pone el
+     JavaScript (useRevealOnScroll): si el script no corre, no hay nada
+     escondido que pueda quedarse sin aparecer. */
+  .bn-reveal {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(.985);
+    will-change: opacity, transform;
+  }
+  .bn-reveal-in {
+    animation: bn-entra 640ms cubic-bezier(.22, 1, .36, 1) var(--bn-reveal-delay, 0ms) both;
+  }
+  @keyframes bn-entra {
+    from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.985); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* Barrido de brillo en las llamadas principales: el botón no espera, invita. */
+  .bn-brillo { position: relative; overflow: hidden; }
+  .bn-brillo::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; left: -60%;
+    width: 45%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.38), transparent);
+    transform: skewX(-18deg);
+    animation: bn-barrido 3.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes bn-barrido {
+    0%, 62% { left: -60%; }
+    100%    { left: 130%; }
+  }
+
+  /* Latido muy lento de las manchas del fondo: nunca llama la atención,
+     pero el fondo deja de estar muerto. */
+  .bn-respira { animation: bn-respira 14s ease-in-out infinite; }
+  @keyframes bn-respira {
+    0%, 100% { transform: translate3d(0,0,0) scale(1); }
+    50%      { transform: translate3d(0,-18px,0) scale(1.07); }
+  }
+}
+
+/* Al pulsar, la tarjeta responde. Esto sí va siempre: es respuesta al dedo,
+   no decoración. */
+.bn-toque { transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s ease; }
+.bn-toque:active { transform: scale(.965); }

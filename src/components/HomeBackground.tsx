@@ -19,18 +19,22 @@ const HomeBackground: React.FC = () => {
       {/* Halo rosa arriba: liga visualmente con la cabecera y el hero. */}
       <div className="absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-brand/15 to-transparent dark:from-brand-deep/30" />
 
-      {/* Manchas de color muy diluidas, solo para dar profundidad al blanco. */}
+      {/* Manchas de color ancladas a la PANTALLA, no a la página.
+          Antes iban en absolute dentro de un documento de 7.000 px: quedaban
+          repartidas por sitios que casi nadie llega a ver, y su animación no
+          se percibía nunca. En fixed acompañan al dedo durante todo el
+          scroll, y la portada deja de tener el fondo muerto. */}
       <div
-        className="absolute -top-32 -right-32 w-[500px] h-[500px] rounded-full opacity-40 dark:opacity-20 blur-3xl animate-bn-float-slow"
+        className="fixed -top-32 -right-32 w-[500px] h-[500px] rounded-full opacity-40 dark:opacity-25 blur-3xl bn-respira"
         style={{ background: 'radial-gradient(circle, rgba(229,18,125,0.18) 0%, transparent 70%)' }}
       />
       <div
-        className="absolute -bottom-40 -left-40 w-[600px] h-[600px] rounded-full opacity-35 dark:opacity-20 blur-3xl animate-bn-float-slower"
-        style={{ background: 'radial-gradient(circle, rgba(192,38,211,0.14) 0%, transparent 70%)' }}
+        className="fixed -bottom-40 -left-40 w-[600px] h-[600px] rounded-full opacity-35 dark:opacity-25 blur-3xl bn-respira"
+        style={{ background: 'radial-gradient(circle, rgba(192,38,211,0.14) 0%, transparent 70%)', animationDelay: '-4.5s', animationDuration: '18s' }}
       />
       <div
-        className="absolute top-1/2 left-1/3 w-[420px] h-[420px] rounded-full opacity-30 dark:opacity-10 blur-3xl animate-bn-float"
-        style={{ background: 'radial-gradient(circle, rgba(229,18,125,0.12) 0%, transparent 70%)' }}
+        className="fixed top-1/3 left-1/4 w-[420px] h-[420px] rounded-full opacity-30 dark:opacity-15 blur-3xl bn-respira"
+        style={{ background: 'radial-gradient(circle, rgba(124,58,237,0.16) 0%, transparent 70%)', animationDelay: '-9s', animationDuration: '22s' }}
       />
     </div>
   );
