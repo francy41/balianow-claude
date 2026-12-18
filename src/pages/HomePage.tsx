@@ -2390,21 +2390,21 @@ const HomePage: React.FC = () => {
                   ahora también va en la primera pantalla. El hero se queda con
                   el titular, que es su trabajo. */}
 
-              {/* En móvil, una tira baja con tres piezas reales del catálogo
+              {/* En móvil, dos filas de tres piezas reales del catálogo
                   —local, bailarín, evento, clase...— cada una etiquetada y con
                   su enlace. El vídeo que había aquí ocupaba un 4/3 entero:
                   empujaba todo lo demás fuera de la primera pantalla y lo
                   primero que veía el usuario era un logotipo, no el producto. */}
-              <HeroMosaico huecos={3} onAbrir={ruta => navigate(ruta)}
-                className="md:hidden w-full mt-5 h-24 [&>button]:h-24" />
+              <HeroMosaico columnas={3} filas={2} onAbrir={ruta => navigate(ruta)}
+                className="md:hidden w-full mt-5 [&>button]:h-24" />
             </div>
 
             {/* En escritorio ocupa la columna derecha, en vertical, con el
                 mismo difuminado de antes para que no haya corte duro contra
                 el panel. */}
             <div className="hidden md:block relative w-[42%] flex-shrink-0 p-3">
-              <HeroMosaico huecos={2} onAbrir={ruta => navigate(ruta)}
-                className="h-full min-h-[200px]" />
+              <HeroMosaico columnas={3} filas={2} onAbrir={ruta => navigate(ruta)}
+                className="h-full min-h-[240px]" />
               <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-surface-elevated to-transparent pointer-events-none" />
             </div>
           </div>
