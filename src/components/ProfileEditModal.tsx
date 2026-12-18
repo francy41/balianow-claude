@@ -55,7 +55,7 @@ const ProfileEditModal: React.FC<Props> = ({ open, onClose }) => {
 
   if (!open || !user) return null;
 
-  // ── Upload image (helper unificado: Supabase → Cloudinary → base64) ──
+  // ── Upload image (helper unificado: Supabase Storage → base64) ──
   const uploadImage = async (file: File, field: 'avatar' | 'coverPhoto'): Promise<string | null> => {
     // Resize primero para no enviar archivos enormes
     const resized = await resizeImage(file, field === 'avatar' ? 400 : 1200, field === 'avatar' ? 400 : 400);
