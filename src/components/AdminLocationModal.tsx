@@ -6,6 +6,7 @@
  */
 import React, { useState, useEffect, useMemo } from 'react';
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-leaflet';
+import { urlMosaicos, ATRIBUCION_MAPA } from '../lib/mapTiles';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { X, MapPin, Search, Save, Loader2, Upload } from 'lucide-react';
@@ -260,10 +261,7 @@ const AdminLocationModal: React.FC<Props> = ({ open, mode, onClose, onSaved }) =
 
             <MapErrorBoundary>
             <MapContainer center={mapDefault} zoom={5} style={{ width: '100%', height: '100%' }} zoomControl>
-              <TileLayer
-                url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-                attribution="&copy; CARTO &copy; OpenStreetMap"
-              />
+              <TileLayer url={urlMosaicos('claro')} attribution={ATRIBUCION_MAPA} />
               <ClickHandler onPick={(lat, lng) => setPosition([lat, lng])} />
               <FlyTo pos={position} />
               {position && (

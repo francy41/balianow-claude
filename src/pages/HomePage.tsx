@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
+import { urlMosaicos, ATRIBUCION_MAPA } from '../lib/mapTiles';
 import L from 'leaflet';
 import MapErrorBoundary from '../components/MapErrorBoundary';
 import { Play, Pause, ChevronRight, MapPin, Star, Check, X, ArrowRight, LayoutDashboard, Wallet, Briefcase, Clock, Shield, DollarSign, Users, TrendingUp, Radio, ListMusic, Plus, Volume2, SkipForward, SkipBack, Youtube, Instagram, Download, Smartphone, Video, DoorOpen, Tv, Search, Calendar, Ticket, Loader2, Route as RouteIcon, Heart, Building2, GraduationCap, Music2, Handshake, VolumeX, Sparkles, MessageCircle } from 'lucide-react';
@@ -991,9 +992,13 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
         <div className="absolute inset-0">
           {pins.length > 0 ? (
             <MapErrorBoundary fallback={<div className="absolute inset-0 bg-gradient-to-br from-[#EC4899] via-[#BE185D] to-brand-deep" />}>
+              {/* La atribución vuelve a estar encendida: MapTiler y OpenStreetMap
+                  la exigen en sus condiciones, y este mapa también sirve sus
+                  mosaicos aunque aquí haga de fondo. Es una línea diminuta en la
+                  esquina; apagarla sería usar el mapa fuera de licencia. */}
               <MapContainer center={mapCenter} zoom={pins.length > 1 ? 6 : 12} style={{ width: '100%', height: '100%' }}
-                attributionControl={false} zoomControl={false} scrollWheelZoom={false}>
-                <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
+                zoomControl={false} scrollWheelZoom={false}>
+                <TileLayer url={urlMosaicos('oscuro')} attribution={ATRIBUCION_MAPA} />
                 <FitDiscoverPins pins={pins} />
                 {pins.map(p => (
                   <Marker key={p.id} position={[p.lat, p.lng]} icon={DISCOVER_PIN_ICON[p.kind]}

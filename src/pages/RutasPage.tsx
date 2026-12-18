@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
+import { urlMosaicos, ATRIBUCION_MAPA } from '../lib/mapTiles';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useNavigate } from 'react-router-dom';
@@ -17,8 +18,6 @@ interface Ruta {
 }
 interface Member { user_id: string; user_name: string | null; avatar_url?: string | null; }
 interface RutaComment { id: string; user_id: string; user_name: string | null; text: string; created_at: string; avatar_url?: string | null; }
-
-const CARTO = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
 
 const numberPin = (n: number) => L.divIcon({
   className: '',
@@ -54,7 +53,7 @@ const FitStops: React.FC<{ stops: Stop[] }> = ({ stops }) => {
 const RutaMap: React.FC<{ stops: Stop[] }> = ({ stops }) => (
   <MapErrorBoundary>
     <MapContainer center={[40.4168, -3.7038]} zoom={12} style={{ width: '100%', height: '100%', background: '#e5e3df' }} zoomControl={false}>
-      <TileLayer url={CARTO} attribution='&copy; <a href="https://carto.com/">CARTO</a>' />
+      <TileLayer url={urlMosaicos('claro')} attribution={ATRIBUCION_MAPA} />
       <FitStops stops={stops} />
       {stops.map((s, i) => (
         <Marker key={i} position={[s.lat, s.lng]} icon={numberPin(i + 1)}>

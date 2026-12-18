@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { urlMosaicos, ATRIBUCION_MAPA } from '../lib/mapTiles';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useNavigate } from 'react-router-dom';
@@ -331,10 +332,7 @@ const MapPage: React.FC = () => {
           zoomControl={false}
           worldCopyJump
         >
-          <TileLayer
-            url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-            attribution='&copy; <a href="https://carto.com/">CARTO</a>'
-          />
+          <TileLayer url={urlMosaicos('claro')} attribution={ATRIBUCION_MAPA} />
 
           <FlyToPos pos={flyTo} />
 
