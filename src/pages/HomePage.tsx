@@ -16,6 +16,8 @@ import NewsletterForm from '../components/NewsletterForm';
 import HomeFabStack from '../components/HomeFabStack';
 import PremiumBanner from '../components/PremiumBanner';
 import HeroMosaico from '../components/HeroMosaico';
+import Contador from '../components/Contador';
+import useRevealOnScroll from '../hooks/useRevealOnScroll';
 import RadioWidgetModal from '../components/RadioWidgetModal';
 import TvPreviewModal from '../components/TvPreviewModal';
 import HomeBackground from '../components/HomeBackground';
@@ -973,7 +975,9 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
                 <Icon className="w-5 h-5 text-accent" />
               </span>
               <span className="min-w-0">
-                <span className="block font-display font-black text-xl text-ink-primary leading-none">{m.val}</span>
+                <span className="block font-display font-black text-xl text-ink-primary leading-none tabular-nums">
+                  <Contador valor={m.val} />
+                </span>
                 <span className="block text-[11px] font-bold text-ink-secondary leading-tight mt-0.5 truncate">{m.label}</span>
                 <span className="hidden sm:block text-[10px] text-ink-tertiary leading-tight truncate">{m.sub}</span>
               </span>
@@ -1332,15 +1336,42 @@ const DynamicCategoriesSection: React.FC<{ navigate: any }> = ({ navigate }) => 
 
   // Mismo formato que las píldoras compactas del menú de "Planes de baile":
   // misma forma, color, tamaño e icono en círculo rosa.
-  const CategoryButton: React.FC<{ cat: HomeCategory }> = ({ cat }) => (
-    <button
-      onClick={() => navigate(cat.route)}
-      className="card-float w-full flex items-center gap-2 pl-1.5 pr-2 py-1.5 rounded-2xl bg-white text-gray-800 hover:bg-gray-50 transition-all text-left active:scale-95"
-    >
-      <span className="w-8 h-8 rounded-full grid place-items-center flex-shrink-0 bg-brand/10 text-base leading-none">{cat.icon}</span>
-      <span className="flex-1 min-w-0 text-[11px] font-extrabold leading-tight line-clamp-2">{cat.name}</span>
-    </button>
-  );
+  // Icono arriba y etiqueta debajo, centrado, y cada categoria con SU color.
+  //
+  // Dos problemas de una vez. El de forma: en horizontal, con el icono al
+  // lado, al nombre le quedaban 55 px en una pantalla de 360, y "Discotecas
+  // Latinas" y "Bailarines" se cortaban a media palabra; en vertical dispone
+  // de los 97 px de la columna entera. El de vida: nueve cajas con el mismo
+  // circulo rosa se leen como una lista administrativa. Con un tono propio
+  // por categoria, la rejilla se lee de un vistazo y parece un menu de juego,
+  // que es lo que es.
+  //
+  // El color sale de un hash del nombre, asi que es estable: la misma
+  // categoria tiene siempre el mismo tono, hoy y manana, sin guardarlo en la
+  // base de datos ni tener que pintarlo a mano una por una.
+  const CategoryButton: React.FC<{ cat: HomeCategory }> = ({ cat }) => {
+    const c = tonoCategoria(cat.id || cat.name);
+    return (
+      <button
+        onClick={() => navigate(cat.route)}
+        className="bn-toque group w-full h-full flex flex-col items-center justify-center gap-1.5 px-1.5 py-3
+          rounded-2xl bg-white text-gray-800 border border-gray-200 shadow-sm
+          hover:shadow-lg hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200"
+        style={{ borderColor: `${c}33` }}
+      >
+        <span
+          className="w-9 h-9 rounded-full grid place-items-center flex-shrink-0 text-lg leading-none
+            transition-transform duration-200 group-hover:scale-110"
+          style={{ background: `${c}24`, boxShadow: `0 0 0 1px ${c}3d, 0 4px 12px -4px ${c}66` }}
+        >
+          {cat.icon}
+        </span>
+        <span className="w-full text-[11px] font-extrabold leading-[1.15] text-center text-balance hyphens-auto break-words">
+          {cat.name}
+        </span>
+      </button>
+    );
+  };
 
   return (
     <section className="mt-4 px-2 sm:px-4">
@@ -1357,7 +1388,7 @@ const DynamicCategoriesSection: React.FC<{ navigate: any }> = ({ navigate }) => 
               </div>
             </div>
             {/* Cuadrícula de 3 x 3; el resto de categorías se ven en "Ver todas" */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-2 auto-rows-fr">
               {visibleCats.slice(0, VISIBLES).map(cat => (
                 <CategoryButton key={cat.id} cat={cat} />
               ))}
@@ -2178,6 +2209,16 @@ const DiscoverySections: React.FC<{ navigate: any }> = ({ navigate }) => {
   );
 };
 
+// Tono estable por categoria: el mismo nombre da siempre el mismo color, sin
+// guardarlo en la base de datos. Paleta elegida para que las nueve casillas
+// se distingan entre si tanto en claro como en oscuro.
+const TONOS_CATEGORIA = ['#F97316', '#EC4899', '#8B5CF6', '#0EA5E9', '#10B981', '#F59E0B', '#EF4444', '#14B8A6', '#6366F1'];
+function tonoCategoria(clave: string): string {
+  let h = 0;
+  for (let i = 0; i < clave.length; i++) h = (h * 31 + clave.charCodeAt(i)) | 0;
+  return TONOS_CATEGORIA[Math.abs(h) % TONOS_CATEGORIA.length];
+}
+
 const HomePage: React.FC = () => {
   usePageMeta({
     title: 'Inicio',
@@ -2185,6 +2226,8 @@ const HomePage: React.FC = () => {
   });
   useJsonLd(organizationLd(), websiteLd());
   const navigate = useNavigate();
+  // Cada seccion de la portada entra en escena al llegar a la pantalla.
+  const raizHome = useRef<HTMLDivElement>(null);
   const [homeCity, setHomeCity] = useState('');
   const { isAuthenticated, user } = useAuthStore();
   const { heroMedia } = useSiteConfigStore();
@@ -2357,8 +2400,12 @@ const HomePage: React.FC = () => {
     }
   }, [playing, radioStations]);
 
+  // Se vuelve a pasar cuando el CMS trae modulos o categorias nuevas: las
+  // secciones que aparecen despues tambien tienen que entrar en escena.
+  useRevealOnScroll(raizHome, undefined, [cmsModules, cmsCategories]);
+
   return (
-    <div className="relative isolate min-h-screen dark:bg-transparent dark:text-gray-100 transition-colors duration-300">
+    <div ref={raizHome} className="relative isolate min-h-screen dark:bg-transparent dark:text-gray-100 transition-colors duration-300">
 
       {/* Fondo flotante decorativo en toda la home */}
       <HomeBackground />
