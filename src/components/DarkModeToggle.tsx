@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Moon, Sun } from 'lucide-react';
+import useOcultarAlBajar from '../hooks/useOcultarAlBajar';
 
 const DarkModeToggle: React.FC = () => {
   const [darkMode, setDarkMode] = useState(() => {
@@ -18,13 +19,15 @@ const DarkModeToggle: React.FC = () => {
     }
   }, [darkMode]);
 
+  const oculto = useOcultarAlBajar();
+
   return (
     // En móvil va pegado a la esquina inferior izquierda, a la misma altura
     // que el botón de donar y que el FAB: los tres en el borde, ninguno
     // suelto en medio de la pantalla tapando titulares.
     <button
       onClick={() => setDarkMode(v => !v)}
-      className="fixed bottom-20 left-3 lg:bottom-4 lg:left-auto lg:right-4 z-[60] w-10 h-10 lg:w-11 lg:h-11 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 border border-brand/30 hover:border-brand hover:scale-110 active:scale-95"
+      className={`bn-flotante ${oculto ? 'bn-flotante-fuera lg:!opacity-100 lg:!translate-y-0 lg:pointer-events-auto' : ''} fixed bottom-20 left-3 lg:bottom-4 lg:left-auto lg:right-4 z-[60] w-10 h-10 lg:w-11 lg:h-11 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 border border-brand/30 hover:border-brand hover:scale-110 active:scale-95`}
       style={{
         background: darkMode
           ? 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)'

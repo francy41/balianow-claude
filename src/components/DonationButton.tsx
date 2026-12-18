@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import useOcultarAlBajar from '../hooks/useOcultarAlBajar';
 import { useLocation } from 'react-router-dom';
 import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js';
 import { Heart, X, Loader2, CreditCard, ArrowLeft, CheckCircle2 } from 'lucide-react';
@@ -51,6 +52,8 @@ const DonationButton: React.FC = () => {
     }
   };
 
+  const oculto = useOcultarAlBajar();
+
   return (
     <>
       {/* En móvil se sienta junto al interruptor de tema, en la esquina
@@ -59,7 +62,7 @@ const DonationButton: React.FC = () => {
           El halo que latía sin parar también se va: un botón de donar que
           parpadea siempre se lee como un anuncio. Queda un aro fijo, que se
           ve igual y no compite con el contenido. */}
-      <button onClick={() => setOpen(true)} aria-label="Donar a BailaNow" className="fixed left-[3.75rem] bottom-20 lg:left-3 lg:bottom-6 z-[45] flex items-center gap-2 group">
+      <button onClick={() => setOpen(true)} aria-label="Donar a BailaNow" className={`bn-flotante ${oculto ? 'bn-flotante-fuera lg:!opacity-100 lg:!translate-y-0 lg:pointer-events-auto' : ''} fixed left-[3.75rem] bottom-20 lg:left-3 lg:bottom-6 z-[45] flex items-center gap-2 group`}>
         <span className="relative flex items-center justify-center">
           <span className="relative w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-brand-orange shadow-lg shadow-fuchsia-600/40 ring-2 ring-pink-500/30 flex items-center justify-center transition-transform group-hover:scale-110 group-active:scale-95">
             <Heart className="w-4 h-4 lg:w-5 lg:h-5 text-white" fill="currentColor" />

@@ -597,3 +597,84 @@ html.dark [class*="divide-gray-200"] > :not([hidden]) ~ :not([hidden]) {
    no decoración. */
 .bn-toque { transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s ease; }
 .bn-toque:active { transform: scale(.965); }
+
+/* ── Escape del shim de modo oscuro para la llamada principal ──
+   El shim de arriba convierte cualquier bg-white en #1a1a2e, pero su lista de
+   textos a aclarar llega hasta text-gray-900: un botón con text-gray-950
+   acababa en negro sobre casi negro, ilegible. Esta pastilla va encima de un
+   banner morado intenso, así que lo correcto es que siga siendo blanca con
+   texto oscuro en los DOS temas, no que se funda con el fondo.
+   El prefijo "btn-" no es casual: el shim ya excluye esas clases. */
+.btn-pastilla-clara {
+  background-color: #ffffff;
+  color: #030712;
+}
+html.dark .btn-pastilla-clara {
+  background-color: #ffffff;
+  color: #030712;
+}
+
+/* ── Color propio de cada categoría ──
+   El tono llega en --tono desde el componente. En claro basta un velo suave;
+   en oscuro ese mismo velo desaparece contra el fondo, así que sube de
+   intensidad y gana un halo. Sin esto las nueve casillas se ven iguales, que
+   es justo lo que había que arreglar. */
+.cat-burbuja {
+  background: color-mix(in srgb, var(--tono) 16%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tono) 30%, transparent);
+}
+html.dark .cat-burbuja {
+  background: color-mix(in srgb, var(--tono) 32%, transparent);
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--tono) 70%, transparent),
+    0 6px 20px -6px color-mix(in srgb, var(--tono) 75%, transparent);
+}
+.cat-tarjeta { border-color: color-mix(in srgb, var(--tono) 22%, transparent); }
+html.dark .cat-tarjeta { border-color: color-mix(in srgb, var(--tono) 45%, transparent); }
+
+/* ── La capa flotante se aparta ──
+   Los botones fijos tapaban opciones al desplazarse. Mientras se baja se
+   retiran; al parar o subir vuelven. Es la razón por la que las apps esconden
+   su barra inferior al hacer scroll: el contenido manda. */
+.bn-flotante-fuera {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(130%);
+}
+.bn-flotante { transition: opacity .25s ease, transform .3s cubic-bezier(.22,1,.36,1); }
+
+/* ── Contraste en modo oscuro: cuatro fallos que se repetían por toda la web ──
+   Medidos con un recorrido automático de las 19 rutas públicas calculando la
+   relación de contraste real de cada texto contra su fondo. */
+
+/* 1. Texto de marca sobre fondo oscuro. El rosa de marca (#E5127D de serie)
+      da 3,8:1 sobre los paneles oscuros y 4,1:1 sobre la barra inferior:
+      por debajo del 4,5:1 que exige AA. Aclararlo con color-mix conserva el
+      tono y, sobre todo, sigue funcionando si el administrador cambia el
+      color de marca desde site_config, cosa que un hex fijo no haría. */
+html.dark [class*="text-brand"] {
+  color: color-mix(in srgb, rgb(var(--brand)) 55%, #ffffff) !important;
+}
+
+/* 2. Grises fríos que el shim original no cubría. "dancer" en la ficha de un
+      local salía a 1,63:1: texto prácticamente invisible. */
+html.dark [class*="text-zinc-800"],
+html.dark [class*="text-zinc-700"],
+html.dark [class*="text-neutral-800"],
+html.dark [class*="text-neutral-700"],
+html.dark [class*="text-slate-800"],
+html.dark [class*="text-slate-700"] {
+  color: #e5e5e5 !important;
+}
+html.dark [class*="text-zinc-600"],
+html.dark [class*="text-neutral-600"],
+html.dark [class*="text-slate-600"] {
+  color: #c4c4c4 !important;
+}
+
+/* 3. Enlaces de atribución del mapa. El azul por defecto de Leaflet da 3,7:1
+      sobre un mapa oscuro, y la atribución es obligatoria: si hay que
+      enseñarla, que se lea. */
+.leaflet-control-attribution { font-size: 10px; }
+html.dark .leaflet-control-attribution { background: rgba(10,10,15,.92) !important; color: #c4c4c4; }
+html.dark .leaflet-control-attribution a { color: #9ec9ff !important; }

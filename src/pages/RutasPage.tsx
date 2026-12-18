@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
-import { urlMosaicos, ATRIBUCION_MAPA } from '../lib/mapTiles';
+import { urlMosaicos, ATRIBUCION_MAPA, useTonoMapa } from '../lib/mapTiles';
+import { pinMapa } from '../lib/mapPins';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useNavigate } from 'react-router-dom';
@@ -19,11 +20,9 @@ interface Ruta {
 interface Member { user_id: string; user_name: string | null; avatar_url?: string | null; }
 interface RutaComment { id: string; user_id: string; user_name: string | null; text: string; created_at: string; avatar_url?: string | null; }
 
-const numberPin = (n: number) => L.divIcon({
-  className: '',
-  html: `<div style="width:30px;height:30px;background:linear-gradient(135deg,#EC4899,#A855F7);color:#fff;font-weight:800;font-size:13px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)"><span style="transform:rotate(45deg)">${n}</span></div>`,
-  iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28],
-});
+// Numero de parada. Misma gota en SVG que el resto de los mapas: sin
+// rotaciones, el digito sale nitido en vez de dentado.
+const numberPin = (n: number) => pinMapa({ color: '#EC4899', texto: String(n) });
 
 const FitStops: React.FC<{ stops: Stop[] }> = ({ stops }) => {
   const map = useMap();
@@ -50,10 +49,13 @@ const FitStops: React.FC<{ stops: Stop[] }> = ({ stops }) => {
   return null;
 };
 
-const RutaMap: React.FC<{ stops: Stop[] }> = ({ stops }) => (
+const RutaMap: React.FC<{ stops: Stop[] }> = ({ stops }) => {
+  const tonoMapa = useTonoMapa();
+  return (
   <MapErrorBoundary>
-    <MapContainer center={[40.4168, -3.7038]} zoom={12} style={{ width: '100%', height: '100%', background: '#e5e3df' }} zoomControl={false}>
-      <TileLayer url={urlMosaicos('claro')} attribution={ATRIBUCION_MAPA} />
+    <MapContainer center={[40.4168, -3.7038]} zoom={12}
+      style={{ width: '100%', height: '100%', background: tonoMapa === 'oscuro' ? '#11131a' : '#e5e3df' }} zoomControl={false}>
+      <TileLayer url={urlMosaicos(tonoMapa)} attribution={ATRIBUCION_MAPA} />
       <FitStops stops={stops} />
       {stops.map((s, i) => (
         <Marker key={i} position={[s.lat, s.lng]} icon={numberPin(i + 1)}>
@@ -70,7 +72,8 @@ const RutaMap: React.FC<{ stops: Stop[] }> = ({ stops }) => (
       )}
     </MapContainer>
   </MapErrorBoundary>
-);
+  );
+};
 
 // Geocodificación de una dirección/lugar con Nominatim (OpenStreetMap).
 async function geocode(q: string): Promise<Stop | null> {

@@ -1,3 +1,5 @@
+import { useState as useReactState, useEffect as useReactEffect } from 'react';
+
 // Mosaicos del mapa — MapTiler.
 //
 // Hasta ahora los cuatro mapas de la web tiraban de CARTO sin clave. CARTO ya
@@ -43,3 +45,21 @@ export function urlMosaicos(tono: TonoMapa = 'claro'): string {
 export const ATRIBUCION_MAPA = hayClaveMapa
   ? '&copy; <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
   : '&copy; <a href="https://carto.com/" target="_blank" rel="noopener">CARTO</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+
+// Tono del mapa según el tema de la app. `html.dark` es la fuente de verdad
+// (la pone DarkModeToggle y también el store), así que se observa esa clase en
+// vez de duplicar el estado: así el mapa cambia en el mismo instante que el
+// resto de la página, sin recargar.
+export function useTonoMapa(): TonoMapa {
+  const leer = (): TonoMapa =>
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+      ? 'oscuro' : 'claro';
+  const [tono, setTono] = useReactState<TonoMapa>(leer);
+  useReactEffect(() => {
+    const obs = new MutationObserver(() => setTono(leer()));
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    setTono(leer());
+    return () => obs.disconnect();
+  }, []);
+  return tono;
+}

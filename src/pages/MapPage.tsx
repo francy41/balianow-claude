@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
-import { urlMosaicos, ATRIBUCION_MAPA } from '../lib/mapTiles';
+import { urlMosaicos, ATRIBUCION_MAPA, useTonoMapa } from '../lib/mapTiles';
+import { pinMapa } from '../lib/mapPins';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useNavigate } from 'react-router-dom';
@@ -18,36 +19,10 @@ L.Icon.Default.mergeOptions({
 });
 
 // ── Pin icons ───────────────────────────────────────────────────────────
-const makePin = (color: string, emoji: string, isSelected: boolean, img?: string) => {
-  const size = isSelected ? 44 : 36;
-  const inner = size - 8;
-  // Contenido: foto/logo del perfil si existe, si no el emoji.
-  const content = img
-    ? `<img src="${img}" referrerpolicy="no-referrer"
-         style="width:${inner}px;height:${inner}px;border-radius:50%;object-fit:cover;transform:rotate(45deg);display:block;"
-         onerror="this.replaceWith(Object.assign(document.createElement('div'),{innerText:'${emoji}',style:'transform:rotate(45deg);font-size:${isSelected ? 16 : 13}px;'}))" />`
-    : `<div style="transform: rotate(45deg); font-size: ${isSelected ? 16 : 13}px;">${emoji}</div>`;
-  return L.divIcon({
-    className: 'bn-pin',
-    html: `
-      <div style="
-        width: ${size}px;
-        height: ${size}px;
-        background: ${color};
-        border-radius: 50% 50% 50% 0;
-        transform: rotate(-45deg);
-        border: 3px solid white;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-        display: flex; align-items: center; justify-content: center;
-        overflow: hidden;
-      ">
-        ${content}
-      </div>`,
-    iconSize:   [size, size],
-    iconAnchor: [size / 2, size],
-    popupAnchor:[0, -size],
-  });
-};
+// La forma, la sombra y el recorte de la foto viven en src/lib/mapPins.ts,
+// donde esta escrito por que ya no se usan rotaciones CSS.
+const makePin = (color: string, emoji: string, isSelected: boolean, img?: string) =>
+  pinMapa({ color, emoji, foto: img, seleccionado: isSelected });
 
 // ── Types ───────────────────────────────────────────────────────────────
 type MapItem = {
@@ -108,6 +83,7 @@ type FilterType = 'all' | 'venues' | 'events' | 'artists' | 'dancers' | 'djs' | 
 
 const MapPage: React.FC = () => {
   const navigate = useNavigate();
+  const tonoMapa = useTonoMapa();
   const [filter, setFilter]     = useState<FilterType>('all');
   const [selected, setSelected] = useState<string | null>(null);
   const [search, setSearch]     = useState('');
@@ -328,11 +304,11 @@ const MapPage: React.FC = () => {
         <MapContainer
           center={[40.4168, -3.7038]}
           zoom={4}
-          style={{ width: '100%', height: '100%', background: '#e5e3df' }}
+          style={{ width: '100%', height: '100%', background: tonoMapa === 'oscuro' ? '#11131a' : '#e5e3df' }}
           zoomControl={false}
           worldCopyJump
         >
-          <TileLayer url={urlMosaicos('claro')} attribution={ATRIBUCION_MAPA} />
+          <TileLayer url={urlMosaicos(tonoMapa)} attribution={ATRIBUCION_MAPA} />
 
           <FlyToPos pos={flyTo} />
 

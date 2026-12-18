@@ -7,6 +7,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-leaflet';
 import { urlMosaicos, ATRIBUCION_MAPA } from '../lib/mapTiles';
+import { pinMapa } from '../lib/mapPins';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { X, MapPin, Search, Save, Loader2, Upload } from 'lucide-react';
@@ -15,20 +16,8 @@ import { uploadImage } from '../lib/uploadHelper';
 import { useUIStore } from '../store/appStore';
 import MapErrorBoundary from './MapErrorBoundary';
 
-// Pin icon
-const pinIcon = (color: string) => L.divIcon({
-  className: '',
-  html: `<div style="
-    width: 36px; height: 36px;
-    background: ${color};
-    border-radius: 50% 50% 50% 0;
-    transform: rotate(-45deg);
-    border: 3px solid white;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-    display: flex; align-items: center; justify-content: center;
-  "><div style="transform: rotate(45deg); font-size: 14px;">📍</div></div>`,
-  iconSize: [36, 36], iconAnchor: [18, 36],
-});
+// Pin icon — misma gota en SVG que los demas mapas (ver src/lib/mapPins.ts).
+const pinIcon = (color: string) => pinMapa({ color, emoji: '📍' });
 
 // ── Internal: Map click handler ────────────────────────────────────────
 function ClickHandler({ onPick }: { onPick: (lat: number, lng: number) => void }) {
