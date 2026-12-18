@@ -79,7 +79,9 @@ const TVTitlePage: React.FC = () => {
       try {
         const [{ data: t }, { data: ls }] = await Promise.all([
           supabase.from('tv_titles').select('*').eq('id', id).maybeSingle(),
-          supabase.from('tv_lessons').select('*').eq('title_id', id).order('position', { ascending: true }),
+          // Desde la Fase 1, `tv_lessons` solo la lee su creador y los admins:
+          // el público va por la vista, que oculta el UID de Cloudflare.
+          supabase.from('tv_lessons_publicas').select('*').eq('title_id', id).order('position', { ascending: true }),
         ]);
         if (cancelled) return;
         setTitle(t ? {

@@ -136,6 +136,46 @@ SQL en `supabase/`: `quien-estuvo-aqui.sql`, `chat-con-match.sql`,
 Pendiente: avisos push de mensaje nuevo (necesita Firebase); resumen diario de reportes
 en vez de un correo por cada uno.
 
+## BailaNow TV: vídeo, reparto y algoritmo
+**El precio del vídeo no es el riesgo; los derechos de la música sí.** Cloudflare Stream
+cuesta 5 $/1.000 min almacenados y 1 $/1.000 min entregados (se cobra por tiempo VISTO, y
+un vídeo que carga sin verse también se factura). Con 500 suscriptores son ~65 $/mes.
+
+- **El catálogo de pago NO va en YouTube.** "Oculto" no es privado: quien tenga el enlace
+  lo ve, y un plan de pago deja de vender. Además Content ID reclama la música comercial
+  de las clases y puede borrarte el catálogo. YouTube es para tráilers y captación.
+- **URLs firmadas**: `tv-upload` crea el vídeo con `requireSignedURLs` y `tv-playback`
+  emite una firma corta solo tras comprobar la suscripción. El UID no basta para ver nada.
+- **`tv_lessons` tiene RLS**: solo la leen su creador y los admins. El público va por la
+  vista `tv_lessons_publicas`, con **`security_invoker = false` a propósito** — con `true`
+  la vista aplicaría ese RLS y el catálogo saldría sin clases. La vista oculta `video_uid`
+  y filtra los títulos sin publicar; `video_url` sí se expone porque son URLs externas ya
+  públicas. Cualquier consulta nueva de lecciones desde el cliente va a la vista.
+
+**Reparto de ingresos (modelo Spotify, no YouTube Ads).** `tv_progress` NO sirve: guarda
+una fila por usuario y clase con la última posición y se sobreescribe — es un marcapáginas.
+- `tv_watch_events` es el contador: append-only, y solo escribe `registrar_minutos_tv()`
+  (security definer). El servidor recorta cada latido a 60 s, con tope diario por clase
+  (su duración) y tope global por persona (`site_config.tv_tope_diario_segundos`).
+- Suscripciones a prorrata por minutos vistos *por suscriptores*; anuncios por impresiones.
+  Solo creadores aprobados en `creator_monetization`.
+- `cerrar_periodo_tv()` **congela** el mes en `tv_payouts`: un pago que se recalcula solo
+  no es un pago. El redondeo a céntimos se cuadra contra la bolsa real.
+- Al creador NO se le enseña un importe estimado del mes en curso: a prorrata depende de
+  los minutos de los demás y cambiaría.
+
+**Algoritmo (`recalcular_scores_tv`, pg_cron cada hora, score guardado en la fila).**
+Ordena por MINUTOS VISTOS, no por reproducciones: contar clics premia el clickbait.
+Logaritmos para que un éxito no congele el catálogo, ventana móvil de 30 días, y empujón
+de 15 días a lo nuevo (sin él: 0 minutos → no aparece → nadie lo ve → nunca tiene minutos).
+Búsqueda `buscar_tv` en español sin tildes; la tolerancia a erratas usa `word_similarity`
+con umbral **0,4** explícito — el 0,6 por defecto descarta "bachta" y "regueton", y el GUC
+no se puede fijar desde la función.
+
+SQL: `tv-fase1-cloudflare-stream.sql`, `tv-monetization.sql`, `tv-reparto-por-minutos.sql`,
+`tv-algoritmo-y-busqueda.sql` · Front: `src/tv/`, `src/tv/useWatchMeter.ts`,
+`src/components/TvIngresosPanel.tsx`, `TvMonetizationAdminSection.tsx`
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: contraseña del keystore, logo real (los iconos son un cuadrado naranja con
   un emoji), 5-8 capturas. Y decidir lo del **Google Play Billing**: vender las suscripciones
@@ -143,7 +183,9 @@ en vez de un correo por cada uno.
   con la cuenta ya activa está permitido y lo evita.
 - **AdMob** con consentimiento GDPR (SDK UMP, obligatorio en España) y exclusión de
   suscriptores: los tres planes prometen "Sin anuncios". El pre-roll VAST/IMA ya lo respeta.
-- **BailaNow TV fase 1**: activar Cloudflare Stream y sus dos secretos.
+- **BailaNow TV fase 1**: faltan SOLO los dos secretos `CF_ACCOUNT_ID` y
+  `CF_STREAM_TOKEN` en Supabase. El SQL está aplicado y `tv-upload`/`tv-playback`
+  desplegadas; sin los secretos ambas responden 503 y el estudio no deja subir.
 - Antes de vender el primer plan de negocio: compra de prueba con tarjeta de test de Stripe,
   comprobando que la fila de `subscriptions` pasa de `pending` a `active`.
 

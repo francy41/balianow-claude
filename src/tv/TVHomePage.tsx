@@ -134,11 +134,22 @@ const TVHomePage: React.FC = () => {
       const { data: sess } = await supabase.auth.getSession();
       const uid = sess.session?.user?.id;
       if (!uid) return;
+      // Dos consultas en vez del join incrustado: desde la Fase 1 `tv_lessons`
+      // tiene RLS y solo la lee su creador, así que el join devolvía null y
+      // "Continuar viendo" se quedaba vacío para todo el mundo. La vista
+      // pública sí es legible.
       const { data } = await supabase.from('tv_progress')
-        .select('updated_at, lesson:tv_lessons(title_id)')
+        .select('updated_at, lesson_id')
         .eq('user_id', uid).eq('completed', false)
         .order('updated_at', { ascending: false }).limit(20);
-      const ids = [...new Set((data || []).map((p: any) => p.lesson?.title_id).filter(Boolean))];
+      const lessonIds = [...new Set((data || []).map((p: any) => p.lesson_id).filter(Boolean))];
+      if (cancelled || lessonIds.length === 0) return;
+      const { data: ls } = await supabase.from('tv_lessons_publicas')
+        .select('id, title_id').in('id', lessonIds);
+      const titlePorLeccion: Record<string, string> = {};
+      (ls || []).forEach((l: any) => { titlePorLeccion[l.id] = l.title_id; });
+      // Se conserva el orden por fecha de progreso, que es el que importa aquí.
+      const ids = [...new Set(lessonIds.map(l => titlePorLeccion[l]).filter(Boolean))];
       if (cancelled || ids.length === 0) return;
       const { data: ts } = await supabase.from('tv_titles').select('*').in('id', ids).eq('status', 'published');
       const map: Record<string, TVTitle> = {};

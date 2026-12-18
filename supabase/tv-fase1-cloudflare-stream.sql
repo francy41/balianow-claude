@@ -32,18 +32,30 @@ update public.tv_lessons set video_ready = true
 -- almacenamiento, menos superficie hay. El catálogo lee las lecciones por una
 -- vista que lo omite, y la tabla deja de ser legible en abierto.
 -- ────────────────────────────────────────────────────────────────
-create or replace view public.tv_lessons_publicas as
-  select id, title_id, position, name, duration_seconds, access,
-         (video_uid is not null and video_ready) or
-         (video_url is not null and video_url <> '') as tiene_video,
-         created_at
-    from public.tv_lessons;
+-- `video_url` SÍ se expone: son URLs externas que ya son públicas de por sí
+-- (mp4 sueltos que había antes). Lo que se oculta es `video_uid`, el
+-- identificador en Cloudflare.
+drop view if exists public.tv_lessons_publicas;
+create view public.tv_lessons_publicas as
+  select l.id, l.title_id, l.position, l.name, l.duration_seconds, l.access,
+         l.video_url,
+         ((l.video_uid is not null and l.video_ready) or
+          (l.video_url is not null and l.video_url <> '')) as tiene_video,
+         l.created_at
+    from public.tv_lessons l
+    join public.tv_titles  t on t.id = l.title_id
+   where t.status = 'published';
 
 grant select on public.tv_lessons_publicas to anon, authenticated;
 
--- La vista se ejecuta con los permisos de quien consulta, no del propietario.
--- Sin esto una vista puede saltarse el RLS de la tabla que hay debajo.
-alter view public.tv_lessons_publicas set (security_invoker = true);
+-- security_invoker = FALSE a propósito. Con `true` la vista aplicaría el RLS
+-- de `tv_lessons`, que abajo se restringe al creador y a los administradores:
+-- la vista "pública" no devolvería ni una fila al público y el catálogo
+-- aparecería sin clases. Este salto del RLS es justo lo que se busca, y es
+-- seguro porque la vista no expone `video_uid` y filtra los títulos sin
+-- publicar. Es el patrón de "vista segura": la tabla queda cerrada y la vista
+-- publica solo las columnas y filas que deben verse.
+alter view public.tv_lessons_publicas set (security_invoker = false);
 
 alter table public.tv_lessons enable row level security;
 
