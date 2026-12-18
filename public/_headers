@@ -26,12 +26,18 @@
 #    una emisora.
 #  · Lo que de verdad cierra esto es script-src (la vía de XSS), object-src,
 #    base-uri y form-action.
+#  · Anuncios de Google (IMA/VAST): el SDK carga de imasdk.googleapis.com, pero
+#    el anuncio se PINTA en iframes de doubleclick.net y googlesyndication.com.
+#    Sin esos dominios en frame-src el pre-roll no sale y no se ve ningún error:
+#    la documentación decía que la CSP ya los permitía, pero eso valía para el
+#    vercel.json de antes y se perdió al migrar a Cloudflare. Van con comodín
+#    porque Google reparte los anuncios entre muchos subdominios.
 #
 # SI ALGÚN DÍA FALLA UN PAGO O UN VÍDEO: mira la consola del navegador. Si sale
 # un mensaje de Content Security Policy, añade ahí el dominio que nombre, o
 # borra la línea Content-Security-Policy para volver atrás al instante.
 /*
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com https://cdn.jsdelivr.net https://imasdk.googleapis.com https://www.googletagmanager.com https://embed.cloudflarestream.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: https:; worker-src 'self' blob:; connect-src 'self' https: wss:; frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://m.stripe.network https://iframe.videodelivery.net https://www.youtube.com https://www.youtube-nocookie.com https://player.twitch.tv https://open.spotify.com https://w.soundcloud.com https://meet.jit.si https://www.google.com
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com https://cdn.jsdelivr.net https://imasdk.googleapis.com https://www.googletagmanager.com https://embed.cloudflarestream.com https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: https:; worker-src 'self' blob:; connect-src 'self' https: wss:; frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://m.stripe.network https://iframe.videodelivery.net https://www.youtube.com https://www.youtube-nocookie.com https://player.twitch.tv https://open.spotify.com https://w.soundcloud.com https://meet.jit.si https://www.google.com https://*.doubleclick.net https://*.googlesyndication.com https://fundingchoicesmessages.google.com
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
