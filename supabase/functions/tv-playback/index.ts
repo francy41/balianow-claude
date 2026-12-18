@@ -58,9 +58,47 @@ serve(async (req) => {
   if (!leccion) return json({ error: 'Lección no encontrada' }, 404);
   if (!leccion.video_uid) return json({ locked: true, reason: 'sin_video' });
 
-  // Cloudflare tarda en transcodificar. En vez de montar un webhook aparte, se
-  // consulta aquí la primera vez que alguien pide la lección: si ya está lista
-  // se marca y se sigue. Así el estado se corrige solo, sin tareas de fondo.
+  const titulo = Array.isArray(leccion.tv_titles) ? leccion.tv_titles[0] : leccion.tv_titles;
+
+  // Quién pide verlo. Sin sesión solo se sirve el contenido gratuito.
+  const asUser = createClient(SUPABASE_URL, ANON_KEY, {
+    global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
+  });
+  const { data: { user } } = await asUser.auth.getUser();
+
+  // Quién es, antes de decidir nada: hace falta para los borradores.
+  let esAdmin = false;
+  let esDueno = false;
+  if (user) {
+    const { data: perfil } = await admin.from('profiles').select('role').eq('id', user.id).maybeSingle();
+    esAdmin = perfil?.role === 'admin' || perfil?.role === 'superadmin';
+    esDueno = titulo?.creator_id === user.id;
+  }
+
+  // Un título sin publicar no lo ve NADIE salvo su creador o un administrador.
+  // Antes esto solo frenaba a quien no tenía sesión, así que cualquier
+  // suscriptor podía reproducir borradores ajenos pidiendo su lesson_id.
+  if (titulo?.status !== 'published' && !esAdmin && !esDueno) {
+    return json({ locked: true, reason: 'no_disponible' });
+  }
+
+  let permitido = leccion.access === 'free' || esAdmin || esDueno;
+  let motivo = 'necesita_suscripcion';
+
+  if (!permitido && user) {
+    const { data: tieneSub } = await admin.rpc('has_membership_access', { p_uid: user.id });
+    permitido = tieneSub === true;
+  } else if (!permitido && !user) {
+    motivo = 'necesita_cuenta';
+  }
+
+  if (!permitido) return json({ locked: true, reason: motivo });
+
+  // La comprobación de si Cloudflare terminó de transcodificar va DESPUÉS de
+  // autorizar, no antes: si fuera antes, cualquiera sin sesión podría disparar
+  // llamadas a la API de Cloudflare y una escritura en la BD con solo mandar
+  // un lesson_id. En vez de un webhook aparte, el estado se corrige solo la
+  // primera vez que alguien con derecho pide la lección.
   if (!leccion.video_ready) {
     const est = await fetch(
       `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/stream/${leccion.video_uid}`,
@@ -74,38 +112,6 @@ serve(async (req) => {
       duration_seconds: Math.round(Number(e.result?.duration) || 0),
     }).eq('id', leccion.id);
   }
-
-  const titulo = Array.isArray(leccion.tv_titles) ? leccion.tv_titles[0] : leccion.tv_titles;
-
-  // Quién pide verlo. Sin sesión solo se sirve el contenido gratuito.
-  const asUser = createClient(SUPABASE_URL, ANON_KEY, {
-    global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
-  });
-  const { data: { user } } = await asUser.auth.getUser();
-
-  let permitido = leccion.access === 'free';
-  let motivo = 'necesita_suscripcion';
-
-  if (!permitido && user) {
-    const { data: perfil } = await admin.from('profiles').select('role').eq('id', user.id).maybeSingle();
-    const esAdmin = perfil?.role === 'admin' || perfil?.role === 'superadmin';
-    // El creador siempre puede ver lo suyo, publicado o no.
-    const esDueno = titulo?.creator_id === user.id;
-    if (esAdmin || esDueno) {
-      permitido = true;
-    } else {
-      const { data: tieneSub } = await admin.rpc('has_membership_access', { p_uid: user.id });
-      permitido = tieneSub === true;
-    }
-  } else if (!permitido && !user) {
-    motivo = 'necesita_cuenta';
-  }
-
-  // Un título sin publicar no se sirve a nadie salvo a su creador o a un admin,
-  // comprobado arriba.
-  if (permitido && titulo?.status !== 'published' && !user) permitido = false;
-
-  if (!permitido) return json({ locked: true, reason: motivo });
 
   const cf = await fetch(
     `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/stream/${leccion.video_uid}/token`,

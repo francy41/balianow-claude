@@ -1,4 +1,34 @@
-# ads.txt de BailaNow
-# Necesario para monetizar con Google AdSense / Ad Manager.
-# Cuando tengas tu cuenta aprobada, añade aquí tu línea (te la da Google):
-# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+# ads.txt de BailaNow — bailanow.com
+#
+# QUÉ ES: la lista pública de quién tiene permiso para vender la publicidad de
+# este dominio. Los compradores la leen antes de pujar. Si tu línea no está
+# aquí, Google puede considerar el inventario no autorizado y NO pagarlo.
+# Se sirve tal cual en https://bailanow.com/ads.txt (Cloudflare publica todo lo
+# que hay en public/ en la raíz del sitio).
+#
+# ───────────────────────────────────────────────────────────────────────────
+# QUÉ TIENES QUE HACER
+#
+# 1. Crea la cuenta de Google AdSense o Google Ad Manager y espera la revisión.
+# 2. Google te dará TU identificador de editor, con el formato pub-0000000000000000.
+# 3. Descomenta la línea de abajo que corresponda y sustituye el pub- por el tuyo.
+# 4. Despliega. Google tarda hasta 24 h en releer este fichero.
+#
+# NO inventes el número ni copies el de otro sitio: una línea falsa puede hacer
+# que te rechacen el inventario entero.
+# ───────────────────────────────────────────────────────────────────────────
+
+# ── AdSense ────────────────────────────────────────────────────────────────
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+
+# ── Google Ad Manager ──────────────────────────────────────────────────────
+# Si usas Ad Manager en vez de AdSense, la línea es la misma: el valor
+# f08c47fec0942fa0 es el identificador de Google en el sistema de certificación
+# y NO cambia. Lo único que cambia es tu pub-.
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+
+# ── Otras redes ────────────────────────────────────────────────────────────
+# Si algún día vendes también por otra red (Xandr, Magnite, PubMatic...), cada
+# una te dará su propia línea. Se añaden debajo, una por línea. Las ventas
+# directas a marcas de baile NO necesitan ninguna línea aquí: ese inventario lo
+# sirve BailaNow desde la tabla video_ads, sin intermediarios.

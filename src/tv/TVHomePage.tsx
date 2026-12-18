@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Play, Star, Loader2, Tv, Sparkles } from 'lucide-react';
+import { Play, Star, Loader2, Tv, Sparkles, Search, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuthStore } from '../store/appStore';
 import { TV_GENRES, genreLabel } from './tvGenres';
@@ -18,6 +18,10 @@ export interface TVTitle {
   featured: boolean;
   rating: number;
   views: number;
+  /** Posición del algoritmo: minutos vistos + retención + alcance. Lo calcula
+   *  `recalcular_scores_tv()` cada hora, no el cliente. */
+  score?: number;
+  published_at?: string | null;
 }
 
 const ACCESS_LABEL: Record<string, string> = { free: 'Gratis', basico: 'Básico', premium: 'Premium' };
@@ -28,6 +32,7 @@ function normalize(r: any): TVTitle {
     type: r.type || 'clase', style: r.style || null, level: r.level || null,
     cover_url: r.cover_url || null, access: r.access || 'basico',
     featured: !!r.featured, rating: Number(r.rating) || 0, views: Number(r.views) || 0,
+    score: Number(r.score) || 0, published_at: r.published_at || r.created_at || null,
   };
 }
 
@@ -77,19 +82,49 @@ const TVHomePage: React.FC = () => {
   const [continueTitles, setContinueTitles] = useState<TVTitle[]>([]);
   const [loading, setLoading] = useState(true);
   const [genre, setGenre] = useState('all');
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<TVTitle[] | null>(null);
+  const [searching, setSearching] = useState(false);
 
+  // El catálogo llega YA ordenado por el algoritmo (tv_ranking): lo más visto
+  // primero, por minutos vistos y retención, no por reproducciones ni por
+  // fecha. Si la función fallara, se cae a la consulta directa de siempre para
+  // que la portada no se quede en blanco.
   useEffect(() => {
     let cancelled = false;
-    // Safety: nunca dejar el spinner colgado si la consulta falla o se demora.
     const safety = setTimeout(() => { if (!cancelled) setLoading(false); }, 8000);
-    supabase.from('tv_titles').select('*').eq('status', 'published').order('created_at', { ascending: false })
-      .then(({ data }) => {
-        if (cancelled) return;
-        setTitles((data || []).map(normalize));
-        setLoading(false);
-      }, () => { if (!cancelled) setLoading(false); });
+    (async () => {
+      const { data, error } = await supabase.rpc('tv_ranking', { p_limit: 100 });
+      if (cancelled) return;
+      if (!error && Array.isArray(data) && data.length > 0) {
+        setTitles((data as any[]).map(normalize));
+      } else {
+        const { data: fb } = await supabase.from('tv_titles').select('*')
+          .eq('status', 'published').order('created_at', { ascending: false });
+        if (!cancelled) setTitles((fb || []).map(normalize));
+      }
+      if (!cancelled) setLoading(false);
+    })().catch(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; clearTimeout(safety); };
   }, []);
+
+  // Búsqueda: la hace Postgres (buscar_tv), que combina coincidencia de texto
+  // en español, tolerancia a erratas y la posición del algoritmo. Filtrar en el
+  // cliente solo encontraría lo que ya está cargado y no perdonaría una tilde.
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) { setResults(null); return; }
+    let cancelled = false;
+    setSearching(true);
+    const t = setTimeout(() => {
+      supabase.rpc('buscar_tv', { p_q: q, p_limit: 40 }).then(({ data, error }) => {
+        if (cancelled) return;
+        setResults(!error && Array.isArray(data) ? (data as any[]).map(normalize) : []);
+        setSearching(false);
+      }, () => { if (!cancelled) { setResults([]); setSearching(false); } });
+    }, 300);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [query]);
 
   // Continuar viendo: títulos con progreso no completado del usuario
   useEffect(() => {
@@ -99,11 +134,22 @@ const TVHomePage: React.FC = () => {
       const { data: sess } = await supabase.auth.getSession();
       const uid = sess.session?.user?.id;
       if (!uid) return;
+      // Dos consultas en vez del join incrustado: desde la Fase 1 `tv_lessons`
+      // tiene RLS y solo la lee su creador, así que el join devolvía null y
+      // "Continuar viendo" se quedaba vacío para todo el mundo. La vista
+      // pública sí es legible.
       const { data } = await supabase.from('tv_progress')
-        .select('updated_at, lesson:tv_lessons(title_id)')
+        .select('updated_at, lesson_id')
         .eq('user_id', uid).eq('completed', false)
         .order('updated_at', { ascending: false }).limit(20);
-      const ids = [...new Set((data || []).map((p: any) => p.lesson?.title_id).filter(Boolean))];
+      const lessonIds = [...new Set((data || []).map((p: any) => p.lesson_id).filter(Boolean))];
+      if (cancelled || lessonIds.length === 0) return;
+      const { data: ls } = await supabase.from('tv_lessons_publicas')
+        .select('id, title_id').in('id', lessonIds);
+      const titlePorLeccion: Record<string, string> = {};
+      (ls || []).forEach((l: any) => { titlePorLeccion[l.id] = l.title_id; });
+      // Se conserva el orden por fecha de progreso, que es el que importa aquí.
+      const ids = [...new Set(lessonIds.map(l => titlePorLeccion[l]).filter(Boolean))];
       if (cancelled || ids.length === 0) return;
       const { data: ts } = await supabase.from('tv_titles').select('*').in('id', ids).eq('status', 'published');
       const map: Record<string, TVTitle> = {};
@@ -114,6 +160,12 @@ const TVHomePage: React.FC = () => {
   }, [isAuthenticated]);
 
   const featured = useMemo(() => titles.find(t => t.featured) || titles[0], [titles]);
+  // `titles` ya viene por algoritmo; para "Nuevos lanzamientos" hace falta el
+  // orden por fecha, que es otra cosa distinta.
+  const recientes = useMemo(
+    () => [...titles].sort((a, b) => (b.published_at || '').localeCompare(a.published_at || '')),
+    [titles],
+  );
   const byStyle = useMemo(() => {
     const map: Record<string, TVTitle[]> = {};
     titles.forEach(t => { const k = t.style || 'Otros'; (map[k] = map[k] || []).push(t); });
@@ -174,18 +226,59 @@ const TVHomePage: React.FC = () => {
               <button onClick={() => navigate('/artistas')} className="ml-1 underline text-fuchsia-300 font-bold">Hazlo en su perfil</button>.
             </div>
 
+            {/* Buscador */}
+            <div className="px-4 sm:px-6 mb-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                <input
+                  value={query}
+                  onChange={e => setQuery(e.target.value)}
+                  placeholder="Buscar clases, estilos, profesores…"
+                  className="w-full bg-white/[0.07] ring-1 ring-white/10 focus:ring-fuchsia-500 text-white placeholder-white/40 rounded-xl pl-9 pr-9 py-2.5 text-sm outline-none transition-all"
+                />
+                {query && (
+                  <button onClick={() => setQuery('')} aria-label="Limpiar búsqueda"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white">
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+
             {/* Chips de categorías (20 géneros) */}
-            <div className="flex gap-2 overflow-x-auto px-4 sm:px-6 pb-4" style={{ scrollbarWidth: 'none' }}>
+            <div className={`flex gap-2 overflow-x-auto px-4 sm:px-6 pb-4 ${results ? 'hidden' : ''}`} style={{ scrollbarWidth: 'none' }}>
               <button onClick={() => setGenre('all')} className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${genre === 'all' ? 'bg-white text-gray-900' : 'bg-white/10 text-white/70'}`}>Todas</button>
               {TV_GENRES.map(g => (
                 <button key={g.slug} onClick={() => setGenre(g.slug)} className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${genre === g.slug ? 'bg-white text-gray-900' : 'bg-white/10 text-white/70'}`}>{g.emoji} {g.label}</button>
               ))}
             </div>
 
-            {genre === 'all' ? (
+            {results ? (
+              <section className="mb-8 px-4 sm:px-6">
+                {searching ? (
+                  <div className="py-12 text-center"><Loader2 className="w-6 h-6 mx-auto animate-spin text-fuchsia-500" /></div>
+                ) : results.length === 0 ? (
+                  <div className="py-12 text-center">
+                    <p className="text-white font-bold">Sin resultados para "{query}"</p>
+                    <p className="text-white/50 text-sm mt-1">Prueba con el estilo (salsa, bachata, kizomba…) o con el nivel.</p>
+                  </div>
+                ) : (
+                  <>
+                    <h2 className="font-display font-black text-lg text-white mb-3">
+                      {results.length} resultado{results.length === 1 ? '' : 's'} para "{query}"
+                    </h2>
+                    <div className="flex flex-wrap gap-3">
+                      {results.map(t => <TitleCard key={t.id} t={t} onOpen={() => open(t)} />)}
+                    </div>
+                  </>
+                )}
+              </section>
+            ) : genre === 'all' ? (
               <>
                 <Row label="Continuar viendo" items={continueTitles} onOpen={open} />
-                <Row label="Nuevos lanzamientos" items={titles.slice(0, 12)} onOpen={open} />
+                {/* Orden del algoritmo: minutos vistos, retención y alcance. */}
+                <Row label="🔥 Lo más visto ahora" items={titles.slice(0, 12)} onOpen={open} />
+                <Row label="Nuevos lanzamientos" items={recientes.slice(0, 12)} onOpen={open} />
                 <Row label="Destacados" items={titles.filter(t => t.featured)} onOpen={open} />
                 {Object.entries(byStyle).map(([style, items]) => (
                   <Row key={style} label={style.charAt(0).toUpperCase() + style.slice(1)} items={items} onOpen={open} />

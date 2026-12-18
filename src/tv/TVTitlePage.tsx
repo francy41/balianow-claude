@@ -4,6 +4,7 @@ import { ArrowLeft, Play, Lock, Loader2, Star, Heart, Check } from 'lucide-react
 import { supabase } from '../lib/supabase';
 import TvPreroll from '../components/TvPreroll';
 import { useAuthStore, useUIStore } from '../store/appStore';
+import { useWatchMeter, useCfStreamMeter } from './useWatchMeter';
 import type { TVTitle } from './TVHomePage';
 
 interface Lesson {
@@ -68,6 +69,7 @@ const TVTitlePage: React.FC = () => {
   const [fav, setFav] = useState(false);
   const [resumeAt, setResumeAt] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const cfIframeRef = useRef<HTMLIFrameElement>(null);
   const lastSaveRef = useRef(0);
 
   useEffect(() => {
@@ -77,7 +79,9 @@ const TVTitlePage: React.FC = () => {
       try {
         const [{ data: t }, { data: ls }] = await Promise.all([
           supabase.from('tv_titles').select('*').eq('id', id).maybeSingle(),
-          supabase.from('tv_lessons').select('*').eq('title_id', id).order('position', { ascending: true }),
+          // Desde la Fase 1, `tv_lessons` solo la lee su creador y los admins:
+          // el público va por la vista, que oculta el UID de Cloudflare.
+          supabase.from('tv_lessons_publicas').select('*').eq('title_id', id).order('position', { ascending: true }),
         ]);
         if (cancelled) return;
         setTitle(t ? {
@@ -123,6 +127,20 @@ const TVTitlePage: React.FC = () => {
   const showPreroll = accessChecked && !hasSub && !prerollDone && !!title;
   const canWatch = (access: string) => access === 'free' || hasSub;
 
+  // OJO: estos hooks van ANTES de los `return` tempranos de abajo. Si se
+  // declaran después, el número de hooks cambia cuando `loading` pasa de true
+  // a false y React rompe el render con "Rendered more hooks than expected".
+  const playable = !!current && canWatch(current.access);
+  // Los vídeos propios (Cloudflare) van firmados; los externos que ya hubiera
+  // (mp4) se siguen sirviendo por su URL como hasta ahora.
+  const esPropio = !!current && !current.video_url;
+  const { firma, estado: estadoFirma } = useFirmaDeVideo(current?.id, playable && esPropio);
+
+  // Contador de minutos vistos: de aquí sale el reparto de ingresos.
+  // Solo cuenta con sesión iniciada; sin usuario no hay a quién atribuirlo.
+  const { marcar } = useWatchMeter(current?.id, isAuthenticated && playable);
+  useCfStreamMeter(cfIframeRef, marcar, isAuthenticated && playable, [current?.id, firma?.token]);
+
   // Cargar la posición guardada de la clase actual (continuar viendo)
   useEffect(() => {
     setResumeAt(0);
@@ -153,6 +171,8 @@ const TVTitlePage: React.FC = () => {
   }, [current, isAuthenticated]);
 
   const onTime = () => {
+    const v = videoRef.current;
+    if (v) marcar(v.currentTime, !v.paused);
     const now = Date.now();
     if (now - lastSaveRef.current > 10000) { lastSaveRef.current = now; saveProgress(); }
   };
@@ -184,12 +204,6 @@ const TVTitlePage: React.FC = () => {
     </div>
   );
 
-  const playable = current && canWatch(current.access);
-  // Los vídeos propios (Cloudflare) van firmados; los externos que ya hubiera
-  // (mp4, YouTube) se siguen sirviendo por su URL como hasta ahora.
-  const esPropio = !!current && !current.video_url;
-  const { firma, estado: estadoFirma } = useFirmaDeVideo(current?.id, !!playable && esPropio);
-
   return (
     <div className="min-h-screen bg-[#0a0a0f] text-white pb-20">
       {showPreroll && <TvPreroll titleId={title.id} onDone={() => setPrerollDone(true)} />}
@@ -197,6 +211,7 @@ const TVTitlePage: React.FC = () => {
       <div className="relative bg-black aspect-video max-h-[70vh] w-full flex items-center justify-center">
         {playable && esPropio && firma ? (
           <iframe
+            ref={cfIframeRef}
             key={current!.id}
             src={`https://iframe.videodelivery.net/${firma.token}`}
             title={current!.name}
@@ -216,6 +231,7 @@ const TVTitlePage: React.FC = () => {
         ) : playable && current?.video_url ? (
           isCfStream(current.video_url) ? (
             <iframe
+              ref={cfIframeRef}
               key={current.id}
               src={cfEmbedUrl(current.video_url)}
               title={current.name}

@@ -1,8 +1,31 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { Loader2, Check, X, DollarSign, Shield, BarChart3, Save } from 'lucide-react';
+import { Loader2, Check, X, DollarSign, Shield, BarChart3, Save, Calculator, Lock, Clock } from 'lucide-react';
 
-type Tab = 'solicitudes' | 'config' | 'reparto';
+type Tab = 'solicitudes' | 'config' | 'reparto' | 'cierre';
+
+// Fila del reparto mensual, tal como la devuelven calcular_reparto_tv (previo)
+// y reparto_cerrado_tv (ya congelado).
+interface FilaReparto {
+  creator_id: string; nombre: string; minutos: number; impresiones: number;
+  importe_suscripciones: number; importe_anuncios: number; importe_total: number;
+  estado?: string; pagado_at?: string | null; payout_id?: string;
+}
+interface Reparto {
+  periodo: string; cerrado: boolean;
+  pool_suscripciones: number; pool_anuncios: number; creator_percent: number;
+  total_minutos: number; total_impresiones: number;
+  bolsa_creadores_suscripciones?: number; bolsa_creadores_anuncios?: number;
+  creadores: FilaReparto[];
+}
+
+// Por defecto, el último mes YA terminado: un mes en curso no se puede cerrar.
+const mesAnterior = () => {
+  const d = new Date();
+  d.setDate(1);
+  d.setMonth(d.getMonth() - 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+};
 interface AppRow { user_id: string; status: string; channel_name: string | null; payout_method: string | null; payout_details: string | null; motivation: string | null; applied_at: string; }
 interface Config { platform_percent: number; creator_percent: number; }
 interface Report { platform_percent: number; creator_percent: number; total_impressions: number; creators: { creator_id: string; name: string; impressions: number }[]; }
@@ -18,6 +41,14 @@ const TvMonetizationAdminSection: React.FC<{ addToast: (t: any) => void }> = ({ 
   const [pool, setPool] = useState('');
   const [plat, setPlat] = useState('40');
   const [crea, setCrea] = useState('60');
+
+  // Cierre mensual
+  const [mesCierre, setMesCierre] = useState(mesAnterior());
+  const [poolSubs, setPoolSubs] = useState('');
+  const [poolAds, setPoolAds] = useState('');
+  const [reparto, setReparto] = useState<Reparto | null>(null);
+  const [calculando, setCalculando] = useState(false);
+  const [cerrando, setCerrando] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -46,13 +77,61 @@ const TvMonetizationAdminSection: React.FC<{ addToast: (t: any) => void }> = ({ 
     addToast({ message: 'Reparto guardado', type: 'success' }); load();
   };
 
+  // ── Cierre mensual ───────────────────────────────────────────────
+  // Primero se mira si el mes ya está cerrado: si lo está, se enseñan las
+  // cifras congeladas, no un cálculo nuevo que daría otro número.
+  const cargarMes = useCallback(async (ym: string) => {
+    const periodo = `${ym}-01`;
+    setCalculando(true);
+    const { data: cerrado } = await supabase.rpc('reparto_cerrado_tv', { p_periodo: periodo });
+    if (cerrado) { setReparto(cerrado as Reparto); setCalculando(false); return; }
+    const { data, error } = await supabase.rpc('calcular_reparto_tv', {
+      p_periodo: periodo,
+      p_pool_suscripciones: parseFloat(poolSubs) || 0,
+      p_pool_anuncios: parseFloat(poolAds) || 0,
+    });
+    setCalculando(false);
+    if (error) { addToast({ message: error.message, type: 'error' }); return; }
+    setReparto((data as Reparto) || null);
+  }, [poolSubs, poolAds, addToast]);
+
+  useEffect(() => { if (tab === 'cierre') cargarMes(mesCierre); }, [tab, mesCierre]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const cerrarMes = async () => {
+    const subs = parseFloat(poolSubs) || 0;
+    const ads = parseFloat(poolAds) || 0;
+    if (subs <= 0 && ads <= 0) { addToast({ message: 'Indica los ingresos del mes antes de cerrar', type: 'error' }); return; }
+    if (!window.confirm(
+      `Vas a cerrar ${mesCierre} con ${eur(subs)} de suscripciones y ${eur(ads)} de anuncios.\n\n` +
+      'Las cifras quedan CONGELADAS y no se pueden recalcular. ¿Continuar?'
+    )) return;
+    setCerrando(true);
+    const { data, error } = await supabase.rpc('cerrar_periodo_tv', {
+      p_periodo: `${mesCierre}-01`, p_pool_suscripciones: subs, p_pool_anuncios: ads,
+    });
+    setCerrando(false);
+    if (error) { addToast({ message: error.message, type: 'error' }); return; }
+    setReparto((data as Reparto) || null);
+    addToast({ message: `Mes ${mesCierre} cerrado`, type: 'success' });
+  };
+
+  const marcarPagado = async (fila: FilaReparto) => {
+    if (!fila.payout_id) return;
+    const ref = window.prompt(`Referencia del pago a ${fila.nombre} (${eur(fila.importe_total)}):`, '');
+    if (ref === null) return;
+    const { error } = await supabase.rpc('marcar_pago_tv', { p_payout_id: fila.payout_id, p_referencia: ref || null });
+    if (error) { addToast({ message: error.message, type: 'error' }); return; }
+    addToast({ message: 'Pago registrado', type: 'success' });
+    cargarMes(mesCierre);
+  };
+
   const pending = apps.filter(a => a.status === 'pending');
   const creatorPool = (parseFloat(pool) || 0) * (report?.creator_percent ?? config.creator_percent) / 100;
   const platformCut = (parseFloat(pool) || 0) * (report?.platform_percent ?? config.platform_percent) / 100;
 
   if (loading) return <div className="py-24 flex justify-center"><Loader2 className="w-7 h-7 animate-spin text-brand-orange" /></div>;
 
-  const TABS: [Tab, string][] = [['solicitudes', `Solicitudes${pending.length ? ` (${pending.length})` : ''}`], ['config', 'Reparto %'], ['reparto', 'Informe de pagos']];
+  const TABS: [Tab, string][] = [['solicitudes', `Solicitudes${pending.length ? ` (${pending.length})` : ''}`], ['config', 'Reparto %'], ['reparto', 'Informe de pagos'], ['cierre', 'Cierre mensual']];
 
   return (
     <div>
@@ -64,7 +143,7 @@ const TvMonetizationAdminSection: React.FC<{ addToast: (t: any) => void }> = ({ 
       <div className="flex gap-1.5 mb-5">
         {TABS.map(([id, label]) => (
           <button key={id} onClick={() => setTab(id)} className={`inline-flex items-center gap-1.5 text-sm font-bold px-3.5 py-2 rounded-xl ${tab === id ? 'bg-brand-orange text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300'}`}>
-            {id === 'solicitudes' ? <DollarSign className="w-4 h-4" /> : id === 'config' ? <Shield className="w-4 h-4" /> : <BarChart3 className="w-4 h-4" />} {label}
+            {id === 'solicitudes' ? <DollarSign className="w-4 h-4" /> : id === 'config' ? <Shield className="w-4 h-4" /> : id === 'cierre' ? <Calculator className="w-4 h-4" /> : <BarChart3 className="w-4 h-4" />} {label}
           </button>
         ))}
       </div>
@@ -135,6 +214,98 @@ const TvMonetizationAdminSection: React.FC<{ addToast: (t: any) => void }> = ({ 
                 );
               })}
             </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'cierre' && (
+        <div>
+          <div className="rounded-2xl border border-gray-200 dark:border-gray-700 p-4 bg-white dark:bg-gray-800/50 mb-4">
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
+              El reparto de suscripciones va <b>a prorrata por minutos vistos</b> por suscriptores;
+              el de anuncios, por impresiones. Cerrar un mes <b>congela</b> las cifras: a partir de
+              ahí ya no cambian aunque entren datos tardíos.
+            </p>
+            <div className="grid sm:grid-cols-3 gap-3">
+              <div>
+                <label className="text-xs font-bold text-gray-500">Mes</label>
+                <input type="month" value={mesCierre} max={mesAnterior()} onChange={e => setMesCierre(e.target.value)}
+                  className="w-full mt-1 rounded-lg border border-gray-200 dark:border-gray-600 bg-transparent px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-500">Ingresos suscripciones (€)</label>
+                <input type="number" value={poolSubs} onChange={e => setPoolSubs(e.target.value)} placeholder="Ej. 1400"
+                  disabled={!!reparto?.cerrado}
+                  className="w-full mt-1 rounded-lg border border-gray-200 dark:border-gray-600 bg-transparent px-3 py-2 text-sm disabled:opacity-50" />
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-500">Ingresos anuncios (€)</label>
+                <input type="number" value={poolAds} onChange={e => setPoolAds(e.target.value)} placeholder="Ej. 120"
+                  disabled={!!reparto?.cerrado}
+                  className="w-full mt-1 rounded-lg border border-gray-200 dark:border-gray-600 bg-transparent px-3 py-2 text-sm disabled:opacity-50" />
+              </div>
+            </div>
+
+            {!reparto?.cerrado && (
+              <div className="flex flex-wrap gap-2 mt-4">
+                <button onClick={() => cargarMes(mesCierre)} disabled={calculando}
+                  className="inline-flex items-center gap-1.5 text-sm font-bold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg px-4 py-2 disabled:opacity-50">
+                  {calculando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Calculator className="w-4 h-4" />} Calcular
+                </button>
+                <button onClick={cerrarMes} disabled={cerrando || calculando}
+                  className="inline-flex items-center gap-1.5 text-sm font-bold bg-brand-orange text-white rounded-lg px-4 py-2 disabled:opacity-50">
+                  {cerrando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />} Cerrar mes y congelar
+                </button>
+              </div>
+            )}
+          </div>
+
+          {calculando ? (
+            <div className="py-12 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-brand-orange" /></div>
+          ) : !reparto ? (
+            <p className="text-gray-400 text-sm py-8 text-center">Elige un mes y pulsa Calcular.</p>
+          ) : (
+            <>
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm mb-3">
+                {reparto.cerrado && (
+                  <span className="inline-flex items-center gap-1 text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400 px-2.5 py-1 rounded-lg">
+                    <Lock className="w-3.5 h-3.5" /> Mes cerrado
+                  </span>
+                )}
+                <span className="text-gray-500">Minutos del mes: <b className="text-gray-900 dark:text-white">{reparto.total_minutos}</b></span>
+                <span className="text-gray-500">Impresiones: <b className="text-gray-900 dark:text-white">{reparto.total_impresiones}</b></span>
+                <span className="text-gray-500">A creadores: <b className="text-emerald-600">{reparto.creator_percent}%</b></span>
+              </div>
+
+              {reparto.creadores.length === 0 ? (
+                <p className="text-gray-400 text-sm py-8 text-center">
+                  Ningún creador aprobado tuvo minutos ni impresiones en este mes, así que no hay nada que repartir.
+                </p>
+              ) : (
+                <div className="rounded-2xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700 overflow-hidden">
+                  {reparto.creadores.map(c => (
+                    <div key={c.creator_id} className="flex items-center justify-between gap-3 p-3.5 bg-white dark:bg-gray-800/40">
+                      <div className="min-w-0">
+                        <p className="font-bold text-gray-900 dark:text-white text-sm truncate">{c.nombre}</p>
+                        <p className="text-gray-400 text-xs flex items-center gap-2 flex-wrap">
+                          <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {c.minutos} min</span>
+                          {c.impresiones > 0 && <span>· {c.impresiones} impresiones</span>}
+                          {reparto.total_minutos > 0 && <span>· {((c.minutos / reparto.total_minutos) * 100).toFixed(1)}%</span>}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3 flex-shrink-0">
+                        <span className="font-black text-emerald-600">{eur(c.importe_total)}</span>
+                        {reparto.cerrado && (
+                          c.estado === 'pagado'
+                            ? <span className="text-[10px] font-bold uppercase bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400 px-2 py-1 rounded-full">Pagado</span>
+                            : <button onClick={() => marcarPagado(c)} className="text-xs font-bold bg-brand-orange text-white rounded-lg px-3 py-1.5">Marcar pagado</button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </div>
       )}
