@@ -18,7 +18,7 @@ PENDIENTE (requiere pasarela real): mover fondos de verdad en el reembolso — h
 ### ~~#5 — NearMePage fallback a mock~~ ✅ 2026-06-21 (import huérfano eliminado; ya cargaba solo de Supabase)
 
 ### #6 — Android build actualización
-El APK existe (keystore BailaNow#Key2026). Verificar que el build de Capacitor incluye los últimos cambios.
+La clave de firma vive en los secretos de GitHub, nunca en el repositorio. Ver `PUBLICAR-EN-PLAY.md`.
 Comando: `npm run build && npx cap sync android && npx cap open android`
 
 ### ~~#7 — VendedoresPage mock~~ ✅ 2026-06-20

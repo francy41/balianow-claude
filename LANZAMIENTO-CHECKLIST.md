@@ -62,7 +62,7 @@ supabase functions deploy sitemap --no-verify-jwt
 ## Opcional (cuando quieras)
 - **Redes del partner (GHL):** deploy `ghl-inbound --no-verify-jwt` + `ghl-send`; secret `GHL_WEBHOOK_SECRET`; Workflow en GHL.
 - **Anuncios Google (VAST):** pega la etiqueta VAST en Publicidad; para ingresos, cuenta Ad Manager + tu línea en `public/ads.txt`.
-- **App Android:** corregir el secreto `ANDROID_KEYSTORE_PASSWORD`.
+- **App Android:** poner los secretos `ANDROID_KEYSTORE_BASE64` y `ANDROID_KEYSTORE_PASSWORD` en GitHub y lanzar el workflow "Android Release". Guía completa en `PUBLICAR-EN-PLAY.md`.
 
 ---
 Con los pasos **1–8** el sistema queda 100% operativo para el lanzamiento. 💃

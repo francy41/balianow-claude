@@ -1,59 +1,105 @@
 # 🚀 Publicar BailaNow en Google Play — Checklist
 
-> Marca cada casilla. Lo que empieza con ✅ ya está hecho en el proyecto.
+> Marca cada casilla. Lo que lleva ✅ ya está hecho en el proyecto.
+
+## Cómo funciona esta app en Android (léelo antes que nada)
+
+La web **se empaqueta dentro del APK**. `capacitor.config.ts` no tiene `server.url`:
+los ficheros de `dist/` viajan en el paquete y la app los sirve en local. Supabase es el
+único backend externo.
+
+**Consecuencia que hay que tener clara: subir cambios a bailanow.com NO actualiza la app.**
+Cada cambio que quieras ver en el móvil exige un AAB nuevo, con el `versionCode` subido, y
+pasar otra vez por la revisión de Play. Si algún día quieres que se actualice sola, hay que
+restaurar el bloque `server.url` en `capacitor.config.ts` — y entonces la app deja de
+funcionar sin conexión.
 
 ## 0) Antes de empezar
-- [ ] Cuenta de **Google Play Console** creada → https://play.google.com/console (pago único 25 USD + verificación de identidad).
-- [ ] Decidir tipo de cuenta: **Personal** (requiere prueba cerrada con 12+ testers 14 días antes de producción) o **Organización/Empresa** (sin ese requisito; recomendado si puedes).
+- [ ] Cuenta de **Google Play Console** → https://play.google.com/console (pago único 25 USD + verificación de identidad).
+- [ ] Decidir tipo de cuenta: **Personal** (obliga a una prueba cerrada con 12+ testers durante 14 días antes de poder ir a producción) o **Organización/Empresa** (sin ese requisito; recomendado si puedes).
+- [ ] Decidir lo de **Google Play Billing**: vender las suscripciones *dentro* de la app Android cuesta un 15% de comisión. Venderlas en la web y entrar en la app con la cuenta ya activa está permitido y lo evita. Mientras no haya compras dentro de la app, no hay que integrar Billing.
 
-## 1) Generar el AAB firmado (en la nube) ✅ preparado
-- [ ] En GitHub → **Settings → Secrets and variables → Actions** → añade:
-  - [ ] `KEYSTORE_BASE64`  → contenido de `android/KEYSTORE_BASE64.txt` (generado en tu PC)
-  - [ ] `KEYSTORE_PASSWORD` → `BailaNow#Key2026`
-  - [ ] `KEY_ALIAS` → `bailanow`
-  - [ ] `KEY_PASSWORD` → `BailaNow#Key2026`
-  - [ ] `VITE_SUPABASE_URL` → (tu valor de .env.local)
-  - [ ] `VITE_SUPABASE_ANON_KEY` → (tu valor de .env.local)
-- [ ] Pestaña **Actions → "Android Release" → Run workflow**.
-- [ ] Descargar **`app-release.aab`** desde *Artifacts*.
+## 1) Nivel de API — requisito que rechaza la subida ✅ resuelto
+Google Play exige **API 36 (Android 16)** para apps nuevas y actualizaciones desde el
+31/08/2026. El proyecto está en **Capacitor 8**, que fija `compileSdk`/`targetSdk` **36**,
+`minSdk` **24** (Android 7+), **Java 21**, AGP 8.13.0 y Gradle 8.14.3.
 
-## 2) Crear la app en Play Console
+No cambies estos números a mano: Capacitor sólo soporta el SDK de su versión. Para subir de
+SDK se sube de versión de Capacitor (`npx cap migrate`).
+
+## 2) Secretos de firma (una sola vez)
+La clave de firma **no está en el repositorio** y no debe volver a estarlo: este repo es
+público. Vive en los secretos de GitHub.
+
+En GitHub → **Settings → Secrets and variables → Actions → New repository secret**:
+- [ ] `ANDROID_KEYSTORE_BASE64` → el keystore en base64
+- [ ] `ANDROID_KEYSTORE_PASSWORD` → su contraseña
+- [ ] `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`
+- [ ] `VITE_STRIPE_PUBLISHABLE_KEY`, `VITE_PAYPAL_CLIENT_ID`, `VITE_MAPTILER_KEY` (opcionales; si faltan, se compila igual)
+
+El alias de la clave es `bailanow` y está fijado en los workflows.
+
+### Generar un keystore nuevo (si lo pierdes o quieres rotarlo)
+```bash
+keytool -genkeypair -v \
+  -keystore bailanow-upload.keystore -storetype PKCS12 \
+  -alias bailanow -keyalg RSA -keysize 4096 -validity 10000 \
+  -dname "CN=BailaNow, OU=BailaNow, O=BailaNow, L=Madrid, C=ES"
+base64 -w0 bailanow-upload.keystore   # pega esto en ANDROID_KEYSTORE_BASE64
+```
+Con **Play App Signing** esto es sólo la *clave de subida*: la clave final la guarda Google.
+Si pierdes la de subida, puedes pedirle a Google que te la resetee — no pierdes la app.
+
+## 3) Generar el AAB firmado (en la nube) ✅ preparado
+- [ ] Pestaña **Actions → "Android Release (AAB + APK firmados)" → Run workflow**.
+- [ ] Rellena **versionCode** con un entero **mayor que el de la última subida a Play**
+      (la primera vez vale `1`) y **versionName** con lo que quieres que vea la gente (`1.0`).
+- [ ] Descarga **`app-release.aab`** desde *Artifacts*.
+
+El workflow comprueba por su cuenta que el AAB sale firmado y falla si no.
+
+> Para instalar en tu móvil sin pasar por Play, usa el otro workflow,
+> **"Build Android App"**, que deja una APK descargable.
+
+## 4) Crear la app en Play Console
 - [ ] **Crear app**: nombre `BailaNow: Baila con IA`, idioma Español, App, Gratis.
 - [ ] Aceptar declaraciones.
 
-## 3) Ficha de Play Store (textos en `PLAY-STORE-LISTING.md`) ✅
+## 5) Ficha de Play Store (textos en `PLAY-STORE-LISTING.md`) ✅
 - [ ] Nombre, descripción breve y completa (copiar/pegar).
 - [ ] Subir **icono** `store-assets/icon-512.png` ✅
 - [ ] Subir **gráfico destacado** `store-assets/feature-1024x500.png` ✅
-- [ ] Subir **capturas** (2–8): usa `store-assets/screenshot-1/2/3.png` ✅ o, mejor, capturas reales del móvil.
+- [ ] Subir **capturas** (2–8): `store-assets/capturas/*.png` ✅ — son pantallas reales de la app.
+      Google exige que las capturas representen la app de verdad; no uses montajes.
 
-## 4) Contenido de la app (cuestionarios obligatorios)
+## 6) Contenido de la app (cuestionarios obligatorios)
 - [ ] **Política de privacidad**: `https://bailanow.com/legal/privacidad` ✅
-- [ ] **Seguridad de los datos**: cámara/mic se procesan en el dispositivo, NO se sube vídeo; email/nombre para login y ranking; cifrado en tránsito; no se venden datos.
-- [ ] **Clasificación de contenido**: apta para todos (PEGI 3 / Everyone).
+- [ ] **Seguridad de los datos**: cámara/micro se procesan en el dispositivo, NO se sube vídeo; email/nombre para login y ranking; cifrado en tránsito; no se venden datos.
+- [ ] **Clasificación de contenido**.
 - [ ] **Público objetivo y contenido**.
-- [ ] **Anuncios**: No.
-- [ ] **Permisos** (cámara/micrófono): justificados por las clases de baile interactivas.
+- [ ] **Anuncios**: hoy **No**. Si algún día se activa AdMob, hay que cambiarlo aquí, añadir el
+      SDK **UMP de consentimiento** (obligatorio en España) y excluir a los suscriptores: los
+      tres planes prometen "Sin anuncios".
+- [ ] **Permisos** cámara y micrófono: justificados por las clases de baile interactivas
+      (`DanceStudio`, `MoveRecorder`, `DanceSyncCamera`).
 
-## 5) Versión (release)
-- [ ] **Pruebas internas** primero: subir `app-release.aab`, añadir tu email como tester, instalar y probar.
+## 7) Versión (release)
+- [ ] **Pruebas internas** primero: subir `app-release.aab`, añadirte como tester, instalar y probar.
 - [ ] Aceptar **Play App Signing** (tu keystore queda como *clave de subida*).
-- [ ] (Cuenta personal) Configurar **prueba cerrada** 12+ testers, 14 días.
+- [ ] (Cuenta personal) Configurar **prueba cerrada**: 12+ testers, 14 días seguidos.
 
-## 6) Producción
+## 8) Producción
 - [ ] Promover la versión probada a **Producción**.
 - [ ] **Enviar a revisión** (de horas a varios días).
 - [ ] ¡Publicada! 🎉
 
 ---
 
-## 🔐 GUARDA SIEMPRE (copia de seguridad fuera del PC)
-- `android/bailanow-release.keystore`  (la llave para actualizar la app)
-- Contraseña: `BailaNow#Key2026` · alias `bailanow`
-- Si pierdes el keystore, con Play App Signing puedes pedir reseteo de la clave de subida a Google (con la final ya en su poder).
+## 🔐 Guarda fuera del PC
+- El fichero `bailanow-upload.keystore` y su contraseña, en un gestor de contraseñas.
+- **Nunca** en el repositorio, ni cifrado: este repo es público.
 
-## 🔁 Para futuras actualizaciones
-1. Sube cambios a la web (se reflejan solos en la app, que carga bailanow.com en vivo).
-2. Solo necesitas un AAB nuevo si cambias icono, permisos, versión o config nativa:
-   - Sube `versionCode` y `versionName` en `android/app/build.gradle`.
-   - Corre el workflow → nuevo AAB → súbelo a Play.
+## 🔁 Para cada actualización
+1. Fusiona los cambios a `master`.
+2. Lanza **"Android Release"** con un `versionCode` **mayor** que el anterior.
+3. Sube el AAB a Play y envía a revisión.

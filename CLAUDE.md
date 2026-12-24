@@ -65,6 +65,24 @@ solo comando, y `deploy/MIGRACION-VPS.md` explica el cambio.
   - Si algún día falla un pago o un vídeo: mirar la consola. Si sale un mensaje de CSP, añadir
     ese dominio o borrar la línea para volver atrás al instante.
 
+## App Android (Capacitor) — lo que no se ve en el código
+- **La web va DENTRO del APK.** `capacitor.config.ts` no tiene `server.url`: `dist/` se
+  empaqueta y la app lo sirve en local. **Fusionar a `master` NO actualiza la app**; cada
+  cambio exige un AAB nuevo con `versionCode` mayor y otra revisión de Play.
+- **La versión de Capacitor fija el nivel de API, no se elige a mano.** Cap 6 → SDK 34,
+  Cap 7 → 35, Cap 8 → 36, Cap 9 → 37. Play exige **36** desde el 31/08/2026, así que el
+  proyecto está en **Capacitor 8** (minSdk 24, Java 21, AGP 8.13.0, Gradle 8.14.3). Para
+  subir de SDK se sube de Capacitor con `npx cap migrate`, no tocando `variables.gradle`.
+- **La clave de firma NO está en el repositorio y no debe volver a estarlo**: este repo es
+  público. Vive en los secretos `ANDROID_KEYSTORE_BASE64` y `ANDROID_KEYSTORE_PASSWORD`,
+  alias `bailanow`. Hubo un `android/keystore.enc` commiteado junto a una contraseña en
+  claro en la documentación (que además ni siquiera lo descifraba).
+- Compilar: workflows **"Android Release"** (AAB para Play, admite `versionCode`/`versionName`
+  como entrada) y **"Build Android App"** (APK de pruebas). No hace falta Android Studio.
+- Capturas de la ficha: `store-assets/capturas/`, generadas por `scripts/capturas-play.cjs`.
+  Solo rutas sin Supabase; las de catálogo hay que hacerlas desde el móvil. Google rechaza
+  capturas que no representen la app de verdad, así que nada de montajes.
+
 ## Reglas de arquitectura (no deducibles leyendo el código)
 - Supabase directo (ENOTFOUND en Postgres): toda migración SQL usa el Management API REST `/v1/projects/{ref}/database/query`
 - Con el MCP de Supabase conectado se puede aplicar SQL y desplegar Edge Functions sin pasos manuales en el panel (`execute_sql`, `deploy_edge_function`). Al redesplegar una función hay que conservar su `verify_jwt` actual: `send-email` y `moderar-cuenta` van con `verify_jwt: false`.
@@ -206,10 +224,12 @@ SQL: `tv-fase1-cloudflare-stream.sql`, `tv-monetization.sql`, `tv-reparto-por-mi
 `src/components/TvIngresosPanel.tsx`, `TvMonetizationAdminSection.tsx`
 
 ## Pendiente de producto (no bloquea nada)
-- **Play Store**: contraseña del keystore, logo real (los iconos son un cuadrado naranja con
-  un emoji), 5-8 capturas. Y decidir lo del **Google Play Billing**: vender las suscripciones
-  dentro de la app Android cuesta un 15% de comisión; venderlas en la web y entrar en la app
-  con la cuenta ya activa está permitido y lo evita.
+- **Play Store**: faltan los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
+  `ANDROID_KEYSTORE_PASSWORD`, y 2-4 capturas más hechas desde el móvil. Todo lo demás está
+  listo: Capacitor 8 (SDK 36), workflows de firma, icono, ficha y capturas base. Guía paso a
+  paso en `PUBLICAR-EN-PLAY.md`. Y decidir lo del **Google Play Billing**: vender las
+  suscripciones dentro de la app Android cuesta un 15% de comisión; venderlas en la web y
+  entrar en la app con la cuenta ya activa está permitido y lo evita.
 - **AdMob** con consentimiento GDPR (SDK UMP, obligatorio en España) y exclusión de
   suscriptores: los tres planes prometen "Sin anuncios". El pre-roll VAST/IMA ya lo respeta.
 - **BailaNow TV fase 1**: faltan SOLO los dos secretos `CF_ACCOUNT_ID` y

@@ -3,8 +3,9 @@ name: Build Android App
 # Compila una APK de pruebas, para instalar directamente en un móvil sin pasar
 # por Google Play. Para publicar usa "Android Release", que genera el AAB.
 #
-# Único secreto necesario: ANDROID_KEYSTORE_PASSWORD — la contraseña con la que
-# se cifró android/keystore.enc.
+# Dos secretos necesarios (Settings → Secrets and variables → Actions):
+#   ANDROID_KEYSTORE_BASE64   — el keystore de subida, en base64
+#   ANDROID_KEYSTORE_PASSWORD — su contraseña
 #
 # Solo manual a propósito: firmar en cada push no aporta nada y consume minutos.
 on:
@@ -32,6 +33,7 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_STRIPE_PUBLISHABLE_KEY: ${{ secrets.VITE_STRIPE_PUBLISHABLE_KEY }}
           VITE_PAYPAL_CLIENT_ID: ${{ secrets.VITE_PAYPAL_CLIENT_ID }}
+          VITE_MAPTILER_KEY: ${{ secrets.VITE_MAPTILER_KEY }}
         run: npm run build
 
       - name: Configurar Java 21
@@ -46,12 +48,15 @@ jobs:
       - name: Sincronizar Capacitor
         run: npx cap sync android
 
-      - name: Descifrar keystore
+      - name: Restaurar keystore de firma
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 \
-            -in android/keystore.enc \
-            -out android/bailanow-release.keystore \
-            -pass pass:"${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Falta el secreto ANDROID_KEYSTORE_BASE64."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > android/bailanow-release.keystore
 
       - name: Dar permisos a gradlew
         run: chmod +x android/gradlew
@@ -71,6 +76,10 @@ jobs:
           KEY_ALIAS: bailanow
           KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: ./gradlew bundleRelease
+
+      - name: Borrar el keystore del runner
+        if: always()
+        run: rm -f android/bailanow-release.keystore
 
       - name: Subir APK como artefacto
         uses: actions/upload-artifact@v4
