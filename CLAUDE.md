@@ -184,6 +184,72 @@ mismas plantillas, mismo CORS, mismo limitador y el mismo
   que son lo que parte una cabecera. `escTexto` admite 600 caracteres porque los
   120 de `esc` cortaban a media frase los motivos escritos a mano.
 
+## Formularios públicos: forma, no puerta cerrada
+Cinco tablas aceptaban `INSERT` con `with check (true)`. Son formularios públicos
+de verdad (newsletter, solicitudes, analítica), así que **no se cerraron: se les
+puso forma**. Lo que no era solo spam:
+
+- `creator_applications.status` venía del cliente — se podía dar de alta una
+  solicitud **ya marcada como `approved`**; y `user_id` no se comprobaba, así que
+  se podía solicitar a nombre de otra persona. Ahora el alta exige `pending` y
+  `user_id` nulo o el propio.
+- `partner_inquiries.status` igual: una consulta que nace `answered` no la ve
+  nadie en la bandeja.
+- `page_views.user_id` no se comprobaba: se podían atribuir visitas a otro
+  usuario.
+- `bot_logs` tenía además `SELECT using (true)` — lectura pública. Es tabla
+  muerta (0 filas, nadie la escribe): se le quitaron las dos políticas abiertas.
+- `channel = 'web'` se puede fijar en la política de cliente porque
+  whatsapp/instagram/email entran por Edge Functions **con clave de servicio, que
+  salta el RLS**.
+- `newsletter_subscribers` mantiene el UPDATE solo para admin **a propósito**:
+  abrirlo para que el `upsert` del formulario completase su segunda mitad dejaría
+  a cualquiera sobrescribir la fila de cualquier suscriptor. El formulario pasó a
+  `insert` tratando el **23505 como éxito** — ya estar suscrito es el resultado
+  que se buscaba.
+
+## El guardia de `push_notification` rompía el contacto con el partner
+`push_notification` lleva dentro «si `auth.uid()` no es nulo, es distinto del
+destinatario y no eres admin → No autorizado». La intención es buena, pero **tres
+triggers la usan para avisar a la OTRA parte**, y ahí el guardia se vuelve en
+contra: el remitente nunca es el destinatario, salta la excepción y **deshace el
+insert entero**.
+
+- **Efecto real**: un visitante **con sesión** no podía contactar con el partner
+  de su ciudad. Sin sesión sí, porque entonces `auth.uid()` es nulo y el guardia
+  no se activa. Por eso no se había notado: fallaba justo para los registrados.
+- El mismo fallo está **latente** en `notify_escrow_sale` (inserta el pagador, se
+  avisa al cobrador). No se manifiesta porque en `escrows` no escribe nadie aún.
+- `notify_partner_withdrawal` **no** estaba afectada: el estado lo cambia un admin
+  o el propio partner. Es AFTER UPDATE y su `if new.status is distinct from
+  old.status` es esencial — sin él avisaría en cualquier actualización.
+- Arreglo: `push_notification_sistema()`, sin comprobación de llamante y con el
+  EXECUTE revocado a `anon`/`authenticated`, para que solo la usen los triggers.
+  **No se aflojó** el guardia de `push_notification`.
+- Detalle que salió al probarlo: `authenticated` **ni siquiera tiene EXECUTE**
+  sobre `push_notification`, así que su guardia interno nunca protegió de
+  llamadas directas de usuarios — solo estorbaba a los triggers. Se deja como
+  defensa en profundidad.
+- En `escrows` el SQL del repositorio referencia `new.concept`, **columna que no
+  existe**: tal cual, el trigger reventaría al primer insert.
+
+SQL: `supabase/escrituras-abiertas-y-avisos.sql`
+
+## `profiles.lat/lng` legible por anon NO era un agujero
+Quedó marcado como tal en la auditoría y **era una falsa alarma**: las
+coordenadas salen de `resolveCityCoords(form.city)`, o sea del **nombre de la
+ciudad**, no del GPS ni de una dirección. Comprobado contra los datos: 10 perfiles
+con coordenadas y solo **4 pares distintos**, todos centroides de ciudad
+(Madrid 40.4168,-3.7038 · Barcelona 41.3851,2.1734 · Sevilla · Cádiz). No revelan
+nada que no diga ya `city`, que es pública de todos modos.
+
+**Lo que sí hay que vigilar**: `city`/`location` son texto libre y se publican a
+`anon`. Hay **un perfil con una dirección postal completa** ahí metida. El riesgo
+no está en las coordenadas, está en el campo de texto. Y si algún día `lat/lng`
+se conectan al GPS real, el permiso actual sí pasaría a filtrar ubicación precisa:
+los mapas pintan a las personas con `PUBLIC_PROFILE_COLUMNS`, que incluye
+`lat,lng`.
+
 ## El muro (feed social tipo Instagram, `/muro`)
 Se **extendió `posts`**, que ya existía vacía y sin usar, en vez de crear otra tabla. Sus
 columnas heredadas se conservan: `content` es el texto, `city` el lugar, `likes` el contador.

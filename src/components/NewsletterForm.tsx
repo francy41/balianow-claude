@@ -78,10 +78,20 @@ const NewsletterForm: React.FC<Props> = ({
         source: 'web-newsletter-form',
         created_at: new Date().toISOString(),
       };
+      // Antes era un `upsert` con `onConflict: 'email'`. El índice único existe,
+      // así que el alta nueva funcionaba; pero la segunda mitad del upsert es un
+      // UPDATE, y en `newsletter_subscribers` el UPDATE es solo de admin. O sea
+      // que a quien ya estaba suscrito le salía un error de permisos al volver a
+      // dejar su correo.
+      //
+      // No se arregla abriendo el UPDATE a anónimos: eso dejaría a cualquiera
+      // sobrescribir la fila de cualquier suscriptor. Se arregla no necesitándolo
+      // — ya estar suscrito es exactamente el resultado que se buscaba, así que
+      // el choque con el índice único (23505) es un éxito, no un fallo.
       const { error: upErr } = await supabase
         .from('newsletter_subscribers')
-        .upsert(payload, { onConflict: 'email' });
-      if (upErr) throw upErr;
+        .insert(payload);
+      if (upErr && upErr.code !== '23505') throw upErr;
 
       // Disparar webhook a GHL si está configurado
       try {
