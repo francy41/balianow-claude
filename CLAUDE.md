@@ -242,6 +242,38 @@ va en el paquete del navegador. `asentar_puntos` solo la frenaba un `CHECK` sobr
   dentro. `registrar_minutos_tv` y `dance_add_points` las llama el navegador y se
   defienden con `auth.uid()`.
 
+## Las 83 funciones abiertas a `anon`: el número no es el dato
+El linter avisa de 83 funciones `security definer` ejecutables por `anon`. El
+número asusta y por sí solo no dice nada: la mayoría **debe** ser ejecutable (las
+llama el navegador) y muchas se defienden por dentro. Lo que importa es el cruce
+**escribe Y no comprueba quién llama**: 11 de 83.
+
+Y de esas 11, **ocho son funciones de trigger** (devuelven `trigger`), que
+PostgREST no deja llamar por `/rest/v1/rpc/` — así que no son alcanzables.
+`verificar_por_entrada` es una de ellas, justo la que más asusta por nombre
+(verifica la presencia por el QR de entrada, que es lo que abre el módulo social).
+
+Quedan tres alcanzables:
+- `cleanup_rate_events` y `limpiar_checkins` → **cerradas**. Son de pg_cron. Sin
+  exagerar el alcance: la primera solo borra eventos de más de 7 días y el
+  limitador mira ventanas mucho más cortas, así que **no desarmaba el limitador**;
+  la segunda solo borra presencias ya caducadas. No eran agujeros.
+- `track_video_ad` → **sigue abierta a propósito**: la llama el reproductor VAST y
+  los anuncios se sirven también sin sesión. El **reparto a creadores NO sale de
+  aquí** (`calcular_reparto_tv` lee `tv_ad_impressions`, que alimenta
+  `record_tv_ad_impression`, y esa sí comprueba al llamante). Lo inflable son los
+  contadores de `video_ads`: las cifras que vería o se le facturarían a un
+  anunciante. Acotada a los cuatro eventos válidos y a anuncios activos.
+  **Lo que eso no arregla**: contar impresiones desde el cliente es falsificable
+  por diseño. La solución real (impresiones firmadas por el servidor) hay que
+  decidirla **antes** de vender la primera campaña.
+
+Revisada y **correcta**: `validate_admin_invitation` exige el token (un uuid, no
+enumerable), tiene que ser abierta porque quien visita la invitación aún no tiene
+sesión, y quien tiene el token es el invitado.
+
+SQL: `supabase/repaso-funciones-abiertas-a-anon.sql`
+
 ## Avisos del linter: dos cerrados, uno que no es SQL
 - **`search_path` mutable** en `f_unaccent` y `tv_marcar_publicacion` → fijado a
   `''`. Ojo con `f_unaccent`: es `IMMUTABLE` y sostiene `tv_titles_trgm_idx`. Se
