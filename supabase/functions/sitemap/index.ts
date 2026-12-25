@@ -3,10 +3,26 @@
 // Genera sitemap.xml dinámico con todas las URLs públicas indexables
 //
 // GET /functions/v1/sitemap → sitemap.xml
-// Configurar en Vercel: /sitemap.xml → rewrite a esta función
+// `scripts/gen-sitemap.mjs` lo descarga en cada build y lo escribe en
+// public/sitemap.xml, que Vite copia a dist/.
+//
+// ── POR QUÉ ESTE FICHERO SE REESCRIBIÓ (25/12/2026) ──
+// El sitemap salía con 66 URLs y CERO locales, CERO eventos y CERO perfiles.
+// Solo entraban artistas. La causa era de una palabra: las consultas pedían
+// `updated_at`, y esa columna **solo existe en `artists`**. En `venues`,
+// `events` y `profiles` no existe, así que PostgREST devolvía 400 y el
+// `catch { return [] }` del ayudante se lo tragaba en silencio.
+//
+// Resultado: 77 locales y 66 eventos que Google no tenía forma de descubrir por
+// el sitemap. Nadie se enteró porque el fallo no rompía nada — simplemente
+// faltaba medio catálogo.
+//
+// LECCIÓN: un `catch` que devuelve vacío convierte un error en un dato
+// plausible. Por eso ahora `sbGet` REGISTRA el fallo con la ruta y el estado.
+// Sigue sin romper el sitemap (mejor uno incompleto que ninguno), pero deja
+// rastro en los logs de la función.
 // ════════════════════════════════════════════════════════════════
 
-// Sitemap dinámico — usa fetch directo a Supabase REST
 const BASE = 'https://bailanow.com';
 const STATIC_URLS = [
   '', '/cerca', '/clases', '/eventos', '/artistas', '/venues',
@@ -24,45 +40,75 @@ Deno.serve(async () => {
     Authorization: `Bearer ${SERVICE_KEY}`,
     Accept: 'application/json',
   };
+
+  const fallos: string[] = [];
+
+  // Devuelve [] si falla, para no tumbar el sitemap entero — pero DEJA RASTRO.
+  // La version anterior callaba, y por eso un nombre de columna equivocado borro
+  // 143 URLs sin que nadie lo notara.
   const sbGet = async (path: string): Promise<any[]> => {
     try {
       const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: sbHeaders });
-      if (!r.ok) return [];
+      if (!r.ok) {
+        const detalle = await r.text().catch(() => '');
+        console.error(`[sitemap] consulta fallida (${r.status}) en "${path}": ${detalle.slice(0, 300)}`);
+        fallos.push(`${path} -> HTTP ${r.status}`);
+        return [];
+      }
       return await r.json();
-    } catch { return []; }
+    } catch (e) {
+      console.error(`[sitemap] excepcion en "${path}": ${e instanceof Error ? e.message : String(e)}`);
+      fallos.push(`${path} -> excepcion`);
+      return [];
+    }
   };
 
   const urls: { loc: string; lastmod?: string; priority: number; changefreq: string }[] = [];
+  const fecha = (v: unknown) => (typeof v === 'string' && v.length >= 10 ? v.slice(0, 10) : undefined);
 
   STATIC_URLS.forEach(path => {
     urls.push({ loc: `${BASE}${path}`, priority: path === '' ? 1.0 : 0.8, changefreq: 'weekly' });
   });
 
-  (await sbGet('artists?select=id,updated_at&limit=5000')).forEach((a: any) => urls.push({
-    loc: `${BASE}/artistas/${a.id}`, lastmod: a.updated_at, priority: 0.7, changefreq: 'monthly',
+  // `artists` es la UNICA de las cuatro que tiene updated_at.
+  (await sbGet('artists?select=id,updated_at&deleted_at=is.null&limit=5000')).forEach((a: any) => urls.push({
+    loc: `${BASE}/artistas/${a.id}`, lastmod: fecha(a.updated_at), priority: 0.7, changefreq: 'monthly',
   }));
 
-  (await sbGet('profiles?select=id,updated_at&role=neq.admin&role=neq.superadmin&deleted_at=is.null&limit=5000')).forEach((p: any) => urls.push({
-    loc: `${BASE}/p/${p.id}`, lastmod: p.updated_at, priority: 0.6, changefreq: 'monthly',
+  (await sbGet('profiles?select=id,created_at&role=neq.admin&role=neq.superadmin&deleted_at=is.null&limit=5000')).forEach((p: any) => urls.push({
+    loc: `${BASE}/p/${p.id}`, lastmod: fecha(p.created_at), priority: 0.6, changefreq: 'monthly',
   }));
 
-  const today = new Date().toISOString();
-  (await sbGet(`events?select=id,updated_at,date&date=gte.${today}&limit=5000`)).forEach((e: any) => urls.push({
-    loc: `${BASE}/eventos/${e.id}`, lastmod: e.updated_at, priority: 0.9, changefreq: 'daily',
-  }));
+  // `events.date` es TEXTO, no fecha, y con formatos mezclados
+  // ("2026-06-15" y "2026-06-20 22:00:00+00"). Comparar con un timestamp ISO
+  // completo en PostgREST dejaba fuera los eventos de HOY, porque
+  // "2026-12-25" < "2026-12-25T23:10:00Z" como cadena. Se filtra aqui, por los
+  // 10 primeros caracteres, que es lo unico comun a los dos formatos.
+  const hoy = new Date().toISOString().slice(0, 10);
+  (await sbGet('events?select=id,date,created_at&deleted_at=is.null&limit=5000'))
+    .filter((e: any) => typeof e.date === 'string' && e.date.slice(0, 10) >= hoy)
+    .forEach((e: any) => urls.push({
+      loc: `${BASE}/eventos/${e.id}`, lastmod: fecha(e.created_at), priority: 0.9, changefreq: 'daily',
+    }));
 
-  (await sbGet('venues?select=id,updated_at&limit=5000')).forEach((v: any) => urls.push({
-    loc: `${BASE}/venues/${v.id}`, lastmod: v.updated_at, priority: 0.7, changefreq: 'monthly',
+  (await sbGet('venues?select=id,created_at&deleted_at=is.null&limit=5000')).forEach((v: any) => urls.push({
+    loc: `${BASE}/venues/${v.id}`, lastmod: fecha(v.created_at), priority: 0.7, changefreq: 'monthly',
   }));
 
   // Ciudades: las de partners activos + un set de grandes ciudades siempre indexadas
   const cities = new Set<string>();
   ['Madrid', 'Barcelona', 'Valencia', 'Sevilla', 'Málaga', 'Bilbao', 'Zaragoza', 'Murcia', 'Alicante', 'Granada'].forEach(c => cities.add(c));
-  (await sbGet("partners?select=cities&status=eq.active&limit=1000")).forEach((p: any) => {
+  (await sbGet('partners?select=cities&status=eq.active&limit=1000')).forEach((p: any) => {
     (p.cities || []).forEach((c: string) => { const city = (c || '').trim(); if (city) cities.add(city); });
   });
 
-  // Página pública de cada ciudad (bailanow.com/Madrid)
+  // Las ciudades del catalogo real: si hay locales en una ciudad, esa ciudad
+  // merece pagina indexada aunque no tenga partner.
+  (await sbGet('venues?select=city&deleted_at=is.null&limit=5000')).forEach((v: any) => {
+    const city = String(v.city ?? '').trim();
+    if (city) cities.add(city);
+  });
+
   cities.forEach(city => urls.push({ loc: `${BASE}/${encodeURIComponent(city)}`, priority: 0.8, changefreq: 'weekly' }));
 
   // Guías de SEO local por estilo: "dónde bailar {estilo} en {ciudad}"
@@ -70,10 +116,19 @@ Deno.serve(async () => {
   cities.forEach(city => STYLES.forEach(style =>
     urls.push({ loc: `${BASE}/donde-bailar/${style}/${encodeURIComponent(city)}`, priority: 0.85, changefreq: 'weekly' })));
 
+  // Una URL repetida en el sitemap no ayuda y Search Console la señala.
+  const vistas = new Set<string>();
+  const unicas = urls.filter(u => (vistas.has(u.loc) ? false : (vistas.add(u.loc), true)));
+
+  if (fallos.length) {
+    console.error(`[sitemap] generado con ${fallos.length} consulta(s) fallida(s): ${fallos.join(' · ')}`);
+  }
+  console.log(`[sitemap] ${unicas.length} URLs`);
+
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(u => `  <url>
-    <loc>${escapeXml(u.loc)}</loc>${u.lastmod ? `\n    <lastmod>${u.lastmod.slice(0,10)}</lastmod>` : ''}
+${unicas.map(u => `  <url>
+    <loc>${escapeXml(u.loc)}</loc>${u.lastmod ? `\n    <lastmod>${u.lastmod}</lastmod>` : ''}
     <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority}</priority>
   </url>`).join('\n')}

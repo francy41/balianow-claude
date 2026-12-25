@@ -21,6 +21,8 @@ import { esPersonalDe } from '../lib/matchPuntos';
 import CallBookingModal from '../components/CallBookingModal';
 import { supabase } from '../lib/supabase';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { useSeo } from '../hooks/useSeo';
+import { useJsonLd, breadcrumb } from '../hooks/useJsonLd';
 import { useCityOrder } from '../lib/cities';
 
 // ── Carga venues reales de Supabase + merge con mock para no romper detalle ──
@@ -330,6 +332,63 @@ const VenueDetail: React.FC<{ venueId: string }> = ({ venueId }) => {
   }, [user, venue?.id]);
   const [liked, setLiked] = useState(false);
   const [bioExpanded, setBioExpanded] = useState(false);
+
+  // ── SEO de la ficha ──
+  // WHY: `/venues/:id` renderiza este componente dentro de VenuesPage, que ponía
+  // el título genérico de la LISTA de locales. Para Google cada ficha era la
+  // misma página que `/venues`: sin título propio, sin descripción y sin nada por
+  // lo que posicionar a un local concreto. Esto le da identidad a cada una.
+  const tipoLegible = venue?.type === 'studio' ? 'Estudio de baile'
+    : venue?.type === 'bar' ? 'Bar' : venue?.type === 'restaurant' ? 'Restaurante' : 'Club';
+  useSeo(venue ? {
+    title: `${venue.name}${venue.city ? ` · ${venue.city}` : ''} — ${tipoLegible} para bailar | BailaNow`,
+    // La descripción del local puede venir vacía: en ese caso se construye una
+    // con los datos que sí hay, en vez de dejar a Google sin nada que enseñar.
+    description: (venue.description?.trim()
+      || `${venue.name}${venue.city ? ` en ${venue.city}` : ''}: ${tipoLegible.toLowerCase()} para bailar salsa, bachata y kizomba.`
+         + `${venue.openHours ? ` Horario: ${venue.openHours}.` : ''} Eventos, fotos y cómo llegar en BailaNow.`
+    ).slice(0, 300),
+    path: `/venues/${venue.id}`,
+    image: venue.cover || undefined,
+  } : {});
+
+  useJsonLd(venue ? {
+    '@context': 'https://schema.org',
+    '@type': venue.type === 'studio' ? 'DanceSchool' : venue.type === 'restaurant' ? 'Restaurant' : 'NightClub',
+    name: venue.name,
+    url: `https://bailanow.com/venues/${venue.id}`,
+    ...(venue.description ? { description: venue.description } : {}),
+    ...(venue.cover ? { image: venue.cover } : {}),
+    ...(venue.address || venue.city ? {
+      address: {
+        '@type': 'PostalAddress',
+        ...(venue.address ? { streetAddress: venue.address } : {}),
+        ...(venue.city ? { addressLocality: venue.city } : {}),
+        addressCountry: 'ES',
+      },
+    } : {}),
+    // Sólo si son coordenadas de verdad: un 0,0 señala al golfo de Guinea.
+    ...(venue.lat && venue.lng ? {
+      geo: { '@type': 'GeoCoordinates', latitude: venue.lat, longitude: venue.lng },
+    } : {}),
+    ...(venue.openHours ? { openingHours: venue.openHours } : {}),
+    // Google rechaza aggregateRating sin reseñas reales, y marcar una nota
+    // inventada es motivo de penalización manual. Sólo si hay reseñas de verdad.
+    ...(venue.rating > 0 && venue.reviews > 0 ? {
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: venue.rating,
+        reviewCount: venue.reviews,
+      },
+    } : {}),
+  } : null);
+
+  useJsonLd(venue ? breadcrumb([
+    { nombre: 'Inicio', url: 'https://bailanow.com' },
+    { nombre: 'Locales', url: 'https://bailanow.com/venues' },
+    ...(venue.city ? [{ nombre: venue.city, url: `https://bailanow.com/${encodeURIComponent(venue.city)}` }] : []),
+    { nombre: venue.name, url: `https://bailanow.com/venues/${venue.id}` },
+  ]) : null);
 
   useEffect(() => {
     let cancelled = false;

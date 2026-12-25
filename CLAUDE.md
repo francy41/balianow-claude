@@ -603,6 +603,62 @@ SQL: `tv-fase1-cloudflare-stream.sql`, `tv-monetization.sql`, `tv-reparto-por-mi
 `tv-algoritmo-y-busqueda.sql` · Front: `src/tv/`, `src/tv/useWatchMeter.ts`,
 `src/components/TvIngresosPanel.tsx`, `TvMonetizationAdminSection.tsx`
 
+## Un hook mal colocado tiraba la aplicación entera
+`DonationButton` llamaba a `useOcultarAlBajar()` **después** de su
+`if (hidden || !consent) return null`. En las rutas de `HIDE_PREFIXES`
+(`/auth`, `/dashboard`, `/chat`, `/wallet`, `/admin`, `/partner`, `/practicar`,
+`/pago-exitoso`) el componente salía antes y React contaba N hooks; al navegar a
+cualquier otra ruta contaba N+1 y lanzaba *"Rendered more hooks than during the
+previous render"*. Lo recogía el `ErrorBoundary` y el usuario veía **"Algo salió
+mal"** — la aplicación entera, no el botón.
+
+- **Síntoma por el que se encontró**: no se podía entrar al superadmin. Se hacía
+  login en `/auth`, la app redirigía, y el salto rompía. El login funcionaba; lo
+  que no sobrevivía era la navegación posterior.
+- **Por qué no salía en las pruebas**: un barrido de 41 rutas en pestaña nueva da
+  cero fallos. El componente se monta de cero en cada carga y el número de hooks
+  es coherente **dentro de ese montaje**. Solo rompe al NAVEGAR de una ruta
+  oculta a una visible, que es justo lo que no hace quien prueba rutas sueltas.
+  Reproducido con Playwright (`/auth` → `/`) antes de tocar nada.
+- Aprovechando el arreglo, el botón también se oculta con el menú lateral
+  abierto: es `fixed` y se montaba encima, tapando la fila de la radio.
+- **Las reglas de los hooks no son estilo: el orden ES la identidad de cada
+  hook.** El proyecto no tenía linter, así que nada lo habría avisado. Ahora sí:
+  `npm run lint:hooks` (`.eslintrc.hooks.json`, solo la regla
+  `react-hooks/rules-of-hooks`). Comprobado que la regla dispara de verdad con un
+  fichero roto a propósito — un linter que calla puede ser uno que no mira.
+  Pasado sobre todo `src/`: **era el único sitio**.
+
+## SEO: el sitemap se dejaba fuera medio catálogo
+`supabase/functions/sitemap/index.ts` generaba 66 URLs con **cero locales, cero
+eventos y cero perfiles**. Solo entraban artistas. La causa era de una palabra:
+las consultas pedían `updated_at`, y esa columna **solo existe en `artists`**. En
+`venues`, `events` y `profiles` no existe, así que PostgREST devolvía 400 y el
+`catch { return [] }` se lo tragaba en silencio.
+
+- **Un `catch` que devuelve vacío convierte un error en un dato plausible.** El
+  sitemap seguía siendo válido y nadie vio nada raro. Ahora `sbGet` **registra**
+  la ruta y el estado del fallo; sigue sin tumbar el sitemap (mejor incompleto
+  que ninguno), pero deja rastro en los logs.
+- Resultado: de 66 a **267 URLs** — 77 locales, 7 eventos futuros, 43 artistas,
+  16 perfiles y 78 guías `donde-bailar`. Las ciudades salen ahora también del
+  catálogo real de locales, no solo de una lista fija y los partners.
+- `events.date` es **texto** con formatos mezclados (`2026-06-15` y
+  `2026-06-20 22:00:00+00`). Filtrar en PostgREST contra un ISO completo dejaba
+  fuera los eventos de HOY, porque `"2026-12-25" < "2026-12-25T23:10:00Z"` como
+  cadena. Se filtra por los 10 primeros caracteres, lo único común a los dos.
+- **Las fichas no tenían meta propio**: `/venues/:id` renderiza `VenuesPage`, que
+  ponía el título de la LISTA, y `/artistas/:id` no tenía ninguno. Para Google
+  cada ficha era la misma página. Añadido `useSeo` por entidad + JSON-LD
+  (`NightClub`/`DanceSchool`/`Restaurant`, `Person`/`MusicGroup`) y migas de pan,
+  con `src/hooks/useJsonLd.ts`.
+- **`aggregateRating` solo si hay reseñas de verdad.** Marcar una nota inventada
+  es motivo de penalización manual de Google, no un detalle cosmético.
+- Lo que el código **no** puede hacer: darte de alta en Search Console (hace
+  falta tu cuenta de Google; el hueco de `google-site-verification` ya está en
+  `index.html`) ni garantizar posiciones. Indexar es condición necesaria, no
+  suficiente.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
   `ANDROID_KEYSTORE_PASSWORD`, y 2-4 capturas más hechas desde el móvil. Todo lo demás está

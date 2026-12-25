@@ -23,7 +23,8 @@
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "test:report": "playwright show-report",
-    "test:local": "E2E_BASE_URL=http://localhost:3000 playwright test"
+    "test:local": "E2E_BASE_URL=http://localhost:3000 playwright test",
+    "lint:hooks": "eslint --no-eslintrc -c .eslintrc.hooks.json --ext .ts,.tsx src/"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
@@ -67,9 +68,12 @@
     "@types/react": "^18.2.55",
     "@types/react-dom": "^18.2.19",
     "@types/three": "^0.184.1",
+    "@typescript-eslint/parser": "^6.21.0",
     "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.17",
     "dotenv": "^16.6.1",
+    "eslint": "^8.57.1",
+    "eslint-plugin-react-hooks": "^4.6.2",
     "gh-pages": "^6.3.0",
     "pg": "^8.20.0",
     "postcss": "^8.4.35",

@@ -28,8 +28,21 @@ const DonationButton: React.FC = () => {
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // ── Este hook va AQUÍ, antes de cualquier return ──
+  // Estaba más abajo, después del `return null`, y eso tiraba la aplicación
+  // entera: en las rutas de HIDE_PREFIXES el componente salía antes y React
+  // contaba N hooks; al navegar a una ruta visible contaba N+1 y lanzaba
+  // "Rendered more hooks than during the previous render". Lo recogía el
+  // ErrorBoundary y el usuario veía "Algo salió mal" al volver del panel al
+  // inicio. Reproducido con Playwright: /dashboard -> / rompía sin falta.
+  // Las reglas de los hooks no son estilo: el orden ES la identidad de cada uno.
+  const oculto = useOcultarAlBajar();
+  // El menú lateral se dibuja por encima del contenido, pero este botón es
+  // `fixed` y se le montaba encima, tapando la fila de la radio.
+  const sidebarOpen = useUIStore(s => s.sidebarOpen);
+
   const hidden = HIDE_PREFIXES.some(p => loc.pathname === p || loc.pathname.startsWith(p + '/'));
-  if (hidden || !consent) return null;
+  if (hidden || !consent || sidebarOpen) return null;
 
   const value = custom ? parseFloat(custom) : amount;
   const validAmount = Number.isFinite(value) && value >= 1;
@@ -51,8 +64,6 @@ const DonationButton: React.FC = () => {
       setLoading(false);
     }
   };
-
-  const oculto = useOcultarAlBajar();
 
   return (
     <>

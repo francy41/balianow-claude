@@ -16,6 +16,8 @@ import { SOCIAL_NETWORK_URLS } from '../data/mockData';
 import type { Artist, MediaItem, OfferPackage } from '../data/mockData';
 import { useAuthStore, useUIStore, useCartStore, getYouTubeId, useSiteConfigStore } from '../store/appStore';
 import { Avatar, Modal, Button } from '../components/ui';
+import { useSeo } from '../hooks/useSeo';
+import { useJsonLd, breadcrumb } from '../hooks/useJsonLd';
 import BookingModal from '../components/BookingModal';
 import VenueReservationModal from '../components/VenueReservationModal';
 import CallBookingModal from '../components/CallBookingModal';
@@ -239,6 +241,56 @@ const ArtistProfilePage: React.FC = () => {
       }, () => {});
     return () => { cancelled = true; };
   }, [dbArtist]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── SEO de la ficha ──
+  // WHY: esta página no tenía NINGÚN meta propio, así que los 43 artistas del
+  // catálogo compartían el título genérico del sitio. Para Google eso es
+  // contenido duplicado y nada por lo que posicionar a un artista concreto.
+  const tipoArtista = dbArtist?.type === 'dj' ? 'DJ'
+    : dbArtist?.type === 'dancer' ? 'Bailarín/a'
+    : dbArtist?.type === 'singer' ? 'Cantante'
+    : dbArtist?.type === 'band' ? 'Grupo'
+    : dbArtist?.type === 'instructor' ? 'Profesor/a de baile' : 'Artista';
+  const generos = (dbArtist?.genre || []).filter(Boolean).slice(0, 3).join(', ');
+  useSeo(dbArtist ? {
+    title: `${dbArtist.name} — ${tipoArtista}${dbArtist.city ? ` en ${dbArtist.city}` : ''} | BailaNow`,
+    description: (dbArtist.bio?.trim()
+      || `${dbArtist.name}, ${tipoArtista.toLowerCase()}${dbArtist.city ? ` en ${dbArtist.city}` : ''}`
+         + `${generos ? ` especializado en ${generos}` : ''}. Contrata, consulta disponibilidad y precios en BailaNow.`
+    ).slice(0, 300),
+    path: `/artistas/${dbArtist.id}`,
+    image: dbArtist.cover || dbArtist.avatar || undefined,
+  } : {});
+
+  useJsonLd(dbArtist ? {
+    '@context': 'https://schema.org',
+    // Una banda es un grupo; el resto son personas.
+    '@type': dbArtist.type === 'band' ? 'MusicGroup' : 'Person',
+    name: dbArtist.name,
+    url: `https://bailanow.com/artistas/${dbArtist.id}`,
+    jobTitle: tipoArtista,
+    ...(dbArtist.bio ? { description: dbArtist.bio } : {}),
+    ...(dbArtist.avatar || dbArtist.cover ? { image: dbArtist.cover || dbArtist.avatar } : {}),
+    ...(dbArtist.city ? {
+      address: { '@type': 'PostalAddress', addressLocality: dbArtist.city, addressCountry: dbArtist.country || 'ES' },
+    } : {}),
+    ...(generos ? { knowsAbout: (dbArtist.genre || []).filter(Boolean) } : {}),
+    // Sólo enlaces reales: una lista con huecos ensucia los datos estructurados.
+    ...((() => {
+      const redes = Object.values(dbArtist.social || {}).filter(u => typeof u === 'string' && /^https?:\/\//.test(u));
+      return redes.length ? { sameAs: redes } : {};
+    })()),
+    // Sin reseñas reales no se marca nota: inventarla es motivo de penalización.
+    ...(dbArtist.rating > 0 && dbArtist.reviews > 0 ? {
+      aggregateRating: { '@type': 'AggregateRating', ratingValue: dbArtist.rating, reviewCount: dbArtist.reviews },
+    } : {}),
+  } : null);
+
+  useJsonLd(dbArtist ? breadcrumb([
+    { nombre: 'Inicio', url: 'https://bailanow.com' },
+    { nombre: 'Artistas', url: 'https://bailanow.com/artistas' },
+    { nombre: dbArtist.name, url: `https://bailanow.com/artistas/${dbArtist.id}` },
+  ]) : null);
 
   // Returns condicionales DESPUES de todos los hooks
   if (loadingDb) {
