@@ -143,6 +143,19 @@ function template(type: string, d: Record<string, any>): { subject: string; html
       return { subject: `¡Bienvenido/a a BailaNow, ${nameAsunto}! 💃`, html: shell(`¡Hola ${name}! 👋`,
         `<p>Gracias por unirte a <b>BailaNow</b>, el ecosistema de la danza latina.</p>
          <p>Descubre eventos, clases, artistas y locales de tu ciudad, o crea tu perfil para conseguir bolos y vender tus servicios.</p>${btn(APP, 'Empezar')}`) };
+    // El texto va AQUÍ, no en la petición, por la misma razón que el `default` no
+    // admite contenido libre: una plantilla que acepte prosa del cliente convierte
+    // esta función en un relay de phishing con la imagen y el dominio de BailaNow.
+    case 'acceso_admin':
+      return { subject: 'Tu acceso de administrador en BailaNow sigue activo', html: shell(`Hola ${name} 👋`,
+        `<p>Te escribimos para confirmarte que tu cuenta de <b>BailaNow</b> tiene permisos de
+          <b>administrador</b> y sigue activa.</p>
+         <p>Desde el panel puedes gestionar locales, eventos, artistas y reservas, revisar
+          reclamaciones de perfiles y atender los reportes de la comunidad.</p>
+         <p>Si no recuerdas la contraseña, entra con «¿Olvidaste tu contraseña?» y te llegará
+          un enlace para cambiarla.</p>
+         <p style="color:#6b7280;font-size:14px">Si prefieres no tener este nivel de acceso,
+          respóndenos a este correo y lo retiramos sin problema.</p>${btn(`${APP}/admin`, 'Entrar al panel')}`) };
     case 'creator_approved':
       return { subject: '🎉 ¡Tu solicitud en BailaNow ha sido aprobada!', html: shell('¡Enhorabuena! 🎉',
         `<p>Tu solicitud como creador ha sido <b>aprobada</b>. Ya puedes crear tu perfil y tu panel de control.</p>

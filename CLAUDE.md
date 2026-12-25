@@ -184,6 +184,33 @@ mismas plantillas, mismo CORS, mismo limitador y el mismo
   que son lo que parte una cabecera. `escTexto` admite 600 caracteres porque los
   120 de `esc` cortaban a media frase los motivos escritos a mano.
 
+## Resend está en MODO DE PRUEBAS: el correo no sale de casa
+Descubierto el 25/12/2026 al intentar escribir a un administrador. La API
+devolvió 403:
+
+> *"You can only send testing emails to your own email address
+> (solfamendez41@gmail.com). To send emails to other recipients, please verify a
+> domain at resend.com/domains, and change the `from` address to an email using
+> this domain."*
+
+**Mientras esto siga así, `send-email` solo puede escribir al propietario.**
+Cualquier correo a cualquier otra persona —bienvenida, reclamación aprobada,
+partner aprobado, aviso de venta, invitación a reclamar perfil— devuelve 502 y
+**no llega**. Y los avisos `admin_*` van a todos los admins de la BD, así que
+basta un segundo administrador para que Resend rechace el lote entero.
+
+- No da la cara en producción porque **casi no se manda correo todavía** (1 sola
+  llamada en 24 h, la de la prueba). Es una bomba de relojería, no una avería
+  visible: estallará con el primer registro que espere su correo.
+- `EMAIL_FROM` cae por defecto a `BailaNow <onboarding@resend.dev>` si no está el
+  secreto, y ese remitente es justo el que Resend limita a pruebas.
+- **Para arreglarlo**: verificar `bailanow.com` en resend.com/domains y poner el
+  secreto `EMAIL_FROM` con una dirección de ese dominio (p. ej.
+  `BailaNow <hola@bailanow.com>`). Los MX/TXT de Resend ya están en el DNS.
+- La función **sí registra el motivo** (`console.error('[send-email]', ...)`), que
+  es como se encontró. Sin ese log habría sido un "no me llega el correo" sin
+  explicación.
+
 ## Revocar EXECUTE: `from anon, authenticated` NO BASTA
 La trampa que más caro salió de toda la auditoría. `CREATE FUNCTION` concede
 EXECUTE a **PUBLIC** por defecto, y `anon` lo hereda por ser miembro de PUBLIC.
