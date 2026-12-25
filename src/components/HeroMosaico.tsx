@@ -50,9 +50,14 @@ const ETIQUETAS: Record<Tipo, { texto: string; clase: string }> = {
 // escalonado parece que el sitio respira.
 const CICLO_MS = 5200;
 
-// Tope por tipo: hay 139 locales y 27 bailarines. Sin tope, el azar enseñaría
-// locales casi siempre y volvería a parecer un directorio de salas.
+// Tope por tipo: hay 77 locales vivos y 27 bailarines. Sin tope, el azar
+// enseñaría locales casi siempre y volvería a parecer un directorio de salas.
 const TOPE_POR_TIPO = 14;
+
+// Cuántas filas se piden de cada tabla. Tiene que cubrir el catálogo entero,
+// no una muestra: con `limit` por debajo del total, los registros que quedan
+// fuera NO PUEDEN salir nunca en el mosaico.
+const TRAER = 120;
 
 function barajar<T>(xs: T[]): T[] {
   const a = [...xs];
@@ -64,11 +69,31 @@ function barajar<T>(xs: T[]): T[] {
 }
 
 async function cargarPiezas(): Promise<Pieza[]> {
+  // Dos cosas que estas consultas NO hacían y costaban caro:
+  //
+  //  1. No filtraban `deleted_at`. Un local borrado desde el panel seguía
+  //     saliendo en la portada: de 139 filas de `venues` solo 77 están vivas,
+  //     y entre las borradas hay duplicados con las tildes rotas ("Parc del
+  //     FÃ²rum"). Borrar algo y verlo en la home es el peor sitio para fallar.
+  //
+  //  2. Pedían `limit 40` SIN `order by`. Sin orden, Postgres devuelve el
+  //     orden físico, que empieza por lo más antiguo: lo recién dado de alta
+  //     quedaba fuera del corte y NO PODÍA aparecer jamás. Asi se quedo
+  //     invisible HOMERUN GALLERY DISCO, que es el local mas nuevo.
+  //
+  // Se pide lo más reciente primero y con margen de sobra para cubrir todo el
+  // catálogo, que es lo que hace que el barajado de abajo sea de verdad un
+  // muestreo y no una lotería entre las mismas 40 filas de siempre.
   const [locales, eventos, artistas, servicios] = await Promise.all([
-    supabase.from('venues').select('id, name, city, image_url, cover').limit(40),
-    supabase.from('events').select('id, title, city, location, image_url, cover').limit(40),
-    supabase.from('artists').select('id, name, type, city, cover, avatar').limit(50),
-    supabase.from('services').select('id, title, name, category, location, image_url, cover, artist_avatar').limit(25),
+    supabase.from('venues').select('id, name, city, image_url, cover')
+      .is('deleted_at', null).order('created_at', { ascending: false }).limit(TRAER),
+    supabase.from('events').select('id, title, city, location, image_url, cover')
+      .is('deleted_at', null).order('created_at', { ascending: false }).limit(TRAER),
+    supabase.from('artists').select('id, name, type, city, cover, avatar')
+      .is('deleted_at', null).order('created_at', { ascending: false }).limit(TRAER),
+    // `services` no tiene deleted_at.
+    supabase.from('services').select('id, title, name, category, location, image_url, cover, artist_avatar')
+      .order('created_at', { ascending: false }).limit(60),
   ]);
 
   const grupos: Record<Tipo, Pieza[]> = {

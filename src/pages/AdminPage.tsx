@@ -4493,9 +4493,11 @@ const PatrocinadoresSection: React.FC<{ addToast: Function }> = ({ addToast }) =
   const [dbVenues, setDbVenues] = React.useState<any[]>([]);
   const [dbEvents, setDbEvents] = React.useState<any[]>([]);
   React.useEffect(() => {
-    supabase.from('artists').select('id,name,city,avatar,cover,type').limit(1000).then(({ data }) => setDbArtists(data || []), () => {});
-    supabase.from('venues').select('id,name,city,cover,avatar,image_url').limit(1000).then(({ data }) => setDbVenues(data || []), () => {});
-    supabase.from('events').select('id,title,city,cover,image_url').limit(1000).then(({ data }) => setDbEvents(data || []), () => {});
+    // Sin `deleted_at` estos selectores ofrecían registros ya borrados, con
+    // sus duplicados de tildes rotas incluidos.
+    supabase.from('artists').select('id,name,city,avatar,cover,type').is('deleted_at', null).limit(1000).then(({ data }) => setDbArtists(data || []), () => {});
+    supabase.from('venues').select('id,name,city,cover,avatar,image_url').is('deleted_at', null).limit(1000).then(({ data }) => setDbVenues(data || []), () => {});
+    supabase.from('events').select('id,title,city,cover,image_url').is('deleted_at', null).limit(1000).then(({ data }) => setDbEvents(data || []), () => {});
   }, []);
   const artistList: any[] = dbArtists.length ? dbArtists : (ARTISTS as any[]);
   const venueList: any[] = dbVenues.length ? dbVenues : (VENUES as any[]);
