@@ -400,12 +400,27 @@ con coordenadas y solo **4 pares distintos**, todos centroides de ciudad
 (Madrid 40.4168,-3.7038 · Barcelona 41.3851,2.1734 · Sevilla · Cádiz). No revelan
 nada que no diga ya `city`, que es pública de todos modos.
 
-**Lo que sí hay que vigilar**: `city`/`location` son texto libre y se publican a
-`anon`. Hay **un perfil con una dirección postal completa** ahí metida. El riesgo
-no está en las coordenadas, está en el campo de texto. Y si algún día `lat/lng`
-se conectan al GPS real, el permiso actual sí pasaría a filtrar ubicación precisa:
-los mapas pintan a las personas con `PUBLIC_PROFILE_COLUMNS`, que incluye
-`lat,lng`.
+**El riesgo estaba en el campo de texto, no en las coordenadas**: `city`/`location`
+son texto libre y se publican a `anon`, y un perfil tenía ahí su dirección postal
+completa. **Ya corregido** — ver "Direcciones postales en campos públicos".
+
+Lo que sigue en pie: si algún día `lat/lng` se conectan al GPS real, el permiso
+actual sí pasaría a filtrar ubicación precisa, porque los mapas pintan a las
+personas con `PUBLIC_PROFILE_COLUMNS`, que incluye `lat,lng`.
+
+## Las 3 vistas `security definer` son falsos positivos (comprobado)
+Es el único aviso de nivel **ERROR** que queda, y lo seguirá siendo: las tres
+vistas llevan su propio filtro dentro, que es justo **por lo que** son security
+definer — así no aplican el RLS de `profiles` y recursan.
+
+- `profiles_self` → `WHERE id = auth.uid()`
+- `profiles_admin` → `WHERE is_admin()`
+- `tv_lessons_publicas` → `security_invoker = false` a propósito (ya documentado)
+
+Probado con `set local role anon`, no de palabra: las dos primeras devuelven
+**0 filas y 0 correos** para un visitante sin sesión, pese a exponer `email`,
+`whatsapp` y `wallet_balance` en su lista de columnas. **No hay que "arreglar"
+este aviso**: quitarle el definer rompería las vistas.
 
 ## El muro (feed social tipo Instagram, `/muro`)
 Se **extendió `posts`**, que ya existía vacía y sin usar, en vez de crear otra tabla. Sus
