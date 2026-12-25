@@ -234,6 +234,54 @@ va en el paquete del navegador. `asentar_puntos` solo la frenaba un `CHECK` sobr
 
 SQL: `supabase/permisos-execute-y-avisos-del-linter.sql`
 
+## Tablas cuyo GRANT solo salvaba el RLS
+Siete tablas salen en el linter con RLS activo y **cero políticas**. Eso ya es
+*denegar todo*, así que están cerradas y el aviso es informativo. El problema
+estaba en otro sitio: **cuatro de ellas además concedían privilegios a `anon`**.
+Mientras el RLS siga puesto no se lee nada; el día que alguien lo desactive
+—migrando, depurando, restaurando— quedan abiertas. El GRANT es la bomba, el RLS
+solo la tapa.
+
+- `venues_backup_20261208` era la peor: copia de `venues` con `whatsapp`, `email`,
+  `owner_id` y `address`. **La tabla no se borra** (es un respaldo; borrar datos no
+  lo decide Claude), pero se le quitó el GRANT.
+- `verification_codes`: sin RLS, cualquiera leería los códigos sin usar de
+  cualquier cuenta — eso es tomar cuentas ajenas.
+- `translations` solo la toca la Edge Function `translate` con clave de servicio,
+  que no pasa por estos permisos; `_migrations` no pinta nada en el cliente.
+- `idempotency_keys`, `paypal_order_breakdown` y `rate_events` ya estaban sin
+  GRANT: su "RLS sin políticas" es **deliberado** (solo clave de servicio).
+
+## Caducidad de puntos y limpieza: lo que faltaba era el apunte, no el gasto
+El **gasto** de puntos caducados ya estaba cerrado: `asentar_puntos` caduca el
+regalo vencido al principio de cada operación (dejando su apunte con origen
+`caducidad`) y `mis_puntos` no lo enseña aunque la limpieza no haya pasado.
+
+Lo que faltaba es el **usuario que no vuelve**: su fila se queda con
+`saldo_regalo > 0` para siempre y el libro mayor nunca registra la caducidad.
+`caducar_puntos_regalo()` lo cierra (cron `bailanow-caducar-puntos`, 06:20 — el
+regalo caduca a las 06:00). `limpiar_match()` borra `recarga_qr` y
+`match_eventos` con 7 días de margen (`bailanow-limpiar-match`, 06:40). Borrar un
+QR caducado **no** permite reusarlo: el canje se decide con un `UPDATE`
+condicionado y sin fila afecta a 0 filas. **`vales_local` no se toca**: son vales
+en papel, con caducidad larga, y tocan dinero.
+
+## Direcciones postales en campos públicos
+`city` y `location` son texto libre y se conceden a `anon`. Un perfil tenía ahí
+su **dirección completa** (vía, número, barrio y código postal). Se normalizó a
+la ciudad —no se borró: es lo que el campo pide y lo que usan filtros y mapas— y
+`trg_profiles_sin_direccion` impide que vuelva a entrar.
+
+**Aviso para quien edite ese patrón**: la primera versión usaba cuantificadores
+perezosos (`[^,]{2,}?`) y **no casaba nada**, ni siquiera la dirección que lo
+motivó — el trigger estaba puesto y era decorativo. En las expresiones regulares
+de Postgres (ARE) la preferencia de longitud de **toda** la expresión la fija el
+primer cuantificador, así que mezclar `\s+` goloso con uno perezoso no se
+comporta como en PCRE. Lo detectó una prueba, no leerlo. Si se toca, se vuelve a
+probar con casos.
+
+SQL: `supabase/limpieza-grants-cron-y-direcciones.sql`
+
 ## Formularios públicos: forma, no puerta cerrada
 Cinco tablas aceptaban `INSERT` con `with check (true)`. Son formularios públicos
 de verdad (newsletter, solicitudes, analítica), así que **no se cerraron: se les
