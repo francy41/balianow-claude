@@ -184,6 +184,56 @@ mismas plantillas, mismo CORS, mismo limitador y el mismo
   que son lo que parte una cabecera. `escTexto` admite 600 caracteres porque los
   120 de `esc` cortaban a media frase los motivos escritos a mano.
 
+## Revocar EXECUTE: `from anon, authenticated` NO BASTA
+La trampa que más caro salió de toda la auditoría. `CREATE FUNCTION` concede
+EXECUTE a **PUBLIC** por defecto, y `anon` lo hereda por ser miembro de PUBLIC.
+Revocar solo de `anon, authenticated` deja esa concesión intacta.
+
+Se ve en el ACL — la entrada **`=X/postgres`**, con destinatario vacío, ES PUBLIC:
+
+```
+asentar_puntos   {=X/postgres, postgres=X/postgres, service_role=X/postgres}   ← anon SÍ podía
+add_to_wallet    {postgres=X/postgres, service_role=X/postgres}                ← anon NO podía
+```
+
+**Era explotable**: con `set local role anon`,
+`select acreditar_recarga_puntos(<usuario>, 'puntos_50', '<texto>')` devolvía
+`{"repetida": false, "puntos": 600, "saldo": 600}`. Cualquiera en internet podía
+acreditarse el pack de 50 € sin pagar, por `/rest/v1/rpc/` con la clave anon, que
+va en el paquete del navegador. `asentar_puntos` solo la frenaba un `CHECK` sobre
+`origen` — eso no es una autorización.
+
+- Ninguna de las dos comprueba admin ni `auth.uid()` **a propósito**: las llama el
+  webhook de Stripe con la clave de servicio. Tenían que ser inalcanzables, no
+  defendidas por dentro.
+- **Regla**: al revocar, `from public, anon, authenticated`. Y verificar con
+  `has_function_privilege('anon', ..., 'execute')` — mirar que `anon` no salga en
+  el ACL **no vale**.
+- Revocadas también `recalcular_scores_tv`, `limitar_ritmo` y
+  `auto_create_payouts`. **No** se tocaron `suspender_usuario`,
+  `cerrar_periodo_tv` ni `approve_creator_application`: llevan `is_admin()`
+  dentro. `registrar_minutos_tv` y `dance_add_points` las llama el navegador y se
+  defienden con `auth.uid()`.
+
+## Avisos del linter: dos cerrados, uno que no es SQL
+- **`search_path` mutable** en `f_unaccent` y `tv_marcar_publicacion` → fijado a
+  `''`. Ojo con `f_unaccent`: es `IMMUTABLE` y sostiene `tv_titles_trgm_idx`. Se
+  pudo fijar sin riesgo **solo porque su cuerpo ya está cualificado**
+  (`extensions.unaccent('extensions.unaccent', $1)`), así que no cambia ni un
+  resultado y el índice sigue válido. Si alguna vez se edita ese cuerpo y se deja
+  un nombre sin cualificar, el índice pasaría a mentir.
+- **`pg_net` en `public`** → movida a `extensions`. No admite
+  `ALTER EXTENSION ... SET SCHEMA` (no es reubicable): hay que tirarla y
+  recrearla, y eso solo es seguro con la cola vacía. **Era cosmético**: sus
+  funciones ya vivían en el esquema `net`; el aviso mira dónde está *registrada*
+  la extensión, no dónde están sus objetos.
+- **`auth_leaked_password_protection`** → **NO se puede por SQL**. Es config de
+  Auth: panel → Authentication → Sign In / Providers → Password → "Leaked
+  password protection", o `PATCH /v1/projects/{ref}/config/auth` con
+  `password_hibp_enabled = true`. **Sigue pendiente.**
+
+SQL: `supabase/permisos-execute-y-avisos-del-linter.sql`
+
 ## Formularios públicos: forma, no puerta cerrada
 Cinco tablas aceptaban `INSERT` con `with check (true)`. Son formularios públicos
 de verdad (newsletter, solicitudes, analítica), así que **no se cerraron: se les
