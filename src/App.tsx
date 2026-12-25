@@ -38,6 +38,7 @@ const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage'));
 const LiveNowPage       = lazy(() => import('./pages/LiveNowPage'));
 const LiveSessionPage   = lazy(() => import('./pages/LiveSessionPage'));
 const VenuesPage        = lazy(() => import('./pages/VenuesPage'));
+const PantallaLocalPage = lazy(() => import('./pages/PantallaLocalPage'));
 const ChatPage          = lazy(() => import('./pages/ChatPage'));
 const DashboardPage     = lazy(() => import('./pages/DashboardPage'));
 const WalletPage        = lazy(() => import('./pages/WalletPage'));
@@ -192,6 +193,7 @@ const App: React.FC = () => {
                   <Route path="/live/:id"            element={<LiveNowPage />} />
                   <Route path="/venues"              element={<VenuesPage />} />
                   <Route path="/venues/:id"          element={<VenuesPage />} />
+                  <Route path="/pantalla/:venueId"   element={<ProtectedRoute><PantallaLocalPage /></ProtectedRoute>} />
                   <Route path="/mapa"                element={<MapPage />} />
                   <Route path="/chat"                element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
                   <Route path="/dashboard"           element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />

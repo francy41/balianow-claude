@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { MapPin, Heart, Loader2, Shield, ShieldCheck, Eye, EyeOff, Flag, Ban, Sparkles, X, QrCode, UserCheck, Check } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuthStore, useUIStore } from '../store/appStore';
+import { consentirPantalla, darLikeEnLocal, retirarDePantalla } from '../lib/matchPuntos';
 
 // ── "Quién estuvo aquí" ─────────────────────────────────────────────────────
 // Resuelve el caso real: bailas con alguien toda la noche y te vas sin saber su
@@ -82,6 +83,8 @@ const VenueCheckIn: React.FC<{ venueId: string; venueName: string }> = ({ venueI
   const [gente, setGente] = useState<Persona[]>([]);
   const [marcando, setMarcando] = useState(false);
   const [match, setMatch] = useState<Persona | null>(null);
+  const [eventoPantalla, setEventoPantalla] = useState<string | null>(null);
+  const [pantallaAutorizada, setPantallaAutorizada] = useState(false);
   const [reportando, setReportando] = useState<Persona | null>(null);
 
   const cargar = useCallback(async () => {
@@ -184,17 +187,30 @@ const VenueCheckIn: React.FC<{ venueId: string; venueName: string }> = ({ venueI
 
   const darLike = async (p: Persona) => {
     if (!user) return;
-    const { error } = await supabase.from('partner_likes').insert({ from_user: user.id, to_user: p.user_id });
-    if (error) return;
-    setGente(g => g.map(x => (x.user_id === p.user_id ? { ...x, ya_le_di_like: true } : x)));
-    const { data: inverso } = await supabase
-      .from('partner_likes').select('from_user')
-      .eq('from_user', p.user_id).eq('to_user', user.id).maybeSingle();
-    if (inverso) {
-      setGente(g => g.map(x => (x.user_id === p.user_id ? { ...x, es_match: true } : x)));
-      setMatch(p);
-    } else {
-      addToast({ message: 'Le has dado like. Si te corresponde, haréis match.', type: 'success' });
+    // Pasa por dar_like_local en vez de insertar en partner_likes: ahí dentro
+    // se comprueba la presencia de los dos, el bloqueo, la suspensión, se
+    // cobran los puntos que correspondan y se crea el aviso de la pantalla
+    // del local. Insertar la fila a pelo se saltaba todo eso.
+    try {
+      const r = await darLikeEnLocal(p.user_id, venueId);
+      setGente(g => g.map(x => (x.user_id === p.user_id ? { ...x, ya_le_di_like: true } : x)));
+      if (r.match) {
+        setGente(g => g.map(x => (x.user_id === p.user_id ? { ...x, es_match: true } : x)));
+        setMatch(p);
+        setEventoPantalla(r.evento);
+      } else {
+        addToast({
+          message: r.coste > 0
+            ? `Le has dado like (-${r.coste} puntos). Si te corresponde, haréis match.`
+            : 'Le has dado like. Si te corresponde, haréis match.',
+          type: 'success',
+        });
+      }
+    } catch (e) {
+      addToast({
+        message: e instanceof Error ? e.message : 'No se pudo dar like',
+        type: 'error',
+      });
     }
   };
 
@@ -444,9 +460,47 @@ const VenueCheckIn: React.FC<{ venueId: string; venueName: string }> = ({ venueI
             <p className="text-ink-tertiary text-sm mt-1">
               A {match.nombre || 'esta persona'} también le interesas. Coincidisteis en {venueName}.
             </p>
+
+            {/* La pantalla del local ya anuncia el match, pero ANÓNIMO. Vuestros
+                nombres solo salen si lo autorizáis los dos: un nombre en una
+                pantalla de discoteca puede delatar a quien vino acompañado. */}
+            {eventoPantalla && (
+              <div className="mt-4 rounded-2xl bg-orange-50 border border-orange-200 p-3 text-left">
+                <p className="text-xs text-ink-secondary">
+                  {pantallaAutorizada
+                    ? 'Has autorizado que salga vuestro nombre. Puedes quitarlo cuando quieras.'
+                    : 'En la pantalla del local ya se anuncia el match sin nombres. ¿Quieres que salga el tuyo? Solo aparecerá si la otra persona también lo autoriza.'}
+                </p>
+                <button
+                  onClick={async () => {
+                    try {
+                      if (pantallaAutorizada) {
+                        await retirarDePantalla(eventoPantalla);
+                        setPantallaAutorizada(false);
+                        addToast({ message: 'Retirado de la pantalla', type: 'success' });
+                      } else {
+                        await consentirPantalla(eventoPantalla, true);
+                        setPantallaAutorizada(true);
+                        addToast({ message: 'Autorizado. Falta la otra persona.', type: 'success' });
+                      }
+                    } catch {
+                      addToast({ message: 'No se pudo cambiar', type: 'error' });
+                    }
+                  }}
+                  className={`w-full mt-2 py-2 rounded-xl text-xs font-bold ${
+                    pantallaAutorizada
+                      ? 'bg-white border border-orange-300 text-ink-secondary'
+                      : 'bg-brand-orange text-white'
+                  }`}
+                >
+                  {pantallaAutorizada ? 'Quitar de la pantalla' : 'Que salga mi nombre'}
+                </button>
+              </div>
+            )}
+
             <button onClick={() => { setMatch(null); navigate(`/chat?con=${match.user_id}`); }}
               className="btn-orange w-full mt-4 py-2.5 text-sm">Escribirle ahora</button>
-            <button onClick={() => setMatch(null)}
+            <button onClick={() => { setMatch(null); setEventoPantalla(null); setPantallaAutorizada(false); }}
               className="w-full mt-2 py-2 text-xs font-bold text-ink-tertiary">Seguir mirando</button>
           </div>
         </div>

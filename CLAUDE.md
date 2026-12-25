@@ -137,6 +137,55 @@ nombre de otra persona, incluso sin sesión.
 
 Tablas: `posts`, `post_likes`, `post_comments`, `user_follows` · SQL: `supabase/feed-social.sql`
 
+## Puntos del match, recarga en barra y pantalla del local
+Encima del módulo social hay una economía de puntos. Siete decisiones que no se
+deducen del código:
+
+- **Se cobra la CONDUCTA, no el sexo.** La petición original era cobrar a los
+  hombres y dejar a las mujeres sin restricción: eso es discriminación directa
+  por razón de sexo en el acceso a un servicio (Directiva 2004/113/CE, Ley
+  15/2022) y además castiga el caso de uso — el chico tímido que da dos likes.
+  **Cerrar un match es gratis siempre**, el primer like del día también, y el
+  precio sube con los likes *sueltos* de esa noche. Quien busca a la persona
+  con la que bailó no paga nunca; quien dispara a cuarenta perfiles, sí.
+- **Los puntos NO son dinero.** Tabla aparte de `wallet_balance`, sin
+  conversión a euros: si se pudieran retirar sería dinero electrónico y lo
+  regula el Banco de España. Los **comprados** duran 12 meses y son
+  reembolsables sin usar; los **regalados** por consumir caducan al cerrar la
+  noche. Se gasta primero el regalo.
+- **Consumir en barra renta el doble que recargar**: 2 puntos/€ frente a 1/€.
+  La tarifa inicial (cerveza 5 / copa 10 / botella 30) hacía que pagar con
+  tarjeta fuese hasta 10× mejor que consumir — lo contrario de lo que interesa.
+- **La pantalla del local es ANÓNIMA por defecto.** Un nombre en una pantalla
+  de discoteca delata a quien vino acompañado. El nombre solo sale si consienten
+  **los dos**, dura 30 s, y cualquiera lo retira al instante. El aplauso
+  funciona igual sin nombres. Ruta `/pantalla/:venueId`.
+- **El camarero escanea al cliente, no al revés.** Un código impreso en la
+  factura es un billete al portador: se queda en la mesa y se reenvía por
+  WhatsApp. El cliente enseña un QR que **caduca en 30 s** y lo escanea el
+  camarero desde su cuenta **nominal**, con tope por turno. El riesgo real no
+  es el cliente listo: es el camarero que regala puntos a sus amigos.
+- **Para la barra NO vale `presencia_valida()`**, que además exige seguir el
+  local con antelación: eso protege la lista social, pero para cobrar estorba
+  (quien no siguió el local 2 h antes no podría ni pagarse sus puntos). Para el
+  dinero está `presencia_simple()`.
+- **El canje de un solo uso se decide con UN solo `UPDATE`.** Leer y luego
+  escribir se gana por carrera con dos móviles a la vez; lo que decide es
+  cuántas filas afecta el `UPDATE` con la condición de estado. Vale para
+  `recarga_qr` y para `vales_local`. Los vales guardan el **hash** del código,
+  nunca el código.
+
+Tablas: `match_puntos`, `match_puntos_mov` (libro mayor append-only),
+`tarifa_puntos`, `puntos_packs`, `local_personal`, `recarga_qr`, `vales_local`,
+`match_eventos` · SQL: `supabase/match-puntos-y-pantalla.sql`
+Front: `src/lib/matchPuntos.ts`, `src/pages/PantallaLocalPage.tsx`,
+`src/components/PuntosMatchPanel.tsx`, `src/components/BarraEscanerPanel.tsx`
+
+Pendiente: Edge Function `create-points-checkout` para la recarga con tarjeta
+(precio desde `puntos_packs`, nunca del cliente) + rama en el webhook de Stripe
+que llame a `acreditar_recarga_puntos()`. Hasta entonces solo se recarga en
+barra o con vale, y el panel lo dice.
+
 ## Módulo social de locales (presencia, match, chat, reputación)
 Resuelve un caso concreto: bailas con alguien toda la noche y te vas sin saber su nombre.
 

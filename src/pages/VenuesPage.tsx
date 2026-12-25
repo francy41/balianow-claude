@@ -15,6 +15,9 @@ import BookingModal from '../components/BookingModal';
 import VenueReservationModal from '../components/VenueReservationModal';
 import VenueCheckIn from '../components/VenueCheckIn';
 import VenuePresencePanel from '../components/VenuePresencePanel';
+import PuntosMatchPanel from '../components/PuntosMatchPanel';
+import BarraEscanerPanel from '../components/BarraEscanerPanel';
+import { esPersonalDe } from '../lib/matchPuntos';
 import CallBookingModal from '../components/CallBookingModal';
 import { supabase } from '../lib/supabase';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -305,6 +308,9 @@ const VenueDetail: React.FC<{ venueId: string }> = ({ venueId }) => {
   const [venue, setVenue] = useState<Venue | null>(null);
   const [loadingVenue, setLoadingVenue] = useState(true);
   const [activeTab, setActiveTab] = useState<'about' | 'gente' | 'events' | 'gallery' | 'reviews'>('about');
+  // ¿Trabaja esta persona en la barra de este local? Lo decide la tabla
+  // local_personal; aquí solo se enseña u oculta el panel.
+  const [esPersonal, setEsPersonal] = useState(false);
   const profileModules = useSiteConfigStore(s => s.profileModules);
   const isModuleOn = (modId: string) => profileModules.find(m => m.id === modId)?.enabled !== false;
   const visibleVenueTabs = VENUE_TABS.filter(t => isModuleOn(t.module));
@@ -314,6 +320,14 @@ const VenueDetail: React.FC<{ venueId: string }> = ({ venueId }) => {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [callOpen, setCallOpen] = useState(false);
   const [following, setFollowing] = useState(false);
+  useEffect(() => {
+    if (!user || !venue?.id) { setEsPersonal(false); return; }
+    let vivo = true;
+    esPersonalDe(String(venue.id))
+      .then(v => { if (vivo) setEsPersonal(v); })
+      .catch(() => { if (vivo) setEsPersonal(false); });
+    return () => { vivo = false; };
+  }, [user, venue?.id]);
   const [liked, setLiked] = useState(false);
   const [bioExpanded, setBioExpanded] = useState(false);
 
@@ -574,9 +588,30 @@ const VenueDetail: React.FC<{ venueId: string }> = ({ venueId }) => {
             {/* El dueño del local confirma quién estuvo de verdad; esa
                 confirmación es lo que permite a esas personas aparecer. */}
             {!!user && String(venue.userId || '') === String(user.id) && (
-              <VenuePresencePanel venueId={String(venue.id)} venueName={venue.name} />
+              <>
+                <VenuePresencePanel venueId={String(venue.id)} venueName={venue.name} />
+                <a
+                  href={`/pantalla/${venue.id}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block rounded-2xl border border-gray-200 bg-white p-4 hover:border-brand-orange transition-colors"
+                >
+                  <p className="font-display font-black text-gray-900">Pantalla del local</p>
+                  <p className="text-sm text-gray-600 mt-0.5">
+                    Ábrela en la pantalla grande: anuncia cada match para que el DJ pida el
+                    aplauso. Sin nombres salvo que las dos personas lo autoricen.
+                  </p>
+                </a>
+              </>
             )}
+            {/* Quien trabaja en la barra acredita los puntos de la consumición
+                escaneando al cliente. El servidor comprueba que de verdad
+                trabaja aquí y respeta su tope de turno. */}
+            {esPersonal && <BarraEscanerPanel />}
             <VenueCheckIn venueId={String(venue.id)} venueName={venue.name} />
+            {!!user && (
+              <PuntosMatchPanel venueId={String(venue.id)} venueName={venue.name} />
+            )}
           </div>
         )}
 
