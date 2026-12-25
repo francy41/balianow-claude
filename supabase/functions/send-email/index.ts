@@ -65,9 +65,26 @@ const shell = (title: string, body: string) => `
 </div>`;
 
 // Nada de HTML venido de fuera dentro de un correo.
-const esc = (v: unknown) => String(v ?? '')
+//
+// Esto SOLO se aplicaba a las plantillas `admin_*`. Las de usuario metían
+// `name`, `detail`, `targetName` y `reason` en crudo, y `name` viene del
+// formulario de alta: quien se registra elige lo que va en el asunto y en el
+// cuerpo del correo de bienvenida. Juntado con que el destinatario (`to`) lo
+// pone la petición, eso es un relay: un correo con la imagen de BailaNow,
+// desde el dominio de verdad de BailaNow, con el texto y los enlaces que
+// quiera quien llame. Es el phishing más creíble que existe, y de paso quema
+// la reputación del dominio, que es lo que mantiene vivos los correos de
+// verdad (altas, recibos, avisos).
+const limpiar = (v: unknown, tope: number) => String(v ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  .replace(/"/g, '&quot;').slice(0, 120);
+  .replace(/"/g, '&quot;').slice(0, tope);
+
+const esc = (v: unknown) => limpiar(v, 120);
+
+// Para los textos largos que escribe un administrador a mano (el motivo de una
+// reclamación, el detalle de una reserva): 120 caracteres los cortaban a media
+// frase.
+const escTexto = (v: unknown) => limpiar(v, 600);
 
 // Destinatarios de los avisos internos: quien tenga admin o superadmin en la
 // base de datos. Así, al añadir o quitar un administrador, los avisos siguen
@@ -111,11 +128,19 @@ async function contarReportes(userId: string): Promise<number> {
 const btn = (href: string, text: string) =>
   `<a href="${href}" style="display:inline-block;background:linear-gradient(135deg,#f97316,#d946ef);color:#fff;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:10px;margin-top:12px">${text}</a>`;
 
+// En el ASUNTO no se escapa HTML: un asunto no es HTML, y escaparlo enseñaría
+// "&amp;" a quien se llame "Ron & Ana". Lo que sí se quita son los saltos de
+// línea y los caracteres de control, que son lo que parte una cabecera.
+const asunto = (v: unknown) => Array.from(String(v ?? ''))
+  .map(c => { const n = c.codePointAt(0) ?? 0; return n < 32 || n === 127 ? ' ' : c; })
+  .join('').trim().slice(0, 120);
+
 function template(type: string, d: Record<string, any>): { subject: string; html: string } {
-  const name = d.name || '';
+  const name = esc(d.name);
+  const nameAsunto = asunto(d.name);
   switch (type) {
     case 'welcome':
-      return { subject: `¡Bienvenido/a a BailaNow, ${name}! 💃`, html: shell(`¡Hola ${name}! 👋`,
+      return { subject: `¡Bienvenido/a a BailaNow, ${nameAsunto}! 💃`, html: shell(`¡Hola ${name}! 👋`,
         `<p>Gracias por unirte a <b>BailaNow</b>, el ecosistema de la danza latina.</p>
          <p>Descubre eventos, clases, artistas y locales de tu ciudad, o crea tu perfil para conseguir bolos y vender tus servicios.</p>${btn(APP, 'Empezar')}`) };
     case 'creator_approved':
@@ -127,21 +152,21 @@ function template(type: string, d: Record<string, any>): { subject: string; html
         `<p>Tu solicitud de Partner de ciudad ha sido aprobada. Ya puedes gestionar los eventos de tu zona y ganar comisiones.</p>${btn(`${APP}/partner`, 'Ir a mi panel')}`) };
     case 'booking':
       return { subject: '📅 Reserva confirmada · BailaNow', html: shell('Reserva confirmada ✅',
-        `<p>${d.detail || 'Tu reserva se ha confirmado correctamente.'}</p>${btn(`${APP}/dashboard`, 'Ver mis reservas')}`) };
+        `<p>${escTexto(d.detail) || 'Tu reserva se ha confirmado correctamente.'}</p>${btn(`${APP}/dashboard`, 'Ver mis reservas')}`) };
     case 'sale':
       return { subject: '💸 ¡Nueva venta en BailaNow!', html: shell('¡Has recibido un pago! 💸',
-        `<p>${d.detail || 'Se ha registrado una nueva venta en tu cuenta.'}</p>${btn(`${APP}/dashboard`, 'Ver mis ganancias')}`) };
+        `<p>${escTexto(d.detail) || 'Se ha registrado una nueva venta en tu cuenta.'}</p>${btn(`${APP}/dashboard`, 'Ver mis ganancias')}`) };
     case 'claim_approved':
-      return { subject: `✅ Tu reclamación de "${d.targetName || 'perfil'}" fue aprobada`, html: shell('¡Perfil verificado! ✅',
-        `<p>Tu solicitud para reclamar <b>${d.targetName || 'el perfil'}</b> ha sido aprobada. Ya puedes editarlo, recibir reservas y gestionarlo desde tu panel.</p>${btn(`${APP}/dashboard`, 'Ir a mi panel')}`) };
+      return { subject: `✅ Tu reclamación de "${asunto(d.targetName) || 'perfil'}" fue aprobada`, html: shell('¡Perfil verificado! ✅',
+        `<p>Tu solicitud para reclamar <b>${esc(d.targetName) || 'el perfil'}</b> ha sido aprobada. Ya puedes editarlo, recibir reservas y gestionarlo desde tu panel.</p>${btn(`${APP}/dashboard`, 'Ir a mi panel')}`) };
     case 'claim_rejected':
-      return { subject: `Tu reclamación de "${d.targetName || 'perfil'}" no fue aprobada`, html: shell('Solicitud no aprobada',
-        `<p>Tu solicitud para reclamar <b>${d.targetName || 'el perfil'}</b> no ha sido aprobada${d.reason ? `: <br><i>${d.reason}</i>` : '.'}</p>
+      return { subject: `Tu reclamación de "${asunto(d.targetName) || 'perfil'}" no fue aprobada`, html: shell('Solicitud no aprobada',
+        `<p>Tu solicitud para reclamar <b>${esc(d.targetName) || 'el perfil'}</b> no ha sido aprobada${d.reason ? `: <br><i>${escTexto(d.reason)}</i>` : '.'}</p>
          <p>Si crees que es un error o quieres aportar más información, responde a este correo.</p>`) };
     case 'claim_needs_info':
-      return { subject: `Necesitamos más información sobre tu reclamación de "${d.targetName || 'perfil'}"`, html: shell('Nos falta un dato ✍️',
-        `<p>Estamos revisando tu solicitud para reclamar <b>${d.targetName || 'el perfil'}</b>, pero necesitamos más información antes de continuar:</p>
-         <p style="background:#faf7fb;padding:12px 14px;border-radius:10px"><i>${d.reason || 'Por favor contáctanos con más detalles.'}</i></p>
+      return { subject: `Necesitamos más información sobre tu reclamación de "${asunto(d.targetName) || 'perfil'}"`, html: shell('Nos falta un dato ✍️',
+        `<p>Estamos revisando tu solicitud para reclamar <b>${esc(d.targetName) || 'el perfil'}</b>, pero necesitamos más información antes de continuar:</p>
+         <p style="background:#faf7fb;padding:12px 14px;border-radius:10px"><i>${escTexto(d.reason) || 'Por favor contáctanos con más detalles.'}</i></p>
          <p>Responde a este correo con la información solicitada.</p>`) };
     // ── Invitación a reclamar un perfil que ya está publicado ──
     // Va a gente que NO se ha registrado, así que el tono importa: se explica

@@ -154,8 +154,35 @@ algo la usaba. Para resucitar contratos, partir de
 `create-subscription-checkout`.
 
 Lección general: **la lista de Edge Functions desplegadas NO coincide con
-`supabase/functions/`.** Al auditar, comparar las dos. `smart-worker` también
-está desplegada y sin fuente en el repositorio — queda por revisar.
+`supabase/functions/`.** Al auditar, comparar las dos.
+
+## `smart-worker` está RETIRADA (410) y el correo ya escapa
+Mismo caso que `create-checkout`: desplegada y activa desde agosto de 2026, sin
+fuente en el repositorio. Resultó ser una **copia antigua de `send-email`** —
+mismas plantillas, mismo CORS, mismo limitador y el mismo
+`console.error('[send-email]')` sin renombrar. No la llamaba nadie.
+
+- **`verify_jwt: true` no protege nada.** No significa "usuario con sesión": la
+  clave anon es un JWT válido firmado por el proyecto y va en el paquete del
+  navegador. La documentación de Supabase lo dice literalmente — *"The
+  `verify_jwt` check alone doesn't authenticate a caller that sends only an API
+  key"*. Para endpoints sensibles hay que comprobar el usuario en el cuerpo de
+  la función, no fiarse de esta casilla.
+- Se apagó en vez de arreglarse porque es una **segunda puerta a la clave de
+  Resend que nadie mantiene**: todo lo que `send-email` ganó desde agosto no
+  estaba ahí. Dos copias de la misma función divergen siempre, y la que nadie
+  mira es la que acaba siendo el agujero.
+- **El escapado sí se arregló en `send-email`**, que es la viva. `esc()` solo se
+  aplicaba a las plantillas `admin_*`; las de usuario metían `name`, `detail`,
+  `targetName` y `reason` en crudo — y `name` sale del formulario de alta. Con
+  el destinatario (`to`) viniendo también de la petición, eso era un **relay**:
+  correo con la imagen de BailaNow, desde su dominio real, con el texto y los
+  enlaces que eligiera quien llamara. El daño no es solo el phishing: quema la
+  reputación del dominio, y con ella caen los correos que sí importan.
+- En el **asunto no se escapa HTML** (un asunto no es HTML: escaparlo enseñaría
+  `&amp;` a quien se llame "Ron & Ana"); se quitan los caracteres de control,
+  que son lo que parte una cabecera. `escTexto` admite 600 caracteres porque los
+  120 de `esc` cortaban a media frase los motivos escritos a mano.
 
 ## El muro (feed social tipo Instagram, `/muro`)
 Se **extendió `posts`**, que ya existía vacía y sin usar, en vez de crear otra tabla. Sus
