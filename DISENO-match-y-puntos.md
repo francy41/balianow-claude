@@ -1,7 +1,15 @@
 # Match en el local + economía de puntos — especificación
 
-> Documento de diseño, previo a implementar. Léelo y decide los puntos marcados
-> con **DECISIÓN**: condicionan el esquema de base de datos.
+> **Estado: construido y aplicado en producción el 25/12/2026.** Las tres
+> decisiones marcadas abajo están tomadas (se eligió en los tres casos la
+> opción recomendada) y el código está en `supabase/match-puntos-y-pantalla.sql`,
+> `src/lib/matchPuntos.ts`, `src/pages/PantallaLocalPage.tsx`,
+> `src/components/PuntosMatchPanel.tsx` y `src/components/BarraEscanerPanel.tsx`.
+> Este documento se conserva porque explica **por qué** está hecho así.
+>
+> Lo único que falta: la recarga con tarjeta (Edge Function
+> `create-points-checkout` + rama en el webhook de Stripe). En barra y con vale
+> ya funciona.
 
 ---
 
