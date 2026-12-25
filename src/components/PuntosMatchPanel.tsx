@@ -6,6 +6,7 @@ import {
   canjearVale,
   cargarPacks,
   cargarSaldo,
+  recargarConTarjeta,
   type PackPuntos,
   type SaldoPuntos,
 } from '../lib/matchPuntos';
@@ -33,6 +34,7 @@ export default function PuntosMatchPanel({ venueId, venueName }: Props) {
 
   const [codigoVale, setCodigoVale] = useState('');
   const [canjeando, setCanjeando] = useState(false);
+  const [comprando, setComprando] = useState<string | null>(null);
 
   const refrescar = useCallback(async () => {
     try {
@@ -98,6 +100,30 @@ export default function PuntosMatchPanel({ venueId, venueName }: Props) {
       });
     } finally {
       setCanjeando(false);
+    }
+  };
+
+  const comprar = async (packId: string) => {
+    setComprando(packId);
+    try {
+      const url = await recargarConTarjeta(packId);
+      if (!url) {
+        addToast({
+          message: 'El pago con tarjeta aún no está configurado. Recarga en la barra o con un vale.',
+          type: 'error',
+        });
+        return;
+      }
+      // Los puntos los acredita el webhook de Stripe al confirmar el cobro,
+      // no esta llamada: así nadie se lleva puntos por abrir el checkout.
+      window.location.href = url;
+    } catch (e) {
+      addToast({
+        message: e instanceof Error ? e.message : 'No se pudo abrir el pago',
+        type: 'error',
+      });
+    } finally {
+      setComprando(null);
     }
   };
 
@@ -204,9 +230,12 @@ export default function PuntosMatchPanel({ venueId, venueName }: Props) {
           </h3>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             {packs.map((p) => (
-              <div
+              <button
+                type="button"
                 key={p.pack_id}
-                className="rounded-xl border border-gray-200 p-4 text-center hover:border-brand-orange transition-colors"
+                onClick={() => comprar(p.pack_id)}
+                disabled={!!comprando}
+                className="rounded-xl border border-gray-200 p-4 text-center hover:border-brand-orange transition-colors disabled:opacity-60"
               >
                 <p className="font-display font-black text-2xl text-gray-900">{p.puntos}</p>
                 <p className="text-xs text-gray-500 uppercase tracking-wide">puntos</p>
@@ -216,13 +245,15 @@ export default function PuntosMatchPanel({ venueId, venueName }: Props) {
                 {p.bonus_texto && (
                   <p className="text-xs font-semibold text-brand-orange mt-1">{p.bonus_texto}</p>
                 )}
-              </div>
+                {comprando === p.pack_id && (
+                  <p className="text-xs text-gray-500 mt-2">Abriendo pago…</p>
+                )}
+              </button>
             ))}
           </div>
           <p className="text-xs text-gray-500 mt-3">
             Los puntos recargados con tarjeta duran 12 meses y se pueden devolver sin usar.
-            El pago con tarjeta todavía no está conectado: por ahora se recarga en la barra o
-            con un vale del local.
+            No son dinero y no se pueden retirar.
           </p>
         </div>
       )}

@@ -113,6 +113,21 @@ export async function canjearVale(codigo: string) {
   return data as { puntos: number; saldo: number };
 }
 
+/** Abre el checkout de Stripe para un pack. Devuelve la URL a la que mandar
+ *  al navegador, o null si Stripe todavía no está configurado. El precio y
+ *  los puntos los decide el servidor leyendo `puntos_packs`: aquí solo viaja
+ *  QUÉ pack se quiere. Los puntos los acredita el webhook, no esta llamada. */
+export async function recargarConTarjeta(packId: string): Promise<string | null> {
+  const { data, error } = await supabase.functions.invoke('create-points-checkout', {
+    body: { packId },
+  });
+  if (error) throw error;
+  if (data?.notConfigured) return null;
+  if (data?.error) throw new Error(data.error);
+  if (!data?.url) throw new Error('Stripe no devolvió una URL de pago');
+  return data.url as string;
+}
+
 export async function consentirPantalla(evento: string, si: boolean) {
   const { error } = await supabase.rpc('consentir_pantalla', { p_evento: evento, p_si: si });
   if (error) throw error;

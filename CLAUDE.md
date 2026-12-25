@@ -116,6 +116,47 @@ el **vendedor** venía del cliente: se podía desviar la comisión a otra cuenta
 - Comisiones en `DEFAULT_COMMISSIONS` (15% general, 20% cursos, 10% propinas). No es el margen:
   Stripe se lleva ~1,5% + 0,25 € de cada cobro.
 
+## `transactions`: la tabla de cobros no admitía lo que le mandaban
+Hallazgo del 25/12/2026. La tabla solo tenía `id, user_id, amount, type, status,
+description, created_at`, pero `stripe-webhook` y `capture-paypal-order` le
+insertan además `currency`, `provider`, `provider_id` y `seller_breakdown`, y
+ponían `id` = el id de Stripe o PayPal, **que no es un uuid**.
+
+Todos esos `insert` fallaban. Y como ninguna de las dos funciones comprobaba el
+error, **el cobro seguía adelante y el monedero se acreditaba igual**: 0 filas en
+la tabla, ni un solo pago con rastro contable. Encadenado a eso,
+`charge.refunded` filtraba por `provider_id` (inexistente), y aunque lo hubiera
+encontrado el `CHECK` de `status` no admitía `'refunded'` — **los reembolsos
+tampoco se registraban nunca**.
+
+- Se arregló la **tabla**, no el código: los nombres que usaban las funciones
+  eran los razonables; lo que faltaba era la tabla.
+- `provider_id` lleva índice **único** junto con `provider`: un reenvío del
+  webhook de Stripe choca con un 23505 detectable en vez de duplicar la fila. El
+  webhook distingue ese código y no reacredita; cualquier otro error devuelve
+  **500 para que Stripe reintente**, porque sin fila no hay contabilidad.
+- `status` admite ahora `refunded` y `disputed`; `type`, `points_topup`.
+- RLS: cada cual ve lo suyo, escribir solo la clave de servicio. **Probar RLS con
+  `set local role authenticated`**, no solo simulando el JWT: con el rol de la
+  consola el RLS no se aplica y la prueba sale falsamente en verde.
+
+SQL: `supabase/transacciones-arreglo.sql`
+
+## `create-checkout` está RETIRADA (410)
+Estaba desplegada y activa desde el 30/04/2026 **pero no existía en el
+repositorio**: código cobrando que nadie podía revisar. Tenía el precio del
+cliente (`unit_amount: amount * 100`), `success_url`/`cancel_url` también del
+cliente (**redirección abierta**: un checkout con marca BailaNow que devuelve al
+sitio del atacante), sin CORS ni límite de peticiones, y nada ataba el pago a un
+usuario. No la llamaba nadie, `contracts` está vacía y el flujo nunca se
+construyó. **No se borró, se apagó**: devuelve 410 y registra quién llama, por si
+algo la usaba. Para resucitar contratos, partir de
+`create-subscription-checkout`.
+
+Lección general: **la lista de Edge Functions desplegadas NO coincide con
+`supabase/functions/`.** Al auditar, comparar las dos. `smart-worker` también
+está desplegada y sin fuente en el repositorio — queda por revisar.
+
 ## El muro (feed social tipo Instagram, `/muro`)
 Se **extendió `posts`**, que ya existía vacía y sin usar, en vez de crear otra tabla. Sus
 columnas heredadas se conservan: `content` es el texto, `city` el lugar, `likes` el contador.
@@ -181,10 +222,11 @@ Tablas: `match_puntos`, `match_puntos_mov` (libro mayor append-only),
 Front: `src/lib/matchPuntos.ts`, `src/pages/PantallaLocalPage.tsx`,
 `src/components/PuntosMatchPanel.tsx`, `src/components/BarraEscanerPanel.tsx`
 
-Pendiente: Edge Function `create-points-checkout` para la recarga con tarjeta
-(precio desde `puntos_packs`, nunca del cliente) + rama en el webhook de Stripe
-que llame a `acreditar_recarga_puntos()`. Hasta entonces solo se recarga en
-barra o con vale, y el panel lo dice.
+La recarga con tarjeta ya funciona: `create-points-checkout` lee el precio de
+`puntos_packs` con la clave de servicio y **no acredita nada**; los puntos los da
+el webhook de Stripe (`metadata.type === 'points'`) llamando a
+`acreditar_recarga_puntos()`, que es idempotente por el id de sesión. Acreditar
+al crear la sesión regalaría puntos a quien abre el checkout y no paga.
 
 ## Módulo social de locales (presencia, match, chat, reputación)
 Resuelve un caso concreto: bailas con alguien toda la noche y te vas sin saber su nombre.

@@ -169,17 +169,23 @@ serve(async (req) => {
 
     const repartoReal = Array.isArray(guardado.breakdown) ? guardado.breakdown : [];
 
-    await supabaseAdmin.from('transactions').insert({
-      id: captureId,
+    // `id` NO se pone: es uuid y el de PayPal no lo es, así que este insert
+    // fallaba siempre en silencio y no quedaba rastro contable de ningún pago
+    // por PayPal. El id de la captura va en provider_id.
+    const { error: errTx } = await supabaseAdmin.from('transactions').insert({
       user_id: user.id, // use server-verified user.id, NOT body userId
       amount,
       currency: 'eur',
+      type: 'payment',
       status: 'completed',
       provider: 'paypal',
-      provider_id: orderId,
+      provider_id: String(captureId ?? orderId),
       seller_breakdown: repartoReal,
-      created_at: new Date().toISOString(),
+      description: `Pago PayPal de ${amount} EUR`,
     });
+    if (errTx) {
+      console.error('[capture-paypal-order] No se pudo registrar la transaccion:', errTx.message);
+    }
 
     // Distribuir pagos a vendedores
     for (const seller of repartoReal) {

@@ -596,11 +596,10 @@ revoke execute on function public.acreditar_recarga_puntos(uuid,text,text) from 
 
 
 -- ─────────────────────────── PENDIENTE ───────────────────────────
--- * Edge Function `create-points-checkout` para la recarga con tarjeta: tiene
---   que leer el precio de puntos_packs con la clave de servicio (el precio
---   NUNCA viaja del cliente) y el webhook de Stripe llamar despues a
---   acreditar_recarga_puntos(). Hasta entonces solo se recarga en barra o con
---   vale, y el panel lo dice.
+-- * HECHO (25/12/2026): la recarga con tarjeta ya funciona. La Edge Function
+--   create-points-checkout lee el precio de puntos_packs con la clave de
+--   servicio y NO acredita nada; los puntos los da el webhook de Stripe al
+--   confirmar el cobro, llamando a acreditar_recarga_puntos().
 -- * Limpieza periodica (pg_cron) de recarga_qr y match_eventos caducados, y
 --   caducidad nocturna de saldo_regalo sin esperar al siguiente movimiento.
 -- * Coste de los mensajes a partir del 30 (`mensajes_extra` ya esta en la

@@ -48,26 +48,49 @@ serve(async (req) => {
       const pi = event.data.object as Stripe.PaymentIntent;
       const { userId, sellerBreakdown } = pi.metadata;
 
-      // Registrar transacción en Supabase
-      await supabase.from('transactions').insert({
-        id: pi.id,
+      const breakdown = JSON.parse(sellerBreakdown || '[]');
+
+      // Antes se ponía `id: pi.id`, pero `transactions.id` es uuid y el de
+      // Stripe es `pi_...`: el insert fallaba siempre, nadie comprobaba el
+      // error, y el monedero se acreditaba sin dejar rastro contable. El id
+      // del proveedor va en `provider_id`, que además es único: si Stripe
+      // reenvía el mismo evento, el insert choca en vez de duplicar la fila.
+      const { error: errTx } = await supabase.from('transactions').insert({
         user_id: userId,
         amount: pi.amount / 100,
         currency: pi.currency,
+        type: 'payment',
         status: 'completed',
         provider: 'stripe',
         provider_id: pi.id,
-        seller_breakdown: JSON.parse(sellerBreakdown || '[]'),
-        created_at: new Date().toISOString(),
+        seller_breakdown: breakdown,
+        description: `Pago de ${pi.amount / 100} ${String(pi.currency).toUpperCase()}`,
       });
 
-      // Notificar a cada vendedor (actualizar wallet)
-      const breakdown = JSON.parse(sellerBreakdown || '[]');
-      for (const seller of breakdown) {
-        await supabase.rpc('add_to_wallet', {
-          p_user_id: seller.id,
-          p_amount: seller.net / 100,
+      if (errTx) {
+        // Un reenvío del mismo evento choca con el índice único: ya estaba
+        // cobrado y los monederos ya se acreditaron, así que no se repite.
+        if (errTx.code === '23505') {
+          console.log(`[stripe-webhook] Evento repetido ignorado: ${pi.id}`);
+          break;
+        }
+        // Cualquier otro fallo sí importa: sin fila no hay contabilidad ni
+        // reembolso posible. Se devuelve 500 para que Stripe lo reintente.
+        console.error('[stripe-webhook] No se pudo registrar la transaccion:', errTx.message);
+        return new Response(JSON.stringify({ error: 'No se pudo registrar el pago' }), {
+          status: 500, headers: { ...corsH, 'Content-Type': 'application/json' },
         });
+      }
+
+      // Notificar a cada vendedor (actualizar wallet).
+      // `net` viene en céntimos desde create-payment-intent.
+      for (const seller of breakdown) {
+        if (typeof seller?.id === 'string' && Number(seller.net) > 0) {
+          await supabase.rpc('add_to_wallet', {
+            p_user_id: seller.id,
+            p_amount: Number(seller.net) / 100,
+          });
+        }
       }
 
       console.log(`✅ Pago completado: ${pi.id} — ${pi.amount / 100}€`);
@@ -78,13 +101,14 @@ serve(async (req) => {
       const pi = event.data.object as Stripe.PaymentIntent;
       console.log(`❌ Pago fallido: ${pi.id}`);
       await supabase.from('transactions').insert({
-        id: pi.id,
         user_id: pi.metadata.userId,
         amount: pi.amount / 100,
+        currency: pi.currency,
+        type: 'payment',
         status: 'failed',
         provider: 'stripe',
         provider_id: pi.id,
-        created_at: new Date().toISOString(),
+        description: 'Pago rechazado',
       });
       break;
     }
@@ -112,6 +136,47 @@ serve(async (req) => {
           status: 'completed',
         }, { onConflict: 'stripe_session_id' });
         console.log('✅ Donación registrada');
+        break;
+      }
+      // Recarga de puntos del match (pago único).
+      // Los puntos se acreditan AQUÍ, con el cobro ya confirmado por Stripe:
+      // hacerlo al crear la sesión los regalaría a quien abre el checkout y
+      // no paga. `acreditar_recarga_puntos` es idempotente por la referencia
+      // del pago, así que un reenvío del evento no acredita dos veces, y lee
+      // los puntos de `puntos_packs`, no del metadata.
+      if (s.metadata?.type === 'points') {
+        const userId = s.metadata.userId;
+        const packId = s.metadata.packId;
+        if (!userId || !packId) {
+          console.error('[stripe-webhook] Recarga de puntos sin userId o packId');
+          break;
+        }
+        const { data: res, error: errPuntos } = await supabase.rpc('acreditar_recarga_puntos', {
+          p_user: userId,
+          p_pack: packId,
+          p_referencia: s.id,
+        });
+        if (errPuntos) {
+          // Sin fila de puntos el cliente ha pagado y no tiene nada. Que
+          // Stripe lo reintente.
+          console.error('[stripe-webhook] No se pudieron acreditar los puntos:', errPuntos.message);
+          return new Response(JSON.stringify({ error: 'No se pudieron acreditar los puntos' }), {
+            status: 500, headers: { ...corsH, 'Content-Type': 'application/json' },
+          });
+        }
+        if (!res?.repetida) {
+          await supabase.from('transactions').insert({
+            user_id: userId,
+            amount: (s.amount_total ?? 0) / 100,
+            currency: s.currency ?? 'eur',
+            type: 'points_topup',
+            status: 'completed',
+            provider: 'stripe',
+            provider_id: s.id,
+            description: `Recarga de ${res?.puntos ?? 0} puntos`,
+          });
+        }
+        console.log(`✅ Puntos acreditados (${packId}${res?.repetida ? ', evento repetido' : ''})`);
         break;
       }
       // Compra de módulo de creador (pago único)
