@@ -99,9 +99,21 @@ const DirectThread: React.FC<{
     setEnviando(false);
     if (error) {
       setTexto(t);
-      // El rechazo casi siempre es la política: el match ya no está (alguien
-      // deshizo el like o bloqueó). Decirlo claro vale más que "error".
-      addToast({ message: 'No se pudo enviar. Puede que ya no tengáis match.', type: 'error' });
+      // Hay DOS motivos distintos y dan el mismo `error` genérico. Decir el que no
+      // es manda al usuario a arreglar algo que no está roto: el que se queda sin
+      // puntos creería que la otra persona le ha quitado el like.
+      //   · 53400 lo lanza `asentar_puntos` ('Te faltan puntos') desde el trigger
+      //     `cobrar_mensajes_extra`, que cobra 1 punto cada 10 mensajes a partir
+      //     del 30 de esa conversación.
+      //   · cualquier otro rechazo es la política de `messages`: el match ya no
+      //     está (alguien deshizo el like o bloqueó).
+      const sinPuntos = error.code === '53400' || /faltan puntos/i.test(error.message || '');
+      addToast({
+        message: sinPuntos
+          ? 'Te has quedado sin puntos. Recarga en la barra del local o con tarjeta para seguir la conversación.'
+          : 'No se pudo enviar. Puede que ya no tengáis match.',
+        type: 'error',
+      });
       return;
     }
     setMensajes(prev => [...prev, data as Mensaje]);

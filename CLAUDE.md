@@ -419,6 +419,30 @@ el webhook de Stripe (`metadata.type === 'points'`) llamando a
 `acreditar_recarga_puntos()`, que es idempotente por el id de sesión. Acreditar
 al crear la sesión regalaría puntos a quien abre el checkout y no paga.
 
+## Cobro de mensajes extra: la tarifa existía, nada la cobraba
+`tarifa_puntos` tenía la fila `mensajes_extra` desde que se montó la economía de
+puntos y **nada la cobraba**. Ya está conectada (`trg_cobrar_mensajes_extra`).
+
+- **Se cuentan los mensajes PROPIOS**, no los de la conversación entera. Contar
+  los dos lados se puede **usar como arma**: basta inundar a alguien para que se
+  quede sin poder contestar. Nadie paga por recibir.
+- **La conversación es el par de personas, no `conversation_id`**: DirectThread no
+  rellena esa columna, así que viene nula en todas las filas y agrupar por ella
+  cobraría de más.
+- Umbrales en `site_config` (`mensajes_gratis` 30, `mensajes_por_punto` 10). Se
+  cobra en el **primero de cada tramo** (31, 41, 51…), no en cada mensaje.
+- **`origen` es `gasto`, no `mensajes`**: el `CHECK` de `match_puntos_mov.origen`
+  solo admite `consumicion|recarga|regalo|gasto|caducidad|reembolso|ajuste`. La
+  primera versión usaba `'mensajes'` y el trigger reventaba con un 23514 **justo
+  al enviar el mensaje 31** — lo descubrió la prueba, no leerlo. No se ensancha el
+  `CHECK`: `gasto` es la categoría genérica y `motivo` ya dice de qué fue.
+- **Sin puntos el mensaje no sale** (53400 deshace el insert). Eso obliga al front
+  a distinguir ese error del de la política de `messages`: si no, quien se queda
+  sin puntos lee "puede que ya no tengáis match" y cree que le han quitado el
+  like. `estado_mensajes(otro)` permite avisar **antes** de que falle.
+
+SQL: `supabase/cobro-de-mensajes-extra.sql`
+
 ## Módulo social de locales (presencia, match, chat, reputación)
 Resuelve un caso concreto: bailas con alguien toda la noche y te vas sin saber su nombre.
 
