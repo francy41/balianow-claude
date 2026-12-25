@@ -72,13 +72,15 @@ serve(async (req) => {
     });
   }
 
-  const { amount, currency = 'EUR', items, userId } = body;
+  const { currency = 'EUR', items, userId } = body;
 
-  if (typeof amount !== 'number' || amount < MIN_AMOUNT || amount > MAX_AMOUNT) {
-    return new Response(JSON.stringify({ error: 'Importe fuera de rango permitido' }), {
-      status: 400, headers: { ...corsH, 'Content-Type': 'application/json' },
-    });
-  }
+  // El importe que llegue en la petición se IGNORA, igual que en
+  // create-payment-intent. Antes se cobraba `body.amount` y se usaba
+  // `item.price` del carrito: bastaba con abrir las herramientas del
+  // navegador para pagar 0,50 € por un servicio de 500 €, y `sellerId`
+  // también venía del cliente, así que la comisión se podía desviar a
+  // otra cuenta. El total y el vendedor se calculan más abajo contra
+  // la tabla `services`.
 
   const ALLOWED_CURRENCIES = ['EUR', 'USD', 'GBP'];
   if (typeof currency !== 'string' || !ALLOWED_CURRENCIES.includes(currency.toUpperCase())) {
@@ -101,21 +103,61 @@ serve(async (req) => {
 
   // ── BUSINESS LOGIC ─────────────────────────────────────────
   try {
+    // El cliente dice QUÉ compra; cuánto cuesta y de quién es lo dice la
+    // base de datos.
+    const serviceIds = (items as any[]).map((i) => (i && typeof i.serviceId === 'string' ? i.serviceId : null));
+    if (serviceIds.some((id) => !id)) {
+      return new Response(JSON.stringify({ error: 'Artículo inválido en el carrito' }), {
+        status: 400, headers: { ...corsH, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const admin = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+    );
+    const { data: servicios } = await admin
+      .from('services')
+      .select('id, title, name, price, artist_id, owner_id, user_id')
+      .in('id', serviceIds as string[]);
+
+    const porId = new Map((servicios ?? []).map((s: any) => [String(s.id), s]));
+    if (porId.size !== new Set(serviceIds).size) {
+      return new Response(JSON.stringify({ error: 'Algún servicio del carrito ya no existe' }), {
+        status: 400, headers: { ...corsH, 'Content-Type': 'application/json' },
+      });
+    }
+
     const sellerMap = new Map<string, { name: string; gross: number }>();
-    for (const item of items) {
-      if (
-        typeof item !== 'object' || item === null ||
-        typeof (item as any).sellerId !== 'string' ||
-        typeof (item as any).price !== 'number'
-      ) {
-        return new Response(JSON.stringify({ error: 'Artículo inválido en el carrito' }), {
+    const lineas: { nombre: string; importe: number }[] = [];
+    let totalCents = 0;
+    for (const id of serviceIds as string[]) {
+      const s: any = porId.get(id);
+      const precio = Number(s.price);
+      if (!Number.isFinite(precio) || precio <= 0) {
+        return new Response(JSON.stringify({ error: 'Servicio sin precio válido' }), {
           status: 400, headers: { ...corsH, 'Content-Type': 'application/json' },
         });
       }
-      const itemTotal = (item as any).price + ((item as any).extrasTotal || 0);
-      const existing = sellerMap.get((item as any).sellerId);
-      if (existing) existing.gross += itemTotal;
-      else sellerMap.set((item as any).sellerId, { name: (item as any).sellerName ?? '', gross: itemTotal });
+      const sid = String(s.artist_id ?? s.owner_id ?? s.user_id ?? '');
+      if (!sid) {
+        return new Response(JSON.stringify({ error: 'Servicio sin vendedor asignado' }), {
+          status: 400, headers: { ...corsH, 'Content-Type': 'application/json' },
+        });
+      }
+      const itemCents = Math.round(precio * 100);
+      totalCents += itemCents;
+      const prev = sellerMap.get(sid);
+      if (prev) prev.gross += itemCents / 100;
+      else sellerMap.set(sid, { name: '', gross: itemCents / 100 });
+      lineas.push({ nombre: String(s.title ?? s.name ?? 'Servicio BailaNow'), importe: itemCents / 100 });
+    }
+
+    const amount = totalCents / 100;
+    if (amount < MIN_AMOUNT || amount > MAX_AMOUNT) {
+      return new Response(JSON.stringify({ error: 'Importe fuera de rango permitido' }), {
+        status: 400, headers: { ...corsH, 'Content-Type': 'application/json' },
+      });
     }
 
     const platformFee = Math.round(amount * PLATFORM_FEE_RATE * 100) / 100;
@@ -139,17 +181,17 @@ serve(async (req) => {
               item_total: { currency_code: currency.toUpperCase(), value: amount.toFixed(2) },
             },
           },
-          items: (items as any[]).map((item) => ({
-            // Sanitize item name: strip HTML, limit length
-            name: String(item.title ?? '').replace(/<[^>]*>/g, '').slice(0, 127) || 'Servicio BailaNow',
+          items: lineas.map((l) => ({
+            // Nombre e importe salen de la base de datos, no del carrito.
+            name: l.nombre.replace(/<[^>]*>/g, '').slice(0, 127) || 'Servicio BailaNow',
             unit_amount: {
               currency_code: currency.toUpperCase(),
-              value: (item.price + (item.extrasTotal || 0)).toFixed(2),
+              value: l.importe.toFixed(2),
             },
             quantity: '1',
             category: 'DIGITAL_GOODS',
           })),
-          description: `BailaNow — ${items.length} servicio(s)`,
+          description: `BailaNow — ${lineas.length} servicio(s)`,
           custom_id: user.id, // Use verified user.id, not body userId
           soft_descriptor: 'BAILANOW',
         }],
@@ -174,19 +216,35 @@ serve(async (req) => {
       throw new Error('Error al crear la orden en PayPal');
     }
 
+    const sellerBreakdown = Array.from(sellerMap.entries()).map(([id, s]) => ({
+      sellerId: id,
+      sellerName: s.name,
+      gross: s.gross,
+      commission: Math.round(s.gross * PLATFORM_FEE_RATE * 100) / 100,
+      net: Math.round(s.gross * (1 - PLATFORM_FEE_RATE) * 100) / 100,
+    }));
+
+    // Se guarda el reparto AQUÍ, calculado en el servidor. capture-paypal-order
+    // lo lee de esta tabla e ignora lo que mande el navegador: antes acreditaba
+    // los monederos con los importes del cliente y se podía crear dinero.
+    const { error: errGuardar } = await admin
+      .from('paypal_order_breakdown')
+      .insert({ order_id: orderData.id, user_id: user.id, total: amount, breakdown: sellerBreakdown });
+    if (errGuardar) {
+      console.error('[create-paypal-order] No se pudo guardar el reparto:', errGuardar.message);
+      return new Response(
+        JSON.stringify({ error: 'Error al preparar el pago. Inténtalo de nuevo.' }),
+        { status: 500, headers: { ...corsH, 'Content-Type': 'application/json' } }
+      );
+    }
+
     return new Response(
       JSON.stringify({
         orderId: orderData.id,
         status: orderData.status,
         links: orderData.links,
         platformFee,
-        sellerBreakdown: Array.from(sellerMap.entries()).map(([id, s]) => ({
-          sellerId: id,
-          sellerName: s.name,
-          gross: s.gross,
-          commission: Math.round(s.gross * PLATFORM_FEE_RATE * 100) / 100,
-          net: Math.round(s.gross * (1 - PLATFORM_FEE_RATE) * 100) / 100,
-        })),
+        sellerBreakdown,
       }),
       { headers: { ...corsH, 'Content-Type': 'application/json' } }
     );

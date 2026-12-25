@@ -1,6 +1,10 @@
 // Supabase Edge Function — PayPal Capture Order
 // POST /functions/v1/capture-paypal-order
 // Body: { orderId: string, userId: string, sellerBreakdown: [...] }
+//
+// sellerBreakdown se sigue aceptando por compatibilidad con el cliente
+// desplegado, pero NO se usa: el reparto real se lee de la tabla
+// paypal_order_breakdown, que lo escribió el servidor al crear la orden.
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -74,7 +78,7 @@ serve(async (req) => {
     });
   }
 
-  const { orderId, userId, sellerBreakdown } = body;
+  const { orderId, userId } = body;
 
   // Validate orderId format (PayPal order IDs are alphanumeric)
   if (typeof orderId !== 'string' || !/^[A-Z0-9]{8,20}$/.test(orderId)) {
@@ -87,12 +91,6 @@ serve(async (req) => {
   if (typeof userId !== 'string' || userId !== user.id) {
     return new Response(JSON.stringify({ error: 'No autorizado' }), {
       status: 403, headers: { ...corsH, 'Content-Type': 'application/json' },
-    });
-  }
-
-  if (!Array.isArray(sellerBreakdown)) {
-    return new Response(JSON.stringify({ error: 'Datos de distribución inválidos' }), {
-      status: 400, headers: { ...corsH, 'Content-Type': 'application/json' },
     });
   }
 
@@ -129,7 +127,48 @@ serve(async (req) => {
       });
     }
 
-    // Registrar en Supabase usando service role (operación privilegiada post-captura verificada)
+    // El reparto NO se acepta del cliente. Antes se acreditaban los monederos
+    // con los importes que mandaba el navegador: se podía pagar 1 € y enviar
+    // { sellerId: <uno mismo>, net: 9999999 }. Se lee el que calculó el
+    // servidor al crear la orden.
+    const { data: guardado } = await supabaseAdmin
+      .from('paypal_order_breakdown')
+      .select('user_id, total, breakdown, captured_at')
+      .eq('order_id', orderId)
+      .maybeSingle();
+
+    if (!guardado) {
+      console.error('[capture-paypal-order] Orden sin reparto guardado:', orderId);
+      return new Response(JSON.stringify({ error: 'Orden desconocida' }), {
+        status: 400, headers: { ...corsH, 'Content-Type': 'application/json' },
+      });
+    }
+    if (guardado.user_id !== user.id) {
+      console.error('[capture-paypal-order] La orden es de otro usuario');
+      return new Response(JSON.stringify({ error: 'No autorizado' }), {
+        status: 403, headers: { ...corsH, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Una orden ya capturada no vuelve a pagar a nadie.
+    const { data: marcada } = await supabaseAdmin
+      .from('paypal_order_breakdown')
+      .update({ captured_at: new Date().toISOString() })
+      .eq('order_id', orderId)
+      .is('captured_at', null)
+      .select('order_id')
+      .maybeSingle();
+
+    if (!marcada) {
+      console.warn('[capture-paypal-order] Captura repetida ignorada:', orderId);
+      return new Response(
+        JSON.stringify({ success: true, captureId, status: captureData.status, repetida: true }),
+        { headers: { ...corsH, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const repartoReal = Array.isArray(guardado.breakdown) ? guardado.breakdown : [];
+
     await supabaseAdmin.from('transactions').insert({
       id: captureId,
       user_id: user.id, // use server-verified user.id, NOT body userId
@@ -138,13 +177,13 @@ serve(async (req) => {
       status: 'completed',
       provider: 'paypal',
       provider_id: orderId,
-      seller_breakdown: sellerBreakdown,
+      seller_breakdown: repartoReal,
       created_at: new Date().toISOString(),
     });
 
     // Distribuir pagos a vendedores
-    for (const seller of sellerBreakdown) {
-      if (typeof seller?.sellerId === 'string' && typeof seller?.net === 'number') {
+    for (const seller of repartoReal) {
+      if (typeof seller?.sellerId === 'string' && typeof seller?.net === 'number' && seller.net > 0) {
         await supabaseAdmin.rpc('add_to_wallet', {
           p_user_id: seller.sellerId,
           p_amount: seller.net,
