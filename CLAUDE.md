@@ -687,6 +687,33 @@ estático.**
   uuid para contar o filtrar fichas de artista miente — ya pasó al verificar.
 - `aggregateRating` solo con reseñas reales, también aquí.
 
+### Las dos listas tienen que ir a la par (y diez páginas no iban)
+`src/seo/rutas-publicas.json` (lo que se prerenderiza) y `STATIC_URLS` del
+sitemap son **dos listas de las mismas páginas**. Si se separan, el resultado es
+silencioso en los dos sentidos: una página con título propio fuera del sitemap
+no tiene por dónde ser descubierta, y una del sitemap sin título compite con
+las demás por el mismo texto genérico.
+
+Se habían separado en las dos direcciones:
+- **Faltaban en el sitemap** `/radio`, `/parejas`, `/retos`, `/precios`,
+  `/explorar` y `/muro`. Ya añadidas (266 → 272 URLs).
+- **Servían el título de la portada** `/venues`, `/eventos`, `/artistas`,
+  `/cerca`, `/muro`, `/unete`, `/membresias`, `/partner/aplicar` y las tres
+  legales. `/tv` no tenía meta de ninguna clase.
+
+Esas diez **sí** fijan su meta en su componente, así que en un navegador se ven
+bien y el fallo no se nota: lo ven Google en la primera pasada y WhatsApp, que
+no ejecuta JavaScript. El mapa las marca con **`soloHtml`** y `RouteSeo` las
+salta — el navegador se comporta igual que antes y solo cambia el HTML del
+build. **El canonical sí se escribe para todas**, porque `usePageMeta` no lo
+pone (solo `useSeo`). Si se cambia el título en el componente, hay que cambiarlo
+también en el mapa.
+
+**El prerenderizado va en dos mitades.** Las páginas fijas salen del
+repositorio y no dependen de la red, pero colgaban de la misma llamada que las
+fichas: si la descarga fallaba se quedaban sin cabecera sin tener por qué. Con
+la red caída ahora se escriben 66; antes, cero.
+
 ### `/sitemap.xml` se sirve del BUILD, no de la función en vivo
 Hay **dos** mecanismos y solo gana uno. `scripts/gen-sitemap.mjs` escribe
 `public/sitemap.xml` en el build (Vite lo copia a `dist/`), y `vercel.json`
