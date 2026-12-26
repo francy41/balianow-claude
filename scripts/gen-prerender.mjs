@@ -171,8 +171,27 @@ function deEvento(e) {
   }
 }
 
-export async function construirPaginas(datos, plantilla) {
+/**
+ * Las páginas fijas (/clases, /marketplace, /mapa…) salen del MISMO mapa que usa
+ * `RouteSeo` en el navegador, `src/seo/rutas-publicas.json`. Compartir el fichero
+ * en vez de copiarlo evita que las dos versiones se separen en la primera
+ * edición y que el HTML diga una cosa y React otra.
+ */
+async function fijas() {
+  const texto = await readFile(join(RAIZ, 'src', 'seo', 'rutas-publicas.json'), 'utf8')
+  return Object.entries(JSON.parse(texto)).map(([ruta, m]) => ({
+    ruta: ruta.replace(/^\//, ''),
+    titulo: m.title,
+    desc: m.description,
+    url: `${BASE}${ruta}`,
+    imagen: null,
+    jsonld: null,
+  }))
+}
+
+export async function construirPaginas(datos, plantilla, estaticas = []) {
   const paginas = [
+    ...estaticas,
     ...(datos.venues || []).map(deLocal),
     ...(datos.artists || []).map(deArtista),
     ...(datos.events || []).map(deEvento),
@@ -190,7 +209,7 @@ if (process.argv[1] && process.argv[1].endsWith('gen-prerender.mjs')) {
     if (Array.isArray(datos.fallos) && datos.fallos.length) {
       console.warn(`[prerender] AVISO: la fuente reporta consultas fallidas: ${datos.fallos.join(' · ')}`)
     }
-    const paginas = await construirPaginas(datos, plantilla)
+    const paginas = await construirPaginas(datos, plantilla, await fijas())
     if (!paginas.length) throw new Error('la fuente no devolvió ninguna ficha')
     for (const { ruta, html } of paginas) {
       const dir = join(DIST, ruta)

@@ -1,0 +1,58 @@
+{
+  "/clases": {
+    "title": "Clases de baile latino: bachata, salsa y kizomba | BailaNow",
+    "description": "Encuentra clases de bachata, salsa y kizomba cerca de ti. Academias, profesores particulares y cursos para todos los niveles."
+  },
+  "/marketplace": {
+    "title": "Marketplace de servicios para bailar | BailaNow",
+    "description": "Contrata DJs, bailarines, coreógrafos, fotógrafos y animación para tu evento. Servicios de baile latino con precios claros."
+  },
+  "/mapa": {
+    "title": "Mapa de locales y eventos de baile latino | BailaNow",
+    "description": "Mira en el mapa las discotecas, academias y eventos de bachata, salsa y kizomba que tienes alrededor."
+  },
+  "/radio": {
+    "title": "Radio latina en directo: bachata, salsa y reguetón | BailaNow",
+    "description": "Escucha emisoras de bachata, salsa, kizomba y reguetón en directo, gratis y sin descargar nada."
+  },
+  "/comunidad": {
+    "title": "Comunidad de baile latino | BailaNow",
+    "description": "El tablón de la comunidad: anuncios, búsqueda de pareja de baile, quedadas y avisos de la escena latina."
+  },
+  "/rutas": {
+    "title": "Rutas de baile: dónde salir cada noche | BailaNow",
+    "description": "Rutas por los mejores locales de baile latino, noche a noche, para no quedarte en casa sin plan."
+  },
+  "/parejas": {
+    "title": "Busca pareja de baile | BailaNow",
+    "description": "Encuentra con quién bailar bachata, salsa o kizomba: pareja de baile por nivel, estilo y ciudad."
+  },
+  "/retos": {
+    "title": "Retos de baile | BailaNow",
+    "description": "Participa en los retos de baile de la comunidad, comparte tu vídeo y descubre a quién seguir."
+  },
+  "/live": {
+    "title": "Directos de baile latino ahora mismo | BailaNow",
+    "description": "Clases, sesiones y fiestas de baile latino retransmitidas en directo. Entra y baila desde donde estés."
+  },
+  "/vendedores": {
+    "title": "Vende tus servicios de baile | BailaNow",
+    "description": "Date de alta como DJ, bailarín, profesor o fotógrafo y recibe encargos. Cobros y reservas gestionados."
+  },
+  "/promocionate": {
+    "title": "Promociona tu local o tu evento de baile | BailaNow",
+    "description": "Llega a quien de verdad sale a bailar: promociona tu discoteca, academia o evento ante la comunidad latina."
+  },
+  "/precios": {
+    "title": "Planes para locales y academias | BailaNow",
+    "description": "Planes de negocio para discotecas, academias y organizadores: ficha destacada, eventos y herramientas de gestión."
+  },
+  "/negocios": {
+    "title": "Planes para locales y academias | BailaNow",
+    "description": "Planes de negocio para discotecas, academias y organizadores: ficha destacada, eventos y herramientas de gestión."
+  },
+  "/explorar": {
+    "title": "Explora el mundo del baile latino | BailaNow",
+    "description": "Descubre locales, artistas, clases y eventos de bachata, salsa y kizomba cerca de ti."
+  }
+}
