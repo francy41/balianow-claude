@@ -985,6 +985,46 @@ inexistentes, el error no se comprobaba, y el fallo salía como un dato normal.
 `partner_social_tokens`. Eso sale de las cuentas de GoHighLevel y Meta, no del
 código. Ya **no queda ninguna función del repositorio sin desplegar**.
 
+## `choreo-moves`: un bucket público con vídeos de gente en su casa
+`MoveRecorder` graba movimientos con `getUserMedia({ video, audio: true })` y
+los subía a `choreo-moves`, que era **público**. Y en este proyecto público
+significa **listable**: comprobado con `set local role anon` sobre `media`, un
+visitante sin sesión enumera sus 15 objetos. No era un enlace secreto que
+hubiera que adivinar, era un directorio abierto con la cara, la casa y la voz
+de quien grabara.
+
+**El agujero peor no era ese.** `choreo moves auth delete` y `auth update`
+decían solo `bucket_id = 'choreo-moves'`, así que **cualquier usuario con sesión
+podía borrar o sobrescribir los ficheros de otro**, y eso no dependía de que el
+bucket fuese público.
+
+Se cerró el 26/12/2026 con el bucket a **0 objetos** y `dance_productions` a **0
+filas**: no había ni una URL repartida que romper. Pasado ese punto, cerrarlo
+invalida enlaces que ya circulan. Las cuatro políticas nuevas acotan todo al
+primer tramo de la ruta (`<uid>/…`).
+
+- **Se guarda la RUTA, no una URL.** Una URL firmada caduca y esto se persiste
+  para siempre en `dance_productions.data`; la firma se pide al mostrar, con
+  `urlFirmadaChoreo()` (caché en memoria, se renueva 1 min antes de caducar).
+  La función tolera `http`/`blob:`/`data:` y los devuelve tal cual, porque
+  `onLocalAudio` cae a `URL.createObjectURL` si la subida falla.
+- **`<video src="">` no vale** mientras se espera la firma: el navegador
+  registra un error de red. Por eso `ClipFirmado` no monta el elemento hasta
+  tener la URL.
+- `MoveRecorder` ahora **avisa** si no hay sesión o si la subida falla, con un
+  estado propio: reutilizar `camError` habría tapado la vista previa con un
+  "reintentar cámara" que no es lo que hay que ofrecer ahí.
+- `is_public` de `dance_productions` es hoy **decorativo**: la única consulta
+  filtra por `owner_id`, nadie lee las coreografías de otro. Si algún día se
+  abre una galería pública, firmar desde el cliente **no servirá** (el visitante
+  no tiene permiso): hará falta una Edge Function con clave de servicio que
+  compruebe `is_public`, como `tv-playback`.
+
+Probado con dos clips insertados en un bloque que se deshace solo: anon ve 0 ·
+el dueño ve el suyo · no ve el del otro · no puede borrárselo.
+
+SQL: `supabase/cerrar-bucket-choreo-moves.sql`
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
   `ANDROID_KEYSTORE_PASSWORD`, y 2-4 capturas más hechas desde el móvil. Todo lo demás está

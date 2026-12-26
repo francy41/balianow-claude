@@ -96,6 +96,11 @@ audio, y `MoveRecorder` sube el vídeo **con audio** al bucket `choreo-moves`.
 Es verdad para las clases (`DanceStage`, `DanceSyncCamera` van con `audio: false` y
 analizan en el dispositivo); es falso para el estudio coreográfico.
 
+Desde el 26/12/2026 ese vídeo sí es **privado** (bucket cerrado, URLs firmadas,
+cada cual solo alcanza lo suyo), así que se declara **recogido pero no
+compartido**. Privado no es lo mismo que no subido: se sigue subiendo y hay que
+declararlo.
+
 ## 🎚️ Clasificación de contenido (Content rating)
 **No es PEGI 3.** Lo que había aquí ignoraba medio producto: la app tiene chat uno a
 uno, muro social con contenido que suben los usuarios, match en discotecas y fichas

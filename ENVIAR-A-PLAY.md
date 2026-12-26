@@ -97,8 +97,8 @@ Supabase) · **Permite solicitar su eliminación:** Sí (indica tu correo de sop
 | Correo electrónico | Sí | No | Sí | Cuenta y avisos | `auth.users` |
 | Ciudad (ubicación aproximada) | Sí | Sí, pública | No | Buscar locales y gente cerca | `profiles.city` |
 | Fotos | Sí | Sí, públicas | No | Avatar y publicaciones del muro | buckets `avatars`, `media` |
-| Vídeos | Sí | Sí | No | Grabar movimientos del estudio coreográfico | `MoveRecorder` → `choreo-moves` |
-| Grabaciones de audio | Sí | Sí | No | Van dentro de ese vídeo (`audio: true`) | `MoveRecorder` |
+| Vídeos | Sí | **No** (privados, solo tú) | No | Grabar movimientos del estudio coreográfico | `MoveRecorder` → `choreo-moves` |
+| Grabaciones de audio | Sí | **No** | No | Van dentro de ese vídeo (`audio: true`) | `MoveRecorder` |
 | Mensajes en la app | Sí | No | No | Chat uno a uno entre match | `messages` |
 | Historial de compras | Sí | No | No | Suscripciones, puntos, monedero | `transactions` |
 | Info de pago | **No la recoge la app** | — | — | La maneja Stripe/PayPal | nunca toca tus servidores |
@@ -158,30 +158,31 @@ adultos en discotecas, entre otras).
 
 ---
 
-## Antes de que la gente lo use de verdad: un fallo que encontré hoy
+## Un fallo que encontré hoy, y que ya está arreglado
 
-**No bloquea el envío, pero arréglalo antes de que alguien grabe nada.**
-
-El bucket `choreo-moves` es **público**, y en este proyecto público significa
+El bucket `choreo-moves` era **público**, y en este proyecto público significa
 que **se puede listar**: lo comprobé con `set local role anon` sobre el bucket
-`media`, y un visitante sin sesión puede enumerar sus 15 objetos. No es
-"enlace secreto", es un directorio abierto.
+`media`, y un visitante sin sesión enumera sus 15 objetos. No era "enlace
+secreto", era un directorio abierto. El día que alguien grabase un movimiento,
+ese vídeo —su cara, su casa, su voz— quedaba descargable por cualquiera.
 
-Así que el día que alguien grabe un movimiento en el estudio coreográfico,
-ese vídeo —su cara, su casa, su voz— queda descargable por cualquiera.
+Peor aún: las políticas de borrado y actualización decían solo
+`bucket_id = 'choreo-moves'`, así que **cualquier usuario con sesión podía
+borrar o sobrescribir los ficheros de otro**. Eso ni siquiera dependía de que
+el bucket fuese público.
 
-Ahora mismo **`choreo-moves` tiene 0 objetos**: nadie ha usado la función
-todavía. Por eso no es una urgencia y por eso es el mejor momento para
-arreglarlo, porque no hay ninguna URL publicada que romper.
+**Cerrado el 26/12/2026** con el bucket a 0 objetos y 0 coreografías guardadas:
+no había ninguna URL repartida que romper, y pasado ese punto ya no se puede
+cerrar sin invalidar enlaces que circulan. Ahora el bucket es privado, cada
+cual solo alcanza su propia carpeta, y la app guarda la **ruta** del fichero y
+pide una URL firmada al reproducirlo (una firma caduca; la coreografía se
+guarda para siempre). Mismo patrón que BailaNow TV con `tv-playback`.
 
-El arreglo: poner el bucket en privado y servir URLs firmadas, guardando la
-**ruta** del fichero en lugar de la URL (una URL firmada caduca, así que
-guardarla no sirve). Es el mismo patrón que ya usa BailaNow TV con
-`tv-playback`. Toca `MoveRecorder.tsx` y `ChoreoPlanner.tsx`. Dime y lo hago.
+Probado insertando dos clips de dos personas distintas: el visitante sin sesión
+ve 0, el dueño ve el suyo, no ve el del otro y no puede borrárselo.
 
-Si prefieres enviar antes de arreglarlo, la declaración de la tabla de arriba
-sigue siendo cierta ("vídeos: se recogen y se comparten"), así que no estarías
-mintiendo a Play.
+**Por eso la tabla de arriba declara los vídeos como "no se comparten"**: ya no
+salen de la cuenta de quien los graba.
 
 ---
 

@@ -19,10 +19,34 @@ import {
 import {
   type ProductionData, type Dancer, type Keyframe, type Formation, type Gender, type StageShape, type Move,
   emptyProduction, newDancer, positionAt, moveAt, formationPositions, FORMATION_LABELS,
-  fmtTime, ytId, spotifyEmbed, DANCER_PALETTE,
+  fmtTime, ytId, spotifyEmbed, DANCER_PALETTE, urlFirmadaChoreo,
 } from '../lib/choreo';
 import MoveRecorder from './MoveRecorder';
 import { supabase } from '../lib/supabase';
+
+/**
+ * Reproduce un clip guardado en el bucket PRIVADO `choreo-moves`.
+ * Lo que se persiste es la ruta, así que hay que pedir una URL firmada antes
+ * de poder pintar el <video>. No se monta el elemento hasta tenerla: un
+ * `src=""` hace que el navegador registre un error de red en la consola.
+ */
+const ClipFirmado: React.FC<{ ruta: string }> = ({ ruta }) => {
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    let vivo = true;
+    urlFirmadaChoreo(ruta).then(u => { if (vivo) setUrl(u); });
+    return () => { vivo = false; };
+  }, [ruta]);
+
+  if (!url) {
+    return (
+      <div className="w-full aspect-video bg-black/40 flex items-center justify-center">
+        <Loader2 className="w-4 h-4 text-white/40 animate-spin" />
+      </div>
+    );
+  }
+  return <video src={url} className="w-full aspect-video object-cover bg-black" controls preload="metadata" />;
+};
 
 interface Props {
   initialData?: ProductionData;
@@ -219,9 +243,11 @@ const ChoreoPlanner: React.FC<Props> = ({ initialData, userId, onSave, onChange,
     setUploadingAudio(true);
     const id = `au_${Date.now()}`;
     const path = `${userId || 'anon'}/audio/${id}-${file.name.replace(/[^\w.\-]/g, '_')}`;
-    let url = '';
+    // Se guarda la RUTA (bucket privado); si la subida falla, un blob local que
+    // al menos suena en esta sesión. `urlFirmadaChoreo` distingue los dos.
     const { error } = await supabase.storage.from('choreo-moves').upload(path, file, { contentType: file.type || 'audio/mpeg', upsert: true });
-    url = error ? URL.createObjectURL(file) : supabase.storage.from('choreo-moves').getPublicUrl(path).data.publicUrl;
+    if (error) console.error('[ChoreoPlanner] no se pudo subir el audio', error.message);
+    const url = error ? URL.createObjectURL(file) : path;
     setUploadingAudio(false);
     setData(prev => ({ ...prev, music: [...prev.music, { id, label: file.name.replace(/\.[^.]+$/, ''), source: 'local', audioUrl: url, start: Math.round(currentTime) }] }));
   };
@@ -252,7 +278,13 @@ const ChoreoPlanner: React.FC<Props> = ({ initialData, userId, onSave, onChange,
     const a = audioRef.current;
     if (!a) return;
     if (activeMusic?.source === 'local' && activeMusic.audioUrl) {
-      if (a.getAttribute('src') !== activeMusic.audioUrl) a.src = activeMusic.audioUrl;
+      // `audioUrl` es una RUTA del bucket privado: hay que firmarla. Se hace
+      // sin await para no bloquear el efecto; la firma va en caché, así que
+      // solo se pide de verdad la primera vez.
+      if (!a.dataset.ruta || a.dataset.ruta !== activeMusic.audioUrl) {
+        a.dataset.ruta = activeMusic.audioUrl;
+        urlFirmadaChoreo(activeMusic.audioUrl).then(u => { if (u) a.src = u; });
+      }
       if (playing) {
         const target = Math.max(0, currentTime - activeMusic.start);
         if (Math.abs(a.currentTime - target) > 0.35) a.currentTime = target;
@@ -506,9 +538,7 @@ const ChoreoPlanner: React.FC<Props> = ({ initialData, userId, onSave, onChange,
                       </div>
                       <button onClick={() => removeMove(m.id)} className="text-white/40 hover:text-red-400"><Trash2 className="w-3.5 h-3.5" /></button>
                     </div>
-                    {m.videoUrl && (
-                      <video src={m.videoUrl} className="w-full aspect-video object-cover bg-black" controls preload="metadata" />
-                    )}
+                    {m.videoUrl && <ClipFirmado ruta={m.videoUrl} />}
                     <button onClick={() => selected && assignMove(m, selected.id)} disabled={!selected}
                       className="w-full bg-pink-500/20 text-pink-300 font-bold py-1.5 text-xs disabled:opacity-30">
                       ➕ Asignar a {selected?.name || 'bailarín'} ({fmtTime(currentTime)})

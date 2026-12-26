@@ -47,6 +47,9 @@ const MoveRecorder: React.FC<Props> = ({ userId, onSave, onClose }) => {
   const [phase, setPhase] = useState<Phase>('ready');
   const [poseReady, setPoseReady] = useState(false);
   const [camError, setCamError] = useState<string | null>(null);
+  // Distinto de camError a propósito: ese pinta una capa a pantalla completa
+  // con "reintentar cámara", que no es lo que hay que ofrecer si falla la subida.
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [facing, setFacing] = useState<'user' | 'environment'>('user');
   const [elapsed, setElapsed] = useState(0);
   const [blob, setBlob] = useState<Blob | null>(null);
@@ -147,18 +150,32 @@ const MoveRecorder: React.FC<Props> = ({ userId, onSave, onClose }) => {
     if (ctx) { try { ctx.drawImage(video, 0, 0, 160, 90); setThumb(c.toDataURL('image/jpeg', 0.5)); } catch { /* noop */ } }
   };
 
-  const retake = () => { setBlob(null); setThumb(''); setElapsed(0); setPhase('ready'); };
+  const retake = () => { setBlob(null); setThumb(''); setElapsed(0); setSaveError(null); setPhase('ready'); };
 
   const save = async () => {
     if (!blob) return;
     setPhase('saving');
     const id = `mv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    const path = `${userId || 'anon'}/${id}.webm`;
+    // `choreo-moves` es PRIVADO desde el 26/12/2026 y su RLS exige que el primer
+    // tramo de la ruta sea el uid: sin sesión la subida se rechaza, así que no
+    // se intenta y se avisa en vez de dejar un movimiento sin vídeo en silencio.
+    if (!userId) {
+      setSaveError('Inicia sesión para guardar el movimiento.');
+      setPhase('preview');
+      return;
+    }
+    const path = `${userId}/${id}.webm`;
     const { error } = await supabase.storage.from('choreo-moves').upload(path, blob, { contentType: 'video/webm', upsert: true });
-    let url = '';
-    if (!error) url = supabase.storage.from('choreo-moves').getPublicUrl(path).data.publicUrl;
+    if (error) {
+      console.error('[MoveRecorder] no se pudo subir el clip', error.message);
+      setSaveError('No se pudo guardar el vídeo. Inténtalo otra vez.');
+      setPhase('preview');
+      return;
+    }
+    // Se guarda la RUTA, no una URL: el bucket es privado y una URL firmada
+    // caduca, mientras que esto se persiste para siempre en dance_productions.
     const move: Move = {
-      id, name: name.trim() || 'Movimiento', videoUrl: url, durationSec: Math.round(elapsed * 10) / 10,
+      id, name: name.trim() || 'Movimiento', videoUrl: path, durationSec: Math.round(elapsed * 10) / 10,
       thumb, poseTrack: poseTrackRef.current.length ? poseTrackRef.current : undefined, createdAt: Date.now(),
     };
     stopStream();
@@ -258,8 +275,12 @@ const MoveRecorder: React.FC<Props> = ({ userId, onSave, onClose }) => {
               <div className="flex items-center gap-2 text-white font-bold py-3"><Loader2 className="w-5 h-5 animate-spin" /> Subiendo…</div>
             )}
           </div>
+          {saveError && (
+            <p className="text-red-300 text-xs text-center font-bold">{saveError}</p>
+          )}
           <p className="text-[11px] text-white/40 text-center">
-            🔒 El vídeo solo se sube al pulsar Guardar. El esqueleto se calcula en tu dispositivo.
+            🔒 El vídeo solo se sube al pulsar Guardar, y queda privado: solo tú puedes verlo.
+            El esqueleto se calcula en tu dispositivo.
           </p>
         </div>
       </div>

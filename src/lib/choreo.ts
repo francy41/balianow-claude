@@ -28,7 +28,7 @@ export interface Keyframe {
   x: number;        // 0-1 (ancho de pista)
   y: number;        // 0-1 (alto de pista)
   move?: string;    // etiqueta del movimiento en ese instante (opcional)
-  videoUrl?: string;// vídeo de movimiento asignado (opcional)
+  videoUrl?: string;// RUTA en el bucket privado `choreo-moves`. Ver nota en Move.
 }
 
 export type MusicSource = 'youtube' | 'spotify' | 'local';
@@ -39,7 +39,7 @@ export interface MusicTrack {
   source?: MusicSource;   // por defecto 'youtube' (compatibilidad)
   youtubeUrl?: string;
   spotifyUrl?: string;
-  audioUrl?: string;      // archivo local subido (mp3/wav…)
+  audioUrl?: string;      // RUTA en `choreo-moves`, o blob: si falló la subida
   start: number;          // segundos en la línea de tiempo
 }
 
@@ -47,7 +47,16 @@ export interface MusicTrack {
 export interface Move {
   id: string;
   name: string;
-  videoUrl: string;        // clip grabado (Supabase Storage)
+  /**
+   * RUTA del clip dentro del bucket privado `choreo-moves` (`<uid>/<id>.webm`),
+   * NO una URL. El bucket se cerró el 26/12/2026: era público y listable, así
+   * que cualquiera podía enumerar y descargar vídeos grabados con cámara y
+   * micrófono en casa de la gente.
+   *
+   * No se guarda una URL firmada porque caduca y esto se persiste para siempre
+   * en `dance_productions.data`. Se firma al mostrar, con `urlFirmadaChoreo`.
+   */
+  videoUrl: string;
   durationSec: number;
   thumb?: string;          // miniatura (dataURL)
   poseTrack?: number[][];  // secuencia de landmarks empaquetados (opcional)
@@ -215,4 +224,45 @@ export function spotifyEmbed(url?: string): string {
   const m = url.match(/open\.spotify\.com\/(track|playlist|album|episode|show)\/([A-Za-z0-9]+)/);
   if (!m) return '';
   return `https://open.spotify.com/embed/${m[1]}/${m[2]}`;
+}
+
+// ── Acceso a los ficheros del estudio coreográfico ───────────────────────────
+
+/**
+ * Convierte la RUTA guardada en una URL reproducible, firmada y temporal.
+ *
+ * `choreo-moves` es un bucket PRIVADO: no hay URL pública que valga. Lo que se
+ * persiste en `dance_productions.data` es la ruta, y la URL se pide al mostrar,
+ * porque una firma caduca y la coreografía se guarda para siempre.
+ *
+ * Tolera que le pasen una URL ya hecha (`http...`) o un `blob:` local: los
+ * devuelve tal cual. `onLocalAudio` cae a `URL.createObjectURL` cuando la
+ * subida falla, y así ese caso sigue sonando.
+ */
+const CADUCIDAD_FIRMA_S = 3600;
+const cacheFirmas = new Map<string, { url: string; expira: number }>();
+
+export async function urlFirmadaChoreo(rutaOUrl: string): Promise<string> {
+  if (!rutaOUrl) return '';
+  if (/^(https?:|blob:|data:)/.test(rutaOUrl)) return rutaOUrl;
+
+  const guardada = cacheFirmas.get(rutaOUrl);
+  // Se renueva un minuto antes de caducar: una firma que vence a mitad de
+  // reproducción corta el vídeo sin explicación.
+  if (guardada && guardada.expira - 60_000 > Date.now()) return guardada.url;
+
+  const { supabase } = await import('./supabase');
+  const { data, error } = await supabase.storage
+    .from('choreo-moves')
+    .createSignedUrl(rutaOUrl, CADUCIDAD_FIRMA_S);
+
+  if (error || !data?.signedUrl) {
+    console.error('[choreo] no se pudo firmar', rutaOUrl, error?.message);
+    return '';
+  }
+  cacheFirmas.set(rutaOUrl, {
+    url: data.signedUrl,
+    expira: Date.now() + CADUCIDAD_FIRMA_S * 1000,
+  });
+  return data.signedUrl;
 }
