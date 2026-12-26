@@ -59,6 +59,13 @@ de webs en cada IP. bailanow.com era una de ellas y se caía en España cada jor
 - Config de Vercel en `vercel.json`: framework vite, salida `dist/`, rewrites de SPA y las
   cabeceras de seguridad. **Ahí viven ahora las cabeceras**, no en el panel de Cloudflare.
 - Correo intacto: MX/TXT de Amazon SES y Resend no se tocaron ni se tocan.
+- **DMARC añadido el 26/12/2026**: `_dmarc` TXT `v=DMARC1; p=none; adkim=r; aspf=r`.
+  Faltaba, y Gmail y Yahoo mandan a spam a quien no lo tiene. `p=none` es observación:
+  no rechaza ni pone en cuarentena nada, así que no puede tumbar correo que hoy sale.
+  **Sin `rua=`** a propósito: el DNS es público y ahí no se pone un correo personal. Si
+  algún día se quieren los informes, crear antes un buzón del dominio (`dmarc@bailanow.com`).
+  Endurecer a `p=quarantine` solo después de ver que SPF y DKIM alinean en todo lo que
+  se envía; hacerlo antes tira correo legítimo en silencio.
 - **El Worker de Cloudflare sigue vivo y construyendo** desde `master`, sin dominio. Es la
   red de seguridad: volver atrás es reconectarle el dominio. Ver `deploy/CAMBIAR-HOSTING.md`.
 
