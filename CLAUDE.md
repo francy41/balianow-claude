@@ -265,22 +265,32 @@ remitente, no porque al dominio le faltara nada.
 - **Lección**: el 403 de un proveedor dice lo que le conviene decir. Antes de
   actuar sobre su texto, preguntarle a su API por el estado real.
 
-### Pendiente: a `hola@bailanow.com` no se puede RESPONDER
-El dominio puede **enviar**, pero no recibir: en el DNS no hay MX en la raíz
-(solo en `send.bailanow.com`, que es de Amazon SES), y en Resend `receiving`
-está `disabled`. Varias plantillas piden explícitamente que se responda
-("responde a este correo con BAJA" en `invitacion_perfil`, y también en
-`claim_rejected`, `claim_needs_info` y `acceso_admin`). **Hoy esas respuestas
-rebotan.**
+### A `hola@bailanow.com` ya se puede RESPONDER (26/12/2026)
+Hasta ese día el dominio **enviaba pero no recibía**: no había MX en la raíz
+(solo en `send.bailanow.com`, que es el sobre de Amazon SES que usa Resend).
+Cuatro plantillas piden que se responda —`invitacion_perfil`, `claim_rejected`,
+`claim_needs_info` y `acceso_admin`— y **esas respuestas rebotaban**. En la
+invitación era lo más grave: un correo no solicitado cuya única vía de baja no
+funciona es spam, y una queja basta para quemar la reputación del dominio y
+llevarse por delante los avisos de pago.
 
-En la invitación eso es lo más serio: un correo no solicitado cuya única vía de
-baja no funciona es spam, y una queja basta para quemar la reputación del
-dominio y tumbar con ella los avisos de pago. Dos salidas, las dos fuera del
-código:
-1. **Cloudflare Email Routing** (gratis): reenvía `hola@bailanow.com` al Gmail
-   del propietario. Añade MX en la raíz — no pisa los de `send.`— y exige que el
-   destino se confirme pulsando un enlace.
-2. Un `reply_to` en la llamada a Resend apuntando a un buzón que sí exista.
+Resuelto con **Cloudflare Email Routing** (gratis): `hola@bailanow.com` →
+`solfamendez41@gmail.com`. El destino ya estaba verificado en la cuenta, así
+que no hizo falta confirmar nada.
+
+- **El SPF de la raíz NO afecta a Resend**, y por eso se pudo activar sin
+  riesgo. SPF se comprueba contra el **sobre** (Return-Path), que Resend pone
+  en `send.bailanow.com` — de ahí que su SPF viva en ese subdominio y no en la
+  raíz. Es justo el detalle que parecía peligroso y no lo era. Con `aspf=r` en
+  el DMARC, un subdominio alinea igual.
+- Email Routing añadió a la raíz: 3 MX a `route{1,2,3}.mx.cloudflare.net`, el
+  TXT `v=spf1 include:_spf.mx.cloudflare.net ~all` y el DKIM `cf2024-1`.
+  **No tocó nada previo**: los de `send.` y `resend._domainkey` conservan su
+  fecha del 20/05/2026, y sigue el TXT de Google.
+- **Comprobado tras activarlo** que el envío no se rompió: `send-email` sigue
+  devolviendo `{"sent":true}` a `delivered@resend.dev`.
+- En los destinos de la cuenta hay además `olfamendez41@gmail.com` (una errata,
+  sin verificar). No estorba; se puede borrar desde el panel.
 
 ## Revocar EXECUTE: `from anon, authenticated` NO BASTA
 La trampa que más caro salió de toda la auditoría. `CREATE FUNCTION` concede
