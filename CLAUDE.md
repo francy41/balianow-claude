@@ -30,23 +30,30 @@ de webs en cada IP. bailanow.com era una de ellas y se caía en España cada jor
 - Registros: `bailanow.com` es **CNAME a `cname.vercel-dns.com` en nube GRIS
   (DNS only)**. La nube naranja devolvería el tráfico a las IPs de Cloudflare y con ello
   el bloqueo: es el punto que no se puede tocar.
-- **`www.bailanow.com`: el DNS ya está, falta Vercel.** Hasta el 26/12/2026 el nombre
-  **no existía en el DNS** (NXDOMAIN autoritativo, no un error de la web). Este documento
-  afirmaba que `www` era un CNAME y **era falso**: o nunca se creó o se perdió en la
-  migración. Son **dos** piezas, ninguna en el código:
-  1. Cloudflare, registro `www` **CNAME a `cname.vercel-dns.com`, nube GRIS** →
-     **HECHO el 26/12/2026** (`proxied: false`; toda la zona sigue con 0 proxied).
-     Gris, no naranja: la naranja reintroduce el bloqueo por IP de LaLiga.
-  2. Vercel, añadir `www.bailanow.com` al proyecto → **PENDIENTE**. Requiere la cuenta
-     del propietario.
-  **Mientras falte el paso 2, `www` da error de CERTIFICADO**, no de DNS: Vercel no
-  emite el certificado de un nombre que no tiene dado de alta. Es peor de leer que el
-  error anterior («no se encuentra el servidor»), así que el paso 2 conviene no
-  dejarlo a medias. Si hubiera que volver atrás, se borra el registro `www`.
-  La **redirección** está puesta en `vercel.json` (`redirects` con `has: host`), así que
-  en cuanto esté el paso 2 `www` manda a la raíz con un 308 y no se crea contenido
-  duplicado. Todo lo indexado —sitemap, canonical, prerenderizado— usa la raíz sin
-  `www`, así que la raíz es la buena y `www` solo debe redirigir.
+- **`www.bailanow.com` FUNCIONA desde el 26/12/2026, y NO pasa por Vercel.** Hasta ese
+  día el nombre **no existía en el DNS** (NXDOMAIN autoritativo, no un error de la web);
+  este documento afirmaba que era un CNAME y **era falso**. La vía normal (CNAME gris +
+  dar de alta el dominio en Vercel) se quedó a medias porque el **segundo paso exige la
+  cuenta de Vercel del propietario**, y con el DNS puesto pero el dominio sin dar de alta
+  `www` daba **error de certificado**, que se lee aún peor que «no se encuentra el
+  servidor». Se resolvió por el otro lado:
+  - Registro `www` **CNAME a `cname.vercel-dns.com` en NARANJA (proxied)**, y una
+    **Single Redirect** de Cloudflare (fase `http_request_dynamic_redirect`,
+    `http.host eq "www.bailanow.com"` → `concat("https://bailanow.com",
+    http.request.uri.path)`, 301, conserva la query).
+  - **La naranja aquí NO reabre el agujero de LaLiga**, y es la única excepción a la
+    regla: por `www` no se sirve ni un byte de la web. Cloudflare responde un 301 en el
+    borde y el navegador se va a la raíz, que sigue **GRIS en Vercel**. Lo único expuesto
+    a un bloqueo por IP es ese salto de redirección, y antes `www` no funcionaba nunca.
+  - **La raíz sigue siendo intocable en gris.** Ahí sí se sirve la web.
+  - Comprobado: `https://www.bailanow.com/` → 301 a `https://bailanow.com/`
+    (`server: cloudflare`), y `https://www.bailanow.com/venues?x=1` conserva ruta y query.
+    La raíz responde 200 con `server: Vercel`.
+  - **Deshacer**: borrar la regla de redirección y el registro `www`.
+  - El bloque `redirects` de `vercel.json` queda **inalcanzable** (el tráfico de `www`
+    ya no llega a Vercel). Se deja como red de seguridad por si algún día `www` se
+    apunta directo a Vercel. Todo lo indexado —sitemap, canonical, prerenderizado— usa
+    la raíz sin `www`, así que la raíz es la buena y `www` solo debe redirigir.
 - Los dominios personalizados se **quitaron del Worker**; mientras los reclame, Cloudflare
   deja el registro DNS bloqueado y no se puede editar.
 - Config de Vercel en `vercel.json`: framework vite, salida `dist/`, rewrites de SPA y las
