@@ -189,9 +189,80 @@ async function fijas() {
   }))
 }
 
+// Ciudades que NO pueden generarse como /<ciudad>: chocarían con una ruta real
+// de la aplicación. `/:city` es la última ruta y captura lo que no casó antes,
+// así que un dato sucio en `venues.city` podría tapar una página de verdad.
+const RESERVADAS = new Set(['clases', 'eventos', 'artistas', 'venues', 'marketplace', 'mapa',
+  'radio', 'comunidad', 'rutas', 'parejas', 'retos', 'live', 'tv', 'muro', 'cerca', 'explorar',
+  'vendedores', 'promocionate', 'precios', 'negocios', 'unete', 'membresias', 'legal', 'admin',
+  'auth', 'dashboard', 'chat', 'wallet', 'perfil', 'partner', 'social', 'api', 'assets', 'p', 'u'])
+
+const CIUDADES_FIJAS = ['Madrid', 'Barcelona', 'Valencia', 'Sevilla', 'Málaga', 'Bilbao',
+  'Zaragoza', 'Murcia', 'Alicante', 'Granada']
+const ESTILOS = [
+  { slug: 'bachata', nombre: 'bachata' },
+  { slug: 'salsa', nombre: 'salsa' },
+  { slug: 'kizomba', nombre: 'kizomba' },
+]
+
+/**
+ * Páginas de ciudad y guías "dónde bailar X en Y".
+ *
+ * Son las que más fácil posicionan: búsquedas locales con poca competencia, y
+ * ya están en el sitemap. Sin prerenderizar llegaban a Google con el título
+ * genérico, o sea compitiendo todas por lo mismo y sin decir de qué van.
+ *
+ * El recuento de locales sale de los datos reales y solo se escribe si es > 0:
+ * "0 locales en X" es peor que no decir nada, y un número inventado es mentir
+ * en el resultado de búsqueda.
+ */
+function deCiudades(datos) {
+  const porCiudad = new Map()
+  for (const v of datos.venues || []) {
+    const c = String(v.city ?? '').trim()
+    if (c) porCiudad.set(c, (porCiudad.get(c) || 0) + 1)
+  }
+  for (const c of CIUDADES_FIJAS) if (!porCiudad.has(c)) porCiudad.set(c, 0)
+
+  const paginas = []
+  for (const [ciudad, n] of porCiudad) {
+    // Un nombre con barra, vacío o que choque con una ruta real no se genera.
+    if (!ciudad || /[/\\]/.test(ciudad) || ciudad.length > 60) continue
+    if (RESERVADAS.has(ciudad.toLowerCase())) continue
+
+    const cuantos = n > 0 ? `${n} ${n === 1 ? 'local' : 'locales'}` : null
+    // La CARPETA va con el nombre tal cual ("Cádiz"), no codificado: el
+    // servidor descodifica la ruta antes de buscar el fichero, así que una
+    // carpeta llamada "C%C3%A1diz" no la encontraría nunca y las ciudades con
+    // tilde se quedarían sin prerenderizar. La URL sí va codificada, igual que
+    // en el sitemap, para que canonical y sitemap digan exactamente lo mismo.
+    const seg = encodeURIComponent(ciudad)
+
+    paginas.push({
+      ruta: ciudad,
+      titulo: `Bailar en ${ciudad}: discotecas, clases y eventos latinos | BailaNow`,
+      desc: recorta(`Dónde bailar bachata, salsa y kizomba en ${ciudad}.`
+        + `${cuantos ? ` ${cuantos} en la guía,` : ''} con clases, eventos y artistas de la escena latina.`),
+      url: `${BASE}/${seg}`, imagen: null, jsonld: null,
+    })
+
+    for (const e of ESTILOS) {
+      paginas.push({
+        ruta: join('donde-bailar', e.slug, ciudad),
+        titulo: `Dónde bailar ${e.nombre} en ${ciudad} — locales y clases | BailaNow`,
+        desc: recorta(`Guía para bailar ${e.nombre} en ${ciudad}: discotecas, academias, clases y`
+          + ` noches de ${e.nombre}.${cuantos ? ` ${cuantos} en la guía.` : ''} Actualizado en BailaNow.`),
+        url: `${BASE}/donde-bailar/${e.slug}/${seg}`, imagen: null, jsonld: null,
+      })
+    }
+  }
+  return paginas
+}
+
 export async function construirPaginas(datos, plantilla, estaticas = []) {
   const paginas = [
     ...estaticas,
+    ...deCiudades(datos),
     ...(datos.venues || []).map(deLocal),
     ...(datos.artists || []).map(deArtista),
     ...(datos.events || []).map(deEvento),
@@ -201,8 +272,36 @@ export async function construirPaginas(datos, plantilla, estaticas = []) {
 
 // Ejecutado como script (no al importarlo desde una prueba).
 if (process.argv[1] && process.argv[1].endsWith('gen-prerender.mjs')) {
+  // ── 1. Verificación de Google Search Console ──
+  // Va ANTES del prerenderizado y en su propio try: no depende de la red, así
+  // que una caída de la fuente de datos no debe dejar el sitio sin verificar.
+  // Se pone con la variable VITE_GOOGLE_SITE_VERIFICATION en Vercel; sin ella
+  // no se añade nada (una etiqueta con un valor de relleno es peor que ninguna).
+  let plantillaBase = null
   try {
-    const plantilla = await readFile(join(DIST, 'index.html'), 'utf8')
+    plantillaBase = await readFile(join(DIST, 'index.html'), 'utf8')
+    const codigo = (process.env.VITE_GOOGLE_SITE_VERIFICATION || '').trim()
+    if (codigo && !/[<>"]/.test(codigo)) {
+      if (plantillaBase.includes('name="google-site-verification"')) {
+        plantillaBase = plantillaBase.replace(
+          /<meta name="google-site-verification" content="[^"]*"\s*\/?>/i,
+          `<meta name="google-site-verification" content="${codigo}" />`)
+      } else {
+        plantillaBase = plantillaBase.replace('</head>',
+          `  <meta name="google-site-verification" content="${codigo}" />\n  </head>`)
+      }
+      await writeFile(join(DIST, 'index.html'), plantillaBase, 'utf8')
+      console.log('[verificacion] etiqueta de Google Search Console puesta')
+    } else if (codigo) {
+      console.warn('[verificacion] AVISO: el codigo tiene caracteres no validos; no se pone')
+    }
+  } catch (err) {
+    console.warn(`[verificacion] AVISO: no se pudo poner la etiqueta (${err.message})`)
+  }
+
+  // ── 2. Prerenderizado ──
+  try {
+    const plantilla = plantillaBase ?? await readFile(join(DIST, 'index.html'), 'utf8')
     const res = await fetch(FN, { headers: { Accept: 'application/json' } })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const datos = await res.json()
