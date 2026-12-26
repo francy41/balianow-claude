@@ -9,8 +9,8 @@
 //   GHL_WEBHOOK_SECRET        → texto secreto; debe coincidir con el ?key= de la URL
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY → inyectadas por Supabase
 //
-// Desplegar sin JWT (GHL no manda el JWT de Supabase):
-//   supabase functions deploy ghl-inbound --no-verify-jwt
+// Va SIN verify_jwt a propósito: GHL no manda el JWT de Supabase. La puerta es
+// el secreto compartido, y falla cerrada si no está configurado.
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -20,6 +20,14 @@ const supabase = createClient(
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
 );
 const SECRET = Deno.env.get('GHL_WEBHOOK_SECRET') ?? '';
+
+// Comparación en tiempo constante: un `!==` sobre el secreto se puede medir.
+function mismoSecreto(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
 
 // GHL manda el canal como SMS/Email/FB/IG/WhatsApp/GMB/Live_Chat… → lo normalizamos.
 function normChannel(raw: string): string {
@@ -44,7 +52,9 @@ serve(async (req) => {
   const url = new URL(req.url);
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
   // fail-closed: exige el secreto siempre (si no está configurado, rechaza).
-  if (!SECRET || url.searchParams.get('key') !== SECRET) return new Response('Forbidden', { status: 403 });
+  if (!SECRET || !mismoSecreto(url.searchParams.get('key') ?? '', SECRET)) {
+    return new Response('Forbidden', { status: 403 });
+  }
 
   let body: any;
   try { body = await req.json(); } catch { return new Response('Bad JSON', { status: 400 }); }
@@ -63,9 +73,15 @@ serve(async (req) => {
     return new Response('IGNORED', { status: 200 });   // 200 para que GHL no reintente
   }
 
-  // ¿De qué partner es esta location de GHL?
-  const { data: partner } = await supabase
+  // De qué partner es esta location de GHL. El error SE COMPRUEBA: mientras
+  // partners.ghl_location_id no existió, este select fallaba y TODO mensaje
+  // entrante se perdía con un "NO_PARTNER" que parecía normal.
+  const { data: partner, error: errPartner } = await supabase
     .from('partners').select('user_id').eq('ghl_location_id', locationId).maybeSingle();
+  if (errPartner) {
+    console.error('[ghl-inbound] no se pudo consultar partners', errPartner.code, errPartner.message);
+    return new Response('DB_ERROR', { status: 500 });   // 500: que GHL reintente
+  }
   if (!partner?.user_id) {
     console.warn(`[ghl-inbound] sin partner para location ${locationId}`);
     return new Response('NO_PARTNER', { status: 200 });
@@ -78,15 +94,25 @@ serve(async (req) => {
     .eq('partner_id', partner.user_id).eq('channel', channel).eq('contact_handle', contactRef)
     .neq('status', 'closed').order('last_activity_at', { ascending: false }).limit(1).maybeSingle();
 
+  // Los insert SE COMPRUEBAN: un mensaje de un cliente que se pierde en
+  // silencio es una venta perdida y nadie se entera.
   if (existing?.id) {
-    await supabase.from('partner_inquiry_messages').insert({ inquiry_id: existing.id, from_partner: false, text });
-    await supabase.from('partner_inquiries').update({ status: 'new', last_activity_at: now }).eq('id', existing.id);
+    const { error: e1 } = await supabase.from('partner_inquiry_messages').insert({ inquiry_id: existing.id, from_partner: false, text });
+    const { error: e2 } = await supabase.from('partner_inquiries').update({ status: 'new', last_activity_at: now }).eq('id', existing.id);
+    if (e1 || e2) {
+      console.error('[ghl-inbound] no se pudo guardar el mensaje', (e1 ?? e2)?.code, (e1 ?? e2)?.message);
+      return new Response('DB_ERROR', { status: 500 });
+    }
   } else {
-    await supabase.from('partner_inquiries').insert({
+    const { error: e3 } = await supabase.from('partner_inquiries').insert({
       partner_id: partner.user_id, channel,
       contact_name: contactName || null, contact_handle: contactRef,
       message: text, status: 'new', last_activity_at: now,
     });
+    if (e3) {
+      console.error('[ghl-inbound] no se pudo crear la conversación', e3.code, e3.message);
+      return new Response('DB_ERROR', { status: 500 });
+    }
   }
 
   return new Response('EVENT_RECEIVED', { status: 200 });

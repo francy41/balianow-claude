@@ -11,7 +11,8 @@
 //   SUPABASE_URL              → (lo inyecta Supabase)
 //   SUPABASE_SERVICE_ROLE_KEY → (lo inyecta Supabase)
 //
-// IMPORTANTE: despliega con --no-verify-jwt (Meta no envía el JWT de Supabase):
+// Va SIN verify_jwt a propósito: Meta no envía el JWT de Supabase. La puerta es
+// la firma HMAC, que falla cerrada si no hay App Secret.
 //   supabase functions deploy social-webhook --no-verify-jwt
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
@@ -100,17 +101,23 @@ function parse(body: any): Inbound[] {
 }
 
 // ── Deposita un mensaje entrante en la bandeja del partner ──
-async function deliver(m: Inbound) {
-  // 1) ¿De qué partner es esta cuenta?
-  const { data: conn } = await supabase
+// Devuelve false si falló la BD, para que el serve responda 500 y Meta reintente.
+async function deliver(m: Inbound): Promise<boolean> {
+  // 1) De qué partner es esta cuenta. account_id es el id de la plataforma
+  //    (page_id / ig_id / phone_number_id), NO el @usuario, que es `handle`.
+  const { data: conn, error: errConn } = await supabase
     .from('partner_social_connections')
     .select('partner_id')
     .eq('account_id', m.accountId)
     .eq('connected', true)
     .maybeSingle();
+  if (errConn) {
+    console.error('[social-webhook] no se pudo consultar partner_social_connections', errConn.code, errConn.message);
+    return false;
+  }
   if (!conn?.partner_id) {
     console.warn(`[social-webhook] sin partner para account_id=${m.accountId} (${m.channel})`);
-    return;
+    return true;   // no es un fallo nuestro: reintentar no arreglaría nada
   }
   const partnerId = conn.partner_id;
   const now = new Date().toISOString();
@@ -129,15 +136,19 @@ async function deliver(m: Inbound) {
 
   if (existing?.id) {
     // Añade el mensaje al hilo y reactiva la conversación
-    await supabase.from('partner_inquiry_messages').insert({
+    const { error: e1 } = await supabase.from('partner_inquiry_messages').insert({
       inquiry_id: existing.id, from_partner: false, text: m.text,
     });
-    await supabase.from('partner_inquiries')
+    const { error: e2 } = await supabase.from('partner_inquiries')
       .update({ status: 'new', last_activity_at: now })
       .eq('id', existing.id);
+    if (e1 || e2) {
+      console.error('[social-webhook] no se pudo guardar el mensaje', (e1 ?? e2)?.code, (e1 ?? e2)?.message);
+      return false;
+    }
   } else {
     // Nueva conversación
-    await supabase.from('partner_inquiries').insert({
+    const { error: e3 } = await supabase.from('partner_inquiries').insert({
       partner_id: partnerId,
       channel: m.channel,
       contact_name: m.contactName ?? null,
@@ -146,7 +157,12 @@ async function deliver(m: Inbound) {
       status: 'new',
       last_activity_at: now,
     });
+    if (e3) {
+      console.error('[social-webhook] no se pudo crear la conversación', e3.code, e3.message);
+      return false;
+    }
   }
+  return true;
 }
 
 serve(async (req) => {
@@ -157,7 +173,7 @@ serve(async (req) => {
     const mode = url.searchParams.get('hub.mode');
     const token = url.searchParams.get('hub.verify_token');
     const challenge = url.searchParams.get('hub.challenge');
-    if (mode === 'subscribe' && token === VERIFY_TOKEN && challenge) {
+    if (mode === 'subscribe' && VERIFY_TOKEN && token === VERIFY_TOKEN && challenge) {
       return new Response(challenge, { status: 200 });
     }
     return new Response('Forbidden', { status: 403 });
@@ -174,17 +190,23 @@ serve(async (req) => {
   let body: any;
   try { body = JSON.parse(raw); } catch { return new Response('Bad JSON', { status: 400 }); }
 
+  // Si la BD falla devolvemos 500 A PROPÓSITO para que Meta reintente: un
+  // mensaje de un cliente perdido en silencio es una venta perdida. Solo los
+  // errores de FORMA se tragan con 200, porque reintentar no los arregla.
+  let todoOk = true;
   try {
     const messages = parse(body);
     // Procesa en serie (el volumen de un webhook es pequeño) para no perder ninguno
     for (const m of messages) {
-      if (m.accountId && m.contactHandle && m.text) await deliver(m);
+      if (m.accountId && m.contactHandle && m.text) {
+        if (!(await deliver(m))) todoOk = false;
+      }
     }
   } catch (err) {
     console.error('[social-webhook] error procesando', err);
-    // Devolvemos 200 igualmente: Meta reintenta en 5xx y no queremos bucles.
+    return new Response('EVENT_RECEIVED', { status: 200 });
   }
 
-  // Meta espera 200 rápido para no reintentar
+  if (!todoOk) return new Response('DB_ERROR', { status: 500 });
   return new Response('EVENT_RECEIVED', { status: 200 });
 });

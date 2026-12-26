@@ -71,24 +71,31 @@ serve(async (req) => {
 
   if (inq.channel === 'web') return json({ error: 'Los mensajes web no se envían por esta vía' }, 400);
 
-  // 3) Token del partner para ese canal
-  const { data: tok } = await admin
+  // 3) Token del partner para ese canal. El error SE COMPRUEBA: mientras
+  // faltaba la columna phone_number_id este select fallaba entero y la función
+  // respondía "no hay token configurado", que ocultaba la causa real.
+  const { data: tok, error: errTok } = await admin
     .from('partner_social_tokens')
     .select('access_token, phone_number_id')
     .eq('partner_id', inq.partner_id)
     .eq('provider', inq.channel)
     .maybeSingle();
+  if (errTok) {
+    console.error('[social-send] no se pudo leer partner_social_tokens', errTok.code, errTok.message);
+    return json({ error: 'No se pudo leer el token de la red social', delivered: false }, 500);
+  }
   if (!tok?.access_token) {
     return json({ error: `No hay token configurado para ${inq.channel}. Conéctalo desde el panel de administración.`, delivered: false }, 501);
   }
 
-  // 4) Enviar por la red social
+  // 4) Enviar por la red social. El detalle crudo de Meta va al log, no al
+  // cliente: puede llevar identificadores internos de la cuenta.
   try {
     const err = await sendMeta(inq.channel, tok.access_token, inq.contact_handle ?? '', text, tok.phone_number_id ?? undefined);
-    if (err) { console.error('[social-send]', err); return json({ error: 'La red social rechazó el envío', detail: err, delivered: false }, 502); }
+    if (err) { console.error('[social-send]', err); return json({ error: 'La red social rechazó el envío', delivered: false }, 502); }
   } catch (e) {
     console.error('[social-send]', e);
-    return json({ error: String(e), delivered: false }, 502);
+    return json({ error: 'No se pudo enviar el mensaje', delivered: false }, 502);
   }
 
   return json({ delivered: true });

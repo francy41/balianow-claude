@@ -933,8 +933,39 @@ fusionar a `master` despliega la web, no las Edge Functions.
   `getUser()` y exige ser el partner dueño de la conversación o admin. Es el
   patrón correcto, el que `smart-worker` no tenía.
 
-Siguen **sin desplegar** y en el repositorio: `ghl-inbound`, `social-send` y
-`social-webhook`.
+### La bandeja social: tres funciones y tres columnas que no existían
+`ghl-inbound`, `social-webhook` y `social-send` también estaban sin desplegar.
+Al revisarlas apareció el mismo patrón **tres veces más**: consultaban columnas
+inexistentes, el error no se comprobaba, y el fallo salía como un dato normal.
+
+| Función | Columna que faltaba | Qué pasaba de verdad |
+|---|---|---|
+| `ghl-inbound` | `partners.ghl_location_id` | **Todo** mensaje de GHL se perdía con un `NO_PARTNER` y un 200 |
+| `social-webhook` | `partner_social_connections.account_id` | **Todo** mensaje de Meta se perdía igual |
+| `social-send` | `partner_social_tokens.phone_number_id` | Siempre *"no hay token configurado"* |
+
+- **`account_id` NO es `handle`.** `handle` es el @usuario; Meta manda el id
+  numérico de la cuenta (`page_id`, `ig_id`, `phone_number_id`). Son cosas
+  distintas y por eso no bastaba con reusar la columna que ya había.
+- **Comprobado que las columnas nuevas no se filtran**: con `set local role anon`,
+  `partners` (1 fila, política `auth.uid() = user_id OR is_admin()`) y
+  `partner_social_connections` devuelven **0 filas**. No es que las tablas estén
+  vacías: `partners` tiene una.
+- **Los webhooks ahora devuelven 500 cuando falla la BD**, para que GHL y Meta
+  reintenten. Antes un fallo de base de datos se tragaba con un 200 y el mensaje
+  del cliente desaparecía sin rastro. Los errores de **forma** sí siguen
+  devolviendo 200: reintentarlos no arregla nada.
+- `ghl-inbound` va **sin `verify_jwt`** a propósito (GHL no manda JWT): su puerta
+  es un secreto compartido, ahora comparado en **tiempo constante**. `social-webhook`
+  igual, con la firma HMAC de Meta. Las dos **fallan cerradas** sin su secreto —
+  probado: clave falsa → 403, POST sin firma → 401, GET con token falso → 403.
+- `social-send` y `ghl-send` ya no devuelven al cliente el error crudo de Meta o
+  GHL; va al log. Puede llevar identificadores internos de la cuenta.
+
+**Siguen sin poder funcionar** hasta que existan sus secretos y los tokens:
+`GHL_WEBHOOK_SECRET`, `META_APP_SECRET`, `META_VERIFY_TOKEN`, y filas reales en
+`partner_social_tokens`. Eso sale de las cuentas de GoHighLevel y Meta, no del
+código. Ya **no queda ninguna función del repositorio sin desplegar**.
 
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
