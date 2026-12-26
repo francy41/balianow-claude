@@ -30,19 +30,23 @@ de webs en cada IP. bailanow.com era una de ellas y se caía en España cada jor
 - Registros: `bailanow.com` es **CNAME a `cname.vercel-dns.com` en nube GRIS
   (DNS only)**. La nube naranja devolvería el tráfico a las IPs de Cloudflare y con ello
   el bloqueo: es el punto que no se puede tocar.
-- **`www.bailanow.com` NO EXISTE** (comprobado el 26/12/2026: la resolución falla con
-  *"Couldn't resolve host name"*, no es que dé error la web — es que el nombre no está
-  en el DNS). Este documento decía que `www` era un CNAME y **era falso**; o nunca se
-  creó o se perdió en la migración a Vercel. Quien teclee la dirección con `www` se
-  encuentra un error del navegador. Faltan **dos** piezas, y ninguna está en el código:
-  1. En Cloudflare, un registro `www` **CNAME a `cname.vercel-dns.com`, nube GRIS**.
+- **`www.bailanow.com`: el DNS ya está, falta Vercel.** Hasta el 26/12/2026 el nombre
+  **no existía en el DNS** (NXDOMAIN autoritativo, no un error de la web). Este documento
+  afirmaba que `www` era un CNAME y **era falso**: o nunca se creó o se perdió en la
+  migración. Son **dos** piezas, ninguna en el código:
+  1. Cloudflare, registro `www` **CNAME a `cname.vercel-dns.com`, nube GRIS** →
+     **HECHO el 26/12/2026** (`proxied: false`; toda la zona sigue con 0 proxied).
      Gris, no naranja: la naranja reintroduce el bloqueo por IP de LaLiga.
-  2. En Vercel, añadir `www.bailanow.com` al proyecto. Mientras no esté, Vercel
-     responde a ese nombre con un error de dominio no configurado.
-  La **redirección** sí está ya puesta en `vercel.json` (`redirects` con `has: host`),
-  así que en cuanto existan esas dos piezas `www` manda a la raíz con un 308 y no se
-  crea contenido duplicado. Todo lo indexado —sitemap, canonical, prerenderizado— usa
-  la raíz sin `www`, así que la raíz es la buena y `www` solo debe redirigir.
+  2. Vercel, añadir `www.bailanow.com` al proyecto → **PENDIENTE**. Requiere la cuenta
+     del propietario.
+  **Mientras falte el paso 2, `www` da error de CERTIFICADO**, no de DNS: Vercel no
+  emite el certificado de un nombre que no tiene dado de alta. Es peor de leer que el
+  error anterior («no se encuentra el servidor»), así que el paso 2 conviene no
+  dejarlo a medias. Si hubiera que volver atrás, se borra el registro `www`.
+  La **redirección** está puesta en `vercel.json` (`redirects` con `has: host`), así que
+  en cuanto esté el paso 2 `www` manda a la raíz con un 308 y no se crea contenido
+  duplicado. Todo lo indexado —sitemap, canonical, prerenderizado— usa la raíz sin
+  `www`, así que la raíz es la buena y `www` solo debe redirigir.
 - Los dominios personalizados se **quitaron del Worker**; mientras los reclame, Cloudflare
   deja el registro DNS bloqueado y no se puede editar.
 - Config de Vercel en `vercel.json`: framework vite, salida `dist/`, rewrites de SPA y las
