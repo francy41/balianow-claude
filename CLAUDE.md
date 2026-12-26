@@ -839,6 +839,84 @@ se quedaba congelado en el de la primera carga: casi siempre
 en realidad la portada"* — que es pedirle que la descarte. `RouteSeo` pasa
 **siempre** `path`. Lo detectó una prueba en navegador, no leer el código.
 
+## Las notas de las fichas estaban INVENTADAS (26/12/2026)
+Síntoma: el único local con dueño real, HOMERUN GALLERY DISCO, no aparecía ni en
+la portada ni en Google. Estaba en el **puesto 30 de 77** y el carrusel coge 12.
+
+La causa: `venues.rating`/`reviews` y `artists.rating`/`reviews` traían números de
+relleno. **No salían de ninguna reseña** — `reviews`, `dance_reviews` y
+`class_reviews` tienen 0 filas las tres. 50 de 77 locales y 40 de 43 artistas
+lucían 4,8-4,9 con cientos de reseñas que no existen.
+
+El daño era doble, y la segunda mitad es la grave:
+
+- **Hundía lo real.** Las dos listas de la portada ordenaban por `rating`, así que
+  29 fichas de muestra tapaban al único negocio con dueño. De los 77 locales,
+  **solo uno tiene `owner_id`**.
+- **Se le enviaba a Google como `aggregateRating`.** Comprobado en el HTML de
+  producción, no leyendo el código:
+  `"aggregateRating":{"ratingValue":4.9,"reviewCount":678}` en una ficha con cero
+  reseñas. Eso es *structured data* engañoso y la sanción va **al dominio**, no a
+  la ficha. Candidato muy razonable a por qué no posicionaba nada.
+- **El guardia estaba bien escrito y aun así no servía.** Los cuatro sitios que
+  emiten el marcado (`gen-prerender.mjs`, `structuredData.ts`, `VenuesPage`,
+  `ArtistProfilePage`) comprueban `rating > 0 && reviews > 0`, con el comentario
+  correcto al lado. Lo que fallaba es la premisa: daban por hecho que `reviews`
+  contaba reseñas de verdad. **Un guardia solo vale lo que valga el dato que mira.**
+
+Arreglado poniendo las dos columnas a 0 donde no hay reseñas. **No se borraron a
+ciegas**: están guardadas en `notas_inventadas_20261226` (155 filas), con RLS y
+sin GRANT para nadie — la lección de `venues_backup_20261208`, donde el GRANT era
+la bomba y el RLS solo la tapa.
+
+### Ordenar por una nota que ya es 0 no ordena nada
+Al ponerlas a 0 quedan **77 filas empatadas**, y `order by rating desc` con todo
+empatado devuelve el orden que Postgres quiera: el carrusel se barajaría en cada
+carga. Durante un rato HOMERUN salió el primero **por casualidad**, que es peor
+que salir el último porque parece arreglado.
+
+Se añadió `venues.reclamado`, columna **generada** (`owner_id is not null or
+user_id is not null`), y las dos listas ordenan por ella primero. En un
+directorio, que alguien haya reclamado la ficha dice mucho más que una nota —
+es el criterio de Google Business. Al ser generada no se puede desincronizar.
+
+`src/pages/HomePage.tsx`: `VenuesHomeRow` y `HomeSideRail`.
+
+### Un `style` con puntos no lo encuentra ningún filtro
+`venues.style` es `text[]`, pero HOMERUN traía los cuatro estilos pegados en UN
+elemento: `{"Merengue.Bachata.Salsa.Reggaeton"}`. Buscar `Salsa` no casa con esa
+cadena, así que no salía en ningún filtro por estilo. Separado a cuatro
+elementos. Era la única ficha afectada.
+
+## Las donaciones estaban MUERTAS: el botón llamaba a funciones sin desplegar
+El botón «Donar» está montado en toda la web y sus dos caminos daban **404**:
+
+```
+donation-paypal           → 404 NOT_FOUND   (DonationButton.tsx)
+create-donation-checkout  → 404 NOT_FOUND   (src/lib/payments.ts)
+```
+
+Estaban en el repositorio y **nunca se desplegaron**. Recordatorio de que
+fusionar a `master` despliega la web, no las Edge Functions.
+
+- Las dos son **seguras**, revisadas antes de desplegarlas: el importe lo pone
+  quien dona (correcto, es una donación) pero está acotado a 1-5000 €, y
+  `success_url`/`cancel_url` salen de `APP_URL` **del servidor** — que es justo
+  el agujero de redirección abierta por el que se retiró `create-checkout`.
+  En PayPal el importe que se registra sale de la respuesta de la captura, no
+  del cliente.
+- `donation-paypal` hace `upsert` en `donations` **sin comprobar el error**, el
+  mismo patrón que dejó `transactions` sin una sola fila. Aquí no muerde: las 8
+  columnas coinciden y `donations_stripe_session_id_key` existe, así que el
+  `onConflict` tiene su índice único. Si alguien toca esa tabla, mirar esto.
+- **`PAYPAL_ENV` decide si el dinero es real**: sin `production` apunta al
+  sandbox de PayPal y las donaciones son de mentira. No se puede comprobar desde
+  aquí porque los secretos no se leen.
+
+Siguen **sin desplegar** y en el repositorio: `translate` (de ahí que las
+traducciones no funcionen), `ghl-send` (lo llama `PartnerDashboardPage`),
+`ghl-inbound`, `social-send`, `social-webhook`.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
   `ANDROID_KEYSTORE_PASSWORD`, y 2-4 capturas más hechas desde el móvil. Todo lo demás está

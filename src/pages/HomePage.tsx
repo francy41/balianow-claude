@@ -2875,11 +2875,20 @@ const VenuesHomeRow: React.FC<{ navigate: any }> = ({ navigate }) => {
 
   useEffect(() => {
     let cancelled = false;
+    // WHY este orden: hasta el 26/12/2026 era `is_premium, rating`, y las notas
+    // de la BD estaban inventadas (0 filas en reviews/dance_reviews). El unico
+    // local con dueno real caia al puesto 30 y no entraba en estos 12. Al poner
+    // las notas a 0 quedan todas empatadas, asi que `rating` ya no desempata
+    // nada y sin un criterio estable el carrusel se baraja en cada carga.
+    // `reclamado` (columna generada) va primero: en un directorio, que alguien
+    // haya reclamado la ficha dice mucho mas que una nota.
     supabase.from('venues')
       .select('id,name,city,cover,image_url,avatar,rating,reviews,type,is_premium')
       .is('deleted_at', null)
-      .order('is_premium', { ascending: false })
-      .order('rating', { ascending: false })
+      .order('is_premium', { ascending: false, nullsFirst: false })
+      .order('reclamado', { ascending: false, nullsFirst: false })
+      .order('rating', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false })
       .limit(12)
       .then(({ data }) => { if (!cancelled) { setRows(data || []); setLoading(false); } },
             () => { if (!cancelled) setLoading(false); });
@@ -3199,9 +3208,15 @@ const HomeSideRail: React.FC<{ navigate: any; onOpenTv: () => void; onOpenRadio:
   const [pos, setPos] = useState<LatLng | null>(null);
   useEffect(() => {
     let cancelled = false;
+    // Mismo motivo que en VenuesHomeRow: ordenar solo por `rating` dejaba 77
+    // filas empatadas a 0 y un orden distinto en cada carga.
     supabase.from('venues')
       .select('id,name,city,lat,lng,cover,image_url,avatar,open_time,close_time,is_open')
-      .is('deleted_at', null).order('rating', { ascending: false }).limit(6)
+      .is('deleted_at', null)
+      .order('reclamado', { ascending: false, nullsFirst: false })
+      .order('rating', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false })
+      .limit(6)
       .then(({ data }) => { if (!cancelled) setNear(data || []); }, () => {});
     if (navigator.geolocation && navigator.permissions) {
       navigator.permissions.query({ name: 'geolocation' as PermissionName })
