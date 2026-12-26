@@ -27,9 +27,22 @@ bloqueadas pero el **90% de los dominios afectados** (501.305), justo por amonto
 de webs en cada IP. bailanow.com era una de ellas y se caía en España cada jornada.
 
 - **DNS y registrador siguen en Cloudflare.** Solo cambió a dónde apunta.
-- Registros: `bailanow.com` y `www` son **CNAME a `cname.vercel-dns.com` en nube GRIS
+- Registros: `bailanow.com` es **CNAME a `cname.vercel-dns.com` en nube GRIS
   (DNS only)**. La nube naranja devolvería el tráfico a las IPs de Cloudflare y con ello
   el bloqueo: es el punto que no se puede tocar.
+- **`www.bailanow.com` NO EXISTE** (comprobado el 26/12/2026: la resolución falla con
+  *"Couldn't resolve host name"*, no es que dé error la web — es que el nombre no está
+  en el DNS). Este documento decía que `www` era un CNAME y **era falso**; o nunca se
+  creó o se perdió en la migración a Vercel. Quien teclee la dirección con `www` se
+  encuentra un error del navegador. Faltan **dos** piezas, y ninguna está en el código:
+  1. En Cloudflare, un registro `www` **CNAME a `cname.vercel-dns.com`, nube GRIS**.
+     Gris, no naranja: la naranja reintroduce el bloqueo por IP de LaLiga.
+  2. En Vercel, añadir `www.bailanow.com` al proyecto. Mientras no esté, Vercel
+     responde a ese nombre con un error de dominio no configurado.
+  La **redirección** sí está ya puesta en `vercel.json` (`redirects` con `has: host`),
+  así que en cuanto existan esas dos piezas `www` manda a la raíz con un 308 y no se
+  crea contenido duplicado. Todo lo indexado —sitemap, canonical, prerenderizado— usa
+  la raíz sin `www`, así que la raíz es la buena y `www` solo debe redirigir.
 - Los dominios personalizados se **quitaron del Worker**; mientras los reclame, Cloudflare
   deja el registro DNS bloqueado y no se puede editar.
 - Config de Vercel en `vercel.json`: framework vite, salida `dist/`, rewrites de SPA y las

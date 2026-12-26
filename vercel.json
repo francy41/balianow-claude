@@ -4,6 +4,14 @@
   "buildCommand": "npm run build",
   "framework": "vite",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/:ruta*",
+      "has": [{ "type": "host", "value": "www.bailanow.com" }],
+      "destination": "https://bailanow.com/:ruta*",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
