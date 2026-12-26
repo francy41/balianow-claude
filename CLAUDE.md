@@ -687,6 +687,24 @@ estático.**
   uuid para contar o filtrar fichas de artista miente — ya pasó al verificar.
 - `aggregateRating` solo con reseñas reales, también aquí.
 
+### Rutas gemelas: dos URLs para la misma página son contenido duplicado
+Hay dos pares que sirven **exactamente la misma página**, y sin canonical
+competirían entre ellas en Google:
+- `/negocios` → canonical a **`/precios`**
+- `/u/<id>` → canonical a **`/p/<id>`** (la que va en el sitemap)
+
+El mapa `src/seo/rutas-publicas.json` admite un campo `canonical` opcional para
+esto. **Solo** se pone cuando dos rutas son la misma página; en cualquier otro
+caso el canonical apunta a la propia URL.
+
+Los perfiles se prerenderizan con los **mismos campos que ya pinta `/p/<id>`** y
+que están en `PUBLIC_PROFILE_COLUMNS`: prerenderizar no puede exponer ni un dato
+más del que ya era público. Se excluyen admins y borrados, igual que el sitemap.
+
+**El script no se fía de la fuente**: un nombre vacío generaba el título
+`" · Madrid | BailaNow"`, que no es una página sino basura indexable. Cualquier
+ficha cuyo título empiece por espacio o separador se descarta.
+
 ### Canonical: el fallo que le pedía a Google que no indexara
 `useSeo` depende de `[title, description, path, image]`. Las páginas que no le
 pasaban nada **no repetían el efecto al cambiar de ruta**, así que el canonical
