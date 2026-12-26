@@ -659,6 +659,42 @@ las consultas pedían `updated_at`, y esa columna **solo existe en `artists`**. 
   `index.html`) ni garantizar posiciones. Indexar es condición necesaria, no
   suficiente.
 
+### El meta en el navegador NO basta: hay que prerenderizar
+`useSeo` arregla el título **después** de que React arranque. Eso deja dos
+agujeros que no se ven mirando la web en un navegador:
+1. Google indexa el JS, pero en una **segunda pasada** que tarda días o semanas.
+2. **WhatsApp, Facebook y Twitter no ejecutan JavaScript NUNCA.** Compartir el
+   enlace de un local enseñaba el título genérico de BailaNow. En una app de
+   baile, donde los enlaces vuelan por WhatsApp, eso cuesta visitas de verdad.
+
+`scripts/gen-prerender.mjs` escribe en el build `dist/venues/<id>/index.html`
+(y artistas, eventos y las páginas fijas) con el **mismo bundle** y la cabecera
+correcta más JSON-LD. **No hay código ejecutándose en producción: es HTML
+estático.**
+
+- Funciona porque en Vercel **el sistema de ficheros tiene prioridad sobre los
+  `rewrites`** — está en su documentación, literal: *"the filesystem takes
+  precedence over rewrites"*. Si algún día dejara de cumplirse, no se rompe
+  nada: la reescritura de SPA sirve `index.html` como siempre.
+- Los datos vienen de la Edge Function **`seo-data`** (pública, `verify_jwt:
+  false`), para que el build **no necesite ninguna clave**, igual que `sitemap`.
+- **El script es no-fatal**: si la descarga falla, avisa y el build sigue. Un
+  sitio sin prerenderizar funciona como antes; un build roto no despliega nada.
+- El mapa de las páginas fijas vive en **`src/seo/rutas-publicas.json`** y lo
+  leen los dos lados (`RouteSeo` en el navegador y el script en el build). Dos
+  copias se habrían separado en la primera edición.
+- **Los ids de artista NO son uuids** (`ga1`, `d5`…). Cualquier regex que asuma
+  uuid para contar o filtrar fichas de artista miente — ya pasó al verificar.
+- `aggregateRating` solo con reseñas reales, también aquí.
+
+### Canonical: el fallo que le pedía a Google que no indexara
+`useSeo` depende de `[title, description, path, image]`. Las páginas que no le
+pasaban nada **no repetían el efecto al cambiar de ruta**, así que el canonical
+se quedaba congelado en el de la primera carga: casi siempre
+`https://bailanow.com/`. Es decir, media web le decía a Google *"esta página es
+en realidad la portada"* — que es pedirle que la descarte. `RouteSeo` pasa
+**siempre** `path`. Lo detectó una prueba en navegador, no leer el código.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
   `ANDROID_KEYSTORE_PASSWORD`, y 2-4 capturas más hechas desde el móvil. Todo lo demás está
