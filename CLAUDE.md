@@ -367,6 +367,11 @@ Quedan tres alcanzables:
   por diseño. La solución real (impresiones firmadas por el servidor) hay que
   decidirla **antes** de vender la primera campaña.
 
+**Corrección del 26/12/2026**: la frase de arriba que decía que
+`record_tv_ad_impression` «sí comprueba al llamante» **era falsa**, y era la
+pieza sobre la que se apoyaba la conclusión de que el reparto estaba a salvo.
+Ver «Las impresiones de anuncios eran fabricables».
+
 Revisada y **correcta**: `validate_admin_invitation` exige el token (un uuid, no
 enumerable), tiene que ser abierta porque quien visita la invitación aún no tiene
 sesión, y quien tiene el token es el invitado.
@@ -1063,6 +1068,51 @@ generadores del mismo fichero divergen siempre, y nadie los referenciaba.
   rosa. Los reales salen de `src/index.css`: `--brand` **#E5127D**,
   `--brand-secondary` **#C026D3**, `--brand-dark` **#831843**. Y la
   `font-display` es **Montserrat**, no Nunito.
+
+## Las impresiones de anuncios eran fabricables (26/12/2026)
+`record_tv_ad_impression(title, ad)` insertaba en `tv_ad_impressions` **sin
+comprobar nada** y estaba concedida a `anon`. Probado con `set local role anon`:
+un visitante **sin sesión metió 10 filas en un bucle**, sin un solo error.
+
+Eso es dinero: `calcular_reparto_tv` reparte la bolsa de publicidad **a prorrata
+por el número de filas de esa tabla**. Cualquiera podía inflar lo que cobra un
+creador — un creador el suyo propio incluido, diluyendo a los demás.
+
+**El `repaso-funciones-abiertas-a-anon.sql` afirmaba que esa función sí
+comprobaba al llamante.** No lo hacía, y ese comentario era justo la pieza que
+sostenía la conclusión de que el reparto estaba a salvo. Un comentario no es un
+guardia.
+
+- Ahora la impresión **no se declara, se canjea**. `tv_ad_nonce(título, anuncio)`
+  emite un vale de un solo uso al elegir el anuncio; `record_tv_ad_impression(vale)`
+  lo canjea. La versión de dos argumentos está **eliminada**.
+- **El canje se decide con UN solo `UPDATE`** condicionado, como `recarga_qr` y
+  `vales_local`. Ventana baja de 1 s (mata el bucle que pide y canjea en la
+  misma petición) y alta de 10 min (no se pueden acumular vales).
+- **La impresión se apunta cuando el anuncio EMPIEZA A VERSE**, no al elegirlo.
+  Antes contaba aunque el usuario se fuera antes de que cargara. El punto de
+  enganche ya existía en los dos reproductores.
+- El cliente **reintenta una vez a los 1,5 s** si el canje devuelve `false`: un
+  anuncio que arranca muy rápido podría no llegar al segundo de vida del vale.
+  Reintentar no duplica porque el canje es de un solo uso.
+- Índice único por `(viewer_id, title_id, ad_id, hora)` para los identificados.
+  La columna `hora` es propia y no `date_trunc(created_at)`: sobre `timestamptz`
+  eso es STABLE, no IMMUTABLE, y no vale en un índice único.
+- `calcular_reparto_tv` **sí está bien**: lleva `if not is_admin() then return
+  null` dentro, aunque `anon` pueda invocarla.
+- **Lo que esto NO arregla**: contar desde el cliente sigue siendo aproximado.
+  Lo que desaparece es la fabricación masiva desde fuera. Servir los anuncios
+  desde el servidor y contar ahí sigue siendo la solución de verdad, y hay que
+  decidirlo antes de vender la primera campaña.
+- **PENDIENTE**: la limpieza de `tv_ad_nonces` **no está puesta** (el propietario
+  rechazó la tarea programada). La tabla crece con una fila por anuncio
+  mostrado. El `delete` está escrito en el SQL para ejecutarlo a mano.
+
+Pruebas: bucle sin vale **0** · vale inventado **0** · canje inmediato **0** ·
+flujo legítimo **1** · vale reusado **sigue en 1**. Antes, el bucle daba 10.
+
+SQL: `supabase/impresiones-de-anuncios-con-vale.sql` ·
+Front: `src/lib/tvAds.ts`, `TvPreroll.tsx`, `VideoAdOverlay.tsx`, `VastAdPlayer.tsx`
 
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y

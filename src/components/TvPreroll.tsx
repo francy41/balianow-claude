@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import VideoAdOverlay, { VideoAd } from './VideoAdOverlay';
 import VastAdPlayer from './VastAdPlayer';
+import { pedirValeImpresion } from '../lib/tvAds';
 
 interface AdRow extends VideoAd { provider: string; vast_tag_url: string | null; targets: string[]; weight: number; starts: string | null; ends: string | null; }
 
@@ -12,6 +13,7 @@ interface AdRow extends VideoAd { provider: string; vast_tag_url: string | null;
  */
 const TvPreroll: React.FC<{ titleId: string; onDone: () => void }> = ({ titleId, onDone }) => {
   const [ad, setAd] = useState<AdRow | null>(null);
+  const [vale, setVale] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -27,7 +29,12 @@ const TvPreroll: React.FC<{ titleId: string; onDone: () => void }> = ({ titleId,
       const total = eligible.reduce((s, a) => s + Math.max(1, a.weight || 1), 0);
       let r = Math.random() * total;
       const pick = eligible.find(a => (r -= Math.max(1, a.weight || 1)) < 0) || eligible[0];
-      supabase.rpc('record_tv_ad_impression', { p_title_id: titleId, p_ad_id: pick.id }).then(() => {}, () => {});
+      // Aquí solo se PIDE el vale. La impresión se apunta cuando el anuncio
+      // empieza a verse: antes se apuntaba al elegirlo y contaba aunque el
+      // usuario se fuera antes de que cargara.
+      const v = await pedirValeImpresion(titleId, pick.id);
+      if (cancelled) return;
+      setVale(v);
       setAd(pick);
     })().catch(() => onDone());
     return () => { cancelled = true; };
@@ -35,9 +42,9 @@ const TvPreroll: React.FC<{ titleId: string; onDone: () => void }> = ({ titleId,
 
   if (!ad) return null;
   if (ad.provider === 'vast' && ad.vast_tag_url) {
-    return <VastAdPlayer tagUrl={ad.vast_tag_url} adId={ad.id} advertiser={ad.advertiser} onClose={onDone} />;
+    return <VastAdPlayer tagUrl={ad.vast_tag_url} adId={ad.id} vale={vale} advertiser={ad.advertiser} onClose={onDone} />;
   }
-  return <VideoAdOverlay ad={ad} onClose={onDone} />;
+  return <VideoAdOverlay ad={ad} vale={vale} onClose={onDone} />;
 };
 
 export default TvPreroll;
