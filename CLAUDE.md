@@ -1104,9 +1104,12 @@ guardia.
   Lo que desaparece es la fabricación masiva desde fuera. Servir los anuncios
   desde el servidor y contar ahí sigue siendo la solución de verdad, y hay que
   decidirlo antes de vender la primera campaña.
-- **PENDIENTE**: la limpieza de `tv_ad_nonces` **no está puesta** (el propietario
-  rechazó la tarea programada). La tabla crece con una fila por anuncio
-  mostrado. El `delete` está escrito en el SQL para ejecutarlo a mano.
+- **La limpieza de `tv_ad_nonces` va A MANO, y es decisión del propietario**: sin
+  tarea programada, se ejecuta cuando la tabla crezca. Acumula una fila por
+  anuncio mostrado; el 26/12/2026 estaba a 0 filas y 40 kB. Las dos consultas
+  —ver cuánto hay y vaciar lo viejo— están escritas en el SQL. Borrar es seguro
+  en cualquier momento: un vale de más de un día ya no se puede canjear, porque
+  el canje exige menos de 10 minutos.
 
 Pruebas: bucle sin vale **0** · vale inventado **0** · canje inmediato **0** ·
 flujo legítimo **1** · vale reusado **sigue en 1**. Antes, el bucle daba 10.

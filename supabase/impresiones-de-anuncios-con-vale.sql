@@ -143,13 +143,25 @@ grant execute on function public.tv_ad_nonce(uuid, uuid)       to anon, authenti
 grant execute on function public.record_tv_ad_impression(uuid) to anon, authenticated;
 
 
--- ── PENDIENTE: limpieza de vales ────────────────────────────────────────────
--- NO aplicado: el propietario rechazo la tarea programada. Sin ella,
--- `tv_ad_nonces` crece con una fila por anuncio mostrado y nada la vacia. Un
--- vale vive 10 minutos como mucho, asi que pasado un dia no sirve ni para
--- auditar. Para ejecutarlo a mano cuando se decida:
+-- ── Limpieza de vales: A MANO, por decision del propietario ─────────────────
+-- NO hay tarea programada, y es deliberado: el propietario prefiere ejecutarla
+-- a mano cuando la tabla crezca. Mientras tanto `tv_ad_nonces` acumula una fila
+-- por anuncio mostrado. Un vale vive 10 minutos como mucho, asi que pasado un
+-- dia no sirve ni para auditar: borrarlos no pierde nada.
 --
+-- El 26/12/2026, recien creada: 0 filas, 40 kB.
+--
+-- Mirar cuanto hay:
+--   select count(*) as total,
+--          count(*) filter (where created_at < now() - interval '1 day') as borrables,
+--          pg_size_pretty(pg_total_relation_size('public.tv_ad_nonces')) as tamano
+--     from public.tv_ad_nonces;
+--
+-- Vaciar lo viejo:
 --   delete from public.tv_ad_nonces where created_at < now() - interval '1 day';
+--
+-- Es seguro en cualquier momento y no hace falta parar nada: un vale de mas de
+-- un dia ya no se puede canjear, porque el canje exige menos de 10 minutos.
 
 
 -- ── Prueba (no deja datos: la excepcion final deshace el bloque) ────────────
