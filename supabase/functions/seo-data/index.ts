@@ -73,10 +73,20 @@ Deno.serve(async () => {
       venue: e.venue_name, location: e.location,
     }));
 
-  if (fallos.length) console.error(`[seo-data] ${fallos.length} consulta(s) fallida(s): ${fallos.join(' - ')}`);
-  console.log(`[seo-data] ${venues.length} locales, ${artists.length} artistas, ${events.length} eventos`);
+  // Perfiles publicos. SOLO campos que ya se pintan en /p/<id> y que estan en
+  // PUBLIC_PROFILE_COLUMNS: prerenderizar no debe exponer ni un dato mas de los
+  // que la pagina ya ensena. Se excluyen admins y borrados, igual que el sitemap.
+  const profiles = (await get('profiles?select=id,full_name,role,city,bio,avatar_url&role=neq.admin&role=neq.superadmin&deleted_at=is.null&limit=5000'))
+    .filter((p: any) => String(p.full_name ?? '').trim())
+    .map((p: any) => ({
+      id: p.id, name: p.full_name, city: p.city, role: p.role,
+      desc: p.bio, img: p.avatar_url || null,
+    }));
 
-  return new Response(JSON.stringify({ venues, artists, events, fallos }), {
+  if (fallos.length) console.error(`[seo-data] ${fallos.length} consulta(s) fallida(s): ${fallos.join(' - ')}`);
+  console.log(`[seo-data] ${venues.length} locales, ${artists.length} artistas, ${events.length} eventos, ${profiles.length} perfiles`);
+
+  return new Response(JSON.stringify({ venues, artists, events, profiles, fallos }), {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'public, max-age=600',

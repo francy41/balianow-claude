@@ -183,7 +183,9 @@ async function fijas() {
     ruta: ruta.replace(/^\//, ''),
     titulo: m.title,
     desc: m.description,
-    url: `${BASE}${ruta}`,
+    // `canonical` solo lo llevan las rutas que sirven la MISMA página que otra
+    // (/negocios y /precios). Sin él competirían como contenido duplicado.
+    url: `${BASE}${m.canonical ?? ruta}`,
     imagen: null,
     jsonld: null,
   }))
@@ -259,6 +261,36 @@ function deCiudades(datos) {
   return paginas
 }
 
+const ROLES = { artist: 'Artista', dj: 'DJ', dancer: 'Bailarín/a', instructor: 'Profesor/a de baile',
+  venue: 'Local', organizer: 'Organizador/a', user: 'Perfil' }
+
+/**
+ * Perfiles públicos. Devuelve DOS páginas por persona: `/p/<id>` y `/u/<id>`,
+ * que son la misma página en dos rutas. Las dos declaran el mismo canonical
+ * (`/p/<id>`, que es la que va en el sitemap) para que no compitan entre ellas
+ * como contenido duplicado.
+ */
+function dePerfil(p) {
+  const rol = ROLES[p.role] || 'Perfil'
+  const url = `${BASE}/p/${p.id}`
+  const desc = recorta(p.desc?.trim()
+    || `${p.name}${p.city ? ` en ${p.city}` : ''}: ${rol.toLowerCase()} en la comunidad de baile latino de BailaNow.`)
+  const titulo = `${p.name}${p.city ? ` · ${p.city}` : ''} | BailaNow`
+  const jsonld = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: p.name, url,
+    ...(rol !== 'Perfil' ? { jobTitle: rol } : {}),
+    ...(p.desc ? { description: p.desc } : {}),
+    ...(p.img ? { image: p.img } : {}),
+    ...(p.city ? { address: { '@type': 'PostalAddress', addressLocality: p.city, addressCountry: 'ES' } } : {}),
+  }
+  return [
+    { ruta: join('p', String(p.id)), titulo, desc, url, imagen: p.img, jsonld },
+    { ruta: join('u', String(p.id)), titulo, desc, url, imagen: p.img, jsonld: null },
+  ]
+}
+
 export async function construirPaginas(datos, plantilla, estaticas = []) {
   const paginas = [
     ...estaticas,
@@ -266,7 +298,12 @@ export async function construirPaginas(datos, plantilla, estaticas = []) {
     ...(datos.venues || []).map(deLocal),
     ...(datos.artists || []).map(deArtista),
     ...(datos.events || []).map(deEvento),
-  ].filter(p => p.titulo && !/^\s*(—|\|)/.test(p.titulo))
+    ...(datos.profiles || []).flatMap(dePerfil),
+  // Un titulo que empieza por espacio o por separador significa que el nombre
+  // de la entidad venia vacio: " · Madrid | BailaNow" no es una pagina, es
+  // basura indexable. La fuente ya filtra, pero el script no debe fiarse: un
+  // dato sucio nuevo no puede colarse como pagina.
+  ].filter(p => p.titulo && !/^[\s·—|-]/.test(p.titulo))
   return paginas.map(p => ({ ruta: p.ruta, html: cabecera(plantilla, p) }))
 }
 

@@ -49,7 +49,8 @@
   },
   "/negocios": {
     "title": "Planes para locales y academias | BailaNow",
-    "description": "Planes de negocio para discotecas, academias y organizadores: ficha destacada, eventos y herramientas de gestión."
+    "description": "Planes de negocio para discotecas, academias y organizadores: ficha destacada, eventos y herramientas de gestión.",
+    "canonical": "/precios"
   },
   "/explorar": {
     "title": "Explora el mundo del baile latino | BailaNow",

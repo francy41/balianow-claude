@@ -20,7 +20,12 @@ import META from '../seo/rutas-publicas.json';
  * SOLO rutas que no se fijan su propio meta. Las que llaman a `useSeo` o
  * `usePageMeta` por su cuenta no aparecen en el mapa y mandan ellas.
  */
-type Entrada = { title: string; description: string };
+/**
+ * `canonical` es opcional y solo se pone cuando dos rutas sirven la MISMA
+ * página: `/negocios` y `/precios` son la misma, y sin esto competirían entre
+ * ellas como contenido duplicado. El canonical decide cuál se indexa.
+ */
+type Entrada = { title: string; description: string; canonical?: string };
 const MAPA = META as Record<string, Entrada>;
 
 const RouteSeo: React.FC = () => {
@@ -38,7 +43,9 @@ const RouteSeo: React.FC = () => {
   //     pedirle que no la indexe. Lo detectó la prueba en navegador.
   //  2. Del resto solo escribe lo que recibe, así que una página con meta
   //     propio no se pisa nunca (su efecto corre después del de este componente).
-  useSeo(entrada ? { ...entrada, path: limpio } : { path: limpio });
+  useSeo(entrada
+    ? { title: entrada.title, description: entrada.description, path: entrada.canonical ?? limpio }
+    : { path: limpio });
   return null;
 };
 
