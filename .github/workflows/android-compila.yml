@@ -52,22 +52,26 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      # La version por defecto de cmdline-tools (el numero 15859902, que es la
-      # 16.0) pedia aceptar las licencias de PREVIEW del SDK y sdkmanager salia
-      # con codigo 1: el workflow moria aqui, antes siquiera de compilar.
+      # SIN `android-actions/setup-android` a proposito. El runner de GitHub ya
+      # trae el SDK instalado en $ANDROID_HOME, asi que la accion sobra, y
+      # ademas fallaba de tres maneras distintas (comprobado, no supuesto):
+      #   - por defecto (cmdline-tools 16.0): pedia licencias de PREVIEW y
+      #     sdkmanager salia con codigo 1;
+      #   - con cmdline-tools-version '13.0': 404 al descargar (ese campo
+      #     quiere el NUMERO DE COMPILACION, no una version con punto);
+      #   - con '11076708' (la 12.0): aceptaba las licencias ("All SDK package
+      #     licenses accepted") y aun asi salia con codigo 1 al instalar.
       #
-      # OJO con el formato: este campo quiere el NUMERO DE COMPILACION, no una
-      # version con punto. Poner '13.0' da un 404 al descargar -- comprobado.
-      # 11076708 es la 11.0, estable y usada de sobra en CI.
-      #
-      # `packages` se deja en su valor por defecto (platform-tools): Gradle se
-      # descarga solo la plataforma y las build-tools que necesite, y las
-      # licencias ya las acepta la accion (accept-android-sdk-licenses es true
-      # por defecto).
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: '11076708'
+      # Aqui solo se aceptan las licencias del SDK que ya hay y se deja que
+      # Gradle se descargue la plataforma y las build-tools que necesite. El
+      # `|| true` es deliberado: si las licencias ya estaban aceptadas,
+      # sdkmanager puede salir distinto de cero y eso no es un fallo.
+      - name: Aceptar licencias del SDK que ya trae el runner
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          echo "sdkmanager encontrado en: ${SDKM:-NINGUNO}"
+          if [ -n "$SDKM" ]; then yes | "$SDKM" --licenses > /dev/null 2>&1 || true; fi
 
       - name: Sincronizar Capacitor
         run: npx cap sync android
