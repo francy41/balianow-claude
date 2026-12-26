@@ -46,7 +46,8 @@ Instrucciones por voz en tu idioma, conteos del ritmo y ánimos constantes. Tú 
 Crea tus propias coreografías: coloca bailarines en la pista, diseña recorridos y formaciones, añade música y comparte.
 
 🔒 PRIVACIDAD PRIMERO
-El análisis de tu cámara se hace en tu dispositivo. Tu vídeo no se sube a internet: solo se procesan los puntos de tu esqueleto para medir el ritmo.
+En las clases, el análisis de tu cámara se hace en tu dispositivo: solo se procesan los puntos de tu esqueleto para medir el ritmo, y ese vídeo no sale del móvil.
+Si grabas un movimiento para tu coreografía, ese vídeo sí se guarda en tu cuenta, porque es la única forma de que puedas volver a verlo y usarlo. Tú decides cuándo grabar.
 
 ✨ ¿PARA QUIÉN ES?
 - Para quien siempre quiso aprender a bailar y le da vergüenza
@@ -88,16 +89,19 @@ academia de baile, coreografias, baile latino, fitness, ritmo
 
 ---
 
-## 🔐 Sección "Seguridad de los datos" (Data safety) — qué declarar
-- **Cámara / micrófono:** se usan en el dispositivo para la experiencia de baile; **NO se comparte ni sube vídeo/audio**.
-- **Datos de cuenta** (email, nombre): para iniciar sesión y el ranking. Cifrados en tránsito.
-- **No** se venden datos a terceros.
-- Permite solicitar eliminación de cuenta/datos (indica el email de soporte).
+## 🔐 Sección "Seguridad de los datos" (Data safety)
+**Las respuestas completas y comprobadas están en `ENVIAR-A-PLAY.md`.** Lo que había
+aquí era **falso** y habría sido motivo de retirada: decía que no se sube vídeo ni
+audio, y `MoveRecorder` sube el vídeo **con audio** al bucket `choreo-moves`.
+Es verdad para las clases (`DanceStage`, `DanceSyncCamera` van con `audio: false` y
+analizan en el dispositivo); es falso para el estudio coreográfico.
 
 ## 🎚️ Clasificación de contenido (Content rating)
-- Apto para todos los públicos (PEGI 3 / Everyone).
-- Sin violencia, sin contenido sexual, sin apuestas.
-- Interacción social: ranking mundial (nombres públicos). Indícalo en el cuestionario.
+**No es PEGI 3.** Lo que había aquí ignoraba medio producto: la app tiene chat uno a
+uno, muro social con contenido que suben los usuarios, match en discotecas y fichas
+de locales de ocio nocturno. Eso obliga a declarar interacción entre usuarios y
+contenido generado por usuarios, y sale **PEGI 12+ / Teen**. Declararlo de menos es
+de lo que más rechazos provoca. Respuestas completas en `ENVIAR-A-PLAY.md`.
 
 ## 🖼️ Material gráfico que necesitas subir (recordatorio)
 - **Icono:** 512×512 PNG (genera uno desde `assets-src/icon.svg` a 512px).

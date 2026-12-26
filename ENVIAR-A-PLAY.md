@@ -1,0 +1,224 @@
+# Enviar BailaNow a Google Play — todo lo que hace falta
+
+Comprobado el 26/12/2026 contra el código y la base de datos reales, no de memoria.
+
+`PUBLICAR-EN-PLAY.md` es la lista de pasos. Este documento es lo que faltaba:
+las respuestas exactas de los dos cuestionarios y lo que hay que arreglar antes.
+
+---
+
+## Lo que solo puedes hacer tú (3 cosas)
+
+### 1. Crear la clave de firma — en TU ordenador, no aquí
+
+No te la genero yo a propósito. Esa clave es la identidad de tu app en Play para
+siempre: si se filtra, cualquiera puede publicar actualizaciones en tu nombre.
+Tiene que nacer en tu máquina y no pasar por ningún sitio intermedio.
+
+```bash
+keytool -genkeypair -v \
+  -keystore bailanow-upload.keystore -storetype PKCS12 \
+  -alias bailanow -keyalg RSA -keysize 4096 -validity 10000 \
+  -dname "CN=BailaNow, OU=BailaNow, O=BailaNow, L=Madrid, C=ES"
+```
+
+Te pedirá una contraseña. Invéntate una larga y **guárdala en tu gestor de
+contraseñas junto con el fichero**, fuera del ordenador.
+
+El alias tiene que ser exactamente `bailanow`: está fijado en los workflows.
+
+Luego conviértela a base64:
+
+```bash
+base64 -w0 bailanow-upload.keystore          # Linux
+base64 -i bailanow-upload.keystore | tr -d '\n'   # macOS
+```
+
+En PowerShell:
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("bailanow-upload.keystore")) | Set-Clipboard
+```
+
+### 2. Poner los dos secretos en GitHub
+
+GitHub → repositorio → **Settings → Secrets and variables → Actions → New repository secret**
+
+| Nombre | Valor |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | el texto base64 del paso anterior, de una sola línea |
+| `ANDROID_KEYSTORE_PASSWORD` | la contraseña que pusiste |
+
+Nada más. Los `VITE_*` son opcionales: `src/lib/supabase.ts` trae URL y anon key
+de respaldo, así que compila sin ellos.
+
+**No los pegues en un chat, ni aquí, ni en un issue.** Este repositorio es público.
+
+### 3. Las capturas de catálogo
+
+Hay 4 capturas reales en `store-assets/capturas/`, y Play pide mínimo 2, así que
+ya puedes enviar. Si quieres 2-4 más (locales, eventos, el muro), tienen que
+salir de tu móvil con la app instalada: necesitan datos reales y aquí no hay
+forma de generarlas sin montar un decorado, que es justo lo que Google rechaza.
+
+---
+
+## Generar el AAB
+
+Pestaña **Actions → "Android Release (AAB + APK firmados)" → Run workflow**:
+
+- `versionCode`: **1** la primera vez. Después, siempre mayor que la última subida.
+- `versionName`: **1.0**
+
+Descarga `app-release.aab` de *Artifacts*. El workflow comprueba solo que el AAB
+sale firmado y falla si no.
+
+> **Aviso honesto**: este workflow **no se ha ejecutado nunca**. Le quité el
+> 26/12/2026 la acción `android-actions/setup-android`, que es la causa
+> comprobada de que fallara, y revisé que `build.gradle` lee bien el keystore y
+> el `versionCode`. Pero revisar no es ejecutar. Lo que sí está probado es que
+> **el proyecto compila**: el workflow "Comprobar que Android compila" pasa en
+> verde (APK de 8,5 MB) con el código de hoy. Si el de firma falla la primera
+> vez, será en el paso de firma y el log lo dirá.
+
+---
+
+## Seguridad de los datos (Data safety) — respuestas comprobadas
+
+Esto es lo que Play te va a preguntar. **Las respuestas de abajo son las ciertas
+para la app tal y como está hoy**, verificadas en el código.
+
+**Recopila datos:** Sí · **Los cifra en tránsito:** Sí (todo va por HTTPS a
+Supabase) · **Permite solicitar su eliminación:** Sí (indica tu correo de soporte)
+· **Los vende a terceros:** No
+
+| Tipo de dato | ¿Se recoge? | ¿Se comparte? | Obligatorio | Para qué | Dónde está en el código |
+|---|---|---|---|---|---|
+| Nombre | Sí | Sí, es público en tu perfil | Sí | Perfil, match, muro | `profiles.name` |
+| Correo electrónico | Sí | No | Sí | Cuenta y avisos | `auth.users` |
+| Ciudad (ubicación aproximada) | Sí | Sí, pública | No | Buscar locales y gente cerca | `profiles.city` |
+| Fotos | Sí | Sí, públicas | No | Avatar y publicaciones del muro | buckets `avatars`, `media` |
+| Vídeos | Sí | Sí | No | Grabar movimientos del estudio coreográfico | `MoveRecorder` → `choreo-moves` |
+| Grabaciones de audio | Sí | Sí | No | Van dentro de ese vídeo (`audio: true`) | `MoveRecorder` |
+| Mensajes en la app | Sí | No | No | Chat uno a uno entre match | `messages` |
+| Historial de compras | Sí | No | No | Suscripciones, puntos, monedero | `transactions` |
+| Info de pago | **No la recoge la app** | — | — | La maneja Stripe/PayPal | nunca toca tus servidores |
+| Identificadores de usuario | Sí | No | Sí | Sesión | `auth.uid()` |
+
+**Dos cosas que hay que declarar bien y es fácil equivocarse:**
+
+- **Vídeo y audio SÍ se suben.** La ficha decía lo contrario y era falso: ya lo
+  he corregido. Es cierto que las clases analizan en el dispositivo
+  (`DanceStage` y `DanceSyncCamera` llaman a la cámara con `audio: false`), pero
+  `MoveRecorder` graba con `audio: true` y sube el fichero. Si declaras que no
+  subes vídeo y subes vídeo, te retiran la app.
+- **Ubicación: marca "aproximada", no "precisa".** Las coordenadas salen de
+  `resolveCityCoords(ciudad)`, o sea del nombre de la ciudad, no del GPS.
+  Comprobado: 10 perfiles con coordenadas y solo 4 pares distintos, todos
+  centroides de ciudad. No pidas el permiso de ubicación precisa.
+
+**Permisos del manifest y cómo justificarlos:**
+
+| Permiso | Por qué está | Lo usa |
+|---|---|---|
+| `INTERNET` | Obvio | Todo |
+| `CAMERA` | Clases con cámara, escáner QR del local, grabar movimientos | `DanceStage`, `BarraEscanerPanel`, `MoveRecorder` |
+| `RECORD_AUDIO` | El estudio coreográfico graba vídeo **con sonido** | `MoveRecorder` |
+| `MODIFY_AUDIO_SETTINGS` | Acompaña al anterior | — |
+
+`RECORD_AUDIO` está justificado de verdad: lo comprobé. Si algún día quitas la
+grabación con sonido, quita también el permiso — un permiso de micrófono sin uso
+es una pregunta incómoda de Play y un motivo para que la gente no instale.
+
+---
+
+## Clasificación de contenido — NO es "apto para todos"
+
+Esto estaba mal en la documentación anterior y habría sido un rechazo seguro.
+La app no es solo clases de baile: tiene **chat uno a uno**, **muro social con
+contenido que suben los usuarios**, **match entre personas en discotecas** y
+fichas de **locales de ocio nocturno**.
+
+En el cuestionario responde:
+
+- **¿Los usuarios pueden interactuar o comunicarse entre sí?** → **Sí**
+- **¿Pueden compartir contenido que ellos mismos crean?** → **Sí** (muro, fotos, reseñas)
+- **¿Pueden compartir su ubicación con otros usuarios?** → **Sí** (la ciudad y el local donde están)
+- **¿Hay compras digitales?** → **Sí** (suscripciones y puntos)
+- **¿Referencias a alcohol o tabaco?** → **Sí**, suave: el catálogo lista bares y discotecas
+- **Violencia, contenido sexual, apuestas, drogas** → **No**
+- **¿Hay moderación y forma de denunciar?** → **Sí**, y dilo: existen `user_reports`,
+  bloqueo entre usuarios, suspensión de cuentas y moderación previa en
+  `community_posts`. Tenerlo es lo que justifica el resto de respuestas.
+
+Resultado esperado: **PEGI 12 / Teen**, no PEGI 3. Es correcto y no te penaliza.
+
+**Público objetivo:** marca 13+ o 18+. **No marques 12 o menos**: si lo haces
+entras en Families Policy, que exige cosas que la app no cumple (match entre
+adultos en discotecas, entre otras).
+
+---
+
+## Antes de que la gente lo use de verdad: un fallo que encontré hoy
+
+**No bloquea el envío, pero arréglalo antes de que alguien grabe nada.**
+
+El bucket `choreo-moves` es **público**, y en este proyecto público significa
+que **se puede listar**: lo comprobé con `set local role anon` sobre el bucket
+`media`, y un visitante sin sesión puede enumerar sus 15 objetos. No es
+"enlace secreto", es un directorio abierto.
+
+Así que el día que alguien grabe un movimiento en el estudio coreográfico,
+ese vídeo —su cara, su casa, su voz— queda descargable por cualquiera.
+
+Ahora mismo **`choreo-moves` tiene 0 objetos**: nadie ha usado la función
+todavía. Por eso no es una urgencia y por eso es el mejor momento para
+arreglarlo, porque no hay ninguna URL publicada que romper.
+
+El arreglo: poner el bucket en privado y servir URLs firmadas, guardando la
+**ruta** del fichero en lugar de la URL (una URL firmada caduca, así que
+guardarla no sirve). Es el mismo patrón que ya usa BailaNow TV con
+`tv-playback`. Toca `MoveRecorder.tsx` y `ChoreoPlanner.tsx`. Dime y lo hago.
+
+Si prefieres enviar antes de arreglarlo, la declaración de la tabla de arriba
+sigue siendo cierta ("vídeos: se recogen y se comparten"), así que no estarías
+mintiendo a Play.
+
+---
+
+## Decisión pendiente: Google Play Billing
+
+Vender las suscripciones **dentro** de la app Android obliga a usar Play Billing
+y cuesta un **15%** de comisión. Venderlas en la web y que el usuario entre en la
+app con la cuenta ya activa **está permitido** y lo evita.
+
+Mientras no haya compras dentro de la app, no integres Billing. Pero entonces
+**no pongas botones de compra en la app Android** ni enlaces que lleven al pago:
+eso sí lo sanciona Play. Revísalo antes de subir.
+
+---
+
+## Recuerda cómo funciona esta app
+
+La web **viaja dentro del APK**. Todo lo que arreglamos hoy —el orden de la
+portada, HOMERUN visible, las notas falsas fuera— ya está en bailanow.com, pero
+**no llegará a la app hasta que generes un AAB nuevo**. Cada cambio futuro exige
+otro AAB con `versionCode` mayor y otra revisión de Play.
+
+---
+
+## Orden de los pasos
+
+1. Crear el keystore en tu ordenador y guardarlo fuera.
+2. Poner los dos secretos en GitHub.
+3. Lanzar "Android Release" con `versionCode=1`, `versionName=1.0`.
+4. Crear la app en Play Console (`BailaNow: Baila con IA`, español, App, Gratis).
+5. Ficha: textos de `PLAY-STORE-LISTING.md`, icono, gráfico destacado, capturas.
+6. Seguridad de los datos: la tabla de este documento.
+7. Clasificación de contenido: las respuestas de este documento.
+8. Política de privacidad: `https://bailanow.com/legal/privacidad`
+9. Aceptar **Play App Signing** (tu clave queda como clave de subida; si la
+   pierdes, Google te la resetea y no pierdes la app).
+10. Subir el AAB a **Pruebas internas** primero. Instálalo y pruébalo tú.
+11. Si tu cuenta es **personal**: prueba cerrada con 12+ testers durante 14 días
+    seguidos antes de poder ir a producción. Si es de **organización**, no hace falta.
+12. Promover a Producción y enviar a revisión.
