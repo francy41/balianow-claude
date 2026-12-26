@@ -336,25 +336,46 @@ if (process.argv[1] && process.argv[1].endsWith('gen-prerender.mjs')) {
     console.warn(`[verificacion] AVISO: no se pudo poner la etiqueta (${err.message})`)
   }
 
-  // ── 2. Prerenderizado ──
+  const plantilla = plantillaBase ?? await readFile(join(DIST, 'index.html'), 'utf8')
+
+  const escribir = async (paginas) => {
+    for (const { ruta, html } of paginas) {
+      const dir = join(DIST, ruta)
+      await mkdir(dir, { recursive: true })
+      await writeFile(join(dir, 'index.html'), html, 'utf8')
+    }
+  }
+
+  // ── 2. Páginas fijas ──
+  // Van ANTES y en su propio try, porque sus textos están en el repositorio y
+  // no dependen de la red. Antes todo colgaba de una sola llamada: si la
+  // descarga de fichas fallaba, estas 26 páginas se quedaban sin cabecera
+  // propia sin tener por qué. Son justo las que siempre deben funcionar.
+  let fijasEscritas = 0
   try {
-    const plantilla = plantillaBase ?? await readFile(join(DIST, 'index.html'), 'utf8')
+    const paginas = await construirPaginas({}, plantilla, await fijas())
+    await escribir(paginas)
+    fijasEscritas = paginas.length
+    console.log(`[prerender] OK · ${fijasEscritas} páginas fijas con cabecera propia`)
+  } catch (err) {
+    console.warn(`[prerender] AVISO: fallaron las páginas fijas (${err.message}). El build continúa.`)
+  }
+
+  // ── 3. Fichas (locales, artistas, eventos, perfiles) ──
+  try {
     const res = await fetch(FN, { headers: { Accept: 'application/json' } })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const datos = await res.json()
     if (Array.isArray(datos.fallos) && datos.fallos.length) {
       console.warn(`[prerender] AVISO: la fuente reporta consultas fallidas: ${datos.fallos.join(' · ')}`)
     }
-    const paginas = await construirPaginas(datos, plantilla, await fijas())
-    if (!paginas.length) throw new Error('la fuente no devolvió ninguna ficha')
-    for (const { ruta, html } of paginas) {
-      const dir = join(DIST, ruta)
-      await mkdir(dir, { recursive: true })
-      await writeFile(join(dir, 'index.html'), html, 'utf8')
-    }
-    console.log(`[prerender] OK · ${paginas.length} fichas con cabecera propia`
+    const todas = await construirPaginas(datos, plantilla, [])
+    if (!todas.length) throw new Error('la fuente no devolvió ninguna ficha')
+    await escribir(todas)
+    console.log(`[prerender] OK · ${todas.length} fichas con cabecera propia`
       + ` (${(datos.venues || []).length} locales, ${(datos.artists || []).length} artistas, ${(datos.events || []).length} eventos)`)
   } catch (err) {
-    console.warn(`[prerender] AVISO: no se pudo prerenderizar (${err.message}). El build continúa; las fichas se sirven como hasta ahora.`)
+    console.warn(`[prerender] AVISO: no se pudieron prerenderizar las fichas (${err.message}).`
+      + ` El build continúa; se sirven como hasta ahora${fijasEscritas ? ' (las páginas fijas sí están)' : ''}.`)
   }
 }

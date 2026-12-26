@@ -55,5 +55,66 @@
   "/explorar": {
     "title": "Explora el mundo del baile latino | BailaNow",
     "description": "Descubre locales, artistas, clases y eventos de bachata, salsa y kizomba cerca de ti."
+  },
+
+  "/tv": {
+    "title": "BailaNow TV: clases de baile en vídeo | BailaNow",
+    "description": "El catálogo de clases de bachata, salsa y kizomba en vídeo. Aprende a tu ritmo, desde casa y desde cualquier dispositivo."
+  },
+
+  "/cerca": {
+    "title": "Cerca de mí · BailaNow",
+    "description": "Descubre venues, eventos, artistas y lives latinos cerca de tu ubicación. Filtra por categoría y radio.",
+    "soloHtml": true
+  },
+  "/venues": {
+    "title": "Venues y locales latinos · BailaNow",
+    "description": "Encuentra los mejores clubs, bares, estudios y rooftops para bailar salsa, bachata, kizomba y más. Por ciudad y abiertos ahora.",
+    "soloHtml": true
+  },
+  "/eventos": {
+    "title": "Eventos latinos · BailaNow",
+    "description": "Festivales, socials, masterclasses y noches latinas. Encuentra los mejores eventos de salsa, bachata, kizomba y reggaetón cerca de ti.",
+    "soloHtml": true
+  },
+  "/artistas": {
+    "title": "Artistas, DJs y Bailarines · BailaNow",
+    "description": "Encuentra los mejores DJs, bailarines, cantantes e instructores latinos. Contrata talento verificado para tu evento o clase.",
+    "soloHtml": true
+  },
+  "/muro": {
+    "title": "Comunidad en imágenes · BailaNow",
+    "description": "Fotos y vídeos de la comunidad de danza latina: bailarines, locales y eventos.",
+    "soloHtml": true
+  },
+  "/unete": {
+    "title": "Únete a BailaNow — tu panel de control para artistas, bailarines y locales",
+    "description": "¿Artista, bailarín, músico, dueño de local, promotor o partner de ciudad? BailaNow te crea tu panel: reservas, contratación, pagos, cursos y directos. Todo en uno.",
+    "soloHtml": true
+  },
+  "/membresias": {
+    "title": "BailaNow TV — el Netflix del baile · Planes Individual, Pareja y Familiar",
+    "description": "Suscríbete a BailaNow TV y accede a todo el catálogo de clases de baile en vídeo. Con los planes Pareja y Familiar practicáis juntos por videocámara.",
+    "soloHtml": true
+  },
+  "/partner/aplicar": {
+    "title": "¿Quieres ser partner de BailaNow en tu ciudad?",
+    "description": "Únete al programa Partner de BailaNow: gestiona los eventos de tu ciudad, crea contenido y gana comisiones por cada gestión. Con soporte directo de la central.",
+    "soloHtml": true
+  },
+  "/legal/terminos": {
+    "title": "Términos y Condiciones de Uso · BailaNow",
+    "description": "Términos y Condiciones de Uso de BailaNow — Documentación legal completa para el marketplace latino #1.",
+    "soloHtml": true
+  },
+  "/legal/privacidad": {
+    "title": "Política de Privacidad · BailaNow",
+    "description": "Política de Privacidad de BailaNow — Documentación legal completa para el marketplace latino #1.",
+    "soloHtml": true
+  },
+  "/legal/cookies": {
+    "title": "Política de Cookies · BailaNow",
+    "description": "Política de Cookies de BailaNow — Documentación legal completa para el marketplace latino #1.",
+    "soloHtml": true
   }
 }

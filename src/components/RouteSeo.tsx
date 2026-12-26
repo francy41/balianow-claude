@@ -17,15 +17,29 @@ import META from '../seo/rutas-publicas.json';
  * `scripts/gen-prerender.mjs`, que escribe estas mismas cabeceras en el HTML
  * del build. Dos copias se habrían separado en la primera edición.
  *
- * SOLO rutas que no se fijan su propio meta. Las que llaman a `useSeo` o
- * `usePageMeta` por su cuenta no aparecen en el mapa y mandan ellas.
+ * Las rutas que se fijan su propio meta con `useSeo` o `usePageMeta` mandan
+ * ellas: aquí se saltan con `soloHtml` (ver abajo). El canonical sí se escribe
+ * para TODAS, porque `usePageMeta` no lo pone.
  */
 /**
  * `canonical` es opcional y solo se pone cuando dos rutas sirven la MISMA
  * página: `/negocios` y `/precios` son la misma, y sin esto competirían entre
  * ellas como contenido duplicado. El canonical decide cuál se indexa.
  */
-type Entrada = { title: string; description: string; canonical?: string };
+/**
+ * `soloHtml` marca las rutas cuyo meta YA lo fija su propio componente con
+ * `useSeo`/`usePageMeta`. Ese texto está aquí por una razón distinta: el HTML
+ * que sirve el servidor lo escribe `gen-prerender.mjs` en el build, y sin
+ * entrada en este mapa esas diez páginas salían con el título genérico de la
+ * portada. Eso no se ve en un navegador —React lo corrige al arrancar— pero sí
+ * lo ven Google en su primera pasada y WhatsApp, que no ejecuta JavaScript
+ * nunca: compartir /venues o /eventos enseñaba el título de la portada.
+ *
+ * Este componente las SALTA a propósito, para no pisar al componente ni
+ * escribir dos veces lo mismo. El texto de aquí debe reflejar el del
+ * componente; si cambias uno, cambia el otro.
+ */
+type Entrada = { title: string; description: string; canonical?: string; soloHtml?: boolean };
 const MAPA = META as Record<string, Entrada>;
 
 const RouteSeo: React.FC = () => {
@@ -33,7 +47,8 @@ const RouteSeo: React.FC = () => {
   // Sin la barra final, para que /clases y /clases/ no sean dos páginas
   // distintas a ojos de Google.
   const limpio = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  const entrada = MAPA[limpio];
+  const enMapa = MAPA[limpio];
+  const entrada = enMapa && !enMapa.soloHtml ? enMapa : undefined;
   // `path` SIEMPRE, también sin entrada en el mapa. Dos motivos:
   //  1. `useSeo` depende de [title, description, path, image]: con todo
   //     indefinido el efecto no se repite al cambiar de ruta, así que el
