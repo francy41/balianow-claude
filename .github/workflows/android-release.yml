@@ -31,7 +31,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Node 20
+      # Node 22: la CLI de Capacitor 8 aborta con Node 20
+      # ("[fatal] The Capacitor CLI requires NodeJS >=22.0.0").
+      - name: Node 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -44,8 +46,18 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
+      # SIN `android-actions/setup-android`: ese es exactamente el paso que hizo
+      # fallar la comprobación de compilación de tres maneras distintas (licencias
+      # de preview, 404 con cmdline-tools '13.0', y salida 1 con '11076708'). El
+      # runner ya trae el SDK en $ANDROID_HOME; basta aceptar las licencias y
+      # dejar que Gradle baje lo que necesite. Es el mismo paso que ya pasa en
+      # verde en android-compila.yml.
+      - name: Aceptar licencias del SDK que ya trae el runner
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          echo "sdkmanager encontrado en: ${SDKM:-NINGUNO}"
+          if [ -n "$SDKM" ]; then yes | "$SDKM" --licenses > /dev/null 2>&1 || true; fi
 
       - name: Instalar dependencias
         run: npm ci

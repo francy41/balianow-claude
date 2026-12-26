@@ -42,8 +42,15 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
+      # SIN `android-actions/setup-android`: es la causa comprobada de que este
+      # workflow fallara. El runner ya trae el SDK en $ANDROID_HOME. Mismo paso
+      # que ya pasa en verde en android-compila.yml.
+      - name: Aceptar licencias del SDK que ya trae el runner
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          echo "sdkmanager encontrado en: ${SDKM:-NINGUNO}"
+          if [ -n "$SDKM" ]; then yes | "$SDKM" --licenses > /dev/null 2>&1 || true; fi
 
       - name: Sincronizar Capacitor
         run: npx cap sync android

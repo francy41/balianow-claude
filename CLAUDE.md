@@ -136,6 +136,24 @@ Hicieron falta **dos arreglos reales**, ninguno relacionado con el keystore:
 
 Lo que sigue faltando para Play son **solo** los secretos de firma.
 
+### El arreglo se aplicó a UN workflow de tres (26/12/2026)
+`android-compila.yml` nació sin `android-actions/setup-android` y pasa en verde,
+pero **`android-release.yml` y `android-build.yml` seguían usándola**. O sea: el
+workflow que de verdad hay que ejecutar el día de publicar llevaba dentro la
+causa comprobada del fallo, y nadie lo habría visto porque **`android-release`
+no se ha ejecutado nunca** — 0 ejecuciones — y `android-build` lleva fallando
+desde agosto. Quitada de los dos, con el mismo paso de aceptar licencias.
+(`android-release` además rotulaba su paso como "Node 20" cuando ya usaba 22.)
+
+Revisado lo demás del camino de firma, que tampoco se había ejecutado jamás:
+`android/app/build.gradle` lee `KEYSTORE_PASSWORD`, `KEY_ALIAS` y `KEY_PASSWORD`
+del entorno y `../bailanow-release.keystore`, que es exactamente donde el
+workflow lo deja; `-PversionCode` y `-PversionName` están cableados. **Eso no
+sustituye a ejecutarlo**: hasta que haya secretos no se puede probar de verdad.
+
+Comprobado el 26/12/2026 que la app **sigue compilando** con todo lo de ese día
+(APK de depuración, 8,5 MB, sobre el commit de la bandeja social).
+
 ## Reglas de arquitectura (no deducibles leyendo el código)
 - Supabase directo (ENOTFOUND en Postgres): toda migración SQL usa el Management API REST `/v1/projects/{ref}/database/query`
 - Con el MCP de Supabase conectado se puede aplicar SQL y desplegar Edge Functions sin pasos manuales en el panel (`execute_sql`, `deploy_edge_function`). Al redesplegar una función hay que conservar su `verify_jwt` actual: `send-email` y `moderar-cuenta` van con `verify_jwt: false`.
