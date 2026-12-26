@@ -52,16 +52,22 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      # La version por defecto de cmdline-tools (16.0) pedia aceptar las
-      # licencias de PREVIEW del SDK y sdkmanager salia con codigo 1, asi que
-      # el workflow moria aqui, antes siquiera de compilar. Se fija una version
-      # estable y se aceptan las licencias de forma explicita.
+      # La version por defecto de cmdline-tools (el numero 15859902, que es la
+      # 16.0) pedia aceptar las licencias de PREVIEW del SDK y sdkmanager salia
+      # con codigo 1: el workflow moria aqui, antes siquiera de compilar.
+      #
+      # OJO con el formato: este campo quiere el NUMERO DE COMPILACION, no una
+      # version con punto. Poner '13.0' da un 404 al descargar -- comprobado.
+      # 11076708 es la 11.0, estable y usada de sobra en CI.
+      #
+      # `packages` se deja en su valor por defecto (platform-tools): Gradle se
+      # descarga solo la plataforma y las build-tools que necesite, y las
+      # licencias ya las acepta la accion (accept-android-sdk-licenses es true
+      # por defecto).
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
         with:
-          accept-android-sdk-licenses: true
-          cmdline-tools-version: '13.0'
-          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          cmdline-tools-version: '11076708'
 
       - name: Sincronizar Capacitor
         run: npx cap sync android
