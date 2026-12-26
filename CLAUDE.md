@@ -687,6 +687,24 @@ estático.**
   uuid para contar o filtrar fichas de artista miente — ya pasó al verificar.
 - `aggregateRating` solo con reseñas reales, también aquí.
 
+### `/sitemap.xml` se sirve del BUILD, no de la función en vivo
+Hay **dos** mecanismos y solo gana uno. `scripts/gen-sitemap.mjs` escribe
+`public/sitemap.xml` en el build (Vite lo copia a `dist/`), y `vercel.json`
+además tiene una reescritura de `/sitemap.xml` a la Edge Function. Como **el
+sistema de ficheros gana a los `rewrites`**, lo que sirve bailanow.com es el
+**fichero del build**; la reescritura solo entra si ese fichero no existe,
+es decir, cuando la generación falló (que es no-fatal a propósito).
+
+- **Consecuencia práctica**: redesplegar la Edge Function **NO cambia** lo que
+  ve Google. Hace falta un build. Si al tocar el sitemap los números no cuadran,
+  comparar las dos fuentes antes de buscar el fallo en otro sitio:
+  `https://bailanow.com/sitemap.xml` (la del build) contra
+  `https://<ref>.supabase.co/functions/v1/sitemap` (la viva).
+- Es un buen montaje, aunque salga por accidente: lo normal es un fichero
+  estático y fiable, y si su generación falla queda la función como red.
+- **Un local nuevo no entra en el sitemap hasta el siguiente despliegue.** Con
+  despliegue en cada push no suele importar, pero conviene saberlo.
+
 ### Rutas gemelas: dos URLs para la misma página son contenido duplicado
 Hay dos pares que sirven **exactamente la misma página**, y sin canonical
 competirían entre ellas en Google:

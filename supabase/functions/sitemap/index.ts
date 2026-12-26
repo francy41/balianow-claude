@@ -24,10 +24,19 @@
 // ════════════════════════════════════════════════════════════════
 
 const BASE = 'https://bailanow.com';
+// Esta lista tiene que ir a la par con `src/seo/rutas-publicas.json`, que es lo
+// que se prerenderiza: una página con título propio pero fuera del sitemap no
+// tiene por dónde ser descubierta, y una del sitemap sin título compite con el
+// resto por lo mismo. Faltaban seis (radio, parejas, retos, precios, explorar,
+// muro): estaban prerenderizadas y Google no sabía que existían.
+//
+// `/negocios` NO va aquí a propósito: sirve la misma página que `/precios` y
+// declara canonical a ella. Meter las dos sería pedirle a Google que elija.
 const STATIC_URLS = [
   '', '/cerca', '/clases', '/eventos', '/artistas', '/venues',
   '/marketplace', '/live', '/mapa', '/promocionate', '/vendedores',
   '/tv', '/rutas', '/comunidad', '/partner/aplicar', '/unete', '/membresias',
+  '/radio', '/parejas', '/retos', '/precios', '/explorar', '/muro',
   '/legal/terminos', '/legal/privacidad', '/legal/cookies',
 ];
 
