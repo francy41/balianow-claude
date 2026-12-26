@@ -1,0 +1,79 @@
+name: Comprobar que Android compila
+
+# POR QUE EXISTE: la subida a Capacitor 8 (SDK 36, Java 21, AGP 8.13, Gradle
+# 8.14.3) nunca se habia compilado. Los otros dos workflows no sirven para
+# comprobarlo porque ambos abortan antes de compilar si faltan los secretos del
+# keystore ("::error::Falta el secreto ANDROID_KEYSTORE_BASE64", exit 1), y esos
+# secretos siguen sin existir. Asi que el proyecto podia llevar meses sin
+# compilar y nadie se habria enterado hasta el dia de publicar.
+#
+# Este compila en modo DEPURACION: Gradle firma con la clave de depuracion que
+# el propio SDK genera, asi que NO hace falta ningun secreto. No sirve para
+# publicar en Play -- sirve para saber que el proyecto compila, que es la
+# pregunta que no tenia respuesta.
+#
+# Las variables VITE_* no se pasan a proposito: src/lib/supabase.ts trae URL y
+# anon key de respaldo en el codigo, asi que la web compila sin ellas. Lo que se
+# comprueba aqui es la cadena de Android, no la configuracion.
+on:
+  workflow_dispatch:
+  # Tambien al tocar lo que puede romper la compilacion de Android, para que no
+  # vuelva a pasar meses sin saberlo.
+  push:
+    branches: [master]
+    paths:
+      - 'android/**'
+      - 'capacitor.config.ts'
+      - 'package.json'
+      - '.github/workflows/android-compila.yml'
+
+jobs:
+  compila:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar la web (Vite)
+        run: npm run build
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Sincronizar Capacitor
+        run: npx cap sync android
+
+      - name: Dar permisos a gradlew
+        run: chmod +x android/gradlew
+
+      - name: Compilar APK de depuración (sin firmar con clave propia)
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Resumen de lo compilado
+        run: |
+          echo "### Android compila" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          ls -la android/app/build/outputs/apk/debug/ >> $GITHUB_STEP_SUMMARY 2>&1 || true
+
+      - name: Subir la APK de depuración
+        uses: actions/upload-artifact@v4
+        with:
+          name: BailaNow-APK-depuracion
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
