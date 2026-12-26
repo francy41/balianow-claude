@@ -1,0 +1,205 @@
+// ════════════════════════════════════════════════════════════════
+// Prerenderiza la CABECERA de cada ficha tras el build de Vite.
+//
+// EL PROBLEMA QUE RESUELVE
+// La web es una SPA. Vercel sirve el mismo `index.html` para /venues/<id> que
+// para todo lo demás, con el título genérico de BailaNow. React pone el título
+// correcto, pero SOLO cuando se ejecuta en el navegador. Eso deja dos agujeros:
+//   1. Google indexa el JS, pero en una segunda pasada que tarda días o semanas.
+//   2. WhatsApp, Facebook y Twitter NO ejecutan JavaScript NUNCA. Compartir el
+//      enlace de un local enseñaba el título genérico. En una app de baile,
+//      donde los enlaces vuelan por WhatsApp, eso cuesta visitas de verdad.
+//
+// CÓMO
+// Escribe `dist/venues/<id>/index.html` (y artistas y eventos) con el MISMO
+// bundle, cambiando solo las etiquetas de la cabecera y añadiendo JSON-LD.
+// Vercel sirve el fichero estático antes de aplicar la reescritura de SPA, así
+// que el rastreador recibe la cabecera correcta y React arranca igual al cargar.
+// No hay código en ejecución en producción: es HTML estático.
+//
+// DEFENSIVO A PROPÓSITO: cualquier fallo solo imprime un aviso y deja el build
+// seguir. Un sitio sin prerenderizar funciona exactamente como hasta ahora; un
+// build roto no deja desplegar nada.
+// ════════════════════════════════════════════════════════════════
+import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import { dirname, resolve, join } from 'node:path'
+
+const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const DIST = join(RAIZ, 'dist')
+const BASE = 'https://bailanow.com'
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://lpwwdjujxwxdvyoznehp.supabase.co'
+const FN = `${SUPABASE_URL.replace(/\/$/, '')}/functions/v1/seo-data`
+
+// Entidad -> como se convierte en cabecera. Un solo sitio donde cambiarlo.
+const TIPOS_LOCAL = { studio: 'Estudio de baile', bar: 'Bar', restaurant: 'Restaurante', club: 'Club' }
+const TIPOS_ARTISTA = { dj: 'DJ', dancer: 'Bailarín/a', singer: 'Cantante', band: 'Grupo', instructor: 'Profesor/a de baile' }
+
+const esc = (s) => String(s ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+
+// Una descripcion util para Google va entre 120 y 160 caracteres. Cortar a
+// medias palabras se lee mal, asi que se corta por el ultimo espacio.
+const recorta = (s, max = 160) => {
+  const t = String(s ?? '').replace(/\s+/g, ' ').trim()
+  if (t.length <= max) return t
+  const corte = t.slice(0, max - 1)
+  return corte.slice(0, corte.lastIndexOf(' ') > max * 0.6 ? corte.lastIndexOf(' ') : corte.length).trim() + '…'
+}
+
+/** Sustituye una etiqueta ya presente en la cabecera. Si no está, no inventa. */
+const pon = (html, patron, reemplazo) => {
+  const re = new RegExp(patron, 'i')
+  return re.test(html) ? html.replace(re, reemplazo) : html
+}
+
+function cabecera(html, { titulo, desc, url, imagen, jsonld }) {
+  let h = html
+  h = pon(h, '<title>[\\s\\S]*?</title>', `<title>${esc(titulo)}</title>`)
+  h = pon(h, '<meta name="description" content="[^"]*"', `<meta name="description" content="${esc(desc)}"`)
+  h = pon(h, '<link rel="canonical" href="[^"]*"', `<link rel="canonical" href="${esc(url)}"`)
+  h = pon(h, '<meta property="og:url" content="[^"]*"', `<meta property="og:url" content="${esc(url)}"`)
+  h = pon(h, '<meta property="og:title" content="[^"]*"', `<meta property="og:title" content="${esc(titulo)}"`)
+  h = pon(h, '<meta property="og:description" content="[^"]*"', `<meta property="og:description" content="${esc(desc)}"`)
+  h = pon(h, '<meta name="twitter:title" content="[^"]*"', `<meta name="twitter:title" content="${esc(titulo)}"`)
+  h = pon(h, '<meta name="twitter:description" content="[^"]*"', `<meta name="twitter:description" content="${esc(desc)}"`)
+  if (imagen) {
+    h = pon(h, '<meta property="og:image" content="[^"]*"', `<meta property="og:image" content="${esc(imagen)}"`)
+    h = pon(h, '<meta name="twitter:image" content="[^"]*"', `<meta name="twitter:image" content="${esc(imagen)}"`)
+    // El ancho y alto fijos son de la imagen por defecto; con otra foto mienten
+    // y algunas redes recortan mal por hacerles caso.
+    h = h.replace(/\s*<meta property="og:image:(width|height|type)" content="[^"]*"\s*\/?>/gi, '')
+  }
+  if (jsonld) {
+    // `</script>` dentro de una cadena cerraria la etiqueta antes de tiempo, y
+    // el nombre de un local lo escribe un administrador.
+    const bloque = `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/<\//g, '<\\/')}</script>`
+    h = h.replace('</head>', `  ${bloque}\n  </head>`)
+  }
+  return h
+}
+
+function deLocal(v) {
+  const tipo = TIPOS_LOCAL[v.type] || 'Club'
+  const url = `${BASE}/venues/${v.id}`
+  const desc = recorta(v.desc?.trim()
+    || `${v.name}${v.city ? ` en ${v.city}` : ''}: ${tipo.toLowerCase()} para bailar salsa, bachata y kizomba.`
+       + `${v.hours ? ` Horario: ${v.hours}.` : ''} Eventos, fotos y cómo llegar en BailaNow.`)
+  return {
+    ruta: join('venues', String(v.id)),
+    titulo: `${v.name}${v.city ? ` · ${v.city}` : ''} — ${tipo} para bailar | BailaNow`,
+    desc, url, imagen: v.img,
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@type': v.type === 'studio' ? 'DanceSchool' : v.type === 'restaurant' ? 'Restaurant' : 'NightClub',
+      name: v.name, url,
+      ...(v.desc ? { description: v.desc } : {}),
+      ...(v.img ? { image: v.img } : {}),
+      ...(v.address || v.city ? {
+        address: {
+          '@type': 'PostalAddress',
+          ...(v.address ? { streetAddress: v.address } : {}),
+          ...(v.city ? { addressLocality: v.city } : {}),
+          addressCountry: 'ES',
+        },
+      } : {}),
+      ...(v.hours ? { openingHours: v.hours } : {}),
+      // Sin resenas reales NO se marca nota: inventarla es motivo de
+      // penalizacion manual de Google, no un detalle cosmetico.
+      ...(Number(v.rating) > 0 && Number(v.reviews) > 0
+        ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(v.rating), reviewCount: Number(v.reviews) } }
+        : {}),
+    },
+  }
+}
+
+function deArtista(a) {
+  const tipo = TIPOS_ARTISTA[a.type] || 'Artista'
+  const url = `${BASE}/artistas/${a.id}`
+  const generos = (a.genre || []).filter(Boolean).slice(0, 3).join(', ')
+  const desc = recorta(a.desc?.trim()
+    || `${a.name}, ${tipo.toLowerCase()}${a.city ? ` en ${a.city}` : ''}`
+       + `${generos ? ` especializado en ${generos}` : ''}. Contrata, consulta disponibilidad y precios en BailaNow.`)
+  return {
+    ruta: join('artistas', String(a.id)),
+    titulo: `${a.name} — ${tipo}${a.city ? ` en ${a.city}` : ''} | BailaNow`,
+    desc, url, imagen: a.img,
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@type': a.type === 'band' ? 'MusicGroup' : 'Person',
+      name: a.name, url, jobTitle: tipo,
+      ...(a.desc ? { description: a.desc } : {}),
+      ...(a.img ? { image: a.img } : {}),
+      ...(a.city ? { address: { '@type': 'PostalAddress', addressLocality: a.city, addressCountry: 'ES' } } : {}),
+      ...(generos ? { knowsAbout: (a.genre || []).filter(Boolean) } : {}),
+      ...(Number(a.rating) > 0 && Number(a.reviews) > 0
+        ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number(a.rating), reviewCount: Number(a.reviews) } }
+        : {}),
+    },
+  }
+}
+
+function deEvento(e) {
+  const url = `${BASE}/eventos/${e.id}`
+  const cuando = String(e.date || '').slice(0, 10)
+  const donde = e.venue || e.location || e.city
+  const desc = recorta(e.desc?.trim()
+    || `${e.name}${donde ? ` en ${donde}` : ''}${e.city && e.city !== donde ? ` (${e.city})` : ''}`
+       + `${cuando ? `, el ${cuando}` : ''}. Entradas e información en BailaNow.`)
+  return {
+    ruta: join('eventos', String(e.id)),
+    titulo: `${e.name}${e.city ? ` · ${e.city}` : ''}${cuando ? ` · ${cuando}` : ''} | BailaNow`,
+    desc, url, imagen: e.img,
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@type': 'Event',
+      name: e.name, url,
+      // `date` es texto con formatos mezclados; schema.org admite la fecha sola.
+      ...(cuando ? { startDate: cuando } : {}),
+      eventStatus: 'https://schema.org/EventScheduled',
+      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+      ...(e.desc ? { description: e.desc } : {}),
+      ...(e.img ? { image: e.img } : {}),
+      ...(donde ? {
+        location: {
+          '@type': 'Place', name: donde,
+          ...(e.city ? { address: { '@type': 'PostalAddress', addressLocality: e.city, addressCountry: 'ES' } } : {}),
+        },
+      } : {}),
+    },
+  }
+}
+
+export async function construirPaginas(datos, plantilla) {
+  const paginas = [
+    ...(datos.venues || []).map(deLocal),
+    ...(datos.artists || []).map(deArtista),
+    ...(datos.events || []).map(deEvento),
+  ].filter(p => p.titulo && !/^\s*(—|\|)/.test(p.titulo))
+  return paginas.map(p => ({ ruta: p.ruta, html: cabecera(plantilla, p) }))
+}
+
+// Ejecutado como script (no al importarlo desde una prueba).
+if (process.argv[1] && process.argv[1].endsWith('gen-prerender.mjs')) {
+  try {
+    const plantilla = await readFile(join(DIST, 'index.html'), 'utf8')
+    const res = await fetch(FN, { headers: { Accept: 'application/json' } })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const datos = await res.json()
+    if (Array.isArray(datos.fallos) && datos.fallos.length) {
+      console.warn(`[prerender] AVISO: la fuente reporta consultas fallidas: ${datos.fallos.join(' · ')}`)
+    }
+    const paginas = await construirPaginas(datos, plantilla)
+    if (!paginas.length) throw new Error('la fuente no devolvió ninguna ficha')
+    for (const { ruta, html } of paginas) {
+      const dir = join(DIST, ruta)
+      await mkdir(dir, { recursive: true })
+      await writeFile(join(dir, 'index.html'), html, 'utf8')
+    }
+    console.log(`[prerender] OK · ${paginas.length} fichas con cabecera propia`
+      + ` (${(datos.venues || []).length} locales, ${(datos.artists || []).length} artistas, ${(datos.events || []).length} eventos)`)
+  } catch (err) {
+    console.warn(`[prerender] AVISO: no se pudo prerenderizar (${err.message}). El build continúa; las fichas se sirven como hasta ahora.`)
+  }
+}

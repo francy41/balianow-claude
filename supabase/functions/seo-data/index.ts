@@ -1,0 +1,86 @@
+// ════════════════════════════════════════════════════════════════
+// Edge Function: seo-data
+// Devuelve los datos mínimos para rellenar <title>, <meta> y JSON-LD de cada
+// ficha. La consume `scripts/gen-prerender.mjs` en cada build.
+//
+// POR QUÉ EXISTE
+// La web es una SPA: el HTML que sirve Vercel para /venues/<id> es siempre el
+// mismo index.html con el título genérico. React pone el título correcto, pero
+// sólo DESPUÉS de ejecutarse en el navegador. Eso deja dos agujeros:
+//   1. Google lo indexa igual, pero el renderizado de JS va en una segunda
+//      pasada que puede tardar días o semanas.
+//   2. WhatsApp, Facebook y Twitter NO ejecutan JavaScript NUNCA. Compartir el
+//      enlace de un local enseñaba el título genérico de BailaNow. En una app
+//      de baile, donde los enlaces se comparten por WhatsApp, eso es grave.
+// Prerenderizar en el build resuelve los dos.
+//
+// POR QUÉ UNA FUNCIÓN Y NO CONSULTAR LA BD DESDE EL SCRIPT
+// Así el script de build no necesita ninguna clave: pide a un endpoint público,
+// exactamente como ya hace con `sitemap`. La clave de servicio no sale de aquí.
+// Sólo se devuelven campos que ya son públicos en la web.
+// ════════════════════════════════════════════════════════════════
+
+Deno.serve(async () => {
+  const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
+  const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+  const h = { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, Accept: 'application/json' };
+
+  const fallos: string[] = [];
+  const get = async (path: string): Promise<any[]> => {
+    try {
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: h });
+      if (!r.ok) {
+        const d = await r.text().catch(() => '');
+        console.error(`[seo-data] (${r.status}) "${path}": ${d.slice(0, 200)}`);
+        fallos.push(`${path} -> ${r.status}`);
+        return [];
+      }
+      return await r.json();
+    } catch (e) {
+      console.error(`[seo-data] excepcion "${path}": ${e instanceof Error ? e.message : String(e)}`);
+      fallos.push(`${path} -> excepcion`);
+      return [];
+    }
+  };
+
+  const hoy = new Date().toISOString().slice(0, 10);
+
+  const venues = (await get('venues?select=id,name,city,type,description,cover,image_url,avatar,address,rating,reviews,open_hours&deleted_at=is.null&limit=5000'))
+    .map((v: any) => ({
+      id: v.id, name: v.name, city: v.city, type: v.type, desc: v.description,
+      img: v.cover || v.image_url || v.avatar || null, address: v.address,
+      rating: v.rating, reviews: v.reviews, hours: v.open_hours,
+    }));
+
+  const artists = (await get('artists?select=id,name,city,type,genre,bio,cover,avatar,rating,reviews&deleted_at=is.null&limit=5000'))
+    .map((a: any) => ({
+      id: a.id, name: a.name, city: a.city, type: a.type,
+      genre: Array.isArray(a.genre) ? a.genre : [], desc: a.bio,
+      img: a.cover || a.avatar || null, rating: a.rating, reviews: a.reviews,
+    }));
+
+  // `events.date` es TEXTO con formatos mezclados: se filtra por los 10
+  // primeros caracteres, lo unico comun a "2026-06-15" y "2026-06-20 22:00:00+00".
+  // OJO: `events` NO tiene columna `image`, tiene `image_url`. Pedir una
+  // columna inexistente devuelve 400 y deja la lista vacia — es exactamente el
+  // fallo que dejo el sitemap sin locales durante meses. Comprobado contra
+  // information_schema, no de memoria.
+  const events = (await get('events?select=id,title,city,description,image_url,cover,date,venue_name,location&deleted_at=is.null&limit=5000'))
+    .filter((e: any) => typeof e.date === 'string' && e.date.slice(0, 10) >= hoy)
+    .map((e: any) => ({
+      id: e.id, name: e.title, city: e.city, desc: e.description,
+      img: e.cover || e.image_url || null, date: e.date,
+      venue: e.venue_name, location: e.location,
+    }));
+
+  if (fallos.length) console.error(`[seo-data] ${fallos.length} consulta(s) fallida(s): ${fallos.join(' - ')}`);
+  console.log(`[seo-data] ${venues.length} locales, ${artists.length} artistas, ${events.length} eventos`);
+
+  return new Response(JSON.stringify({ venues, artists, events, fallos }), {
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'public, max-age=600',
+      'Access-Control-Allow-Origin': '*',
+    },
+  });
+});
