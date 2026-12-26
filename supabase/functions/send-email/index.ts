@@ -47,7 +47,18 @@ function limitado(req: Request, max: number, ventanaMs: number): boolean {
 }
 
 const RESEND_KEY = Deno.env.get('RESEND_API_KEY') ?? '';
-const FROM = Deno.env.get('EMAIL_FROM') ?? 'BailaNow <onboarding@resend.dev>';
+
+// El valor por defecto es el dominio PROPIO, verificado en Resend desde el
+// 20/05/2026 (comprobado contra su API: status "verified", sending "enabled").
+//
+// Antes caía a `onboarding@resend.dev`, y ESE remitente es justo el que Resend
+// limita al modo de pruebas: solo deja escribir al dueño de la cuenta. Como el
+// secreto EMAIL_FROM nunca llegó a ponerse, en la práctica la plataforma no
+// podía escribir a ningún usuario — bienvenidas, reclamaciones y avisos de
+// venta devolvían 502 sin llegar. No se notaba porque apenas se manda correo.
+// Con el dominio ya verificado, el valor por defecto correcto es este, y así no
+// depende de que alguien se acuerde de poner un secreto.
+const FROM = Deno.env.get('EMAIL_FROM') ?? 'BailaNow <hola@bailanow.com>';
 const APP = 'https://bailanow.com';
 
 const shell = (title: string, body: string) => `
