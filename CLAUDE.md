@@ -237,32 +237,50 @@ mismas plantillas, mismo CORS, mismo limitador y el mismo
   que son lo que parte una cabecera. `escTexto` admite 600 caracteres porque los
   120 de `esc` cortaban a media frase los motivos escritos a mano.
 
-## Resend está en MODO DE PRUEBAS: el correo no sale de casa
-Descubierto el 25/12/2026 al intentar escribir a un administrador. La API
-devolvió 403:
+## El correo YA SALE (26/12/2026) — y el dominio nunca fue el problema
+El 25/12/2026 Resend devolvió un 403 al escribir a un administrador:
 
 > *"You can only send testing emails to your own email address
 > (solfamendez41@gmail.com). To send emails to other recipients, please verify a
-> domain at resend.com/domains, and change the `from` address to an email using
-> this domain."*
+> domain at resend.com/domains…"*
 
-**Mientras esto siga así, `send-email` solo puede escribir al propietario.**
-Cualquier correo a cualquier otra persona —bienvenida, reclamación aprobada,
-partner aprobado, aviso de venta, invitación a reclamar perfil— devuelve 502 y
-**no llega**. Y los avisos `admin_*` van a todos los admins de la BD, así que
-basta un segundo administrador para que Resend rechace el lote entero.
+De ahí se concluyó que **faltaba verificar el dominio**, y **era falso**. Al
+preguntárselo a la API de Resend con la clave del proyecto, `bailanow.com`
+aparece `status: "verified"`, `sending: "enabled"`, **desde el 20/05/2026**.
 
-- No da la cara en producción porque **casi no se manda correo todavía** (1 sola
-  llamada en 24 h, la de la prueba). Es una bomba de relojería, no una avería
-  visible: estallará con el primer registro que espere su correo.
-- `EMAIL_FROM` cae por defecto a `BailaNow <onboarding@resend.dev>` si no está el
-  secreto, y ese remitente es justo el que Resend limita a pruebas.
-- **Para arreglarlo**: verificar `bailanow.com` en resend.com/domains y poner el
-  secreto `EMAIL_FROM` con una dirección de ese dominio (p. ej.
-  `BailaNow <hola@bailanow.com>`). Los MX/TXT de Resend ya están en el DNS.
-- La función **sí registra el motivo** (`console.error('[send-email]', ...)`), que
-  es como se encontró. Sin ese log habría sido un "no me llega el correo" sin
-  explicación.
+La causa real era una línea: `EMAIL_FROM` nunca se puso, así que `FROM` caía a
+`BailaNow <onboarding@resend.dev>`, y **ese** remitente es el que Resend limita
+al modo de pruebas. El mensaje de error habla del dominio porque mira el
+remitente, no porque al dominio le faltara nada.
+
+- **Arreglado cambiando el valor por defecto**, no poniendo el secreto: ahora es
+  `BailaNow <hola@bailanow.com>`. Así no depende de que nadie recuerde un
+  secreto, y `EMAIL_FROM` sigue teniendo preferencia si algún día se pone.
+  (El panel de Supabase tenía además **el almacenamiento de claves en pausa**,
+  así que el secreto no se podía guardar.)
+- **Comprobado de verdad**, no por lectura: `send-email` devuelve
+  `{"sent":true}` escribiendo a `delivered@resend.dev`, que **no** es la cuenta
+  del propietario. Escribir al propietario no prueba nada — en modo de pruebas
+  eso también funcionaba.
+- **Lección**: el 403 de un proveedor dice lo que le conviene decir. Antes de
+  actuar sobre su texto, preguntarle a su API por el estado real.
+
+### Pendiente: a `hola@bailanow.com` no se puede RESPONDER
+El dominio puede **enviar**, pero no recibir: en el DNS no hay MX en la raíz
+(solo en `send.bailanow.com`, que es de Amazon SES), y en Resend `receiving`
+está `disabled`. Varias plantillas piden explícitamente que se responda
+("responde a este correo con BAJA" en `invitacion_perfil`, y también en
+`claim_rejected`, `claim_needs_info` y `acceso_admin`). **Hoy esas respuestas
+rebotan.**
+
+En la invitación eso es lo más serio: un correo no solicitado cuya única vía de
+baja no funciona es spam, y una queja basta para quemar la reputación del
+dominio y tumbar con ella los avisos de pago. Dos salidas, las dos fuera del
+código:
+1. **Cloudflare Email Routing** (gratis): reenvía `hola@bailanow.com` al Gmail
+   del propietario. Añade MX en la raíz — no pisa los de `send.`— y exige que el
+   destino se confirme pulsando un enlace.
+2. Un `reply_to` en la llamada a Resend apuntando a un buzón que sí exista.
 
 ## Revocar EXECUTE: `from anon, authenticated` NO BASTA
 La trampa que más caro salió de toda la auditoría. `CREATE FUNCTION` concede
