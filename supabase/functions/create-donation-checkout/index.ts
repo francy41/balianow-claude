@@ -17,6 +17,10 @@ import { checkRateLimit } from '../_shared/rateLimit.ts';
 const SECRET = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
 const APP_URL = Deno.env.get('APP_URL') ?? 'https://bailanow.com';
 
+// Las divisas NO vienen libres del cliente: una cadena cualquiera hace que
+// Stripe falle, y una divisa debil convertiria una donacion de 5 en calderilla.
+const DIVISAS = new Set(['eur', 'usd', 'gbp']);
+
 serve(async (req) => {
   const corsH = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsH });
@@ -31,7 +35,8 @@ serve(async (req) => {
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return json({ error: 'Cuerpo inválido' }, 400); }
 
-  const currency = String(body.currency ?? 'eur').toLowerCase();
+  const pedida = String(body.currency ?? 'eur').toLowerCase();
+  const currency = DIVISAS.has(pedida) ? pedida : 'eur';
   const amount = Number(body.amount);
   const message = String(body.message ?? '').slice(0, 140);
   if (!Number.isFinite(amount) || amount < 1 || amount > 5000) {

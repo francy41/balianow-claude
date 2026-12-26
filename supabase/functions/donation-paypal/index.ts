@@ -12,6 +12,9 @@ import { checkRateLimit } from '../_shared/rateLimit.ts';
 const PAYPAL_BASE = Deno.env.get('PAYPAL_ENV') === 'production'
   ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
 
+// Igual que en Stripe: la divisa no viene libre del cliente.
+const DIVISAS = new Set(['EUR', 'USD', 'GBP']);
+
 const admin = createClient(
   Deno.env.get('SUPABASE_URL') ?? '',
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
@@ -48,7 +51,8 @@ serve(async (req) => {
   try {
     if (action === 'create') {
       const amount = Number(body.amount);
-      const currency = String(body.currency ?? 'EUR').toUpperCase();
+      const pedida = String(body.currency ?? 'EUR').toUpperCase();
+      const currency = DIVISAS.has(pedida) ? pedida : 'EUR';
       if (!Number.isFinite(amount) || amount < 1 || amount > 5000) return json({ error: 'Importe no válido (mín. 1€)' }, 400);
       const t = await token();
       const res = await fetch(`${PAYPAL_BASE}/v2/checkout/orders`, {
@@ -77,11 +81,19 @@ serve(async (req) => {
       if (cap.status !== 'COMPLETED') return json({ error: 'Pago no completado', detail: cap.status }, 400);
       const capture = cap.purchase_units?.[0]?.payments?.captures?.[0];
       const amount = Number(capture?.amount?.value ?? 0);
-      await admin.from('donations').upsert({
+      // El insert SE COMPRUEBA: la lección de `transactions`, donde un insert que
+      // fallaba en silencio dejó cobros sin una sola fila de contabilidad. Aquí
+      // el dinero ya está capturado, así que no se puede deshacer: se registra
+      // en el log y se devuelve 500 para que quede rastro de la donación perdida.
+      const { error: errIns } = await admin.from('donations').upsert({
         stripe_session_id: `paypal_${capture?.id ?? orderId}`,
         amount, currency: (capture?.amount?.currency_code ?? 'EUR').toLowerCase(),
         email: cap.payer?.email_address ?? null, message: message || null, status: 'completed',
       }, { onConflict: 'stripe_session_id' });
+      if (errIns) {
+        console.error('[donation-paypal] COBRADA PERO NO REGISTRADA', capture?.id ?? orderId, errIns.code, errIns.message);
+        return json({ error: 'Donación cobrada pero no registrada. Avisa al equipo.' }, 500);
+      }
       return json({ success: true, amount });
     }
 
