@@ -706,8 +706,34 @@ SQL en `supabase/`: `quien-estuvo-aqui.sql`, `chat-con-match.sql`,
 `presencia-verificada.sql`, `moderacion-y-automatismos.sql`, `reputacion-de-baile.sql`,
 `cierre-disputas-resenas-acceso.sql`.
 
-Pendiente: avisos push de mensaje nuevo (necesita Firebase); resumen diario de reportes
-en vez de un correo por cada uno.
+Pendiente: avisos push de mensaje nuevo (necesita Firebase).
+
+### El resumen diario de reportes YA ESTÁ (26/12/2026)
+Un correo por cada reporte era ruido, y el ruido se acaba ignorando. Ojo al
+punto de partida, que el documento daba por otro: **no había ningún trigger en
+`user_reports`** — el aviso lo disparaba el NAVEGADOR desde cuatro sitios
+(`PostCard`, `DanceReviews`, `DirectThread`, `VenueCheckIn`).
+
+- **Un reporte suelto ya no manda correo**: espera al resumen. A partir de
+  **3 sobre la misma persona** sí se avisa al momento, que es cuando deja de
+  ser un roce y pasa a ser un patrón. El umbral es `REPORTES_URGENTE` en
+  `send-email`, el mismo que ya usaba la plantilla para pintarlo en rojo.
+- **El cliente no se tocó.** Sigue llamando igual; quien decide si sale o no es
+  el servidor. Así no hay cuatro sitios que mantener de acuerdo.
+- **Los números del resumen NO se creen lo que venga en la petición**: los
+  calcula `resumen_reportes()` en la BD. Los tipos `admin_*` no piden
+  credenciales a propósito (los dispara un usuario al reportar), así que sin
+  esto una llamada falsa podría inventarse una crisis de moderación. Probado:
+  un resumen con cifras inventadas en el cuerpo **no se manda**.
+- **Sin nada que contar no manda nada.** Un resumen vacío diario enseña a
+  ignorarlo, y el día que traiga algo tampoco se leerá.
+- Cron `bailanow-resumen-reportes`, **09:10 UTC**: a primera hora útil, no de
+  madrugada. Minuto 10 y no en punto porque las tareas en punto compiten.
+
+Probado de extremo a extremo, no por lectura: con 3 reportes de prueba
+(insertados y borrados después) el correo salió — `{"sent":true,"destinatarios":2}`.
+
+SQL: `supabase/resumen-diario-de-reportes.sql`
 
 ## BailaNow TV: vídeo, reparto y algoritmo
 **El precio del vídeo no es el riesgo; los derechos de la música sí.** Cloudflare Stream

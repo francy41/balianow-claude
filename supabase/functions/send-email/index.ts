@@ -206,6 +206,27 @@ async function contarReportes(userId: string): Promise<number> {
   } catch { return 1; }
 }
 
+// Datos del resumen diario. Se calculan en la BD (`resumen_reportes`) porque
+// `user_reports` solo deja a cada usuario ver los suyos: ni el navegador de
+// quien denuncia ni esta función sin clave pueden ver el conjunto.
+async function resumenReportes(): Promise<Record<string, any> | null> {
+  const url = SB_URL(), key = SB_KEY();
+  if (!url || !key) return null;
+  try {
+    const r = await fetch(`${url}/rest/v1/rpc/resumen_reportes`, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    if (!r.ok) { console.error('[send-email] resumen_reportes', r.status, await r.text()); return null; }
+    return await r.json();
+  } catch (e) { console.error('[send-email] resumen_reportes', String(e)); return null; }
+}
+
+// Umbral a partir del cual un reporte deja de esperar al resumen y se avisa al
+// momento. Tres es "hay un patrón", no "alguien se ha quejado".
+const REPORTES_URGENTE = 3;
+
 const btn = (href: string, text: string) =>
   `<a href="${href}" style="display:inline-block;background:linear-gradient(135deg,#f97316,#d946ef);color:#fff;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:10px;margin-top:12px">${text}</a>`;
 
@@ -324,6 +345,39 @@ function template(type: string, d: Record<string, any>): { subject: string; html
            ${btn(`${APP}/admin`, 'Abrir reportes')}`),
       };
     }
+    // ── Resumen diario de moderación ──
+    // Sustituye al correo por cada reporte. Lo manda pg_cron una vez al día, y
+    // solo si hay algo que contar: un resumen vacío diario enseña a ignorarlo,
+    // y el día que traiga algo tampoco se leerá.
+    case 'admin_resumen': {
+      const pend = Number(d.pendientes) || 0;
+      const nuevos = Number(d.nuevos) || 0;
+      const reinc: { nombre: string; veces: number }[] = Array.isArray(d.reincidentes) ? d.reincidentes : [];
+      const motivos: { motivo: string; veces: number }[] = Array.isArray(d.motivos) ? d.motivos : [];
+
+      const filas = (xs: { veces: number }[], etiqueta: (x: any) => string) => xs
+        .map(x => `<li>${etiqueta(x)} — <b>${Number(x.veces) || 0}</b></li>`).join('');
+
+      return {
+        subject: reinc.length
+          ? `🚨 Moderación: ${reinc.length} ${reinc.length === 1 ? 'persona reincidente' : 'personas reincidentes'} · BailaNow`
+          : `📋 Moderación del día: ${nuevos} ${nuevos === 1 ? 'reporte nuevo' : 'reportes nuevos'} · BailaNow`,
+        html: shell('Resumen de moderación',
+          `<p><b>${nuevos}</b> ${nuevos === 1 ? 'reporte nuevo' : 'reportes nuevos'} en las últimas 24 h ·
+            <b>${pend}</b> sin resolver en total.</p>
+           ${reinc.length
+             ? `<p style="background:#fef2f2;border-left:4px solid #dc2626;padding:12px 14px;border-radius:8px">
+                  <b>Acumulan ${REPORTES_URGENTE} reportes o más:</b>
+                  <ul style="margin:8px 0 0;padding-left:18px">${filas(reinc, x => esc(x.nombre))}</ul>
+                </p>`
+             : '<p style="color:#6b7280">Nadie acumula un patrón de reportes. Nada urgente.</p>'}
+           ${motivos.length
+             ? `<p style="margin-top:16px">Motivos del día:</p>
+                <ul style="margin:6px 0 0;padding-left:18px;color:#4b5563">${filas(motivos, x => esc(x.motivo))}</ul>`
+             : ''}
+           ${btn(`${APP}/admin`, 'Abrir reportes')}`),
+      };
+    }
     case 'admin_dispute':
       return { subject: '⚠️ Disputa abierta · BailaNow', html: shell('Se ha abierto una disputa',
         `<p>Hay una disputa esperando mediación. Conviene atenderla pronto: hay dinero retenido de por medio.</p>${btn(`${APP}/admin/disputas`, 'Ver disputa')}`) };
@@ -387,6 +441,26 @@ serve(async (req) => {
 
   if (type === 'admin_reporte' && datos.reported_id) {
     datos.veces = await contarReportes(String(datos.reported_id));
+  }
+
+  // ── Un correo por cada reporte era demasiado ruido ────────────────────────
+  // El aviso inmediato se reserva para cuando hay patrón; lo demás se junta en
+  // el resumen diario. Así el correo que sí llega significa algo.
+  if (type === 'admin_reporte' && (Number(datos.veces) || 1) < REPORTES_URGENTE) {
+    return json({ sent: false, motivo: 'va al resumen diario' });
+  }
+
+  // Los números del resumen NO se creen lo que venga en la petición: los pide
+  // la función a la base de datos. Así, una llamada falsa no puede inventarse
+  // una crisis de moderación, y como sin nada que contar no se manda nada,
+  // tampoco sirve para hacer ruido.
+  if (type === 'admin_resumen') {
+    const r = await resumenReportes();
+    if (!r) return json({ sent: false, motivo: 'sin datos' });
+    if ((Number(r.nuevos) || 0) === 0 && !(Array.isArray(r.reincidentes) && r.reincidentes.length)) {
+      return json({ sent: false, motivo: 'nada que resumir' });
+    }
+    Object.assign(datos, r);
   }
 
   const { subject, html } = template(type, datos);
