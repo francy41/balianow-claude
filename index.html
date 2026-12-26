@@ -47,8 +47,13 @@
     <meta name="twitter:description" content="Contrata DJs, artistas y bailarines. Eventos, venues y marketplace latino." />
     <meta name="twitter:image" content="https://bailanow.com/og-default.png" />
 
-    <!-- Google Search Console: pega tu meta de verificación aquí para indexar el sitio -->
-    <!-- <meta name="google-site-verification" content="TU_TOKEN_DE_SEARCH_CONSOLE" /> -->
+    <!-- Google Search Console: la etiqueta de verificación la pone el build a
+         partir de la variable VITE_GOOGLE_SITE_VERIFICATION (ver
+         scripts/gen-prerender.mjs). NO pegar aquí un ejemplo comentado: el
+         script buscaba la etiqueta en la plantilla y la encontraba dentro del
+         comentario, así que metía el código real DENTRO del comentario y
+         Google no lo veía nunca, mientras el build informaba de que la había
+         puesto. -->
 
     <!-- Datos estructurados (JSON-LD) para Google -->
     <script type="application/ld+json">

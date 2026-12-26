@@ -319,16 +319,27 @@ if (process.argv[1] && process.argv[1].endsWith('gen-prerender.mjs')) {
     plantillaBase = await readFile(join(DIST, 'index.html'), 'utf8')
     const codigo = (process.env.VITE_GOOGLE_SITE_VERIFICATION || '').trim()
     if (codigo && !/[<>"]/.test(codigo)) {
-      if (plantillaBase.includes('name="google-site-verification"')) {
+      // Una etiqueta DENTRO de un comentario HTML no es una etiqueta. `index.html`
+      // llevaba el ejemplo comentado, así que la comprobación daba positivo y el
+      // código real se escribía dentro del comentario: Google no lo veía nunca y
+      // el build informaba de que la etiqueta estaba puesta. Por eso se busca
+      // sobre la plantilla SIN comentarios, y si no hay etiqueta de verdad se
+      // añade antes de `</head>` en vez de tocar el comentario.
+      const sinComentarios = plantillaBase.replace(/<!--[\s\S]*?-->/g, '')
+      const etiqueta = `<meta name="google-site-verification" content="${codigo}" />`
+      if (/name="google-site-verification"/i.test(sinComentarios)) {
         plantillaBase = plantillaBase.replace(
-          /<meta name="google-site-verification" content="[^"]*"\s*\/?>/i,
-          `<meta name="google-site-verification" content="${codigo}" />`)
+          /<meta name="google-site-verification" content="[^"]*"\s*\/?>/i, etiqueta)
       } else {
-        plantillaBase = plantillaBase.replace('</head>',
-          `  <meta name="google-site-verification" content="${codigo}" />\n  </head>`)
+        plantillaBase = plantillaBase.replace('</head>', `  ${etiqueta}\n  </head>`)
       }
+      // No basta con haber escrito: hay que comprobar que la etiqueta quedó
+      // FUERA de los comentarios. Si no, se avisa en vez de cantar victoria.
+      const efectiva = plantillaBase.replace(/<!--[\s\S]*?-->/g, '').includes(etiqueta)
       await writeFile(join(DIST, 'index.html'), plantillaBase, 'utf8')
-      console.log('[verificacion] etiqueta de Google Search Console puesta')
+      console.log(efectiva
+        ? '[verificacion] etiqueta de Google Search Console puesta'
+        : '[verificacion] AVISO: la etiqueta no quedó activa (¿dentro de un comentario?); Search Console NO verificará')
     } else if (codigo) {
       console.warn('[verificacion] AVISO: el codigo tiene caracteres no validos; no se pone')
     }
