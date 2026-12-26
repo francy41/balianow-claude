@@ -283,6 +283,48 @@ remitente, no porque al dominio le faltara nada.
 - **Lección**: el 403 de un proveedor dice lo que le conviene decir. Antes de
   actuar sobre su texto, preguntarle a su API por el estado real.
 
+### `send-email` seguía siendo un relay para TODO lo que no es `admin_*`
+El propio código lo tenía escrito al lado: *«Si [el destinatario] viniera en la
+petición, cualquiera podría usar esta función para mandar correos a quien
+quisiera con la imagen de BailaNow»*. Se había cerrado para los avisos
+`admin_*`… y seguía abierto para el resto. Con `verify_jwt: false` y sin
+ninguna credencial se podía mandar correo **desde el dominio real de BailaNow a
+cualquier dirección**.
+
+El escapado de noviembre arregló la mitad del problema (no se puede inyectar
+HTML ni enlaces), pero no la otra: **el destinatario y el texto del asunto los
+elegía quien llamara**. Probado con `net.http_post` sin credenciales, el
+`name` del asunto admitía `"PINCHA AQUI bit.ly/estafa"`.
+
+El daño no es el phishing en sí, es la reputación del dominio: una oleada de
+quejas tumba los correos que importan, avisos de pago incluidos.
+
+- **`welcome`** es el único que puede ir sin sesión, porque en el alta con
+  verificación todavía no la hay. A cambio, la dirección tiene que ser un
+  **alta real de los últimos 15 minutos** y el nombre se toma de `profiles`,
+  **ignorando el de la petición**. Quien llame no elige ni a quién ni qué.
+- **Todo lo demás no-`admin_*`** (aprobaciones, reclamaciones, invitaciones,
+  acceso admin) exige **administrador comprobado dentro de la función**, no
+  `verify_jwt`. La clave de servicio también vale, para procesos del servidor.
+- **No rompe ningún flujo**: las tres llamadas de usuario (`ClaimProfileButton`,
+  `PartnerApplyPage`, `RecruitPage`) mandan tipos `admin_*`, cuyo destinatario
+  ya lo ponía el servidor. El resto sale de paneles de administrador.
+- `handle_new_user` rellena `email` y `full_name` en cada alta, así que la
+  bienvenida sigue teniendo de dónde leerlos. Los 5 perfiles sin correo son un
+  lote sembrado el 03/05/2026; los 13 posteriores lo tienen todos.
+- **Lo que NO se pudo probar de extremo a extremo**: el envío real de una
+  bienvenida, porque haría falta un alta de hace menos de 15 minutos y el
+  último es de agosto. Sí se comprobó que la consulta casa y devuelve el
+  nombre; lo único no ejercitado es la constante de tiempo.
+
+Pruebas (sin credenciales, con `net.http_post`): `welcome` a dirección ajena
+→ **`{"sent":false,"motivo":"no procede"}`** · `claim_approved` → **403** ·
+`invitacion_perfil` → **403**.
+
+**Aparte, sin tocar**: las plantillas pintan el degradado `#f97316→#d946ef`, el
+naranja heredado. La marca real es rosa (`#E5127D`), así que los correos salen
+de otro color que la web. No se cambia sin instrucción, pero conviene saberlo.
+
 ### A `hola@bailanow.com` ya se puede RESPONDER (26/12/2026)
 Hasta ese día el dominio **enviaba pero no recibía**: no había MX en la raíz
 (solo en `send.bailanow.com`, que es el sobre de Amazon SES que usa Resend).

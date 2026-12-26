@@ -97,6 +97,76 @@ const esc = (v: unknown) => limpiar(v, 120);
 // frase.
 const escTexto = (v: unknown) => limpiar(v, 600);
 
+const SB_URL = () => Deno.env.get('SUPABASE_URL') ?? '';
+const SB_KEY = () => Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+
+// El token que trae la petición, si trae alguno.
+function bearer(req: Request): string {
+  const h = req.headers.get('Authorization') ?? '';
+  return h.toLowerCase().startsWith('bearer ') ? h.slice(7).trim() : '';
+}
+
+/**
+ * ¿Quien llama es administrador?
+ *
+ * WHY se comprueba aquí dentro y no con `verify_jwt`: esa casilla NO autentica
+ * a nadie. La clave anon es un JWT válido firmado por el proyecto y va en el
+ * paquete del navegador, así que la pasa cualquiera. Es la lección que dejó
+ * `smart-worker`, y está escrita en CLAUDE.md.
+ */
+async function esAdmin(req: Request): Promise<boolean> {
+  const token = bearer(req);
+  const url = SB_URL(), key = SB_KEY();
+  if (!token || !url || !key) return false;
+
+  // La propia clave de servicio vale: la usan los procesos del servidor, que no
+  // son una persona y no tienen fila en `profiles`.
+  if (token === key) return true;
+
+  try {
+    const r = await fetch(`${url}/auth/v1/user`, {
+      headers: { apikey: key, Authorization: `Bearer ${token}` },
+    });
+    if (!r.ok) return false;
+    const u = await r.json();
+    if (!u?.id) return false;
+
+    const p = await fetch(`${url}/rest/v1/profiles?select=role&id=eq.${u.id}`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+    });
+    if (!p.ok) return false;
+    const filas = await p.json();
+    return ['admin', 'superadmin'].includes(String(filas?.[0]?.role ?? ''));
+  } catch { return false; }
+}
+
+/**
+ * Para el correo de bienvenida: ¿esta dirección es la de una cuenta recién
+ * creada? Devuelve el nombre GUARDADO, o null si no procede enviarlo.
+ *
+ * WHY: en el alta puede no haber sesión todavía (cuando falta verificar el
+ * correo), así que no se puede exigir uno. Lo que sí se puede exigir es que la
+ * dirección corresponda a un alta real y reciente, y tomar el nombre de la base
+ * de datos en vez de creerse el que venga en la petición. Así quien llame no
+ * elige ni a quién se escribe ni qué pone.
+ */
+async function altaReciente(email: string): Promise<string | null> {
+  const url = SB_URL(), key = SB_KEY();
+  if (!url || !key) return null;
+  try {
+    const desde = new Date(Date.now() - 15 * 60_000).toISOString();
+    const r = await fetch(
+      `${url}/rest/v1/profiles?select=full_name&email=eq.${encodeURIComponent(email)}` +
+      `&created_at=gte.${encodeURIComponent(desde)}&limit=1`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}` } },
+    );
+    if (!r.ok) return null;
+    const filas = await r.json();
+    if (!filas?.length) return null;
+    return String(filas[0].full_name ?? '').trim() || 'bailarín/a';
+  } catch { return null; }
+}
+
 // Destinatarios de los avisos internos: quien tenga admin o superadmin en la
 // base de datos. Así, al añadir o quitar un administrador, los avisos siguen
 // solos — no hay ninguna dirección escrita a mano en el código.
@@ -292,6 +362,29 @@ serve(async (req) => {
   }
 
   const datos = { ...(body.data || {}) };
+
+  // ── Quién puede escribir a quién ──────────────────────────────────────────
+  // El comentario de arriba ya decía que un destinatario venido en la petición
+  // convierte esto en un relay. Se había cerrado para los avisos `admin_*` y
+  // seguía abierto para TODO lo demás: sin sesión, con la clave anon que va en
+  // el paquete del navegador, se podía mandar correo con la imagen de BailaNow
+  // y desde su dominio real a cualquier dirección. El daño no es el phishing en
+  // sí: quema la reputación del dominio, y con ella caen los avisos de pago.
+  if (!esAviso) {
+    if (type === 'welcome') {
+      // Único caso sin sesión posible: en el alta con verificación todavía no
+      // la hay. A cambio, la dirección tiene que ser un alta real y reciente, y
+      // el nombre sale de la base de datos, no de la petición.
+      const nombre = await altaReciente(destinatarios[0]);
+      if (!nombre) return json({ sent: false, motivo: 'no procede' });
+      datos.name = nombre;
+    } else if (!(await esAdmin(req))) {
+      // El resto —aprobaciones, reclamaciones, invitaciones, accesos— lo manda
+      // siempre un administrador desde su panel.
+      return json({ error: 'No autorizado' }, 403);
+    }
+  }
+
   if (type === 'admin_reporte' && datos.reported_id) {
     datos.veces = await contarReportes(String(datos.reported_id));
   }
