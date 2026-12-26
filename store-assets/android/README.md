@@ -2,49 +2,60 @@
 
 Lo que Play Console pide para publicar BailaNow en Android.
 
-## Ya hecho
-
 | Fichero | Tamaño | Para qué |
 |---|---|---|
 | `icono-512.png` | 512×512 | Icono de la ficha de la tienda |
-| `cabecera-1024x500.png` | 1024×500 | Gráfico destacado |
+| `cabecera-1024x500.png` | 1024×500 | Gráfico destacado (portada) |
 
-Se generan con:
+Los mismos ficheros están en `store-assets/icon-512.png` y
+`store-assets/feature-1024x500.png`.
+
+## Cómo se regeneran
+
+El diseño vive en SVG, en `store-assets/fuentes/`. Para rehacer los PNG:
 
 ```bash
-node scripts/play-store-render.mjs
+node scripts/render-store-assets.mjs
 ```
 
-El diseño vive en `scripts/play-store-graficos.html`. Si cambia la marca, se
-edita ese fichero y se vuelve a lanzar el script: los tamaños salen exactos
-porque se recorta cada elemento por su caja, no por el viewport.
+Escribe de una vez el icono de la tienda, la portada y las tres capas que
+necesita Android (`assets/icon.png`, `icon-foreground.png`,
+`icon-background.png`). Después, para que la app recoja el icono nuevo:
 
-Dos detalles que Play Console exige y es fácil incumplir:
+```bash
+npx @capacitor/assets generate --android \
+  --iconBackgroundColor '#E5127D' --iconBackgroundColorDark '#831843'
+```
 
-- **El icono no lleva esquinas redondeadas ni sombra.** Google aplica su propia
-  máscara; si vienen incrustadas se ven dobles.
-- **En la cabecera, el texto va lejos de los bordes.** Google la recorta de
-  formas distintas según dónde la muestre, y lo que toca el borde se pierde.
+**Ojo con el paso siguiente**: ese comando reescribe
+`android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml` poniendo
+`inset="16.7%"` en las DOS capas. Hay que quitarlo del `<background>` a mano —
+el motivo está comentado dentro de esos XML.
 
-## Pendiente: capturas de pantalla
+## Por qué se renderiza con Chromium
 
-Mínimo 2, recomendable entre 5 y 8. No se generan desde aquí a propósito: este
-entorno no alcanza la base de datos, así que saldrían pantallas vacías, y
-rellenarlas con datos inventados sería anunciar contenido que no existe.
+ImageMagick sin librsvg rasteriza los SVG con su propio motor y se come los
+degradados. Chromium dibuja lo mismo que se ve en un navegador, que es donde
+se diseñó. El script apunta al Chromium del entorno porque la versión de
+Playwright del proyecto no coincide con la descargada.
 
-Se sacan de la web real, en Chrome:
+## Decisiones de diseño que no son gusto
 
-1. Abrir `bailanow.com`
-2. `F12` → icono de móvil → **412 × 915**
-3. En cada pantalla: `Ctrl+Shift+P` → `screenshot` → *Capture screenshot*
-
-Pantallas sugeridas, por orden de importancia en la ficha:
-
-1. `/` — Inicio
-2. `/venues` — Locales
-3. `/eventos` — Eventos
-4. `/rutas` — Planes de baile
-5. `/artistas` — Artistas
-6. `/radio` — Radio en directo
-
-Guardarlas aquí, en `store-assets/android/capturas/`.
+- **El icono de la tienda va en cuadrado completo, sin esquinas redondeadas ni
+  sombra.** Play aplica él la máscara; si llega ya redondeado, se redondea dos
+  veces y se ve un marco raro. El `icon-512.png` anterior tenía las esquinas
+  transparentes.
+- **El primer plano del icono adaptativo cabe entero en la zona segura** (el
+  círculo central del 66 %). Comprobado midiendo la distancia al centro de cada
+  píxel dibujado: máximo 326 px sobre un límite de 338.
+- **La portada no repite el icono.** Play ya enseña el icono al lado; duplicarlo
+  gastaba media imagen.
+- **La portada no lleva botón.** La versión anterior tenía un "Empieza gratis"
+  con forma de botón de reproducción: Play desaconseja los reclamos que imitan
+  sus propios controles, y no sirve para nada porque no se puede pulsar.
+- **Los colores salen de `tailwind.config.js` y `src/index.css`**, no de la
+  memoria: `#E5127D` rosa de marca, `#C026D3` fucsia del degradado, `#831843`
+  oscuro. El `brand-orange` que menciona la documentación vieja es un alias
+  heredado que hoy apunta al rosa.
+- **La tipografía es Montserrat Black**, que es la `font-display` real del
+  proyecto.

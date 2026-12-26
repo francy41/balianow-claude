@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  El fondo va SIN inset a proposito. @capacitor/assets lo genera con
+  inset="16.7%" en las dos capas, y entonces el degradado solo cubre los 72dp
+  centrales: Android reserva los 18dp de cada borde para el enmascarado y el
+  paralaje del lanzador, asi que al desplazarse asoma el vacio.
+  El primer plano SI lleva inset: ahi es donde tiene que estar el dibujo.
+  Si se vuelve a ejecutar `npx @capacitor/assets generate`, hay que quitar
+  otra vez el inset del fondo.
+-->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background>
-        <inset android:drawable="@mipmap/ic_launcher_background" android:inset="16.7%" />
-    </background>
+    <background android:drawable="@mipmap/ic_launcher_background" />
     <foreground>
         <inset android:drawable="@mipmap/ic_launcher_foreground" android:inset="16.7%" />
     </foreground>

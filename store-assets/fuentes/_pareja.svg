@@ -1,0 +1,24 @@
+<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Figura que guía (izquierda) -->
+  <circle cx="370" cy="330" r="58" fill="#fff" stroke="none"/>
+  <path d="M370 398 L392 578" stroke-width="70"/>
+  <path d="M386 436 L508 348" stroke-width="54"/>
+  <path d="M386 442 L282 502" stroke-width="54"/>
+  <path d="M392 578 L347 738" stroke-width="58"/>
+  <path d="M392 578 L446 732" stroke-width="58"/>
+
+  <!-- Figura que sigue (derecha) -->
+  <circle cx="658" cy="318" r="54" fill="#fff" stroke="none"/>
+  <path d="M700 292 a38 38 0 1 1 -4 -40" fill="#fff" stroke="none"/>
+  <path d="M658 380 L650 512" stroke-width="64"/>
+  <path d="M652 412 L544 352" stroke-width="52"/>
+  <path d="M652 418 L766 452" stroke-width="52"/>
+  <!-- falda -->
+  <path d="M650 486 C600 560 578 640 566 692 C620 712 690 712 742 692 C726 636 700 558 650 486 Z"
+        fill="#fff" stroke="#fff" stroke-width="18"/>
+  <path d="M612 696 L600 744" stroke-width="46"/>
+  <path d="M694 696 L708 744" stroke-width="46"/>
+
+  <!-- manos unidas -->
+  <circle cx="524" cy="350" r="34" fill="#fff" stroke="none"/>
+</g>

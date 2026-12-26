@@ -1025,6 +1025,45 @@ el dueño ve el suyo · no ve el del otro · no puede borrárselo.
 
 SQL: `supabase/cerrar-bucket-choreo-moves.sql`
 
+## El icono de la app era blanco sobre blanco (26/12/2026)
+`ic_launcher_background.png` era **blanco puro** y el primer plano era el icono
+entero ya redondeado, metido dentro con `inset="16.7%"`. En cualquier Android 8
+o superior eso se ve como un cuadradito flotando sobre una mancha blanca.
+
+**La causa no estaba en Android: faltaba un fichero.** `assets/` tenía
+`icon.png` y `icon-foreground.png` pero **no `icon-background.png`**, y sin esa
+capa `@capacitor/assets` rellena el fondo en blanco. El primer plano además era
+192×192 donde Android quiere 432×432 a xxxhdpi, así que salía borroso.
+
+- Creadas las tres capas desde SVG (`store-assets/fuentes/`), renderizadas con
+  Chromium por `scripts/render-store-assets.mjs`.
+- **El `inset` del fondo se quita a mano después de cada `generate`.**
+  `@capacitor/assets` lo pone en las dos capas; en el fondo deja el degradado
+  cubriendo solo los 72dp centrales, y Android reserva los 18dp de cada borde
+  para el enmascarado y el paralaje. Está comentado dentro de los dos
+  `ic_launcher*.xml`.
+- **Comprobado componiendo el icono como lo hace Android** (lienzo de 108dp,
+  máscara circular y squircle), no leyendo la especificación.
+- Zona segura verificada midiendo la distancia al centro de **cada píxel
+  dibujado**: máximo 326 px sobre un límite de 338. Medir las esquinas del
+  rectángulo contenedor da un falso negativo, porque están vacías.
+
+### La ficha tenía dos generadores y el viejo pintaba otra marca
+`scripts/play-store-render.mjs` + `play-store-graficos.html` escribían los
+mismos PNG que el script nuevo, con el arte anterior. **Retirados**: dos
+generadores del mismo fichero divergen siempre, y nadie los referenciaba.
+
+- El `icon-512.png` anterior tenía las **esquinas transparentes**. Play aplica
+  él la máscara: si llega redondeado, se redondea dos veces.
+- La portada anterior repetía el icono (Play ya lo enseña al lado) y llevaba un
+  **"Empieza gratis" con forma de botón**, que imita los controles de Play y no
+  se puede pulsar.
+- **Los colores de marca del `CLAUDE.md` estaban desfasados.** El naranja
+  `#F97316` es un **alias heredado** que en `tailwind.config.js` ya resuelve al
+  rosa. Los reales salen de `src/index.css`: `--brand` **#E5127D**,
+  `--brand-secondary` **#C026D3**, `--brand-dark` **#831843**. Y la
+  `font-display` es **Montserrat**, no Nunito.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
   `ANDROID_KEYSTORE_PASSWORD`, y 2-4 capturas más hechas desde el móvil. Todo lo demás está
@@ -1068,8 +1107,13 @@ SQL: `supabase/cerrar-bucket-choreo-moves.sql`
 - Antes de marcar tarea completa: `npx tsc --noEmit` y `npm run build` deben pasar sin errores
 
 ## Identidad visual
-- Colores: brand-orange (#F97316), grays oscuros, fondo blanco/gris-50
-- Fuente display: Nunito (font-display font-black)
+- **Colores reales** (`src/index.css`, editables en vivo desde SuperAdmin → Diseño Web):
+  `--brand` **#E5127D** rosa · `--brand-secondary` **#C026D3** fucsia ·
+  `--brand-dark` **#831843**. El `brand-orange` **#F97316** que decía aquí es un
+  **alias heredado** que en `tailwind.config.js` ya resuelve al rosa: usarlo de
+  verdad pintaría la marca de un color que la app no tiene.
+- Fuente display: **Montserrat** (`font-display font-black`); cuerpo, Inter.
+  Las dos se cargan desde Google Fonts en `index.html`. **No es Nunito.**
 - NO cambiar paleta de colores ni estructura de layout sin instrucción explícita
 
 ## Idioma
