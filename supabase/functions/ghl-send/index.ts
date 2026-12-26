@@ -48,10 +48,16 @@ serve(async (req) => {
   const isAdmin = prof?.role === 'admin' || prof?.role === 'superadmin';
   if (inq.partner_id !== user.id && !isAdmin) return json({ error: 'Sin permiso' }, 403);
 
-  // 3) Token GHL del partner
-  const { data: tok } = await admin
+  // 3) Token GHL del partner. El error SE COMPRUEBA: mientras la tabla no
+  // existió, este select fallaba y el `tok` nulo hacía responder "no hay token
+  // configurado", que ocultaba el problema de verdad.
+  const { data: tok, error: errTok } = await admin
     .from('partner_social_tokens').select('access_token')
     .eq('partner_id', inq.partner_id).eq('provider', 'ghl').maybeSingle();
+  if (errTok) {
+    console.error('[ghl-send] no se pudo leer partner_social_tokens', errTok.code, errTok.message);
+    return json({ error: 'No se pudo leer el token de GHL', delivered: false }, 500);
+  }
   if (!tok?.access_token) {
     return json({ error: 'No hay token de GHL configurado para este partner.', delivered: false }, 501);
   }
@@ -73,7 +79,7 @@ serve(async (req) => {
   if (!res.ok) {
     const detail = await res.text();
     console.error('[ghl-send]', detail);
-    return json({ error: 'GHL rechazó el envío', detail, delivered: false }, 502);
+    return json({ error: 'GHL rechazó el envío', delivered: false }, 502);
   }
   return json({ delivered: true });
 });

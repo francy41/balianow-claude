@@ -11,6 +11,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { checkRateLimit } from '../_shared/rateLimit.ts';
 
 const DEEPL = Deno.env.get('DEEPL_API_KEY') ?? '';
 const GOOGLE = Deno.env.get('GOOGLE_TRANSLATE_KEY') ?? '';
@@ -43,6 +44,12 @@ serve(async (req) => {
   const cors = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
+
+  // DeepL y Google se pagan por carácter, y la clave anon va en el paquete del
+  // navegador: sin límite, cualquiera puede gastar el saldo desde fuera. La
+  // caché abarata lo repetido, no protege de textos nuevos a propósito.
+  const rl = checkRateLimit(req, { max: 20, windowMs: 60_000, keyPrefix: 'translate' });
+  if (!rl.ok) return rl.response;
 
   let body: Record<string, any>;
   try { body = await req.json(); } catch { return json({ error: 'Body inválido' }, 400); }

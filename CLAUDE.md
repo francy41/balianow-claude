@@ -913,9 +913,28 @@ fusionar a `master` despliega la web, no las Edge Functions.
   sandbox de PayPal y las donaciones son de mentira. No se puede comprobar desde
   aquí porque los secretos no se leen.
 
-Siguen **sin desplegar** y en el repositorio: `translate` (de ahí que las
-traducciones no funcionen), `ghl-send` (lo llama `PartnerDashboardPage`),
-`ghl-inbound`, `social-send`, `social-webhook`.
+### `translate` y `ghl-send` también desplegadas
+- **`translate` no tenía limitador** y llama a DeepL o Google, que se pagan por
+  carácter. La clave anon va en el paquete del navegador, así que cualquiera
+  podía gastar el saldo desde fuera. La caché abarata lo repetido, **no protege
+  de textos nuevos a propósito**. Añadido `checkRateLimit` (20/min). Sin
+  `DEEPL_API_KEY` ni `GOOGLE_TRANSLATE_KEY` devuelve el original y no rompe nada.
+- **`ghl-send` leía una tabla que no existía.** El token de GoHighLevel sale de
+  `partner_social_tokens`, y no estaba creada. No es un renombrado:
+  `partner_social_connections` guarda qué redes conectó el partner y **no tiene
+  ningún token**. Como el error del `select` no se comprobaba, la función
+  respondía *"no hay token de GHL configurado para este partner"* — un mensaje
+  que parece normal y tapaba la causa. Creada la tabla (solo clave de servicio,
+  sin GRANT) y el error ya se comprueba. SQL:
+  `supabase/tabla-partner-social-tokens.sql`.
+- **Sigue sin poder enviar** hasta que haya un token de GHL de verdad en esa
+  tabla: eso sale de la cuenta de GoHighLevel, no del código.
+- `ghl-send` **no se fía de `verify_jwt`**: comprueba el usuario con
+  `getUser()` y exige ser el partner dueño de la conversación o admin. Es el
+  patrón correcto, el que `smart-worker` no tenía.
+
+Siguen **sin desplegar** y en el repositorio: `ghl-inbound`, `social-send` y
+`social-webhook`.
 
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
