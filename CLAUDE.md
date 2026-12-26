@@ -83,6 +83,28 @@ solo comando, y `deploy/MIGRACION-VPS.md` explica el cambio.
   Solo rutas sin Supabase; las de catálogo hay que hacerlas desde el móvil. Google rechaza
   capturas que no representen la app de verdad, así que nada de montajes.
 
+### Android SÍ compila (26/12/2026) — y no fallaba por los secretos
+La subida a Capacitor 8 nunca se había compilado. No se sabía porque los dos
+workflows existentes **abortan antes de compilar** si faltan los secretos del
+keystore, así que su fallo parecía ser "faltan secretos" y tapaba todo lo demás.
+El workflow **"Comprobar que Android compila"** (`android-compila.yml`) compila
+en modo depuración, **sin ningún secreto**, y ya pasa en verde: APK de 8 MB.
+
+Hicieron falta **dos arreglos reales**, ninguno relacionado con el keystore:
+
+- **Node 22.** Los tres workflows usaban Node 20 y `npx cap sync android` moría
+  con `[fatal] The Capacitor CLI requires NodeJS >=22.0.0`. Es decir, **"Android
+  Release" habría fallado igual aunque los secretos existieran.**
+- **Fuera `android-actions/setup-android`.** Falló de tres formas distintas
+  (todas comprobadas): por defecto pedía licencias de *preview* y `sdkmanager`
+  salía con 1; con `cmdline-tools-version: '13.0'` daba 404 (ese campo quiere el
+  **número de compilación**, no una versión con punto); y con `'11076708'`
+  aceptaba las licencias y aun así salía con 1. El runner de GitHub **ya trae el
+  SDK** en `$ANDROID_HOME`: basta aceptar las licencias y dejar que Gradle baje
+  lo que necesite.
+
+Lo que sigue faltando para Play son **solo** los secretos de firma.
+
 ## Reglas de arquitectura (no deducibles leyendo el código)
 - Supabase directo (ENOTFOUND en Postgres): toda migración SQL usa el Management API REST `/v1/projects/{ref}/database/query`
 - Con el MCP de Supabase conectado se puede aplicar SQL y desplegar Edge Functions sin pasos manuales en el panel (`execute_sql`, `deploy_edge_function`). Al redesplegar una función hay que conservar su `verify_jwt` actual: `send-email` y `moderar-cuenta` van con `verify_jwt: false`.
@@ -759,9 +781,9 @@ en realidad la portada"* — que es pedirle que la descarte. `RouteSeo` pasa
 **siempre** `path`. Lo detectó una prueba en navegador, no leer el código.
 
 ## Pendiente de producto (no bloquea nada)
-- **Play Store**: faltan los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
+- **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
   `ANDROID_KEYSTORE_PASSWORD`, y 2-4 capturas más hechas desde el móvil. Todo lo demás está
-  listo: Capacitor 8 (SDK 36), workflows de firma, icono, ficha y capturas base. Guía paso a
+  listo: Capacitor 8 (SDK 36) **comprobado compilando** (ver "Android SÍ compila"), workflows de firma, icono, ficha y capturas base. Guía paso a
   paso en `PUBLICAR-EN-PLAY.md`. Y decidir lo del **Google Play Billing**: vender las
   suscripciones dentro de la app Android cuesta un 15% de comisión; venderlas en la web y
   entrar en la app con la cuenta ya activa está permitido y lo evita.
