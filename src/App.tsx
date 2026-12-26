@@ -11,6 +11,7 @@ import DarkModeToggle from './components/DarkModeToggle';
 import GhlChatWidget from './components/GhlChatWidget';
 import RouteErrorBoundary from './components/RouteErrorBoundary';
 import RouteAnalytics from './components/RouteAnalytics';
+import RouteSeo from './components/RouteSeo';
 import { captureError } from './lib/sentry';
 import StreamingAds from './components/StreamingAds';
 import DonationButton from './components/DonationButton';
@@ -151,6 +152,7 @@ const App: React.FC = () => {
   return (
     <BrowserRouter>
       <RouteAnalytics />
+      <RouteSeo />
       <StreamingAds />
       <ErrorBoundary>
         <div className="min-h-screen bg-gray-50 dark:bg-[#0a0a0a] transition-colors duration-300" style={{ overflowX: 'clip' }}>
