@@ -43,8 +43,9 @@ export default function BlogPostPage() {
     image: a?.og_image || a?.imagen_url || undefined,
   });
 
-  // Article + migas de pan. El autor es una persona real del equipo, no un
-  // nombre inventado: si el artículo no lo tiene, no se emite `author`.
+  // Article. Si el artículo no tiene autor NO se emite `author`: una firma
+  // inventada en contenido editorial es de lo que Google penaliza. Y una firma
+  // de marca va como `Organization`, no como `Person`, que sería marcado falso.
   useJsonLd(a ? {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -56,7 +57,10 @@ export default function BlogPostPage() {
     inLanguage: a.idioma,
     mainEntityOfPage: { '@type': 'WebPage', '@id': `https://bailanow.com/blog/${a.slug}` },
     publisher: { '@type': 'Organization', name: 'BailaNow', url: 'https://bailanow.com' },
-    ...(a.autor_nombre ? { author: { '@type': 'Person', name: a.autor_nombre } } : {}),
+    ...(a.autor_nombre ? { author: {
+      '@type': /bailanow/i.test(a.autor_nombre) ? 'Organization' : 'Person',
+      name: a.autor_nombre,
+    } } : {}),
   } : null);
 
   if (cargando) {

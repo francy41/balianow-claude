@@ -98,7 +98,10 @@ function deArticulo(b) {
       inLanguage: b.idioma || 'es',
       // El autor solo si existe de verdad: inventar una firma es justo lo que
       // Google penaliza en contenido editorial.
-      ...(b.autor ? { author: { '@type': 'Person', name: b.autor } } : {}),
+      ...(b.autor ? { author: {
+        '@type': /bailanow/i.test(b.autor) ? 'Organization' : 'Person',
+        name: b.autor,
+      } } : {}),
       publisher: { '@type': 'Organization', name: 'BailaNow', url: BASE },
     },
   }
