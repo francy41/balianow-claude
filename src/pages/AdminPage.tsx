@@ -9,7 +9,7 @@ import {
   ChevronRight, ArrowUpRight, ArrowDownRight, Clock,
   Wifi, Globe, Bell, Database, Server, FileText, Save, Loader2,
   Share2, Flag, ExternalLink, MessageSquare, Tv, Heart, Trophy, Film, Upload, Mail,
-  ScrollText
+  ScrollText, Receipt
 } from 'lucide-react';
 import { useAuthStore, useUIStore, useSiteConfigStore, getYouTubeId, useAdminOverridesStore, useSponsorsStore, DEFAULT_HOME_CATEGORIES, DEFAULT_HOME_TV, DEFAULT_COMMISSIONS, type HeroMediaType, type CommissionSource, type CommissionConfig, type HeroSliderImage, type HomeCategory, type HomeTvCard, type Sponsor } from '../store/appStore';
 import { supabase } from '../lib/supabase';
@@ -26,6 +26,7 @@ import ClaimsAdminSection from '../components/ClaimsAdminSection';
 import SupportAdminSection from '../components/SupportAdminSection';
 import ReportsAdminSection from '../components/ReportsAdminSection';
 import AuditLogSection from '../components/AuditLogSection';
+import FacturacionSection from '../components/FacturacionSection';
 import InvitacionesAdminSection from '../components/InvitacionesAdminSection';
 import PartnerAdminSection from '../components/PartnerAdminSection';
 import VideoAdsAdminSection from '../components/VideoAdsAdminSection';
@@ -48,7 +49,7 @@ import { ARTISTS, EVENTS, VENUES, SERVICES, SUBSCRIPTION_PLANS, PROMO_SERVICES }
 type AdminSection =
   | 'overview' | 'analitica' | 'categorias' | 'media' | 'radio' | 'usuarios' | 'localidades'
   | 'suscripciones' | 'artistas' | 'bailarinas' | 'eventos' | 'mercado'
-  | 'cursos' | 'finanzas' | 'diseno' | 'configuracion' | 'roles' | 'auditoria'
+  | 'cursos' | 'finanzas' | 'diseno' | 'configuracion' | 'roles' | 'auditoria' | 'facturacion'
   | 'disputas' | 'seguridad' | 'resenas' | 'creators' | 'retiros' | 'comisiones' | 'cms' | 'home-destacados'
   | 'patrocinadores' | 'administradores' | 'importar' | 'integraciones' | 'newsletter' | 'danceavatares' | 'afiliados' | 'promocionate'
   | 'reclamaciones' | 'planificador' | 'soporte' | 'reportes' | 'invitaciones'
@@ -99,6 +100,7 @@ const SECTIONS: { id: AdminSection; label: string; icon: React.ReactNode; badge?
   { id: 'creators',       label: 'Dashboards Creators',     icon: <LayoutDashboard className="w-4 h-4" /> },
   { id: 'retiros',        label: 'Retiros pendientes',      icon: <DollarSign className="w-4 h-4" />, badge: 'esc.' },
   { id: 'diseno',         label: 'Diseño Web',              icon: <Palette className="w-4 h-4" /> },
+  { id: 'facturacion',    label: 'Facturación',             icon: <Receipt className="w-4 h-4" />, badge: 'NEW' },
   { id: 'auditoria',      label: 'Registro de auditoría',   icon: <ScrollText className="w-4 h-4" />, badge: 'NEW' },
   { id: 'configuracion',  label: 'Configuración',           icon: <Settings className="w-4 h-4" /> },
   { id: 'roles',          label: 'Roles y Permisos',        icon: <Shield className="w-4 h-4" /> },
@@ -345,6 +347,7 @@ const AdminPage: React.FC = () => {
         {active === 'soporte'         && <SupportAdminSection addToast={addToast} />}
         {active === 'reportes'        && <ReportsAdminSection addToast={addToast} />}
         {active === 'auditoria'       && <AuditLogSection />}
+        {active === 'facturacion'    && <FacturacionSection addToast={addToast} />}
         {active === 'invitaciones'   && <InvitacionesAdminSection addToast={addToast} />}
         {active === 'administradores' && <AdministradoresSection addToast={addToast} isSuperAdmin={isSuperAdmin} />}
         {active === 'importar'        && <ProfileImporter />}

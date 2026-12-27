@@ -1,0 +1,122 @@
+-- SISTEMA DE FACTURACIÓN — 27/12/2026
+-- Migraciones: `facturacion_base`, `facturacion_funciones`,
+-- `facturacion_automatica`, `facturacion_arreglo_seller_breakdown`,
+-- `facturacion_arreglo_nombre_y_pais`.
+--
+-- PUNTO DE PARTIDA: no existía NINGUNA tabla de facturas, ni numeración, ni
+-- IVA. En España no se puede cobrar a un profesional sin emitir factura, así
+-- que esto bloqueaba los 20 modelos de negocio a la vez.
+--
+-- ── LA DECISIÓN MÁS IMPORTANTE ───────────────────────────────────────────
+-- **Los datos fiscales del emisor NACEN VACÍOS y `emitir_factura()` SE NIEGA
+-- a emitir si faltan.** Una factura con un NIF o un domicilio inventados no es
+-- una factura incompleta: es un documento falso con validez aparente. Claude no
+-- se los inventa. Viven en `site_config.datos_fiscales` y los rellena el
+-- propietario desde SuperAdmin → Facturación.
+--
+-- ── EL COBRO NUNCA FALLA POR FALTA DE FACTURA ────────────────────────────
+-- Si faltan los datos fiscales, el trigger NO deshace el cobro: quien paga no
+-- tiene la culpa de que falte un NIF. Pero tampoco se pierde en silencio, que
+-- es exactamente el fallo que tuvo `transactions` (el cobro seguía y no
+-- quedaba ni una fila contable). El fallo queda en `invoice_queue` con su
+-- motivo, visible en el panel, y `facturar_pendientes()` las emite de golpe en
+-- cuanto se rellenan los datos.
+--
+-- ── IVA: SOLO SE SIEMBRA ESPAÑA, Y FALLA EN ALTO PARA EL RESTO ───────────
+-- `iva_por_pais` solo trae ES al 21%, que es el único del que hay certeza.
+-- Para cualquier otro país `regimen_iva()` LANZA UNA EXCEPCIÓN en vez de
+-- aplicar un tipo por defecto. **Un tipo de IVA equivocado es una deuda con
+-- Hacienda, no una errata.** Si algún día se vende a consumidores de otros
+-- países de la UE (ventanilla única / OSS), los tipos los confirma el asesor y
+-- se añaden a esa tabla.
+--   * Fuera de la UE            -> no sujeta, 0%.
+--   * Empresa de la UE con NIF  -> inversión del sujeto pasivo, 0%
+--                                  (art. 84.Uno.2 LIVA). El NIF **no se valida
+--                                  contra VIES**: haría falta una llamada
+--                                  externa. Se exige que exista.
+--
+-- ── EL PRECIO LLEVA EL IVA DENTRO ────────────────────────────────────────
+-- En España el precio que se le enseña a un consumidor debe incluir el IVA, y
+-- `plan_prices` guarda 9,00 €, que es lo que se cobra. Así que la base imponible
+-- se DERIVA del total (`base = total / 1,21`), no al revés. Se comprobó:
+-- 9,00 € -> base 7,44 + cuota 1,56. Configurable en `site_config.precios_con_iva`.
+--
+-- ── MARKETPLACE: NO SE FACTURA EL BRUTO ──────────────────────────────────
+-- Una venta de marketplace se cobra POR CUENTA DEL VENDEDOR. BailaNow no le
+-- factura el bruto al comprador —eso lo hace el vendedor—; BailaNow le factura
+-- su COMISIÓN al vendedor, que es otro flujo y se emite a mano con
+-- `emitir_factura()` porque hace falta saber a qué vendedor y con qué datos
+-- fiscales. Facturar el bruto aquí sería contar como ingreso propio el dinero
+-- de otro, que es justo lo que el plan de negocio prohíbe.
+--
+-- ── INMUTABILIDAD ────────────────────────────────────────────────────────
+-- Una factura emitida no se modifica ni se borra: se rectifica con otra, en la
+-- serie R, que la referencia y exige motivo. Un trigger rechaza UPDATE y
+-- DELETE sobre `invoices` y `invoice_lines`. **Un trigger y no solo permisos**
+-- porque la clave de servicio salta el RLS.
+-- Los datos del emisor y del cliente se guardan como INSTANTÁNEA dentro de la
+-- factura: debe seguir diciendo lo mismo dentro de cinco años aunque el
+-- cliente cambie de nombre o borre su cuenta.
+--
+-- ── NUMERACIÓN ───────────────────────────────────────────────────────────
+-- Correlativa y sin huecos por serie y ejercicio. El contador vive en
+-- `invoice_series` y se reserva con un `UPDATE ... RETURNING`, que bloquea la
+-- fila: dos emisiones simultáneas se ponen en cola en vez de repetir número.
+-- Formato `A-2026-000001`. Índice único por `(serie, ejercicio, numero)` y por
+-- `numero_completo`.
+-- Índice único por `transaction_id`: un reenvío del webhook de Stripe choca
+-- contra él en vez de emitir dos facturas del mismo cobro.
+--
+-- ── DOS FALLOS QUE SOLO APARECIERON AL EJECUTARLO ────────────────────────
+-- 1. **`transactions.seller_breakdown` tiene `DEFAULT '[]'::jsonb`, así que
+--    NUNCA es nulo.** La comprobación `is not null` descartaba TODAS las
+--    transacciones y no se emitía ni una factura, sin error visible: el trigger
+--    simplemente devolvía `new`. Lo que distingue una venta de marketplace es
+--    que el array TENGA elementos, no que exista.
+-- 2. **`profiles` no tiene columna `name`, solo `full_name`.** La función hacía
+--    `coalesce(p.full_name, p.name, '')` y reventaba. El cliente
+--    (`mapProfile`) arrastra el mismo respaldo a `profile.name`, que tampoco
+--    existe: ahí no se nota porque en JavaScript una propiedad ausente es
+--    `undefined` y el `||` sigue. En SQL no.
+--
+-- Y uno más, silencioso: **`profiles.country` es texto libre y hoy está a
+-- nulo**. Un «España» escrito con letras no casa con el código `ES`, así que
+-- `regimen_iva` lo habría tomado por país de fuera de la UE y habría puesto 0%
+-- de IVA. `normalizar_pais()` traduce los nombres que de verdad aparecen y,
+-- ante uno desconocido, aplica el del emisor (España) y NO «operación
+-- exterior»: repercutir de menos crea deuda, repercutir de más como mucho una
+-- devolución.
+--
+-- ── PRUEBAS (bloques que se deshacen) ────────────────────────────────────
+--  1. Sin datos fiscales -> 0 facturas, el cobro intacto y el motivo en cola.
+--  2. Con datos fiscales -> A-2026-000001, base 7,44 · IVA 21% · cuota 1,56 ·
+--     total 9,00 · régimen general · nombre del cliente resuelto del perfil.
+--  3. Correlativa -> A-2026-000001, 000002, 000003 (incluida «Recarga de puntos»).
+--  4. UPDATE sobre una factura -> rechazado.
+--  5. DELETE -> rechazado.
+--  6. Venta de marketplace -> 0 facturas nuevas.
+--  7. Reenvío del webhook sobre el mismo cobro -> 0 facturas nuevas.
+--  8. Rectificativa de A-2026-000001 -> R-2026-000001, apuntando a la original.
+--  9. Segunda rectificativa de la misma -> rechazada.
+-- 10. Lectura: el cliente ve la suya y sus líneas · otro usuario ve 0 ·
+--     el admin las ve · anon permiso denegado · el cliente no puede crear.
+-- 11. Argentina -> no sujeta 0% · empresa FR sin NIF -> rechazada ·
+--     empresa FR con NIF -> inversión del sujeto pasivo ·
+--     consumidor DE (sin tipo configurado) -> falla en alto.
+--
+-- ── LO QUE ESTO NO RESUELVE, Y HAY QUE CONSULTAR CON UN ASESOR ───────────
+-- * **Verifactu / RD 1007/2023** (sistemas informáticos de facturación:
+--   encadenado de registros, huella y QR). Esto NO lo implementa. Si resulta
+--   aplicable a BailaNow, hay obligaciones técnicas adicionales. Confirmarlo
+--   con el asesor ANTES de emitir la primera factura real.
+-- * **Validación del NIF intracomunitario contra VIES**: exige una llamada
+--   externa, no se hace aquí.
+-- * **Ventanilla única (OSS)** para consumidores de otros países de la UE:
+--   es un alta, no código.
+-- * **Plazos de conservación y libro registro de facturas emitidas**.
+-- * Facturar la comisión de marketplace al vendedor: el flujo existe
+--   (`emitir_factura`) pero no está automatizado, a propósito.
+--
+-- Para ver el SQL íntegro:
+--   select * from supabase_migrations.schema_migrations
+--    where version like '%facturacion%' order by version;

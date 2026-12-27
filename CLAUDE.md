@@ -1448,6 +1448,63 @@ alertas — esto es la fuente de datos, el motor de detección va encima.
 SQL: `supabase/registro-de-auditoria.sql` ·
 Panel: `src/components/AuditLogSection.tsx` (SuperAdmin → Registro de auditoría)
 
+## Facturación: no existía nada y bloqueaba los 20 modelos (27/12/2026)
+En España no se puede cobrar a un profesional sin emitir factura, y **no había
+ninguna tabla de facturas, ni numeración, ni IVA**. Era el bloqueo legal que
+afectaba a todas las líneas de negocio a la vez.
+
+**La decisión que manda**: los datos fiscales del emisor **nacen vacíos** en
+`site_config.datos_fiscales` y `emitir_factura()` **se niega a emitir sin
+ellos**. Una factura con un NIF inventado no es una factura incompleta, es un
+documento falso con validez aparente. Los rellena el propietario.
+
+- **El cobro nunca falla por falta de factura.** Si faltan los datos, el trigger
+  no deshace el cobro —quien paga no tiene la culpa— pero tampoco se pierde en
+  silencio, que es justo el fallo que tuvo `transactions`. Queda en
+  `invoice_queue` con su motivo, visible, y `facturar_pendientes()` las emite de
+  golpe al rellenarlos.
+- **El IVA solo trae España (21%) y falla en alto para el resto.** Para
+  cualquier otro país `regimen_iva()` lanza excepción en vez de aplicar un tipo
+  por defecto: **un tipo equivocado es una deuda con Hacienda, no una errata.**
+  Fuera de la UE → no sujeta; empresa de la UE con NIF → inversión del sujeto
+  pasivo. El NIF **no se valida contra VIES** (haría falta una llamada externa).
+- **El precio lleva el IVA dentro.** `plan_prices` guarda 9,00 € y eso es lo que
+  se cobra, así que la base se **deriva** del total: 9,00 → base 7,44 + 1,56.
+- **El marketplace NO se factura.** Ese dinero se cobra por cuenta del vendedor;
+  BailaNow le factura su **comisión al vendedor**, que es otro flujo. Facturar
+  el bruto sería contar como ingreso propio el dinero de otro.
+- **Inmutable**: una factura no se modifica ni se borra, se rectifica en la serie
+  R. Trigger, no solo permisos, porque la clave de servicio salta el RLS. El
+  emisor y el cliente se guardan como **instantánea**: la factura debe decir lo
+  mismo dentro de cinco años aunque el cliente borre su cuenta.
+- **Numeración** correlativa por serie y ejercicio, reservada con un
+  `UPDATE ... RETURNING` que bloquea la fila. Índice único por `transaction_id`:
+  un reenvío del webhook choca en vez de duplicar la factura.
+
+### Dos fallos que solo aparecieron al ejecutarlo
+- **`transactions.seller_breakdown` tiene `DEFAULT '[]'::jsonb`, así que nunca
+  es nulo.** Mi comprobación `is not null` descartaba **todas** las
+  transacciones y no se emitía ni una factura, sin error visible: el trigger
+  devolvía `new` y ya. Lo que distingue una venta de marketplace es que el array
+  **tenga elementos**, no que exista.
+- **`profiles` no tiene columna `name`, solo `full_name`.** La función reventaba
+  con `column p.name does not exist`. El cliente (`mapProfile`) arrastra el mismo
+  respaldo a `profile.name`, que tampoco existe: ahí no se nota porque en
+  JavaScript una propiedad ausente es `undefined` y el `||` sigue. **En SQL no.**
+
+Y uno silencioso: **`profiles.country` es texto libre**. Un «España» con letras
+no casa con `ES` y habría salido como operación exterior con **0 % de IVA**.
+`normalizar_pais()` traduce los nombres reales y, ante uno desconocido, aplica
+el del emisor, nunca «exterior».
+
+**Pendiente de asesor antes de la primera factura real**: si **Verifactu /
+RD 1007/2023** aplica a BailaNow, exige encadenado de registros, huella y QR, y
+**eso no está implementado**. También la ventanilla única (OSS) y el libro
+registro.
+
+SQL: `supabase/facturacion.sql` ·
+Panel: `src/components/FacturacionSection.tsx` (SuperAdmin → Facturación)
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
   `ANDROID_KEYSTORE_PASSWORD`, y 2-4 capturas más hechas desde el móvil. Todo lo demás está
