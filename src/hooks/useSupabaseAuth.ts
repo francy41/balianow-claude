@@ -5,7 +5,7 @@ import { setSentryUser } from '../lib/sentry';
 import type { User } from '../store/appStore';
 
 // ── Profile mapper ─────────────────────────────────────────────────────────
-function mapProfile(profile: any, supaId: string, roles?: string[]): User {
+function mapProfile(profile: any, supaId: string, roles?: string[], sub?: Suscripcion | null): User {
   const primaryRole = (profile.role as any) || 'user';
   return {
     id: supaId,
@@ -22,8 +22,13 @@ function mapProfile(profile: any, supaId: string, roles?: string[]): User {
     city:      profile.location    || profile.city    || 'Madrid',
     country:   profile.country     || '',
     isVerified: profile.verified   ?? profile.is_verified ?? false,
-    isPremium:  profile.is_premium || false,
-    subscriptionPlan: profile.subscription_plan || undefined,
+    // WHY sale de `subscriptions` y no del perfil: esto leia
+    // `profile.is_premium` y `profile.subscription_plan`, y NINGUNA de las dos
+    // columnas existe en `profiles`. Los dos campos eran siempre falsos, asi
+    // que la insignia PRO no salia nunca, el plan actual no se marcaba en
+    // /subscripciones, y la promesa de "Sin anuncios" no la cumplia nadie.
+    isPremium:  !!sub,
+    subscriptionPlan: sub?.plan || undefined,
     wallet:    parseFloat(profile.wallet_balance ?? profile.wallet ?? 0) || 0,
     notifications: profile.notifications || 0,
     // Map individual social columns back to socials object
@@ -43,6 +48,26 @@ function mapProfile(profile: any, supaId: string, roles?: string[]): User {
 // Todos los roles de la cuenta (tabla user_roles). Nunca lanza: si falla o
 // aún no hay filas (cuenta muy nueva, antes del trigger de sincronía), cae
 // al rol único — resolveUser jamás debe bloquearse por esto.
+interface Suscripcion { plan: string }
+
+// La suscripcion de usuario activa, si la hay. Los planes de NEGOCIO llevan
+// prefijo `negocio_` y no cuentan como premium del usuario: es el mismo
+// criterio que usa `has_membership_access()` en la base de datos, que es quien
+// manda de verdad. Esto solo decide lo que se pinta.
+async function fetchSuscripcion(supaId: string): Promise<Suscripcion | null> {
+  try {
+    const { data } = await supabase.from('subscriptions')
+      .select('plan,current_period_end')
+      .eq('user_id', supaId).eq('status', 'active')
+      .not('plan', 'like', 'negocio\\_%')
+      .order('started_at', { ascending: false }).limit(1);
+    const fila = data?.[0];
+    if (!fila) return null;
+    if (fila.current_period_end && new Date(fila.current_period_end) <= new Date()) return null;
+    return { plan: String(fila.plan) };
+  } catch { return null; }
+}
+
 async function fetchRoles(supaId: string): Promise<string[]> {
   try {
     const { data } = await supabase.from('user_roles').select('role').eq('user_id', supaId);
@@ -62,7 +87,7 @@ async function resolveUser(supaId: string, email: string, oauthMeta?: {
   // Try to fetch existing profile (up to 3 attempts for trigger delay)
   for (let i = 0; i < 3; i++) {
     const { data: profile } = await authService.getProfile(supaId);
-    if (profile) return mapProfile(profile, supaId, await fetchRoles(supaId));
+    if (profile) return mapProfile(profile, supaId, await fetchRoles(supaId), await fetchSuscripcion(supaId));
     // Wait 800ms between attempts (trigger propagation)
     if (i < 2) await new Promise(r => setTimeout(r, 800));
   }
@@ -92,7 +117,7 @@ async function resolveUser(supaId: string, email: string, oauthMeta?: {
   // trae los datos REALES en vez de los de fallback. Si de verdad es nueva,
   // trae lo que se acaba de insertar.
   const { data: reread } = await authService.getProfile(supaId);
-  if (reread) return mapProfile(reread, supaId, await fetchRoles(supaId));
+  if (reread) return mapProfile(reread, supaId, await fetchRoles(supaId), await fetchSuscripcion(supaId));
 
   // Último recurso: ni la fila existía ni se pudo releer — usar fallback
   // solo para esta sesión (no corrompe nada en BD gracias a ignoreDuplicates).

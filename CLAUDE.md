@@ -1248,9 +1248,8 @@ mira `TVTitlePage`. O sea: los dos campos eran siempre falsos y la promesa de
 
 No había dañado a nadie **solo porque `subscriptions` está a 0 filas**, pero el
 primero que pagara habría seguido viendo anuncios. Ahora lo decide el servidor
-leyendo `subscriptions`, que es donde escribe el webhook de Stripe. **Los dos
-campos del cliente siguen rotos** y conviene arreglarlos o quitarlos: hoy no
-deciden anuncios, pero sí otras cosas de la interfaz.
+leyendo `subscriptions`, que es donde escribe el webhook de Stripe. **Los dos campos del
+cliente ya están arreglados** — ver la sección siguiente.
 
 ### Lo que esto sigue sin arreglar
 Un visitante **sin sesión** no presenta nada con lo que distinguir una persona
@@ -1323,6 +1322,38 @@ BailaNow, y depende de un servidor de terceros que puede dar 404 sin aviso.
   para uso comercial hay que encargarlo o comprarlo (VRoid Hub, Booth, o uno a
   medida). Hasta que haya uno, el modo avatar sigue enseñando el de muestra.
   La constante del componente queda marcada como respaldo, no como «el avatar».
+
+## Tres planes cobraban y no abrían nada (27/12/2026)
+Derivado del hallazgo de `is_premium`. **`/subscripciones`** vende Básico 9 €,
+Estándar 20 € y Pro 50 €, y **cobra de verdad** por Stripe (el camino manual
+solo entra si Stripe no responde). Pero el portero del contenido,
+`has_membership_access()`, solo aceptaba `individual`, `pareja` y `familiar`,
+que son los de **`/membresias`**. Y la segunda vía que había en el cliente
+estaba muerta porque `profiles.is_premium` y `profiles.subscription_plan` **no
+existen como columnas**.
+
+Resultado: quien pagara 9, 20 o 50 € **no entraba ni a BailaNow TV**
+(`TVTitlePage`) **ni a las salas de práctica** (`PracticeRoomPage`). No había
+ningún camino en el código que se lo diera. No dañó a nadie solo porque
+`subscriptions` está a 0 filas.
+
+Decisión del propietario: **los seis planes de usuario dan acceso**.
+
+- **No se añadieron los tres ids a mano**: la lista cableada es justo lo que se
+  desincronizó. Ahora se deriva del id — los planes de negocio llevan prefijo
+  `negocio_`, así que «plan de usuario» es exactamente «no empieza por
+  `negocio_`». Un plan nuevo en `plan_prices` funciona sin tocar la función.
+- Se añadió además `current_period_end > now()`, que **no se comprobaba**: una
+  suscripción marcada `active` con el periodo vencido abría igual.
+- `useSupabaseAuth` ya deriva `isPremium` y `subscriptionPlan` de
+  `subscriptions`, con el mismo criterio. **Es solo lo que se pinta**: quien
+  manda es `has_membership_access()` en la base de datos.
+- Probado plan a plan en un bloque que se deshace: basic/standard/pro/
+  individual/pareja/familiar → **true** · `negocio_starter` → **false** ·
+  pro con el periodo vencido → **false** · sin suscripción → **false**.
+- **Queda en pie, y es de producto**: las dos páginas venden productos que se
+  solapan (Básico 9 contra Individual 10, Estándar 20 contra Familiar 22). Eso
+  no es un fallo del código, pero confunde a quien compra.
 
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
