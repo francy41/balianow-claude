@@ -33,6 +33,8 @@ interface Choreographer {
   id: string; name: string; mode: string; age_range: string; specialty: string[];
   personality: string; avatar_emoji: string; avatar_url?: string | null; video_url?: string | null;
   gallery?: string[]; gradient: string; rating: number; review_count: number; bio: string;
+  /** Modelo VRM que anima a este profesor en el modo avatar 3D. */
+  vrm_url?: string | null;
 }
 interface Scenario {
   id: string; name: string; emoji: string; gradient: string; vibe: string; premium: boolean; bg_image_url?: string | null;
@@ -301,6 +303,23 @@ const DanceSessionModal: React.FC<{
       setLessons((data as Lesson[]) || []);
     })();
   }, [choreographer.id]);
+
+  // Modelo 3D del modo avatar. Sale de la ficha del profesor y, si no tiene,
+  // del valor por defecto del sitio. Antes NADIE pasaba este dato, asi que el
+  // componente caia siempre a un modelo de muestra de terceros enlazado en
+  // caliente a pixiv.github.io.
+  const [vrmPorDefecto, setVrmPorDefecto] = useState<string | null>(null);
+  useEffect(() => {
+    if (choreographer.vrm_url) return;   // ya tiene el suyo: no hace falta preguntar
+    let cancelado = false;
+    supabase.from('site_config').select('value').eq('key', 'danceflow_vrm_default').maybeSingle()
+      .then(({ data }) => {
+        if (cancelado) return;
+        const v = typeof data?.value === 'string' ? data.value.trim() : '';
+        setVrmPorDefecto(v || null);
+      }, () => {});
+    return () => { cancelado = true; };
+  }, [choreographer.vrm_url]);
 
   // Pasos del nivel/género elegido (si no hay, usamos todos)
   const activeLessons = lessons.filter(l =>
@@ -781,6 +800,7 @@ const DanceSessionModal: React.FC<{
                       remote={remoteActive}
                       remoteConnected={remoteCam.connected}
                       remoteFrame={remoteCam.frame}
+                      vrmUrl={choreographer.vrm_url || vrmPorDefecto || undefined}
                     />
                     {/* 🎮 HUD superpuesto sobre la cámara */}
                     <GameHUD

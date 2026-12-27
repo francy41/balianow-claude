@@ -2099,7 +2099,10 @@ const TvRadioStrip: React.FC<{ navigate: any; onOpenTv: () => void; onOpenRadio:
   <section className="xl:hidden mx-3 sm:mx-4 mt-8">
     <div className="flex items-center gap-2 mb-3 px-1">
       <span className="w-1.5 h-5 rounded-full bg-brand" />
-      <h2 className="font-display font-black text-lg text-ink-primary">En directo</h2>
+      {/* WHY no se llama ya "En directo": esto es TV y radio, que emiten siempre.
+          "En directo" es ahora la fila de sesiones que esta emitiendo la gente
+          (LiveHomeRow), y dos titulos iguales en el mismo Home no se entienden. */}
+      <h2 className="font-display font-black text-lg text-ink-primary">TV y radio</h2>
     </div>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <TvPromoCard navigate={navigate} onOpenTv={onOpenTv} />
@@ -2484,6 +2487,8 @@ const HomePage: React.FC = () => {
       {/* ── LOCALES — el inventario con más volumen (139). En un marketplace lo
              primero que ve el usuario tras el hero es el catálogo, no una funcionalidad. ── */}
       <VenuesHomeRow navigate={navigate} />
+
+      <LiveHomeRow navigate={navigate} />
 
       {/* ── MÓDULO SOCIAL — va pegado a los locales porque se entra por la
              ficha de uno, no por una ruta propia ── */}
@@ -2947,6 +2952,112 @@ const PASOS_SOCIAL: { icon: React.ElementType; texto: string }[] = [
   { icon: Heart, texto: 'Veis quién más estuvo esa noche' },
   { icon: MessageCircle, texto: 'Si hay match, se abre el chat' },
 ];
+
+/**
+ * LiveHomeRow — "En directo" en el Home.
+ *
+ * WHY existe: `/live` llevaba meses montado (LiveNowPage, GoLiveModal, LiveFab
+ * en Eventos / Artistas / Clases) y estaba en el menu lateral, pero el Home no
+ * lo mencionaba en ningun sitio. Un directo que nadie ve mientras ocurre no
+ * sirve de nada, y el Home es por donde entra casi todo el mundo.
+ *
+ * Sin datos de relleno: si no hay nadie emitiendo se dice tal cual y se invita
+ * a emitir, que es una accion de verdad. Inventar directos seria lo peor que
+ * se puede hacer aqui, porque el usuario hace clic y no hay nada.
+ */
+const LiveHomeRow: React.FC<{ navigate: any }> = ({ navigate }) => {
+  const [rows, setRows] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    supabase.from('live_sessions_enriched')
+      .select('id,title,cover_url,preview_url,status,scheduled_at,viewers_count,host_name,host_avatar,city,category')
+      .in('status', ['live', 'scheduled'])
+      .order('status', { ascending: true })          // 'live' < 'scheduled' alfabeticamente
+      .order('scheduled_at', { ascending: true, nullsFirst: false })
+      .limit(12)
+      .then(({ data }) => { if (!cancelled) { setRows(data || []); setLoading(false); } },
+            () => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const enVivo = rows.filter(r => r.status === 'live');
+  const hayAlgo = rows.length > 0;
+
+  if (loading) {
+    return (
+      <section className="mx-3 sm:mx-4 mt-8">
+        <div className="flex gap-3">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="tile-2"><Skeleton className="tile-cover rounded-2xl" /></div>)}</div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="mx-3 sm:mx-4 mt-8">
+      <div className="flex items-center justify-between mb-3 px-1">
+        <h2 className="font-display font-black text-lg text-ink-primary flex items-center gap-2">
+          <span className="relative flex h-2.5 w-2.5">
+            {enVivo.length > 0 && <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />}
+            <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${enVivo.length > 0 ? 'bg-red-600' : 'bg-gray-400'}`} />
+          </span>
+          En directo
+          {enVivo.length > 0 && (
+            <span className="bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">{enVivo.length}</span>
+          )}
+        </h2>
+        <button onClick={() => navigate('/live')} className="text-brand hover:text-brand-orange-dark text-xs font-bold hover:underline">Ver todos →</button>
+      </div>
+
+      {!hayAlgo ? (
+        <button
+          onClick={() => navigate('/live')}
+          className="w-full card-float rounded-2xl px-4 py-4 flex items-center gap-3 text-left hover:scale-[1.01] transition-transform"
+        >
+          <span className="w-10 h-10 rounded-full bg-red-600/10 text-red-600 flex items-center justify-center shrink-0">
+            <Radio className="w-5 h-5" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-ink-primary font-black text-[13px] leading-tight">Ahora mismo no hay nadie emitiendo</span>
+            <span className="block text-ink-tertiary text-[11px] leading-tight">Clases, shows y fiestas en vivo — sé tú quien empiece</span>
+          </span>
+          <ChevronRight className="w-4 h-4 text-ink-tertiary ml-auto shrink-0" />
+        </button>
+      ) : (
+        <HScroll>
+          {rows.map(s => (
+            <button key={s.id} onClick={() => navigate(`/live/session/${s.id}`)} className="tile-2 text-left group">
+              <div className="card-float tile-cover relative rounded-2xl overflow-hidden bg-brand-deep">
+                <AppImage src={s.cover_url || s.preview_url || s.host_avatar || ''} alt={s.title} fallback="landscape"
+                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                {s.status === 'live' ? (
+                  <span className="absolute top-2 left-2 inline-flex items-center gap-1 bg-red-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full">
+                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" /> EN VIVO
+                  </span>
+                ) : (
+                  <span className="absolute top-2 left-2 inline-flex items-center gap-1 bg-black/75 backdrop-blur-sm text-white text-[9px] font-black px-2 py-0.5 rounded-full">
+                    <Clock className="w-2.5 h-2.5" />
+                    {s.scheduled_at ? new Date(s.scheduled_at).toLocaleString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Programado'}
+                  </span>
+                )}
+                {s.status === 'live' && Number(s.viewers_count) > 0 && (
+                  <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 bg-black/75 backdrop-blur-sm text-white text-[10px] font-black px-1.5 py-0.5 rounded">
+                    <Users className="w-2.5 h-2.5" />{s.viewers_count}
+                  </span>
+                )}
+              </div>
+              <p className="mt-2 text-ink-primary font-black text-[13px] uppercase leading-tight truncate">{fixText(s.title || 'Directo')}</p>
+              <p className="text-ink-tertiary text-[11px] leading-tight truncate capitalize">
+                {[fixText(s.host_name || ''), fixText(s.city || '')].filter(Boolean).join(' · ')}
+              </p>
+            </button>
+          ))}
+          <SeeAllTile onClick={() => navigate('/live')} className="tile-2 tile-cover" />
+        </HScroll>
+      )}
+    </section>
+  );
+};
 
 const VenueSocialSection: React.FC<{ navigate: any }> = ({ navigate }) => (
   <section className="mx-3 sm:mx-4 mt-8">

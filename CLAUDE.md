@@ -1276,6 +1276,54 @@ SQL: `supabase/anuncios-servidos-desde-el-servidor.sql` ·
 Front: `src/lib/tvAds.ts`, `TvPreroll.tsx`, `StreamingAds.tsx`,
 `VideoAdOverlay.tsx`, `VastAdPlayer.tsx`
 
+## «En directo» faltaba en el Home, y el avatar 3D no tenía modelo (27/12/2026)
+Dos huecos distintos que el propietario vio antes que cualquier prueba.
+
+### El Home no mencionaba los directos
+`/live` llevaba meses montado y funcionando —`LiveNowPage`, `GoLiveModal`, y
+`LiveFab` en Eventos, Artistas y Clases— y estaba en el menú lateral. Pero **el
+Home no lo nombraba en ningún sitio**, y el Home es por donde entra casi todo
+el mundo. Un directo que nadie ve mientras ocurre no sirve de nada.
+
+- Añadido `LiveHomeRow` (en `HomePage.tsx`, junto a `VenuesHomeRow`), que lee
+  `live_sessions_enriched` con `status in ('live','scheduled')`. Comprobado que
+  `anon` la puede leer: 1 fila visible sin sesión.
+- **Sin datos de relleno.** Si no hay nadie emitiendo se dice tal cual y se
+  invita a emitir, que es una acción de verdad. Inventar directos sería lo peor
+  posible aquí: el usuario hace clic y no hay nada.
+- **Había ya un `<h2>En directo</h2>` en el Home y no era esto**: `TvRadioStrip`
+  (TV + radio, `xl:hidden`). Dos secciones con el mismo título no se entienden,
+  así que esa pasa a llamarse **«TV y radio»**, que es lo que es — emiten
+  siempre, no son sesiones de nadie. Es muy probable que esa etiqueta sea justo
+  la razón de «no veo los directos»: lo que se veía era la tira de TV.
+- Hoy la única fila de `live_sessions_enriched` está `ended`, así que en
+  producción se verá la banda vacía hasta el primer directo.
+
+### El avatar 3D estaba entero menos el avatar
+El motor es real y es lo que hay hoy en el mercado para esto: **MediaPipe
+PoseLandmarker → Kalidokit → VRM** con three.js, todo en el navegador y sin
+subir la cámara a ningún sitio (`src/lib/poseSync.ts`, `DanceAvatarMirror.tsx`).
+Las cuatro dependencias están instaladas y el botón de «ver avatar 3D» está
+cableado dentro de `DanceSyncCamera`.
+
+Lo que faltaba era **el modelo**. `DanceSyncCamera` acepta `vrmUrl` y **nadie se
+lo pasaba nunca**, así que siempre caía al valor por defecto del componente:
+`VRM1_Constraint_Twist_Sample.vrm`, **un modelo de prueba de pixiv enlazado en
+caliente a sus GitHub Pages**. Dos problemas a la vez: no es un avatar de
+BailaNow, y depende de un servidor de terceros que puede dar 404 sin aviso.
+
+- `dance_choreographers.vrm_url` — el modelo por profesor (26 filas, todas a
+  null de momento), editable en `DanceChoreoAdmin`.
+- `site_config.danceflow_vrm_default` — el valor por defecto del sitio. **Nace
+  vacío a propósito**: poner ahí el modelo de pixiv sería volver a dar por bueno
+  un asset de terceros.
+- Conectada la cadena que estaba cortada: `DanceFlowPage` → `DanceSyncCamera` →
+  `DanceAvatarMirror`.
+- **Lo que NO puede hacer el código**: conseguir el modelo. Un VRM con licencia
+  para uso comercial hay que encargarlo o comprarlo (VRoid Hub, Booth, o uno a
+  medida). Hasta que haya uno, el modo avatar sigue enseñando el de muestra.
+  La constante del componente queda marcada como respaldo, no como «el avatar».
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
   `ANDROID_KEYSTORE_PASSWORD`, y 2-4 capturas más hechas desde el móvil. Todo lo demás está

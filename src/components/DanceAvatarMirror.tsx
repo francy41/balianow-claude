@@ -23,7 +23,19 @@ export interface DanceAvatarMirrorProps {
   bgColor?: string;
 }
 
-// URL del avatar VRM por defecto (modelo oficial pixiv three-vrm)
+/**
+ * Modelo de respaldo, y SOLO eso.
+ *
+ * WHY está marcado como respaldo y no como "el avatar": es un modelo de prueba
+ * de pixiv (literalmente su ejemplo de restricciones de huesos) enlazado en
+ * caliente a las GitHub Pages de otro proyecto. No es un avatar de BailaNow y
+ * puede dar 404 cualquier día sin aviso. Durante meses fue lo único que se
+ * veía, porque nadie pasaba nunca `vrmUrl`.
+ *
+ * El modelo bueno sale de la base de datos: `dance_choreographers.vrm_url`, o
+ * en su defecto `site_config.danceflow_vrm_default`. Cuando haya uno con
+ * licencia propia, esta constante deja de usarse sola.
+ */
 const DEFAULT_VRM_URL =
   'https://pixiv.github.io/three-vrm/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm';
 

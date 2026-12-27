@@ -18,6 +18,7 @@ import { useUIStore } from '../store/appStore';
 interface Choreo {
   id: string; name: string; mode: string; age_range: string; specialty: string[];
   personality: string; avatar_emoji: string; avatar_url?: string | null; video_url?: string | null;
+  vrm_url?: string | null;
   gradient: string; rating: number; review_count: number; bio?: string; active: boolean;
 }
 
@@ -150,6 +151,7 @@ const ChoreoEditModal: React.FC<{ choreo: Choreo; onClose: () => void; onSaved: 
       specialty: typeof form.specialty === 'string' ? (form.specialty as any).split(',').map((s: string) => s.trim()).filter(Boolean) : form.specialty,
       personality: form.personality, avatar_emoji: form.avatar_emoji,
       avatar_url: form.avatar_url || null, video_url: form.video_url || null,
+      vrm_url: form.vrm_url || null,
       gradient: form.gradient, rating: form.rating, bio: form.bio || null, active: form.active,
     };
     let error;
@@ -206,6 +208,20 @@ const ChoreoEditModal: React.FC<{ choreo: Choreo; onClose: () => void; onSaved: 
               placeholder="https://www.youtube.com/watch?v=... o https://.../baile.mp4"
               className="input-field text-xs font-mono" />
             <p className="text-[9px] text-gray-400 mt-1">El profe bailando que el usuario sigue en la clase. YouTube se embebe automático.</p>
+          </div>
+
+          {/* Modelo 3D del modo avatar */}
+          <div>
+            <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">🧍 Modelo 3D (.vrm) del modo avatar</label>
+            <input
+              value={form.vrm_url || ''} onChange={e => set('vrm_url', e.target.value)}
+              placeholder="https://.../mi-avatar.vrm"
+              className="input-field text-xs font-mono" />
+            <p className="text-[9px] text-gray-400 mt-1">
+              Avatar 3D que imita los movimientos del alumno por la cámara. Si lo dejas vacío
+              se usa el modelo por defecto del sitio. Tiene que ser un archivo <b>.vrm</b> con
+              licencia propia: el de muestra que trae el código es de terceros y puede caerse.
+            </p>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
