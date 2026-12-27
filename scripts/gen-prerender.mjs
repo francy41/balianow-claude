@@ -80,6 +80,30 @@ function cabecera(html, { titulo, desc, url, imagen, jsonld }) {
   return h
 }
 
+function deArticulo(b) {
+  const url = `${BASE}/blog/${b.slug}`
+  return {
+    ruta: join('blog', String(b.slug)),
+    titulo: b.seoTitulo || `${b.titulo} | BailaNow`,
+    desc: recorta(b.desc || `${b.titulo}. Guia de baile latino en BailaNow.`),
+    url, imagen: b.img,
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: b.titulo, url,
+      ...(b.desc ? { description: b.desc } : {}),
+      ...(b.img ? { image: b.img } : {}),
+      ...(b.publicado ? { datePublished: b.publicado } : {}),
+      ...(b.actualizado ? { dateModified: b.actualizado } : {}),
+      inLanguage: b.idioma || 'es',
+      // El autor solo si existe de verdad: inventar una firma es justo lo que
+      // Google penaliza en contenido editorial.
+      ...(b.autor ? { author: { '@type': 'Person', name: b.autor } } : {}),
+      publisher: { '@type': 'Organization', name: 'BailaNow', url: BASE },
+    },
+  }
+}
+
 function deLocal(v) {
   const tipo = TIPOS_LOCAL[v.type] || 'Club'
   const url = `${BASE}/venues/${v.id}`
@@ -197,7 +221,8 @@ async function fijas() {
 const RESERVADAS = new Set(['clases', 'eventos', 'artistas', 'venues', 'marketplace', 'mapa',
   'radio', 'comunidad', 'rutas', 'parejas', 'retos', 'live', 'tv', 'muro', 'cerca', 'explorar',
   'vendedores', 'promocionate', 'precios', 'negocios', 'unete', 'membresias', 'legal', 'admin',
-  'auth', 'dashboard', 'chat', 'wallet', 'perfil', 'partner', 'social', 'api', 'assets', 'p', 'u'])
+  'auth', 'dashboard', 'chat', 'wallet', 'perfil', 'partner', 'social', 'api', 'assets', 'p', 'u',
+  'blog'])
 
 const CIUDADES_FIJAS = ['Madrid', 'Barcelona', 'Valencia', 'Sevilla', 'Málaga', 'Bilbao',
   'Zaragoza', 'Murcia', 'Alicante', 'Granada']
@@ -299,6 +324,7 @@ export async function construirPaginas(datos, plantilla, estaticas = []) {
     ...(datos.artists || []).map(deArtista),
     ...(datos.events || []).map(deEvento),
     ...(datos.profiles || []).flatMap(dePerfil),
+    ...(datos.blog || []).map(deArticulo),
   // Un titulo que empieza por espacio o por separador significa que el nombre
   // de la entidad venia vacio: " · Madrid | BailaNow" no es una pagina, es
   // basura indexable. La fuente ya filtra, pero el script no debe fiarse: un
@@ -384,7 +410,7 @@ if (process.argv[1] && process.argv[1].endsWith('gen-prerender.mjs')) {
     if (!todas.length) throw new Error('la fuente no devolvió ninguna ficha')
     await escribir(todas)
     console.log(`[prerender] OK · ${todas.length} fichas con cabecera propia`
-      + ` (${(datos.venues || []).length} locales, ${(datos.artists || []).length} artistas, ${(datos.events || []).length} eventos)`)
+      + ` (${(datos.venues || []).length} locales, ${(datos.artists || []).length} artistas, ${(datos.events || []).length} eventos, ${(datos.blog || []).length} articulos)`)
   } catch (err) {
     console.warn(`[prerender] AVISO: no se pudieron prerenderizar las fichas (${err.message}).`
       + ` El build continúa; se sirven como hasta ahora${fijasEscritas ? ' (las páginas fijas sí están)' : ''}.`)

@@ -1505,6 +1505,50 @@ registro.
 SQL: `supabase/facturacion.sql` ·
 Panel: `src/components/FacturacionSection.tsx` (SuperAdmin → Facturación)
 
+## El blog: motor montado, 0 artículos escritos (27/12/2026)
+`/blog` funciona de punta a punta. **No había nada que reutilizar**: `posts` es
+el muro, `community_posts` el tablón moderado, `social_posts` el planificador
+de redes y `partner_content` lo de un partner. Meter un blog editorial en
+cualquiera rompe su semántica y su RLS.
+
+- **Las categorías salen de `dance_styles`**, no de una lista inventada: 18
+  reales (las cuatro bachatas, las tres salsas, timba, reparto, kizomba…) más
+  «Guías de ciudad». Así el blog y los filtros hablan de los mismos estilos.
+- **Publicación programada SIN tarea programada.** La política pública acepta
+  `publicado` y `programado` con `publicado_en <= now()`, así que el artículo
+  aparece exacto a su hora. Un cron que cambie el estado es una pieza más que
+  se puede caer; la fecha no se cae.
+- **El artículo se ancla al catálogo real.** `ciudad` y `estilo` hacen que la
+  ficha saque de Supabase los locales y eventos **de verdad** de esa ciudad
+  (ordenados por `reclamado`, como la portada). Si no hay ninguno, la sección
+  **no se pinta**: inventarse una lista de locales es justo el contenido de
+  relleno que Google penaliza.
+- **El cuerpo NO se inyecta como HTML.** `src/components/Markdown.tsx` genera
+  elementos de React; no hay nada que sanear porque no hay `innerHTML`. Un
+  `<script>` escrito en un artículo sale como texto y un enlace `javascript:`
+  se queda en texto plano.
+- Los cambios editoriales quedan en `audit_logs`: quién publica, aprueba o retira.
+
+**La prueba que salió falsamente en verde**: el primer intento decía que `anon`
+veía los borradores. No era el RLS — era que yo había dejado puestas las
+credenciales del admin, así que `is_admin()` seguía siendo cierto aunque el rol
+fuese `anon`. **Para probar a un visitante hay que limpiar también
+`request.jwt.claims`**, no solo cambiar de rol.
+
+Comprobado llamando a las funciones desde la propia BD con `net.http_get`
+(el contenedor no alcanza `*.supabase.co`): `sitemap` → 200 y **291 URLs**
+(antes 272), 19 del blog · `seo-data` → 200 con `fallos: []`, que es la prueba
+de que la consulta nueva no devuelve 400.
+
+**Lo que falta**: no hay ni un artículo escrito, y **las imágenes no se pueden
+generar todavía** — la vía es el AI Gateway de Vercel (equipo AUMATITUBE) y
+devuelve **401** porque el conector no tiene ese permiso. Hay que activarlo en
+Vercel y volver a autorizar el conector en claude.ai.
+
+SQL: `supabase/blog.sql` · Front: `src/lib/blog.ts`, `src/pages/BlogPage.tsx`,
+`src/pages/BlogPostPage.tsx`, `src/components/Markdown.tsx` ·
+Panel: `src/components/BlogAdminSection.tsx` (SuperAdmin → Blog y contenidos)
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
   `ANDROID_KEYSTORE_PASSWORD`, y 2-4 capturas más hechas desde el móvil. Todo lo demás está

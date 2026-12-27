@@ -36,7 +36,7 @@ const STATIC_URLS = [
   '', '/cerca', '/clases', '/eventos', '/artistas', '/venues',
   '/marketplace', '/live', '/mapa', '/promocionate', '/vendedores',
   '/tv', '/rutas', '/comunidad', '/partner/aplicar', '/unete', '/membresias',
-  '/radio', '/parejas', '/retos', '/precios', '/explorar', '/muro',
+  '/radio', '/parejas', '/retos', '/precios', '/explorar', '/muro', '/blog',
   '/legal/terminos', '/legal/privacidad', '/legal/cookies',
 ];
 
@@ -104,9 +104,27 @@ Deno.serve(async () => {
     loc: `${BASE}/venues/${v.id}`, lastmod: fecha(v.created_at), priority: 0.7, changefreq: 'monthly',
   }));
 
+  // Blog. Solo lo PUBLICADO y con la fecha ya pasada: la clave de servicio
+  // salta el RLS, asi que el filtro va aqui a mano. Un borrador en el sitemap
+  // es pedirle a Google que indexe algo que al visitante le sale como "no
+  // existe".
+  const ahora = new Date().toISOString();
+  (await sbGet('blog_posts?select=slug,publicado_en,updated_at&estado=in.(publicado,programado)&limit=5000'))
+    .filter((b: any) => b.publicado_en && b.publicado_en <= ahora)
+    .forEach((b: any) => urls.push({
+      loc: `${BASE}/blog/${b.slug}`,
+      lastmod: fecha(b.updated_at || b.publicado_en),
+      priority: 0.75, changefreq: 'monthly',
+    }));
+
+  (await sbGet('blog_categories?select=slug&activa=is.true&limit=200')).forEach((c: any) => urls.push({
+    loc: `${BASE}/blog/categoria/${c.slug}`, priority: 0.6, changefreq: 'weekly',
+  }));
+
   // Ciudades: las de partners activos + un set de grandes ciudades siempre indexadas
   const cities = new Set<string>();
   ['Madrid', 'Barcelona', 'Valencia', 'Sevilla', 'Málaga', 'Bilbao', 'Zaragoza', 'Murcia', 'Alicante', 'Granada'].forEach(c => cities.add(c));
+
   (await sbGet('partners?select=cities&status=eq.active&limit=1000')).forEach((p: any) => {
     (p.cities || []).forEach((c: string) => { const city = (c || '').trim(); if (city) cities.add(city); });
   });

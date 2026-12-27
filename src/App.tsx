@@ -39,6 +39,8 @@ const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage'));
 const LiveNowPage       = lazy(() => import('./pages/LiveNowPage'));
 const LiveSessionPage   = lazy(() => import('./pages/LiveSessionPage'));
 const VenuesPage        = lazy(() => import('./pages/VenuesPage'));
+const BlogPage          = lazy(() => import('./pages/BlogPage'));
+const BlogPostPage      = lazy(() => import('./pages/BlogPostPage'));
 const PantallaLocalPage = lazy(() => import('./pages/PantallaLocalPage'));
 const ChatPage          = lazy(() => import('./pages/ChatPage'));
 const DashboardPage     = lazy(() => import('./pages/DashboardPage'));
@@ -223,6 +225,9 @@ const App: React.FC = () => {
                   <Route path="/partner/:slug"       element={<PartnerProfilePage />} />
                   {/* SEO local: "dónde bailar bachata en Madrid" */}
                   <Route path="/donde-bailar/:style/:city" element={<DanceGuidePage />} />
+                  <Route path="/blog"                element={<BlogPage />} />
+                  <Route path="/blog/categoria/:categoria" element={<BlogPage />} />
+                  <Route path="/blog/:slug"          element={<BlogPostPage />} />
                   <Route path="/membresias"          element={<MembershipPlansPage />} />
                   <Route path="/unete"               element={<RecruitPage />} />
                   <Route path="/modulos"             element={<ProtectedRoute><CreatorModulesPage /></ProtectedRoute>} />

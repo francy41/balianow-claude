@@ -27,6 +27,7 @@ import SupportAdminSection from '../components/SupportAdminSection';
 import ReportsAdminSection from '../components/ReportsAdminSection';
 import AuditLogSection from '../components/AuditLogSection';
 import FacturacionSection from '../components/FacturacionSection';
+import BlogAdminSection from '../components/BlogAdminSection';
 import InvitacionesAdminSection from '../components/InvitacionesAdminSection';
 import PartnerAdminSection from '../components/PartnerAdminSection';
 import VideoAdsAdminSection from '../components/VideoAdsAdminSection';
@@ -49,7 +50,7 @@ import { ARTISTS, EVENTS, VENUES, SERVICES, SUBSCRIPTION_PLANS, PROMO_SERVICES }
 type AdminSection =
   | 'overview' | 'analitica' | 'categorias' | 'media' | 'radio' | 'usuarios' | 'localidades'
   | 'suscripciones' | 'artistas' | 'bailarinas' | 'eventos' | 'mercado'
-  | 'cursos' | 'finanzas' | 'diseno' | 'configuracion' | 'roles' | 'auditoria' | 'facturacion'
+  | 'cursos' | 'finanzas' | 'diseno' | 'configuracion' | 'roles' | 'auditoria' | 'facturacion' | 'blog'
   | 'disputas' | 'seguridad' | 'resenas' | 'creators' | 'retiros' | 'comisiones' | 'cms' | 'home-destacados'
   | 'patrocinadores' | 'administradores' | 'importar' | 'integraciones' | 'newsletter' | 'danceavatares' | 'afiliados' | 'promocionate'
   | 'reclamaciones' | 'planificador' | 'soporte' | 'reportes' | 'invitaciones'
@@ -100,6 +101,7 @@ const SECTIONS: { id: AdminSection; label: string; icon: React.ReactNode; badge?
   { id: 'creators',       label: 'Dashboards Creators',     icon: <LayoutDashboard className="w-4 h-4" /> },
   { id: 'retiros',        label: 'Retiros pendientes',      icon: <DollarSign className="w-4 h-4" />, badge: 'esc.' },
   { id: 'diseno',         label: 'Diseño Web',              icon: <Palette className="w-4 h-4" /> },
+  { id: 'blog',           label: 'Blog y contenidos',       icon: <BookOpen className="w-4 h-4" />, badge: 'NEW' },
   { id: 'facturacion',    label: 'Facturación',             icon: <Receipt className="w-4 h-4" />, badge: 'NEW' },
   { id: 'auditoria',      label: 'Registro de auditoría',   icon: <ScrollText className="w-4 h-4" />, badge: 'NEW' },
   { id: 'configuracion',  label: 'Configuración',           icon: <Settings className="w-4 h-4" /> },
@@ -348,6 +350,7 @@ const AdminPage: React.FC = () => {
         {active === 'reportes'        && <ReportsAdminSection addToast={addToast} />}
         {active === 'auditoria'       && <AuditLogSection />}
         {active === 'facturacion'    && <FacturacionSection addToast={addToast} />}
+        {active === 'blog'           && <BlogAdminSection addToast={addToast} />}
         {active === 'invitaciones'   && <InvitacionesAdminSection addToast={addToast} />}
         {active === 'administradores' && <AdministradoresSection addToast={addToast} isSuperAdmin={isSuperAdmin} />}
         {active === 'importar'        && <ProfileImporter />}

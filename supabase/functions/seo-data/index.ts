@@ -83,10 +83,24 @@ Deno.serve(async () => {
       desc: p.bio, img: p.avatar_url || null,
     }));
 
-  if (fallos.length) console.error(`[seo-data] ${fallos.length} consulta(s) fallida(s): ${fallos.join(' - ')}`);
-  console.log(`[seo-data] ${venues.length} locales, ${artists.length} artistas, ${events.length} eventos, ${profiles.length} perfiles`);
+  // Blog: solo lo publicado y ya en fecha. Igual que en el sitemap, el filtro
+  // va a mano porque la clave de servicio salta el RLS.
+  const ahora = new Date().toISOString();
+  const blog = (await get('blog_posts?select=slug,titulo,extracto,seo_title,seo_description,imagen_url,og_image,publicado_en,updated_at,ciudad,estilo,autor_nombre,idioma&estado=in.(publicado,programado)&limit=5000'))
+    .filter((b: any) => b.publicado_en && b.publicado_en <= ahora)
+    .map((b: any) => ({
+      slug: b.slug, titulo: b.titulo,
+      desc: b.seo_description || b.extracto || '',
+      seoTitulo: b.seo_title || '',
+      img: b.og_image || b.imagen_url || '',
+      publicado: b.publicado_en, actualizado: b.updated_at,
+      ciudad: b.ciudad, estilo: b.estilo, autor: b.autor_nombre, idioma: b.idioma || 'es',
+    }));
 
-  return new Response(JSON.stringify({ venues, artists, events, profiles, fallos }), {
+  if (fallos.length) console.error(`[seo-data] ${fallos.length} consulta(s) fallida(s): ${fallos.join(' - ')}`);
+  console.log(`[seo-data] ${venues.length} locales, ${artists.length} artistas, ${events.length} eventos, ${profiles.length} perfiles, ${blog.length} articulos`);
+
+  return new Response(JSON.stringify({ venues, artists, events, profiles, blog, fallos }), {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'public, max-age=600',

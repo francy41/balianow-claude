@@ -1,0 +1,94 @@
+-- MOTOR DEL BLOG EDITORIAL — 27/12/2026
+-- Migración: `motor_del_blog`
+--
+-- ── POR QUÉ TABLAS NUEVAS ────────────────────────────────────────────────
+-- Se revisaron las candidatas a reutilizar y ninguna sirve:
+--   * `posts`           → el MURO (feed tipo Instagram, likes y comentarios).
+--   * `community_posts` → el tablón de texto con moderación previa.
+--   * `social_posts`    → el planificador de publicaciones en redes.
+--   * `partner_content` → contenido de un partner concreto.
+-- Meter un blog editorial en cualquiera de ellas rompe su semántica y su RLS.
+--
+-- ── LAS CATEGORÍAS SALEN DEL CATÁLOGO, NO DE UNA LISTA INVENTADA ─────────
+-- Se siembran desde `dance_styles` (18 categorías reales: salsa, salsa cubana,
+-- salsa colombiana, bachata y sus cuatro variantes, cha-cha-chá, cumbia,
+-- reparto cubano, kizomba, reggaetón, merengue, timba, afrobeats, latin mix),
+-- más «Guías de ciudad». Así el blog y los filtros de la web hablan de los
+-- mismos estilos.
+--
+-- ── PUBLICACIÓN PROGRAMADA SIN TAREA PROGRAMADA ─────────────────────────
+-- La política pública acepta `publicado` Y `programado`, siempre que
+-- `publicado_en <= now()`. **No hace falta cron**: el artículo aparece exacto
+-- a su hora. Una tarea que cambie el estado es una pieza más que se puede
+-- caer; la fecha no se cae.
+--
+-- ── EL ANCLAJE CON DATOS REALES ──────────────────────────────────────────
+-- `ciudad` y `estilo` enganchan el artículo con el catálogo: la ficha saca de
+-- Supabase los locales y eventos DE VERDAD de esa ciudad. Si la ciudad no
+-- tiene ninguno, la sección NO se pinta — es preferible no decir nada a
+-- inventarse una lista, que es justo lo que Google penaliza como contenido de
+-- relleno.
+-- Los locales se ordenan por `reclamado` primero, la misma decisión que se
+-- tomó en la portada: en un directorio, que alguien haya reclamado su ficha
+-- dice más que una nota.
+--
+-- ── SEGURIDAD ────────────────────────────────────────────────────────────
+-- * Un borrador NO lo ve el público. Probado con `set local role anon` Y las
+--   credenciales limpias: con las credenciales del admin puestas, `is_admin()`
+--   sigue siendo cierto aunque el rol sea `anon`, y la prueba sale falsamente
+--   en verde. Fue exactamente lo que pasó en el primer intento.
+-- * `anon` y `authenticated` tienen SELECT; escribir, solo admin por RLS. El
+--   GRANT de escritura se concede a `authenticated` porque el RLS es quien
+--   decide, pero la política exige `is_admin()`.
+-- * El cuerpo se pinta con un renderizador propio que genera ELEMENTOS DE
+--   REACT, nunca `dangerouslySetInnerHTML` (`src/components/Markdown.tsx`).
+--   No hay nada que sanear porque no se inyecta HTML: un `<script>` escrito
+--   dentro de un artículo sale como texto. Los enlaces solo admiten http(s),
+--   mailto y rutas internas: un `javascript:` se queda en texto plano.
+-- * Los cambios editoriales quedan en `audit_logs` (quién publica, aprueba o
+--   retira), que es lo que pide el protocolo de seguridad.
+-- * `slug` lleva CHECK de formato: solo minúsculas, números y guiones.
+--
+-- ── SEO ──────────────────────────────────────────────────────────────────
+-- * `/blog` añadido a `STATIC_URLS` del sitemap Y a `src/seo/rutas-publicas.json`
+--   (marcado `soloHtml`, porque `BlogPage` ya fija su meta en el componente).
+--   **Las dos listas tienen que ir a la par**: una página fuera del sitemap no
+--   tiene por dónde ser descubierta.
+-- * Los artículos entran en el sitemap y en el prerenderizado por `seo-data`,
+--   así que WhatsApp y Facebook —que NO ejecutan JavaScript— enseñan el título
+--   y la imagen correctos al compartir el enlace.
+-- * **Solo lo publicado y en fecha.** El filtro va a mano en las dos funciones
+--   porque la clave de servicio salta el RLS. Un borrador en el sitemap es
+--   pedirle a Google que indexe algo que al visitante le sale como «no existe».
+-- * El `author` del JSON-LD solo se emite si hay autor de verdad: inventar una
+--   firma en contenido editorial es de lo que Google penaliza.
+--
+-- ── COMPROBADO EN PRODUCCIÓN (no leyendo el código) ─────────────────────
+-- Las dos Edge Functions redesplegadas y llamadas desde la propia base de
+-- datos con `net.http_get`, porque el contenedor no alcanza `*.supabase.co`:
+--   * `sitemap`  → 200, **291 URLs** (antes 272) y 19 del blog: la portada más
+--     las 18 categorías. 0 artículos todavía, que es lo correcto.
+--   * `seo-data` → 200, `fallos: []`, con `blog: []`. Que `fallos` venga vacío
+--     es la prueba de que la consulta nueva no devuelve 400 — el fallo que
+--     dejó el sitemap sin medio catálogo durante meses.
+--
+-- Pruebas de estados (bloque que se deshace):
+--   borrador → anon 0 · publicado → anon 1 · programado a futuro → anon 0 ·
+--   programado con la fecha pasada → anon 1 · archivado → anon 0 ·
+--   anon insertando → rechazado · usuario normal publicando → rechazado ·
+--   slug sucio («Mayus Con Espacios») → rechazado ·
+--   slug automático del título → `donde-bailar-bachata-en-madrid-guia-2027` ·
+--   tiempo de lectura, canonical, seo_title de respaldo y autor → correctos ·
+--   apuntes en `audit_logs` → 3 por alta.
+--
+-- ── LO QUE ESTO NO HACE ──────────────────────────────────────────────────
+-- * **No hay ni un artículo escrito.** El blog público sale vacío con un
+--   mensaje honesto hasta que se publique el primero.
+-- * **Las imágenes no se generan desde aquí todavía**: la vía es el AI Gateway
+--   de Vercel (equipo AUMATITUBE), y devuelve 401 porque el conector no tiene
+--   ese permiso. Hay que activarlo en Vercel y volver a autorizar el conector.
+-- * **Un artículo nuevo no entra en el sitemap hasta el siguiente despliegue**,
+--   porque lo que sirve bailanow.com es el fichero del build, no la función
+--   viva (el sistema de ficheros gana a los `rewrites` en Vercel).
+-- * Sin `hreflang` ni traducciones: `idioma` existe en la tabla, pero el
+--   multiidioma es otra fase.
