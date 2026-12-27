@@ -144,3 +144,18 @@
 -- relleno. Decidir qué hacer con ellos (borrarlos, ocultarlos o marcarlos
 -- como no verificados en la interfaz) es del propietario. Las otras 22
 -- ciudades del catálogo están **sin revisar**.
+
+-- ── REVISIÓN DE LOS LOCALES DE BARCELONA (27/12/2026) ───────────────────
+-- Migración: `verificacion_locales_barcelona`. Mismo método que Madrid.
+--   VERIFICADOS (3): Antilla BCN Latin Club (Aragó 141, desde 1993, Time Out)
+--     · Bailongu (escuela desde 1989) · Seven Dance (Perill 10, Gràcia).
+--   OCULTADOS (4): Salsa Factory BCN · La Sala Latina BCN · Studio Latino BCN
+--     · Antilla Salsa Barcelona, que **no es falso sino DUPLICADO** del
+--     Antilla que ya estaba con su dirección.
+--   DUDOSOS, VISIBLES (3): Mojito Club (Time Out y Airbnb lo dan por cerrado)
+--     · Catwalk (cerrado según clubbable, y su música era house/R&B, no la
+--     latina que dice la ficha) · Parc del Fòrum (existe, pero es el recinto
+--     de eventos de Primavera Sound, no una sala de baile; ficha vacía).
+-- «Puede estar cerrado» no es «no existe»: lo dudoso se marca y se deja.
+-- Solo se añadió la dirección de Seven Dance. A Bailongu NO, porque las
+-- fuentes no coinciden (Aragó 231 vs Passatge d'Utset 11-13).

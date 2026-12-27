@@ -1598,6 +1598,34 @@ fichas que quedan, y las otras **22 ciudades sin revisar**.
 - **Las cabeceras no aplicaban formato ninguno**: `## [Enlace](/x)` salía en
   crudo. Ahora pasan por el mismo analizador.
 
+## Barcelona: 4 de 10 fuera, y uno era un duplicado (27/12/2026)
+Mismo método que Madrid. Las señales se repetían casi calcadas: **5 de 10 con
+las coordenadas del centro de Barcelona** (41.3851,2.1734), **3 en 0,0** y del
+mismo lote del 29/07/2026 que el «Club Tropicana» falso de Madrid, ninguno con
+teléfono, ninguno reclamado y ni una foto propia.
+
+- **Verificados (3)**: Antilla BCN Latin Club (Aragó 141, desde 1993) ·
+  Bailongu (escuela desde 1989) · Seven Dance (Perill 10, Gràcia).
+- **Ocultados (4)**: Salsa Factory BCN · La Sala Latina BCN · Studio Latino
+  BCN · **Antilla Salsa Barcelona, que no es un local falso sino un DUPLICADO**
+  del Antilla que ya estaba. Se oculta la ficha repetida, no el club.
+- **Dudosos, y siguen VISIBLES (3)**: «puede estar cerrado» no es «no existe»,
+  así que esa decisión es del propietario.
+  - **Mojito Club** (Rosselló 217) — existe, pero Time Out lo da por cerrado y
+    Airbnb por cerrado permanentemente.
+  - **Catwalk** — clubbable lo da por cerrado, a él y a su versión posterior
+    (Latin Palace). Y su música era house y R&B: **la ficha dice reggaeton y
+    bachata y eso no lo sostiene ninguna fuente.**
+  - **Parc del Fòrum** — el sitio existe, pero es el recinto público de eventos
+    de Primavera Sound, **no una sala de baile**, y su ficha está vacía.
+
+Solo se añadió la dirección de Seven Dance, que varias fuentes confirman. **A
+Bailongu no se le puso**: salsavida dice Aragó 231 y goandance Passatge d''Utset
+11-13, y ante fuentes que no coinciden no se elige una.
+
+Sitemap: 285 → **281 URLs**. Locales visibles en toda la web: 70 → **66**.
+Quedan **21 ciudades sin revisar**.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
   `ANDROID_KEYSTORE_PASSWORD`, y 2-4 capturas más hechas desde el móvil. Todo lo demás está
