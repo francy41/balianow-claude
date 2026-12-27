@@ -120,7 +120,7 @@ export async function articulosRelacionados(a: BlogArticulo, limite = 3): Promis
 
 export type LocalDelArticulo = {
   id: string; name: string; city: string | null; type: string | null;
-  image: string | null; address: string | null; style: string[] | null;
+  image_url: string | null; address: string | null; style: string[] | null;
 };
 export type EventoDelArticulo = {
   id: string; title: string; date: string | null; city: string | null; image: string | null;
@@ -131,10 +131,16 @@ export async function catalogoDelArticulo(a: Pick<BlogArticulo, 'ciudad' | 'esti
 }> {
   if (!a.ciudad) return { locales: [], eventos: [] };
 
+  // Solo locales que NO estan marcados como inexistentes. `verificado` es
+  // null mientras nadie los ha revisado, y eso sigue valiendo: lo que se
+  // excluye es lo comprobado como dato de muestra. Enviar a un lector a una
+  // discoteca que no existe es peor que no tener seccion.
   let ql = supabase
     .from('venues')
-    .select('id,name,city,type,image,address,style')
+    .select('id,name,city,type,image_url,address,style')
     .ilike('city', a.ciudad)
+    .not('verificado', 'is', false)
+    .order('verificado', { ascending: false, nullsFirst: false })
     .order('reclamado', { ascending: false })
     .limit(8);
   if (a.estilo) ql = ql.contains('style', [a.estilo]);
@@ -156,8 +162,9 @@ export async function catalogoDelArticulo(a: Pick<BlogArticulo, 'ciudad' | 'esti
   let locales = (rl.data || []) as LocalDelArticulo[];
   if (locales.length === 0 && a.estilo) {
     const { data } = await supabase
-      .from('venues').select('id,name,city,type,image,address,style')
-      .ilike('city', a.ciudad).order('reclamado', { ascending: false }).limit(8);
+      .from('venues').select('id,name,city,type,image_url,address,style')
+      .ilike('city', a.ciudad).not('verificado', 'is', false)
+      .order('reclamado', { ascending: false }).limit(8);
     locales = (data || []) as LocalDelArticulo[];
   }
 

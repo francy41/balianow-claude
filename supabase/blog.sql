@@ -92,3 +92,55 @@
 --   viva (el sistema de ficheros gana a los `rewrites` en Vercel).
 -- * Sin `hreflang` ni traducciones: `idioma` existe en la tabla, pero el
 --   multiidioma es otra fase.
+
+-- ── REVISIÓN DE LOS LOCALES DE MADRID (27/12/2026) ──────────────────────
+-- Migración: `verificacion_de_locales`
+--
+-- Al escribir el primer artículo apareció el problema de fondo: **no había
+-- forma de distinguir un local comprobado de uno sembrado como muestra**. Es
+-- la misma familia que `venues.rating`: un dato de relleno que el resto del
+-- sistema trata como real. Con un artículo enlazando a esas fichas, deja de
+-- ser cosmético — se manda a un lector a una discoteca que no existe.
+--
+-- Columnas nuevas: `verificado` (true/false/null), `verificacion_nota`,
+-- `verificado_en`. **No se borra ni una fila**: borrar datos no lo decide
+-- Claude. Se marca, y el propietario decide.
+--
+-- Señales que ya avisaban antes de buscar nada:
+--   * 8 de 13 con lat/lng = 40.4168,-3.7038, que es el CENTRO de Madrid:
+--     no hay geocodificación real, es el centroide de `resolveCityCoords`.
+--   * «Club Tropicana Madrid» en 0,0 — la isla nula.
+--   * Ninguno con teléfono ni web. El único correo del lote es
+--     `correodemuestra@gmail.com`, en la ficha del local reclamado.
+--   * Las fotos: solo HOMERUN tiene una propia (Supabase Storage). El resto
+--     son de `picsum.photos` y Unsplash, o sea relleno.
+--
+-- Resultado (fuentes: esmadrid.com del Ayuntamiento, Time Out, salir.com,
+-- Fever, salsavida, goandance):
+--   VERIFICADOS (4): HOMERUN GALLERY DISCO · Azúcar (Atocha 107) ·
+--     The Host (Ferraz 38) · La Negra Tomasa (abierto desde 1998).
+--   DIRECCIÓN QUE NO CUADRA (2): El Son Madrid (el local existe, la dirección
+--     de la ficha no se confirma) · Tropical House Madrid (existe, pero
+--     **Gran Vía 42 es Ella Sky Bar**; las fuentes lo sitúan en Plaza de los
+--     Mostenses 11).
+--   SIN NINGÚN RASTRO (7): Sala Bumbai · La Clave Cubana · Estudio Ritmo
+--     Latino · Pura Salsa · Club Tropicana Madrid · Discoteca Azuquita ·
+--     Magangué Club Madrid (su «Arenal 11» es la dirección de Joy Eslava).
+--
+-- Correcciones aplicadas, solo de lo confirmado por varias fuentes:
+--   * La Negra Tomasa: se le puso la dirección que le faltaba.
+--   * Azúcar: se le pusieron los estilos (salsa, bachata, merengue), que
+--     estaban vacíos — por eso no salía en NINGÚN filtro por estilo pese a ser
+--     uno de los pocos locales reales y veteranos del catálogo.
+--
+-- `catalogoDelArticulo()` excluye ahora los marcados como inexistentes
+-- (`not verificado is false`): los que nadie ha revisado siguen saliendo, pero
+-- lo comprobado como falso no. Sin esto, el artículo se contradecía a sí mismo:
+-- el texto decía que solo cuatro son reales y las tarjetas de abajo enseñaban
+-- siete inventados.
+--
+-- **PENDIENTE y fuera del alcance de hoy**: las tarjetas de `/venues`, la
+-- portada y el mapa siguen enseñando los 7 no encontrados y las fotos de
+-- relleno. Decidir qué hacer con ellos (borrarlos, ocultarlos o marcarlos
+-- como no verificados en la interfaz) es del propietario. Las otras 22
+-- ciudades del catálogo están **sin revisar**.

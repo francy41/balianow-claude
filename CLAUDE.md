@@ -1549,6 +1549,45 @@ SQL: `supabase/blog.sql` · Front: `src/lib/blog.ts`, `src/pages/BlogPage.tsx`,
 `src/pages/BlogPostPage.tsx`, `src/components/Markdown.tsx` ·
 Panel: `src/components/BlogAdminSection.tsx` (SuperAdmin → Blog y contenidos)
 
+## 7 de los 13 locales de Madrid no existen (27/12/2026)
+Salió al escribir el primer artículo del blog, que enlazaba a sus fichas. **No
+había forma de distinguir un local comprobado de uno sembrado como muestra** —
+la misma familia que `venues.rating`: un dato de relleno que el resto del
+sistema trata como real. Con un artículo enlazándolos, deja de ser cosmético.
+
+Las señales estaban antes de buscar en ningún sitio: **8 de 13 con las mismas
+coordenadas** (40.4168,-3.7038, el centro de Madrid, o sea el centroide de
+`resolveCityCoords`), «Club Tropicana» en **0,0**, ninguno con teléfono ni web,
+y **solo HOMERUN con foto propia** — el resto son `picsum.photos` y Unsplash.
+
+- **Verificados (4)**: HOMERUN GALLERY DISCO · Azúcar (Atocha 107) · The Host
+  (Ferraz 38) · La Negra Tomasa (desde 1998).
+- **Existen pero la dirección de la ficha no cuadra (2)**: El Son Madrid ·
+  Tropical House Madrid — **Gran Vía 42 es Ella Sky Bar**; las fuentes lo
+  sitúan en Plaza de los Mostenses 11.
+- **Sin ningún rastro (7)**: Sala Bumbai · La Clave Cubana · Estudio Ritmo
+  Latino · Pura Salsa · Club Tropicana Madrid · Discoteca Azuquita · Magangué
+  Club Madrid, cuyo «Arenal 11» es la dirección de Joy Eslava.
+
+Columnas nuevas `venues.verificado`, `verificacion_nota`, `verificado_en`.
+**No se borró ni una fila**: borrar datos no lo decide Claude, se marca.
+Corregido solo lo confirmado por varias fuentes: la dirección que le faltaba a
+La Negra Tomasa, y los estilos de Azúcar, que estaban **vacíos** — por eso uno
+de los pocos locales reales y veteranos no salía en ningún filtro por estilo.
+
+**Pendiente, y es del propietario**: `/venues`, la portada y el mapa siguen
+enseñando los 7 inexistentes y las fotos de relleno. Y las otras **22 ciudades
+están sin revisar**.
+
+### Dos fallos del renderizador de markdown que solo se vieron publicados
+- **La negrita se comía el enlace.** `**[texto](/ruta)**` salía como texto
+  literal con los corchetes a la vista, porque en mi expresión regular el
+  `[^*]+` de la negrita se traga el enlace entero y gana la alternativa. Lo vio
+  el propietario en el móvil, no una prueba. Arreglado analizando de nuevo el
+  contenido de negrita y cursiva.
+- **Las cabeceras no aplicaban formato ninguno**: `## [Enlace](/x)` salía en
+  crudo. Ahora pasan por el mismo analizador.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
   `ANDROID_KEYSTORE_PASSWORD`, y 2-4 capturas más hechas desde el móvil. Todo lo demás está

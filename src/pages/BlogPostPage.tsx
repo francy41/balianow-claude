@@ -144,7 +144,7 @@ export default function BlogPostPage() {
                 <Link to={`/venues/${l.id}`}
                       className="flex gap-3 p-3 rounded-xl bg-white border border-gray-200 hover:border-brand/40 transition-colors">
                   <div className="w-14 h-14 rounded-lg bg-gradient-to-br from-brand/15 to-brand-secondary/15 overflow-hidden shrink-0">
-                    {l.image && <img src={l.image} alt="" loading="lazy" className="w-full h-full object-cover" />}
+                    {l.image_url && <img src={l.image_url} alt="" loading="lazy" className="w-full h-full object-cover" />}
                   </div>
                   <div className="min-w-0">
                     <p className="font-semibold text-gray-900 truncate">{l.name}</p>

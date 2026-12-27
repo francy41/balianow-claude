@@ -37,8 +37,11 @@ function Linea({ texto }: { texto: string }) {
   return (
     <>
       {partirLinea(texto).map((t, i) => {
-        if (t.tipo === 'negrita') return <strong key={i} className="font-bold text-gray-900">{t.valor}</strong>;
-        if (t.tipo === 'cursiva') return <em key={i}>{t.valor}</em>;
+        // El contenido de negrita y cursiva se vuelve a analizar: si no, un
+        // `**[texto](/ruta)**` se queda en texto literal con los corchetes a la
+        // vista, porque `[^*]+` se traga el enlace entero. Pasó en producción.
+        if (t.tipo === 'negrita') return <strong key={i} className="font-bold text-gray-900"><Linea texto={t.valor} /></strong>;
+        if (t.tipo === 'cursiva') return <em key={i}><Linea texto={t.valor} /></em>;
         if (t.tipo === 'codigo') return <code key={i} className="px-1 py-0.5 rounded bg-gray-100 text-sm">{t.valor}</code>;
         if (t.tipo === 'enlace') {
           const href = t.href || '';
@@ -71,15 +74,15 @@ export default function Markdown({ texto }: { texto: string }) {
     if (!l.trim()) { i++; continue; }
 
     if (l.startsWith('### ')) {
-      salida.push(<h3 key={k++} className="text-xl font-display font-black text-gray-900 mt-8 mb-3">{l.slice(4)}</h3>);
+      salida.push(<h3 key={k++} className="text-xl font-display font-black text-gray-900 mt-8 mb-3"><Linea texto={l.slice(4)} /></h3>);
       i++; continue;
     }
     if (l.startsWith('## ')) {
-      salida.push(<h2 key={k++} className="text-2xl font-display font-black text-gray-900 mt-10 mb-4">{l.slice(3)}</h2>);
+      salida.push(<h2 key={k++} className="text-2xl font-display font-black text-gray-900 mt-10 mb-4"><Linea texto={l.slice(3)} /></h2>);
       i++; continue;
     }
     if (l.startsWith('# ')) {
-      salida.push(<h2 key={k++} className="text-3xl font-display font-black text-gray-900 mt-10 mb-4">{l.slice(2)}</h2>);
+      salida.push(<h2 key={k++} className="text-3xl font-display font-black text-gray-900 mt-10 mb-4"><Linea texto={l.slice(2)} /></h2>);
       i++; continue;
     }
 
