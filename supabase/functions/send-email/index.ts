@@ -61,9 +61,17 @@ const RESEND_KEY = Deno.env.get('RESEND_API_KEY') ?? '';
 const FROM = Deno.env.get('EMAIL_FROM') ?? 'BailaNow <hola@bailanow.com>';
 const APP = 'https://bailanow.com';
 
+// Los correos usan los colores REALES de la marca (src/index.css): --brand
+// #E5127D y --brand-secondary #C026D3. Antes pintaban #f97316, el naranja
+// heredado que en tailwind.config.js ya resuelve al rosa — en la web no se
+// notaba, pero aqui el hex es literal y los correos salian de otro color.
+//
+// WHY el color solido va ANTES del degradado y no en vez de el: Outlook no
+// pinta `linear-gradient`, y sin un `background` plano que lo preceda el texto
+// blanco de la cabecera y de los botones se quedaba sobre nada.
 const shell = (title: string, body: string) => `
 <div style="font-family:system-ui,Segoe UI,sans-serif;max-width:560px;margin:0 auto;background:#fff">
-  <div style="background:linear-gradient(135deg,#f97316,#d946ef);padding:24px;text-align:center">
+  <div style="background:#E5127D;background:linear-gradient(135deg,#E5127D,#C026D3);padding:24px;text-align:center">
     <h1 style="color:#fff;margin:0;font-size:24px;font-weight:900">BailaNow</h1>
   </div>
   <div style="padding:28px 24px;color:#1f2937;font-size:15px;line-height:1.6">
@@ -71,7 +79,7 @@ const shell = (title: string, body: string) => `
     ${body}
   </div>
   <div style="padding:18px 24px;background:#faf7fb;color:#9ca3af;font-size:12px;text-align:center">
-    BailaNow · el ecosistema de la danza latina · <a href="${APP}" style="color:#d946ef">bailanow.com</a>
+    BailaNow · el ecosistema de la danza latina · <a href="${APP}" style="color:#E5127D">bailanow.com</a>
   </div>
 </div>`;
 
@@ -228,7 +236,7 @@ async function resumenReportes(): Promise<Record<string, any> | null> {
 const REPORTES_URGENTE = 3;
 
 const btn = (href: string, text: string) =>
-  `<a href="${href}" style="display:inline-block;background:linear-gradient(135deg,#f97316,#d946ef);color:#fff;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:10px;margin-top:12px">${text}</a>`;
+  `<a href="${href}" style="display:inline-block;background:#E5127D;background:linear-gradient(135deg,#E5127D,#C026D3);color:#fff;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:10px;margin-top:12px">${text}</a>`;
 
 // En el ASUNTO no se escapa HTML: un asunto no es HTML, y escaparlo enseñaría
 // "&amp;" a quien se llame "Ron & Ana". Lo que sí se quita son los saltos de

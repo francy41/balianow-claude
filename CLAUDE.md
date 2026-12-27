@@ -321,9 +321,23 @@ Pruebas (sin credenciales, con `net.http_post`): `welcome` a dirección ajena
 → **`{"sent":false,"motivo":"no procede"}`** · `claim_approved` → **403** ·
 `invitacion_perfil` → **403**.
 
-**Aparte, sin tocar**: las plantillas pintan el degradado `#f97316→#d946ef`, el
-naranja heredado. La marca real es rosa (`#E5127D`), así que los correos salen
-de otro color que la web. No se cambia sin instrucción, pero conviene saberlo.
+### Los correos ya salen del color de la marca (27/12/2026)
+Las plantillas pintaban el degradado `#f97316→#d946ef`, el naranja heredado, así
+que **los correos salían de otro color que la web**. Cambiado por instrucción
+explícita del propietario a los valores reales de `src/index.css`: `--brand`
+**#E5127D** y `--brand-secondary` **#C026D3**. Eran tres sitios, todos en
+`send-email`: la cabecera, el enlace del pie y los botones.
+
+- **En la web no se notaba y aquí sí**, que es por lo que duró tanto: `#f97316`
+  es un alias que `tailwind.config.js` ya resuelve al rosa, pero en un correo el
+  hex va literal.
+- **De paso, un fallo que solo se ve de cerca**: Outlook **no pinta
+  `linear-gradient`**. Sin un `background` plano que lo preceda, el texto blanco
+  de la cabecera y de los botones se quedaba sobre nada. Ahora va el color sólido
+  primero y el degradado después, así que el que no entienda el segundo se queda
+  con el primero. **Si se toca una de esas tres líneas, mantener el orden.**
+- Comprobado mandando un resumen de moderación de verdad (3 reportes de prueba,
+  insertados y borrados después): `{"sent":true,"destinatarios":2}`.
 
 ### A `hola@bailanow.com` ya se puede RESPONDER (26/12/2026)
 Hasta ese día el dominio **enviaba pero no recibía**: no había MX en la raíz
