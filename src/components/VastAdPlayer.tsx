@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import { supabase } from '../lib/supabase';
-import { canjearImpresion } from '../lib/tvAds';
+import { canjearImpresion, registrarEvento } from '../lib/tvAds';
 
 // Reproductor de anuncios pre-roll de Google usando el IMA SDK (VAST/VPAID).
 // Recibe una etiqueta VAST (adTagUrl) de Google Ad Manager / AdSense for video.
@@ -21,9 +20,7 @@ function loadIma(): Promise<any> {
   return imaPromise;
 }
 
-const track = (id: string, event: string) => { if (id) supabase.rpc('track_video_ad', { p_id: id, p_event: event }).then(() => {}, () => {}); };
-
-const VastAdPlayer: React.FC<{ tagUrl: string; adId?: string; vale?: string | null; advertiser?: string | null; onClose: () => void }> = ({ tagUrl, adId = '', vale, advertiser, onClose }) => {
+const VastAdPlayer: React.FC<{ tagUrl: string; vale?: string | null; advertiser?: string | null; onClose: () => void }> = ({ tagUrl, vale, advertiser, onClose }) => {
   const wrapRef = useRef<HTMLDivElement>(null);
   const adRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -54,10 +51,10 @@ const VastAdPlayer: React.FC<{ tagUrl: string; adId?: string; vale?: string | nu
         adsManager = e.getAdsManager(videoRef.current, settings);
         adsManager.addEventListener(ima.AdErrorEvent.Type.AD_ERROR, finish);
         adsManager.addEventListener(ima.AdEvent.Type.ALL_ADS_COMPLETED, finish);
-        adsManager.addEventListener(ima.AdEvent.Type.SKIPPED, () => { track(adId, 'skip'); });
-        adsManager.addEventListener(ima.AdEvent.Type.COMPLETE, () => { track(adId, 'complete'); });
-        adsManager.addEventListener(ima.AdEvent.Type.IMPRESSION, () => { track(adId, 'impression'); canjearImpresion(vale); });
-        adsManager.addEventListener(ima.AdEvent.Type.CLICK, () => { track(adId, 'click'); });
+        adsManager.addEventListener(ima.AdEvent.Type.SKIPPED, () => { registrarEvento(vale, 'skip'); });
+        adsManager.addEventListener(ima.AdEvent.Type.COMPLETE, () => { registrarEvento(vale, 'complete'); });
+        adsManager.addEventListener(ima.AdEvent.Type.IMPRESSION, () => { registrarEvento(vale, 'impression'); canjearImpresion(vale); });
+        adsManager.addEventListener(ima.AdEvent.Type.CLICK, () => { registrarEvento(vale, 'click'); });
         try { adsManager.init(w, h, ima.ViewMode.NORMAL); adsManager.start(); clearTimeout(guard); }
         catch { finish(); }
       }, false);
@@ -76,7 +73,7 @@ const VastAdPlayer: React.FC<{ tagUrl: string; adId?: string; vale?: string | nu
     // eslint-disable-next-line react-hooks/exhaustive-deps
     // `vale` entra en las dependencias porque el listener de IMPRESSION lo
     // captura: sin él, un vale que llegue después de montar no se canjearía.
-  }, [tagUrl, adId, vale]);
+  }, [tagUrl, vale]);
 
   return (
     <div className="fixed inset-0 z-[100] bg-black flex items-center justify-center" role="dialog" aria-label="Publicidad">

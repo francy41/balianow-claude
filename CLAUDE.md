@@ -1184,8 +1184,8 @@ guardia.
   null` dentro, aunque `anon` pueda invocarla.
 - **Lo que esto NO arregla**: contar desde el cliente sigue siendo aproximado.
   Lo que desaparece es la fabricación masiva desde fuera. Servir los anuncios
-  desde el servidor y contar ahí sigue siendo la solución de verdad, y hay que
-  decidirlo antes de vender la primera campaña.
+  desde el servidor es la otra mitad, y **ya está hecha** — ver la sección
+  siguiente.
 - **La limpieza de `tv_ad_nonces` va A MANO, y es decisión del propietario**: sin
   tarea programada, se ejecuta cuando la tabla crezca. Acumula una fila por
   anuncio mostrado; el 26/12/2026 estaba a 0 filas y 40 kB. Las dos consultas
@@ -1198,6 +1198,83 @@ flujo legítimo **1** · vale reusado **sigue en 1**. Antes, el bucle daba 10.
 
 SQL: `supabase/impresiones-de-anuncios-con-vale.sql` ·
 Front: `src/lib/tvAds.ts`, `TvPreroll.tsx`, `VideoAdOverlay.tsx`, `VastAdPlayer.tsx`
+
+## Los anuncios los SIRVE el servidor (27/12/2026)
+El vale del 26/12 cerró la fabricación de impresiones de la nada. Faltaba la
+otra mitad, y por ella entraba casi todo: **elegía el cliente**. `tv_ad_nonce`
+aceptaba el id de anuncio que le pasaran, así que no se podían inventar
+impresiones pero sí **dirigir todas las que se emitían** a un único anunciante
+o al título de un creador concreto. Eso falsea igual una factura y un reparto.
+
+Ahora el navegador pide y el servidor decide: `tv_servir_anuncio(superficie,
+título, categoría)` elige, sortea por peso, emite el vale y devuelve **solo lo
+necesario para pintarlo**, todo en la misma transacción.
+
+- **Función SQL y no Edge Function**, a propósito: `auth.uid()` nativo, sin
+  clave de servicio que guardar, sin salto de red, y elegir + apuntar ocurre en
+  una sola transacción (no hay ventana entre lo uno y lo otro). Y el proyecto
+  ya arrastra la lección de `smart-worker`: una función desplegada que nadie
+  mira acaba siendo el agujero.
+- **`video_ads` dejó de ser legible desde el navegador.** La política `va_read`
+  era `using (active or is_admin())` sobre todas las columnas y el cliente
+  hacía `select('*')`: se publicaban `weight`, `starts`/`ends` —el ritmo de
+  cada campaña— y los cuatro contadores. Quitada la política **y los GRANT**,
+  que es la lección de `venues_backup_20261208`: el GRANT es la bomba, el RLS
+  solo la tapa. `vast_tag_url` sí sigue saliendo, porque el SDK de Google lo
+  tiene que pedir desde el navegador; la diferencia es que ahora solo se expone
+  el del anuncio sorteado, no el de la campaña entera.
+- **Los contadores ya tienen techo.** `track_video_ad` pasó de `(id, evento)` a
+  `(vale, evento)` y apunta cada evento **una sola vez por vale**, con un
+  `UPDATE` condicionado sobre `tv_ad_nonces.eventos`. Antes el id del anuncio
+  era público y bastaba un bucle. Ahora los cuatro contadores **no pueden pasar
+  del número de anuncios que el servidor ha servido de verdad**.
+- **Dos libros distintos, y no se mezclan**: `record_tv_ad_impression` alimenta
+  `tv_ad_impressions`, que es lo que cobra el creador; `track_video_ad`
+  alimenta los contadores que ve el anunciante. Los anuncios de **web** solo
+  tocan el segundo: meterlos en el reparto diluiría a todos los creadores por
+  una impresión que no cuelga del vídeo de ninguno.
+- **Hubo que tirar `track_video_ad` para recrearla**: misma firma `(uuid,text)`
+  y Postgres no deja renombrar un parámetro con `CREATE OR REPLACE`. Durante el
+  minuto que tarda el despliegue de la web, los clientes viejos piden `p_id` y
+  reciben un PGRST202. No rompe nada (el `.then(()=>{},()=>{})` se lo traga) y
+  lo que se pierde es algún contador, no un pago.
+
+### «Sin anuncios» no lo cumplía NADIE
+Salió al mover la comprobación al servidor. El cliente decidía con
+`user.isPremium`, que `useSupabaseAuth` saca de **`profiles.is_premium`** — y
+esa columna **no existe**. Tampoco `profiles.subscription_plan`, que es lo que
+mira `TVTitlePage`. O sea: los dos campos eran siempre falsos y la promesa de
+«Sin anuncios» de los tres planes no la cumplía ningún camino del código.
+
+No había dañado a nadie **solo porque `subscriptions` está a 0 filas**, pero el
+primero que pagara habría seguido viendo anuncios. Ahora lo decide el servidor
+leyendo `subscriptions`, que es donde escribe el webhook de Stripe. **Los dos
+campos del cliente siguen rotos** y conviene arreglarlos o quitarlos: hoy no
+deciden anuncios, pero sí otras cosas de la interfaz.
+
+### Lo que esto sigue sin arreglar
+Un visitante **sin sesión** no presenta nada con lo que distinguir una persona
+de mil peticiones, así que se puede seguir pidiendo vales y canjeándolos en
+bucle. Lo único que lo acota son los topes (40/hora por persona identificada,
+60/min por título y 120/min globales para los anónimos). Contar de verdad exige
+que la impresión **solo cuente con sesión iniciada**, y eso es una decisión de
+producto —los anunciantes dejarían de cobrar las vistas anónimas—, no de
+código. Decidirlo antes de vender la primera campaña.
+
+Momento elegido a propósito: `video_ads` 1 fila y 0 activas,
+`tv_ad_impressions` 0, `tv_ad_nonces` 0, `creator_monetization` 0. No había ni
+una cifra facturada ni un reparto cerrado que este cambio pudiera mover.
+
+Pruebas (`set local role anon`, en bloque que se deshace): anon lee `video_ads`
+→ **permiso denegado** (ni llega al RLS) · columnas sensibles en la respuesta →
+**ninguna** · bucle de 10 eventos con un vale → **1** · vale inventado → **0** ·
+canje **true** / reúso **false** · impresión de web → **no entra en el
+reparto** · anuncio pausado → **sin_inventario** · suscriptor activo →
+**sin_anuncios**.
+
+SQL: `supabase/anuncios-servidos-desde-el-servidor.sql` ·
+Front: `src/lib/tvAds.ts`, `TvPreroll.tsx`, `StreamingAds.tsx`,
+`VideoAdOverlay.tsx`, `VastAdPlayer.tsx`
 
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y

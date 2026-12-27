@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX, X } from 'lucide-react';
-import { supabase } from '../lib/supabase';
-import { canjearImpresion } from '../lib/tvAds';
+import { canjearImpresion, registrarEvento } from '../lib/tvAds';
 
 export interface VideoAd {
   id: string;
@@ -12,10 +11,6 @@ export interface VideoAd {
   click_url: string | null;
   skip_after: number;
 }
-
-const track = (id: string, event: string) => {
-  supabase.rpc('track_video_ad', { p_id: id, p_event: event }).then(() => {}, () => {});
-};
 
 const VideoAdOverlay: React.FC<{ ad: VideoAd; vale?: string | null; onClose: () => void }> = ({ ad, vale, onClose }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -32,7 +27,7 @@ const VideoAdOverlay: React.FC<{ ad: VideoAd; vale?: string | null; onClose: () 
     const onTime = () => {
       if (!impressed.current && v.currentTime > 0.3) {
         impressed.current = true;
-        track(ad.id, 'impression');
+        registrarEvento(vale, 'impression');
         // El anuncio se esta viendo de verdad: aqui, y solo aqui, cuenta
         // para el reparto al creador.
         canjearImpresion(vale);
@@ -41,7 +36,7 @@ const VideoAdOverlay: React.FC<{ ad: VideoAd; vale?: string | null; onClose: () 
       setRemaining(left > 0 ? left : 0);
       if (left <= 0) setCanSkip(true);
     };
-    const onEnded = () => { track(ad.id, 'complete'); onClose(); };
+    const onEnded = () => { registrarEvento(vale, 'complete'); onClose(); };
     v.addEventListener('timeupdate', onTime);
     v.addEventListener('ended', onEnded);
     // Fallback: si el vídeo no carga en 2.5s, permite cerrar
@@ -49,9 +44,9 @@ const VideoAdOverlay: React.FC<{ ad: VideoAd; vale?: string | null; onClose: () 
     return () => { v.removeEventListener('timeupdate', onTime); v.removeEventListener('ended', onEnded); clearTimeout(guard); };
   }, [ad.id, ad.skip_after, vale, onClose]);
 
-  const skip = () => { track(ad.id, 'skip'); onClose(); };
+  const skip = () => { registrarEvento(vale, 'skip'); onClose(); };
   const toggleMute = () => { const v = videoRef.current; if (!v) return; v.muted = !v.muted; setMuted(v.muted); };
-  const click = () => { if (!ad.click_url) return; track(ad.id, 'click'); window.open(ad.click_url, '_blank', 'noopener'); };
+  const click = () => { if (!ad.click_url) return; registrarEvento(vale, 'click'); window.open(ad.click_url, '_blank', 'noopener'); };
 
   return (
     <div className="fixed inset-0 z-[100] bg-black flex items-center justify-center" role="dialog" aria-label="Publicidad">
