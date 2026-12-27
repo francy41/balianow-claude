@@ -24,14 +24,16 @@ Disallow: /
 User-agent: CCBot
 Disallow: /
 
-# Allow Google to index everything public
-User-agent: Googlebot
-Allow: /
-Allow: /artistas/
-Allow: /eventos/
-Allow: /venues/
-Allow: /p/
-
-# Allow Bing
-User-agent: Bingbot
-Allow: /
+# NO se añaden grupos para Googlebot ni Bingbot, y es a proposito.
+#
+# Un rastreador obedece UNICAMENTE al grupo mas especifico que le encaja, y no
+# acumula las reglas del grupo `*`. Aqui habia un `User-agent: Googlebot` con
+# solo lineas `Allow` y ningun `Disallow`, bajo el comentario "Allow Google to
+# index everything public". El efecto era el contrario del que decia: Google y
+# Bing se saltaban entero el bloque de arriba, asi que /admin, /dashboard,
+# /wallet, /chat, /auth y /perfil les quedaban EXPLICITAMENTE permitidos.
+#
+# Sin esos grupos, Google y Bing caen en `*`, que ya permite todo lo publico y
+# bloquea lo privado. Si algun dia hay que darle una regla propia a un
+# rastreador, hay que REPETIRLE todos los Disallow, no solo lo que se le quiera
+# permitir.
