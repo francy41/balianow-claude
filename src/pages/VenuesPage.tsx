@@ -399,7 +399,10 @@ const VenueDetail: React.FC<{ venueId: string }> = ({ venueId }) => {
     };
     // Safety-timeout: si la consulta se cuelga/rechaza, deja de mostrar el spinner (venue no encontrado).
     const timer = setTimeout(() => finish(null), 8000);
-    supabase.from('venues').select('*').eq('id', venueId).maybeSingle().then(
+    // `deleted_at` también aquí: sin él, la ficha de un local oculto seguía
+    // sirviéndose a quien tuviera el enlace, y Google puede tenerlo indexado
+    // de antes. Si no hay fila, `finish(null)` ya pinta "no encontrado".
+    supabase.from('venues').select('*').eq('id', venueId).is('deleted_at', null).maybeSingle().then(
       ({ data }) => { clearTimeout(timer); finish(data ? mapDbVenue(data) : null); },
       () => { clearTimeout(timer); finish(null); }
     );

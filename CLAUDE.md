@@ -1575,9 +1575,19 @@ Corregido solo lo confirmado por varias fuentes: la dirección que le faltaba a
 La Negra Tomasa, y los estilos de Azúcar, que estaban **vacíos** — por eso uno
 de los pocos locales reales y veteranos no salía en ningún filtro por estilo.
 
-**Pendiente, y es del propietario**: `/venues`, la portada y el mapa siguen
-enseñando los 7 inexistentes y las fotos de relleno. Y las otras **22 ciudades
-están sin revisar**.
+**Los 7 ya están ocultos** (27/12/2026), por instrucción del propietario. Se
+hizo con **`deleted_at`, no borrando**: es el mecanismo de ocultación que ya
+usa todo el proyecto —lo respetan todas las listas, el sitemap y `seo-data`—,
+la fila y su nota de verificación se quedan, y se deshace poniendo la columna
+a null. Madrid pasa de 13 a **6 locales visibles**; el sitemap, de 291 a **285
+URLs**, comprobado llamándolo.
+
+Había un hueco: **`/venues/:id` no filtraba `deleted_at`**, así que la ficha de
+un local oculto seguía sirviéndose a quien tuviera el enlace, y Google puede
+tenerlo indexado de antes. Arreglado.
+
+**Sigue pendiente**: las fotos de relleno (`picsum.photos` y Unsplash) en las
+fichas que quedan, y las otras **22 ciudades sin revisar**.
 
 ### Dos fallos del renderizador de markdown que solo se vieron publicados
 - **La negrita se comía el enlace.** `**[texto](/ruta)**` salía como texto
