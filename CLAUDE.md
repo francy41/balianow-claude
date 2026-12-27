@@ -1399,6 +1399,55 @@ ocurrió de verdad aunque luego se borre al espectador.
 
 SQL: `supabase/integridad-referencial.sql`
 
+## El registro de auditoría era FALSIFICABLE, no solo vacío (27/12/2026)
+`audit_logs` existía con un diseño correcto y 0 filas. Lo grave no era el vacío:
+
+- **`audit_logs_insert` tenía `with check (auth.uid() is not null)`**. Cualquier
+  usuario con sesión podía insertar apuntes inventando el `actor_id`, el
+  `actor_email`, el `actor_role` y la acción — fabricar una línea diciendo que
+  el superadmin borró algo. **Un registro falsificable es peor que no tenerlo,
+  porque un registro se cree.**
+- **`anon` y `authenticated` tenían `arwdDxtm`**: UPDATE, DELETE y TRUNCATE
+  incluidos. Solo lo frenaba el RLS. Otra vez la lección de
+  `venues_backup_20261208`: el GRANT es la bomba, el RLS solo la tapa.
+
+Ahora lo escribe `auditar_fila()` desde triggers en 16 tablas (roles,
+invitaciones de admin, moderación, aprobaciones, movimientos financieros y
+configuración) más `profiles`.
+
+- **Lo escribe la BASE DE DATOS, no el navegador.** Es la lección del resumen
+  de reportes, que disparaban cuatro sitios del cliente: lo que depende de que
+  el cliente lo mande es lo que se puede no mandar.
+- **Solo se añade.** Un trigger rechaza todo UPDATE y el DELETE de menos de 365
+  días. **Un trigger y no solo permisos** porque la clave de servicio salta el
+  RLS. Por encima del plazo sí se puede borrar, para que la limpieza sea
+  posible sin abrir la puerta a tapar rastros.
+- **Los secretos se censuran antes de guardar.** Sin esto, auditar
+  `partner_social_tokens` habría metido el token de Meta en claro **dentro del
+  propio registro de seguridad**. Probado: se guarda `[oculto]`, 0 fugas.
+- **Se guarda el `diff`**, no un volcado entero: un volcado completo en cada
+  UPDATE hace el registro ilegible justo el día que hay que leerlo.
+- **`profiles` va con cláusula `WHEN`** sobre `role`, `verified`,
+  `wallet_balance` y `email`. Auditarla entera sería ruido de fotos y biografías.
+
+### Al probarlo apareció un guardia antiescalada que ya existía
+Las primeras pruebas daban **0 apuntes al cambiar un rol**, y la causa no era
+el trigger. **`protect_profile_columns`** (BEFORE UPDATE, ya existente)
+**revierte en silencio** los cambios de `role`, `verified` y `wallet_balance`
+cuando quien llama no es admin, `service_role`, ni lleva el GUC
+`app.allow_role_change`. Como el `WHEN` de un trigger AFTER se evalúa sobre el
+NEW ya modificado por los BEFORE, no había nada que apuntar: **el cambio no
+ocurría**. Lo que el protocolo pide en ese punto ya estaba cubierto. Para
+probar el registro hay que simular a un admin con `set_config('request.jwt.claims', ...)`.
+
+**Lo que esto NO hace**: no hay historial anterior al 27/12/2026 y no se puede
+reconstruir (el panel lo dice en su estado vacío); los inicios de sesión los
+guarda Supabase en `auth.audit_log_entries`, que es suyo; y todavía no genera
+alertas — esto es la fuente de datos, el motor de detección va encima.
+
+SQL: `supabase/registro-de-auditoria.sql` ·
+Panel: `src/components/AuditLogSection.tsx` (SuperAdmin → Registro de auditoría)
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
   `ANDROID_KEYSTORE_PASSWORD`, y 2-4 capturas más hechas desde el móvil. Todo lo demás está

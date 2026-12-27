@@ -1,0 +1,108 @@
+-- REGISTRO DE AUDITORÍA — punto 15 del protocolo de seguridad.
+-- Aplicado como migración `registro_de_auditoria_vivo` el 27/12/2026.
+--
+-- ── EL PUNTO DE PARTIDA ERA PEOR QUE "LA TABLA ESTÁ VACÍA" ───────────────
+-- `audit_logs` existía con un diseño correcto (actor, acción, entidad, antes,
+-- después, diff, ip, user_agent) y 0 filas. Pero además:
+--
+--  1. `audit_logs_insert` tenía `with check (auth.uid() is not null)`.
+--     CUALQUIER usuario con sesión podía insertar apuntes inventando el
+--     `actor_id`, el `actor_email`, el `actor_role` y la acción. Se podía
+--     fabricar una línea diciendo que el superadmin borró algo.
+--     **Un registro falsificable es peor que no tener registro, porque se cree.**
+--  2. `anon` y `authenticated` tenían `arwdDxtm`: UPDATE, DELETE y TRUNCATE
+--     incluidos. Solo lo frenaba el RLS. Es la lección de
+--     `venues_backup_20261208`: el GRANT es la bomba, el RLS solo la tapa.
+--  3. Nada escribía en ella.
+--
+-- ── DECISIONES QUE NO SE DEDUCEN DEL CÓDIGO ──────────────────────────────
+--
+-- * **Lo escribe la BASE DE DATOS, no el navegador.** Es la lección del
+--   resumen de reportes, donde el aviso lo disparaban cuatro sitios del
+--   cliente: un registro que depende de que el cliente lo mande es un registro
+--   que se puede no mandar, y basta olvidarlo en una pantalla nueva.
+--
+-- * **`auditar_fila()` es `security definer`** porque quien dispara el trigger
+--   suele ser un usuario normal, que no tiene (ni debe tener) INSERT sobre
+--   `audit_logs`. El EXECUTE está revocado `from public, anon, authenticated`.
+--
+-- * **Solo se añade.** `trg_audit_logs_solo_añadir` rechaza todo UPDATE y el
+--   DELETE de apuntes de menos de 365 días. WHY un trigger y no solo permisos:
+--   la clave de servicio salta el RLS, así que sin esto una Edge Function (o
+--   un error) podría reescribir el historial. El borrado por encima del plazo
+--   sigue permitido para que la limpieza periódica sea posible sin abrir la
+--   puerta a tapar rastros. (Un admin con la clave de servicio podría tirar el
+--   trigger; eso ya no lo puede impedir el SQL.)
+--
+-- * **Los secretos se censuran ANTES de guardar.** El protocolo prohíbe
+--   expresamente registrar contraseñas y tokens. Sin esto, auditar
+--   `partner_social_tokens` habría guardado el token de Meta en claro dentro
+--   del propio registro de seguridad. Patrón censurado:
+--   `(token|secret|password|contrasen|clave_|api_key|_key$|hash|cvv|iban|refresh)`.
+--
+-- * **Se guarda el `diff`, no solo los estados.** Un volcado completo en cada
+--   UPDATE hace el registro ilegible justo el día que hay que leerlo. Si un
+--   UPDATE no cambia nada, no se apunta.
+--
+-- * **`profiles` va aparte, con cláusula `WHEN`.** Auditarla entera sería
+--   ruido (cada cambio de biografía o de foto). Solo se vigila lo que da poder
+--   o dinero: `role`, `verified`, `wallet_balance` y `email`. Con `WHEN` el
+--   trigger ni se ejecuta en los demás casos.
+--
+-- * **La IP sale de `request.headers`**, que PostgREST expone. No siempre hay
+--   cabeceras: pg_cron, la clave de servicio y los triggers en cadena no traen
+--   ninguna, y entonces queda nula. El `actor_role` se marca como `sistema`
+--   cuando no hay `auth.uid()`.
+--
+-- ── HALLAZGO AL PROBARLO: YA HABÍA UN GUARDIA ANTIESCALADA ────────────────
+-- Las primeras pruebas daban 0 apuntes al cambiar un rol, y la causa NO era el
+-- trigger. `protect_profile_columns` (BEFORE UPDATE, ya existente) REVIERTE en
+-- silencio los cambios de `role`, `verified` y `wallet_balance` cuando quien
+-- llama no es admin, `service_role` ni lleva el GUC `app.allow_role_change`.
+-- Como la cláusula `WHEN` de un trigger AFTER se evalúa sobre el NEW ya
+-- modificado por los BEFORE, no había nada que apuntar: el cambio no ocurrió.
+-- Es decir, el protocolo pide "no permitir que un usuario eleve sus propios
+-- privilegios" y eso YA estaba cubierto. Para probar el registro hay que
+-- simular a un admin con `set_config('request.jwt.claims', ...)`.
+--
+-- ── PRUEBAS (bloques que se deshacen) ────────────────────────────────────
+--  1. Admin cambia un rol      -> +3 apuntes, diff
+--     `{"role": {"antes": "dancer", "despues": "dj"}}`, `actor_role=superadmin`.
+--     Son 3 porque `trg_sync_primary_role` propaga a `user_roles`, que también
+--     se audita: la cadena entera queda registrada.
+--  2. Admin cambia el saldo    -> +1 apunte.
+--  3. Cambio de biografía      -> +0 apuntes (la cláusula WHEN hace su trabajo).
+--  4. Alta en `site_config`    -> +1 apunte.
+--  5. Tabla con token          -> guardado como `[oculto]`, 0 fugas del valor.
+--  6. UPDATE sobre audit_logs  -> rechazado (42501).
+--  7. DELETE de apunte reciente-> rechazado (42501).
+--  8. Usuario con sesión intenta falsificar un apunte -> sin permiso.
+--  9. Lectura: admin ve los apuntes · usuario normal ve 0 · anon permiso denegado.
+--
+-- ── LO QUE ESTO NO HACE ──────────────────────────────────────────────────
+-- * **No hay historial anterior al 27/12/2026.** Antes no se guardaba nada y
+--   no se puede reconstruir. El panel lo dice en su estado vacío.
+-- * **Los inicios de sesión no están aquí**: los guarda Supabase en
+--   `auth.audit_log_entries`, que es suyo. Enlazarlo es un paso aparte.
+-- * **No genera alertas todavía** (punto 14 del protocolo). Esto es la fuente
+--   de datos; el motor de detección va encima.
+--
+-- El SQL íntegro está en la migración. Para verlo:
+--   select * from supabase_migrations.schema_migrations
+--    where version like '%registro_de_auditoria%';
+--
+-- ── CONSULTAS ÚTILES ─────────────────────────────────────────────────────
+-- Actividad administrativa de los últimos 7 días:
+--   select created_at, actor_email, actor_role, action, entity, diff
+--     from audit_logs
+--    where actor_role in ('admin','superadmin') and created_at > now() - interval '7 days'
+--    order by created_at desc;
+--
+-- Todo lo que ha tocado el poder o el dinero:
+--   select * from audit_logs
+--    where entity in ('user_roles','admin_invitations','profiles','transactions',
+--                     'withdrawals','payout_queue','plan_prices')
+--    order by created_at desc limit 100;
+--
+-- Limpieza por plazo de conservación (solo funciona por encima de 365 días):
+--   delete from audit_logs where created_at < now() - interval '365 days';
