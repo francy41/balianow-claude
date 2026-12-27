@@ -1355,6 +1355,50 @@ Decisión del propietario: **los seis planes de usuario dan acceso**.
   solapan (Básico 9 contra Individual 10, Estándar 20 contra Familiar 22). Eso
   no es un fallo del código, pero confunde a quien compra.
 
+## Integridad referencial: 59 tablas no tenían ni una clave foránea (27/12/2026)
+Fase 1 de la auditoría. **119 → 161 claves foráneas · 81 → 0 columnas de clave
+sin índice · 59 → 31 tablas sin ninguna clave.**
+
+Sin clave foránea, borrar una fila deja huérfanas las que la referenciaban y
+nada lo impide. Es la causa estructural de la familia de fallos que más se ha
+repetido aquí: «la columna o la fila no existe, el error no se comprueba y sale
+como un dato normal».
+
+Tres cosas que solo se supieron comprobando, no leyendo:
+
+- **`partners` NO tiene columna `id`**: su clave primaria es `user_id`. Las
+  siete tablas con `partner_id` apuntan ahí. La primera versión del SQL asumía
+  `partners(id)` y falló al ejecutarse. Apuntar a `partners` además obliga a
+  que sea un partner de verdad, cosa que apuntar a `auth.users` no haría.
+- **`rate_events.actor` se rellena con `auth.uid()`**, nunca con un id
+  sintético para visitantes anónimos. Si hubiera sido sintético, esta clave
+  habría **tumbado el limitador de peticiones en caliente**. Es la comprobación
+  que más merecía la pena hacer.
+- **Cero huérfanos** en las 41 relaciones (`page_views` con 4002 filas
+  incluida). Con uno solo, la clave no se habría podido crear.
+
+**El criterio de `on delete` es lo que cambia el comportamiento**, y va en dos
+grupos: `CASCADE` cuando la fila hija no significa nada sin el padre
+(pertenencia, acceso, actividad — es la convención que el proyecto ya usaba 18
+veces), y `SET NULL` cuando la fila es un **registro que debe sobrevivir**:
+contabilidad, facturación al anunciante y analítica. Una impresión facturada
+ocurrió de verdad aunque luego se borre al espectador.
+
+- **Los índices no son un extra.** Postgres **no** indexa las columnas de clave
+  foránea, así que cada borrado del padre recorría entera cada tabla hija. No
+  eran solo las nuevas: **81 columnas de todo el proyecto** estaban sin índice,
+  muchas de claves que ya existían.
+- **No se tocan** `venues_backup_20261208` (es un respaldo, no un modelo) ni
+  `partner_tasks.related_id`, que es **polimórfica** —apunta a tablas distintas
+  según el tipo de tarea— y por eso no admite clave foránea.
+- Las 31 tablas que quedan sin clave son correctas: catálogos, configuración,
+  respaldos e infraestructura. Solo una de las 31 tiene columnas `*_id`, y es
+  el respaldo.
+- Probado que la clave hace su trabajo: insertar un `tv_titles.creator_id`
+  inventado ahora da `foreign_key_violation`. Antes se insertaba sin protestar.
+
+SQL: `supabase/integridad-referencial.sql`
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
   `ANDROID_KEYSTORE_PASSWORD`, y 2-4 capturas más hechas desde el móvil. Todo lo demás está
