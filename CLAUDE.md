@@ -384,10 +384,12 @@ cifras inventadas → `{"sent":false,"motivo":"nada que resumir"}`. Tres
 respuestas distintas y correctas prueban que el módulo carga; un error de
 transcripción habría reventado las tres.
 
-**Lo que NO se pudo probar**: un envío real. Desde el cierre del relay, todo lo
-que no es `admin_*` exige administrador comprobado **dentro** de la función, y
-los secretos no se leen desde la sesión. El único camino sin credenciales es un
-`admin_*`, que mete una alerta falsa en el buzón del propietario.
+**Entrega real confirmada** (28/12/2026), por instrucción del propietario: un
+`admin_dispute` de prueba devolvió `{"sent":true,"destinatarios":2}`. No se
+puede probar con un tipo que no sea `admin_*` —desde el cierre del relay esos
+exigen administrador comprobado **dentro** de la función y los secretos no se
+leen desde la sesión—, así que el único camino sin credenciales mete una alerta
+falsa en el buzón de los dos administradores. Conviene avisarles antes.
 
 ### A `hola@bailanow.com` ya se puede RESPONDER (26/12/2026)
 Hasta ese día el dominio **enviaba pero no recibía**: no había MX en la raíz
