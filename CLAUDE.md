@@ -30,30 +30,44 @@ de webs en cada IP. bailanow.com era una de ellas y se caía en España cada jor
 - Registros: `bailanow.com` es **CNAME a `cname.vercel-dns.com` en nube GRIS
   (DNS only)**. La nube naranja devolvería el tráfico a las IPs de Cloudflare y con ello
   el bloqueo: es el punto que no se puede tocar.
-- **`www.bailanow.com` FUNCIONA desde el 26/12/2026, y NO pasa por Vercel.** Hasta ese
-  día el nombre **no existía en el DNS** (NXDOMAIN autoritativo, no un error de la web);
-  este documento afirmaba que era un CNAME y **era falso**. La vía normal (CNAME gris +
-  dar de alta el dominio en Vercel) se quedó a medias porque el **segundo paso exige la
-  cuenta de Vercel del propietario**, y con el DNS puesto pero el dominio sin dar de alta
-  `www` daba **error de certificado**, que se lee aún peor que «no se encuentra el
-  servidor». Se resolvió por el otro lado:
-  - Registro `www` **CNAME a `cname.vercel-dns.com` en NARANJA (proxied)**, y una
-    **Single Redirect** de Cloudflare (fase `http_request_dynamic_redirect`,
-    `http.host eq "www.bailanow.com"` → `concat("https://bailanow.com",
-    http.request.uri.path)`, 301, conserva la query).
-  - **La naranja aquí NO reabre el agujero de LaLiga**, y es la única excepción a la
-    regla: por `www` no se sirve ni un byte de la web. Cloudflare responde un 301 en el
-    borde y el navegador se va a la raíz, que sigue **GRIS en Vercel**. Lo único expuesto
-    a un bloqueo por IP es ese salto de redirección, y antes `www` no funcionaba nunca.
-  - **La raíz sigue siendo intocable en gris.** Ahí sí se sirve la web.
-  - Comprobado: `https://www.bailanow.com/` → 301 a `https://bailanow.com/`
-    (`server: cloudflare`), y `https://www.bailanow.com/venues?x=1` conserva ruta y query.
-    La raíz responde 200 con `server: Vercel`.
-  - **Deshacer**: borrar la regla de redirección y el registro `www`.
-  - El bloque `redirects` de `vercel.json` queda **inalcanzable** (el tráfico de `www`
-    ya no llega a Vercel). Se deja como red de seguridad por si algún día `www` se
-    apunta directo a Vercel. Todo lo indexado —sitemap, canonical, prerenderizado— usa
-    la raíz sin `www`, así que la raíz es la buena y `www` solo debe redirigir.
+### `www` es la dirección PRINCIPAL desde el 28/12/2026 (antes redirigía al revés)
+Decisión del propietario, tomada sabiendo que **no aporta nada al SEO**: se le
+dijo y respondió *«Quiero www visible aunque baje el SEO»*. Es una preferencia de
+imagen, no una mejora técnica. Lo que sirve la web sigue siendo **Vercel**; lo
+único que cambió es qué nombre se ve en la barra.
+
+- Registro `www`: **CNAME a `51e1d083f2f31078.vercel-dns-017.com` en GRIS
+  (DNS only)**, dado de alta como dominio del proyecto en Vercel. Ya **no** hay
+  Single Redirect de Cloudflare: se borró. La naranja de antes sobraba al dejar
+  de servirse una redirección desde el borde.
+- La raíz `bailanow.com` sigue **CNAME a `cname.vercel-dns.com` en GRIS**, intacta,
+  y ahora **301 a `www`** desde `vercel.json`. Ahí no se toca la nube: es el punto
+  del bloqueo de LaLiga.
+- En Vercel hay que dejar **DESMARCADA** su casilla «Redirect bailanow.com to
+  www.bailanow.com». Con Cloudflare y Vercel redirigiendo a la vez el resultado es
+  un bucle.
+- **Dos trampas reales, las dos encontradas en caliente:**
+  - El `redirects` de `vercel.json` iba de `www` → raíz. Mientras `www` era
+    naranja daba igual (no llegaba a Vercel), pero **al pasar `www` a gris eso
+    cierra un bucle infinito** y tumba los dos nombres. Hay que invertirlo
+    ANTES, y borrar la regla de Cloudflare antes de desplegar la inversión.
+  - **`/:ruta*` de Vercel NO casa con la raíz pelada `/`.** Con ese patrón
+    redirigía todo menos la portada, que es la URL que más importa. El patrón
+    bueno es **`"source": "/(.*)"` con `"destination": "https://www.bailanow.com/$1"`**.
+- **Un ERR_TOO_MANY_REDIRECTS tras invertir NO significa que esté mal
+  configurado.** Los navegadores cachean los 301 casi para siempre y por URL: el
+  que visitó `www` cuando redirigía a la raíz se queda con esa redirección
+  guardada, y al invertir los dos 301 se persiguen. Se comprueba desde fuera
+  (`net.http_get`) antes de tocar nada; si desde fuera va bien, es caché del
+  cliente y se arregla con «Clear site data», no revirtiendo.
+- Comprobado en producción: `bailanow.com` y `bailanow.com/` → **301 a
+  `https://www.bailanow.com/`**; `bailanow.com/venues?x=1` conserva ruta y query;
+  `www` responde 200 sin redirección y con su propio canonical.
+- Todo lo indexado usa ya `www`: sitemap (281 URLs, 0 en la raíz), canonical,
+  prerenderizado y `robots.txt`. En Search Console está enviado
+  `https://www.bailanow.com/sitemap.xml` y retirado el de la raíz.
+- **Deshacer**: invertir otra vez el `redirects` de `vercel.json`. El registro DNS
+  de `www` puede quedarse.
 - Los dominios personalizados se **quitaron del Worker**; mientras los reclame, Cloudflare
   deja el registro DNS bloqueado y no se puede editar.
 - Config de Vercel en `vercel.json`: framework vite, salida `dist/`, rewrites de SPA y las
@@ -338,6 +352,42 @@ explícita del propietario a los valores reales de `src/index.css`: `--brand`
   con el primero. **Si se toca una de esas tres líneas, mantener el orden.**
 - Comprobado mandando un resumen de moderación de verdad (3 reportes de prueba,
   insertados y borrados después): `{"sent":true,"destinatarios":2}`.
+
+### `send-admin-invite` no funcionaba desde siempre (28/12/2026)
+Salió al desplegarla, no al leerla. Pedía `profiles.name`, **columna que no
+existe** (es `full_name`), así que PostgREST devolvía 400, `profileErr` se
+rellenaba y la función respondía **«Acceso denegado» a cualquiera**, superadmin
+incluido. Invitar a un administrador por correo **nunca ha funcionado** por esta
+vía.
+
+- Es la **tercera vez** que el mismo fallo aparece en este proyecto
+  (`emitir_factura`, `mapProfile`, y ahora esta). En el cliente no se nota
+  porque en JavaScript una propiedad ausente es `undefined` y el `||` sigue;
+  **en PostgREST es un 400 y en SQL una excepción.** Al tocar `profiles`,
+  comprobar la columna antes de escribirla.
+- De paso se le pusieron los colores de marca: se había quedado fuera del
+  cambio del 27/12 y llevaba el degradado naranja **sin color sólido previo**,
+  que es lo que Outlook no pinta.
+
+**Desplegadas las 7 que faltaban**, cada una con su `verify_jwt` leído antes:
+`send-admin-invite` v10 (true) · `create-donation-checkout` v2 (true) ·
+`create-module-checkout` v2 (false) · `create-points-checkout` v2 (true) ·
+`create-subscription-checkout` v7 (false) · `create-paypal-order` v19 (true) ·
+`send-email` v11 (false). Las cinco de cobro importan de `../_shared/`, así que
+hay que subir los tres ficheros con la ruta del repositorio (`supabase/functions/...`)
+o los imports relativos no resuelven.
+
+`send-email` se probó con tres sondas sin credenciales (`net.http_post`), no
+dando el despliegue por bueno: `welcome` a dirección ajena → `{"sent":false,
+"motivo":"no procede"}` · `claim_approved` → **403** · `admin_resumen` con
+cifras inventadas → `{"sent":false,"motivo":"nada que resumir"}`. Tres
+respuestas distintas y correctas prueban que el módulo carga; un error de
+transcripción habría reventado las tres.
+
+**Lo que NO se pudo probar**: un envío real. Desde el cierre del relay, todo lo
+que no es `admin_*` exige administrador comprobado **dentro** de la función, y
+los secretos no se leen desde la sesión. El único camino sin credenciales es un
+`admin_*`, que mete una alerta falsa en el buzón del propietario.
 
 ### A `hola@bailanow.com` ya se puede RESPONDER (26/12/2026)
 Hasta ese día el dominio **enviaba pero no recibía**: no había MX en la raíz
@@ -911,7 +961,7 @@ es decir, cuando la generación falló (que es no-fatal a propósito).
 - **Consecuencia práctica**: redesplegar la Edge Function **NO cambia** lo que
   ve Google. Hace falta un build. Si al tocar el sitemap los números no cuadran,
   comparar las dos fuentes antes de buscar el fallo en otro sitio:
-  `https://bailanow.com/sitemap.xml` (la del build) contra
+  `https://www.bailanow.com/sitemap.xml` (la del build) contra
   `https://<ref>.supabase.co/functions/v1/sitemap` (la viva).
 - Es un buen montaje, aunque salga por accidente: lo normal es un fichero
   estático y fiable, y si su generación falla queda la función como red.
@@ -1749,10 +1799,10 @@ producción desde aquí, y vale para cualquier cosa, no solo para el mapa.
   **2049 bytes**, con `server: Varnish` y cabecera **`retry-after`** — esa es
   la degradada. Las dos con clave responden de verdad, así que **`@2x`
   funciona** y se devolvió al código.
-- De paso se comprobó el `www` vivo: `www.bailanow.com/mapa` → 301 a
-  `https://bailanow.com/mapa` (`server: cloudflare`), y
-  `www.bailanow.com/venues?x=1` **conserva ruta y query**. La raíz responde
-  con `server: Vercel`.
+- De paso se comprobó el `www` vivo: entonces `www.bailanow.com/mapa` → 301 a
+  `https://bailanow.com/mapa` (`server: cloudflare`). **Ese sentido se invirtió
+  ese mismo día**: hoy la raíz redirige a `www`. Ver «`www` es la dirección
+  PRINCIPAL».
 
 `src/lib/mapTiles.ts` · `ClaveMapaCard` en `AdminPage.tsx` · afecta a los
 cuatro mapas (`MapPage`, `HomePage`, `RutasPage`, `AdminLocationModal`) ·
