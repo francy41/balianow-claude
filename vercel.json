@@ -6,9 +6,9 @@
   "outputDirectory": "dist",
   "redirects": [
     {
-      "source": "/(.*)",
+      "source": "/:ruta*",
       "has": [{ "type": "host", "value": "bailanow.com" }],
-      "destination": "https://www.bailanow.com/$1",
+      "destination": "https://www.bailanow.com/:ruta*",
       "permanent": true
     }
   ],
