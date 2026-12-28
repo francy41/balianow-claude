@@ -69,14 +69,14 @@ const DanceGuidePage: React.FC = () => {
       '@context': 'https://schema.org',
       '@graph': [
         { '@type': 'BreadcrumbList', itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'BailaNow', item: 'https://bailanow.com/' },
-          { '@type': 'ListItem', position: 2, name: city, item: `https://bailanow.com/${encodeURIComponent(cityRaw)}` },
+          { '@type': 'ListItem', position: 1, name: 'BailaNow', item: 'https://www.bailanow.com/' },
+          { '@type': 'ListItem', position: 2, name: city, item: `https://www.bailanow.com/${encodeURIComponent(cityRaw)}` },
           { '@type': 'ListItem', position: 3, name: `Bailar ${sLabel} en ${city}` },
         ] },
         { '@type': 'FAQPage', mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
         ...(events.length ? [{ '@type': 'ItemList', itemListElement: events.map((e, i) => ({
           '@type': 'ListItem', position: i + 1,
-          item: { '@type': 'Event', name: e.title, ...(e.date ? { startDate: e.date } : {}), location: { '@type': 'Place', name: city, address: city }, url: `https://bailanow.com/eventos/${e.id}` },
+          item: { '@type': 'Event', name: e.title, ...(e.date ? { startDate: e.date } : {}), location: { '@type': 'Place', name: city, address: city }, url: `https://www.bailanow.com/eventos/${e.id}` },
         })) }] : []),
       ],
     };

@@ -23,7 +23,7 @@
 // rastro en los logs de la función.
 // ════════════════════════════════════════════════════════════════
 
-const BASE = 'https://bailanow.com';
+const BASE = 'https://www.bailanow.com';
 // Esta lista tiene que ir a la par con `src/seo/rutas-publicas.json`, que es lo
 // que se prerenderiza: una página con título propio pero fuera del sitemap no
 // tiene por dónde ser descubierta, y una del sitemap sin título compite con el

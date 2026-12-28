@@ -54,7 +54,7 @@ const PartnerProfilePage: React.FC = () => {
 
   const brand = partner?.display_name?.trim() || 'Partner BailaNow';
   const citiesLabel = useMemo(() => (partner?.cities || []).join(' · '), [partner]);
-  const shareUrl = `https://bailanow.com/partner/${encodeURIComponent(slug || '')}`;
+  const shareUrl = `https://www.bailanow.com/partner/${encodeURIComponent(slug || '')}`;
   const shareText = `💃🔥 ${brand} en BailaNow — eventos, locales y artistas${citiesLabel ? ' de ' + citiesLabel : ''}`;
   const ogImage = partner?.cover_url || partner?.logo_url || events[0]?.cover || undefined;
 

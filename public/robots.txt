@@ -12,7 +12,7 @@ Disallow: /perfil
 Disallow: /partner
 Allow: /partner/aplicar
 
-Sitemap: https://bailanow.com/sitemap.xml
+Sitemap: https://www.bailanow.com/sitemap.xml
 
 # Specific bots that should NOT crawl
 User-agent: GPTBot

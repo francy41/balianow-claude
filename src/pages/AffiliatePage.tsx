@@ -76,7 +76,7 @@ const AffiliatePage: React.FC = () => {
   };
 
   const referralCode = affiliate?.code || '—';
-  const referralLink = affiliate ? `https://bailanow.com/?ref=${referralCode}` : 'https://bailanow.com';
+  const referralLink = affiliate ? `https://www.bailanow.com/?ref=${referralCode}` : 'https://www.bailanow.com';
 
   const copyLink = () => {
     if (!affiliate) return;

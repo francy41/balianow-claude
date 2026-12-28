@@ -1,6 +1,6 @@
 // Genera public/sitemap.xml en tiempo de build tomando el contenido de la
 // Edge Function `sitemap` de Supabase. Vite copia public/ a la salida, así que
-// el archivo queda servido en https://bailanow.com/sitemap.xml como XML real.
+// el archivo queda servido en https://www.bailanow.com/sitemap.xml como XML real.
 //
 // Diseño defensivo: si la descarga falla, NO rompe el build. Simplemente no se
 // actualiza el sitemap y el resto del despliegue continúa con normalidad.

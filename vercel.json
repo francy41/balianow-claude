@@ -7,8 +7,8 @@
   "redirects": [
     {
       "source": "/:ruta*",
-      "has": [{ "type": "host", "value": "www.bailanow.com" }],
-      "destination": "https://bailanow.com/:ruta*",
+      "has": [{ "type": "host", "value": "bailanow.com" }],
+      "destination": "https://www.bailanow.com/:ruta*",
       "permanent": true
     }
   ],

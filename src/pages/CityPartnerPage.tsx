@@ -50,7 +50,7 @@ const CityPartnerPage: React.FC = () => {
   const [sent, setSent] = useState(false);
 
   const brand = partner?.display_name?.trim() || `BailaNow ${city}`;
-  const shareUrl = `https://bailanow.com/${encodeURIComponent((cityParam || city).toLowerCase())}`;
+  const shareUrl = `https://www.bailanow.com/${encodeURIComponent((cityParam || city).toLowerCase())}`;
   const shareText = `💃🔥 La escena de danza latina de ${city} en BailaNow — eventos, locales y artistas${partner?.display_name ? ' · ' + partner.display_name : ''}`;
 
   useSeo({

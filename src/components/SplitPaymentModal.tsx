@@ -18,7 +18,7 @@ const SplitPaymentModal: React.FC<SplitPaymentModalProps> = ({
   shareUrl,
 }) => {
   const { addToast } = useUIStore();
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://bailanow.com';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.bailanow.com';
 
   const [amount, setAmount] = useState(defaultAmount ? String(defaultAmount) : '');
   const [concept, setConcept] = useState(defaultConcept);

@@ -162,7 +162,7 @@ serve(async (req) => {
 
     const platformFee = Math.round(amount * PLATFORM_FEE_RATE * 100) / 100;
     const token = await getPayPalToken();
-    const appUrl = Deno.env.get('APP_URL') ?? 'https://bailanow.com';
+    const appUrl = Deno.env.get('APP_URL') ?? 'https://www.bailanow.com';
 
     const order = await fetch(`${PAYPAL_BASE}/v2/checkout/orders`, {
       method: 'POST',

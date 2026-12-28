@@ -15,8 +15,11 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 // Supabase, que solo maneja un fichero. Antes dependía de módulos compartidos y
 // por eso no se podía actualizar sin la CLI.
 const ORIGENES = [
-  'https://bailanow.com',
+  // Las DOS a propósito: tras pasar a `www` como dirección principal, la raíz
+  // sigue existiendo y redirige, y durante la transición todavía puede llegar
+  // alguna petición con ese origen. Quitarla no gana nada y rompe en caliente.
   'https://www.bailanow.com',
+  'https://bailanow.com',
   'https://bailanow.vercel.app',
 ];
 if (Deno.env.get('SUPABASE_ENV') !== 'production') {
@@ -59,7 +62,7 @@ const RESEND_KEY = Deno.env.get('RESEND_API_KEY') ?? '';
 // Con el dominio ya verificado, el valor por defecto correcto es este, y así no
 // depende de que alguien se acuerde de poner un secreto.
 const FROM = Deno.env.get('EMAIL_FROM') ?? 'BailaNow <hola@bailanow.com>';
-const APP = 'https://bailanow.com';
+const APP = 'https://www.bailanow.com';
 
 // Los correos usan los colores REALES de la marca (src/index.css): --brand
 // #E5127D y --brand-secondary #C026D3. Antes pintaban #f97316, el naranja

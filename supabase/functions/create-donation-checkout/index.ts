@@ -15,7 +15,7 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
 
 const SECRET = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
-const APP_URL = Deno.env.get('APP_URL') ?? 'https://bailanow.com';
+const APP_URL = Deno.env.get('APP_URL') ?? 'https://www.bailanow.com';
 
 // Las divisas NO vienen libres del cliente: una cadena cualquiera hace que
 // Stripe falle, y una divisa debil convertiria una donacion de 5 en calderilla.

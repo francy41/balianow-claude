@@ -47,7 +47,7 @@ export default function BlogPage() {
     '@context': 'https://schema.org',
     '@type': 'Blog',
     name: 'Blog de BailaNow',
-    url: 'https://bailanow.com' + ruta,
+    url: 'https://www.bailanow.com' + ruta,
     description: desc,
   });
 

@@ -74,7 +74,7 @@ const CreatorModulesPage: React.FC = () => {
     }
   };
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://bailanow.com';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.bailanow.com';
   const myLink = user ? `${origin}/p/${user.id}` : `${origin}/`;
   const copyLink = () => navigator.clipboard?.writeText(myLink).then(() => addToast({ message: 'Enlace copiado ✔️', type: 'success' }), () => {});
 

@@ -27,7 +27,7 @@ interface BusinessQRModalProps {
 
 const BusinessQRModal: React.FC<BusinessQRModalProps> = ({ open, onClose, businessName = '', profileSlug }) => {
   const { addToast } = useUIStore();
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://bailanow.com';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.bailanow.com';
 
   const [name, setName] = useState(businessName);
   const [presetId, setPresetId] = useState('perfil');

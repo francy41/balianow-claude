@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 interface SeoInput { title?: string; description?: string; path?: string; image?: string; noindex?: boolean }
-const BASE = 'https://bailanow.com';
+const BASE = 'https://www.bailanow.com';
 
 function setMeta(attr: 'name' | 'property', key: string, content: string) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
