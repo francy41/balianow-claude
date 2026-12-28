@@ -20,9 +20,9 @@ export function organizationLd() {
     '@type': 'Organization',
     name: 'BailaNow',
     legalName: 'BailaNow SL',
-    url: 'https://bailanow.com',
-    logo: 'https://bailanow.com/logo.svg',
-    image: 'https://bailanow.com/og-default.svg',
+    url: 'https://www.bailanow.com',
+    logo: 'https://www.bailanow.com/logo.svg',
+    image: 'https://www.bailanow.com/og-default.svg',
     description: 'Todo el mundo del baile en tus manos. DJs, artistas, bailarines, eventos y venues.',
     email: 'hola@bailanow.com',
     address: { '@type': 'PostalAddress', addressCountry: 'ES', addressLocality: 'Madrid' },
@@ -39,11 +39,11 @@ export function websiteLd() {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'BailaNow',
-    url: 'https://bailanow.com',
+    url: 'https://www.bailanow.com',
     inLanguage: 'es-ES',
     potentialAction: {
       '@type': 'SearchAction',
-      target: { '@type': 'EntryPoint', urlTemplate: 'https://bailanow.com/cerca?city={search_term_string}' },
+      target: { '@type': 'EntryPoint', urlTemplate: 'https://www.bailanow.com/cerca?city={search_term_string}' },
       'query-input': 'required name=search_term_string',
     },
   };
@@ -73,17 +73,17 @@ export function eventLd(event: {
       ? 'https://schema.org/OnlineEventAttendanceMode'
       : 'https://schema.org/OfflineEventAttendanceMode',
     location: event.isOnline
-      ? { '@type': 'VirtualLocation', url: `https://bailanow.com/eventos/${event.id}` }
+      ? { '@type': 'VirtualLocation', url: `https://www.bailanow.com/eventos/${event.id}` }
       : { '@type': 'Place', name: event.venueName || 'Por confirmar', address: event.city || 'España' },
-    image: event.cover || 'https://bailanow.com/og-default.svg',
+    image: event.cover || 'https://www.bailanow.com/og-default.svg',
     offers: event.price != null ? {
       '@type': 'Offer',
-      url: `https://bailanow.com/eventos/${event.id}`,
+      url: `https://www.bailanow.com/eventos/${event.id}`,
       price: event.price,
       priceCurrency: 'EUR',
       availability: 'https://schema.org/InStock',
     } : undefined,
-    organizer: { '@type': 'Organization', name: 'BailaNow', url: 'https://bailanow.com' },
+    organizer: { '@type': 'Organization', name: 'BailaNow', url: 'https://www.bailanow.com' },
   };
 }
 
@@ -112,7 +112,7 @@ export function personLd(person: {
     image: person.avatar,
     jobTitle: occupation[person.type || 'artist'],
     address: person.city ? { '@type': 'PostalAddress', addressLocality: person.city, addressCountry: 'ES' } : undefined,
-    url: `https://bailanow.com/p/${person.id}`,
+    url: `https://www.bailanow.com/p/${person.id}`,
     sameAs: Object.values(person.socials || {}).filter(Boolean),
   };
 }
@@ -135,7 +135,7 @@ export function localBusinessLd(venue: {
     '@context': 'https://schema.org',
     '@type': venue.type === 'club' || venue.type === 'bar' ? 'NightClub' : 'LocalBusiness',
     name: venue.name,
-    image: venue.cover || 'https://bailanow.com/og-default.svg',
+    image: venue.cover || 'https://www.bailanow.com/og-default.svg',
     address: {
       '@type': 'PostalAddress',
       streetAddress: venue.address || '',
@@ -154,7 +154,7 @@ export function localBusinessLd(venue: {
     } : undefined,
     priceRange: venue.priceRange ? '€'.repeat(Math.max(1, Math.min(4, venue.priceRange))) : undefined,
     openingHours: venue.openHours,
-    url: `https://bailanow.com/venues/${venue.id}`,
+    url: `https://www.bailanow.com/venues/${venue.id}`,
   };
 }
 

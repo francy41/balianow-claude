@@ -177,7 +177,7 @@ const Stat: React.FC<{ label: string; value: string; sub?: string; grad: string 
 );
 
 const DirectLink: React.FC<{ slug: string | null; city: string; addToast: (t: any) => void }> = ({ slug, city, addToast }) => {
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://bailanow.com';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.bailanow.com';
   const url = slug ? `${origin}/partner/${encodeURIComponent(slug)}` : `${origin}/${encodeURIComponent(city)}`;
   const pretty = url.replace(/^https?:\/\//, '');
   const shareText = `💃🔥 Sigue mi perfil en BailaNow${city ? ' · ' + city : ''} — eventos, locales y artistas`;
@@ -211,7 +211,7 @@ const PerfilPublico: React.FC<{ uid: string; partner: PartnerRow | null; reload:
   const [uploading, setUploading] = useState<'logo' | 'cover' | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://bailanow.com';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.bailanow.com';
   const cleanSlug = slugify(slug);
   const publicUrl = `${origin}/partner/${cleanSlug || '…'}`;
 

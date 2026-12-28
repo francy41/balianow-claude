@@ -310,7 +310,7 @@ const InvitacionesAdminSection: React.FC<Props> = ({ addToast }) => {
                     {b.instagram && (
                       <button
                         onClick={() => {
-                          const texto = `Hola ${f.nombre || ''}! Hemos publicado tu perfil en BailaNow, el directorio de baile latino. Puedes reclamarlo gratis aquí: https://bailanow.com/reclamar`;
+                          const texto = `Hola ${f.nombre || ''}! Hemos publicado tu perfil en BailaNow, el directorio de baile latino. Puedes reclamarlo gratis aquí: https://www.bailanow.com/reclamar`;
                           navigator.clipboard.writeText(texto).then(
                             () => addToast({ message: 'Mensaje copiado — pégalo en Instagram', type: 'success' }),
                             () => {});

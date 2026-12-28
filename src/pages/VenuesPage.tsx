@@ -368,7 +368,7 @@ const VenueDetail: React.FC<{ venueId: string }> = ({ venueId }) => {
     '@context': 'https://schema.org',
     '@type': venue.type === 'studio' ? 'DanceSchool' : venue.type === 'restaurant' ? 'Restaurant' : 'NightClub',
     name: venue.name,
-    url: `https://bailanow.com/venues/${venue.id}`,
+    url: `https://www.bailanow.com/venues/${venue.id}`,
     ...(venue.description ? { description: venue.description } : {}),
     ...(venue.cover ? { image: venue.cover } : {}),
     ...(venue.address || venue.city ? {
@@ -396,10 +396,10 @@ const VenueDetail: React.FC<{ venueId: string }> = ({ venueId }) => {
   } : null);
 
   useJsonLd(venue ? breadcrumb([
-    { nombre: 'Inicio', url: 'https://bailanow.com' },
-    { nombre: 'Locales', url: 'https://bailanow.com/venues' },
-    ...(venue.city ? [{ nombre: venue.city, url: `https://bailanow.com/${encodeURIComponent(venue.city)}` }] : []),
-    { nombre: venue.name, url: `https://bailanow.com/venues/${venue.id}` },
+    { nombre: 'Inicio', url: 'https://www.bailanow.com' },
+    { nombre: 'Locales', url: 'https://www.bailanow.com/venues' },
+    ...(venue.city ? [{ nombre: venue.city, url: `https://www.bailanow.com/${encodeURIComponent(venue.city)}` }] : []),
+    { nombre: venue.name, url: `https://www.bailanow.com/venues/${venue.id}` },
   ]) : null);
 
   useEffect(() => {

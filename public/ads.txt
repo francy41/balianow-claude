@@ -3,7 +3,7 @@
 # QUÉ ES: la lista pública de quién tiene permiso para vender la publicidad de
 # este dominio. Los compradores la leen antes de pujar. Si tu línea no está
 # aquí, Google puede considerar el inventario no autorizado y NO pagarlo.
-# Se sirve tal cual en https://bailanow.com/ads.txt (Cloudflare publica todo lo
+# Se sirve tal cual en https://www.bailanow.com/ads.txt (Cloudflare publica todo lo
 # que hay en public/ en la raíz del sitio).
 #
 # ───────────────────────────────────────────────────────────────────────────

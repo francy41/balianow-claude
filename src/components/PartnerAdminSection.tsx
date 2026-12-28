@@ -270,7 +270,7 @@ const PartnerCard: React.FC<{ p: PartnerRow; earned: number; onSave: (p: Partner
   const [uploading, setUploading] = useState<'logo' | 'cover' | null>(null);
 
   const cleanSlug = slugify(slug);
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://bailanow.com';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.bailanow.com';
 
   const pick = async (e: React.ChangeEvent<HTMLInputElement>, which: 'logo' | 'cover') => {
     const f = e.target.files?.[0]; e.target.value = '';

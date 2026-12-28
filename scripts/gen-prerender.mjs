@@ -27,7 +27,7 @@ import { dirname, resolve, join } from 'node:path'
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = join(RAIZ, 'dist')
-const BASE = 'https://bailanow.com'
+const BASE = 'https://www.bailanow.com'
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://lpwwdjujxwxdvyoznehp.supabase.co'
 const FN = `${SUPABASE_URL.replace(/\/$/, '')}/functions/v1/seo-data`
 

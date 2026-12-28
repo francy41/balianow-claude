@@ -274,7 +274,7 @@ const ArtistProfilePage: React.FC = () => {
     // Una banda es un grupo; el resto son personas.
     '@type': dbArtist.type === 'band' ? 'MusicGroup' : 'Person',
     name: dbArtist.name,
-    url: `https://bailanow.com/artistas/${dbArtist.id}`,
+    url: `https://www.bailanow.com/artistas/${dbArtist.id}`,
     jobTitle: tipoArtista,
     ...(dbArtist.bio ? { description: dbArtist.bio } : {}),
     ...(dbArtist.avatar || dbArtist.cover ? { image: dbArtist.cover || dbArtist.avatar } : {}),
@@ -294,9 +294,9 @@ const ArtistProfilePage: React.FC = () => {
   } : null);
 
   useJsonLd(dbArtist ? breadcrumb([
-    { nombre: 'Inicio', url: 'https://bailanow.com' },
-    { nombre: 'Artistas', url: 'https://bailanow.com/artistas' },
-    { nombre: dbArtist.name, url: `https://bailanow.com/artistas/${dbArtist.id}` },
+    { nombre: 'Inicio', url: 'https://www.bailanow.com' },
+    { nombre: 'Artistas', url: 'https://www.bailanow.com/artistas' },
+    { nombre: dbArtist.name, url: `https://www.bailanow.com/artistas/${dbArtist.id}` },
   ]) : null);
 
   // Returns condicionales DESPUES de todos los hooks

@@ -55,8 +55,8 @@ export default function BlogPostPage() {
     datePublished: a.publicado_en || undefined,
     dateModified: a.updated_at,
     inLanguage: a.idioma,
-    mainEntityOfPage: { '@type': 'WebPage', '@id': `https://bailanow.com/blog/${a.slug}` },
-    publisher: { '@type': 'Organization', name: 'BailaNow', url: 'https://bailanow.com' },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': `https://www.bailanow.com/blog/${a.slug}` },
+    publisher: { '@type': 'Organization', name: 'BailaNow', url: 'https://www.bailanow.com' },
     ...(a.autor_nombre ? { author: {
       '@type': /bailanow/i.test(a.autor_nombre) ? 'Organization' : 'Person',
       name: a.autor_nombre,

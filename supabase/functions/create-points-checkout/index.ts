@@ -20,7 +20,7 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
 
 const SECRET = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
-const APP_URL = Deno.env.get('APP_URL') ?? 'https://bailanow.com';
+const APP_URL = Deno.env.get('APP_URL') ?? 'https://www.bailanow.com';
 
 serve(async (req) => {
   const corsH = getCorsHeaders(req);

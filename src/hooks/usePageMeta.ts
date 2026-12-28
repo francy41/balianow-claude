@@ -16,7 +16,7 @@ interface PageMeta {
 
 const DEFAULT_TITLE = 'BailaNow — DJs · Artistas · Eventos · Venues · Bachata · Salsa';
 const DEFAULT_DESC = 'BailaNow: el ecosistema latino #1. Contrata DJs, artistas y bailarines. Descubre eventos, festivales y venues. Marketplace y livestreams 100% latino.';
-const DEFAULT_IMAGE = 'https://bailanow.com/og-default.jpg';
+const DEFAULT_IMAGE = 'https://www.bailanow.com/og-default.jpg';
 
 function setMeta(name: string, content: string, isProperty = false) {
   const attr = isProperty ? 'property' : 'name';
@@ -34,7 +34,7 @@ export function usePageMeta({ title, description, image, url, type = 'website' }
     const fullTitle = title ? `${title} · BailaNow` : DEFAULT_TITLE;
     const desc = description || DEFAULT_DESC;
     const img = image || DEFAULT_IMAGE;
-    const u = url || (typeof window !== 'undefined' ? window.location.href : 'https://bailanow.com');
+    const u = url || (typeof window !== 'undefined' ? window.location.href : 'https://www.bailanow.com');
 
     document.title = fullTitle;
     setMeta('description', desc);

@@ -74,7 +74,7 @@ serve(async (req) => {
 
     if (invErr) throw invErr;
 
-    const APP_URL = Deno.env.get('APP_URL') ?? 'https://bailanow.com';
+    const APP_URL = Deno.env.get('APP_URL') ?? 'https://www.bailanow.com';
     const inviteUrl = `${APP_URL}/aceptar-invitacion?token=${invitation.token}`;
     const roleLabel = role === 'superadmin' ? 'Super Administrador' : 'Administrador';
 

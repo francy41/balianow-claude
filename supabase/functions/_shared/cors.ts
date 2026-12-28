@@ -30,7 +30,7 @@ export function getCorsHeaders(req: Request): Record<string, string> {
 
 // Kept for backwards-compat in non-payment functions; prefer getCorsHeaders(req)
 export const corsHeaders = {
-  'Access-Control-Allow-Origin': Deno.env.get('APP_URL') ?? 'https://bailanow.com',
+  'Access-Control-Allow-Origin': Deno.env.get('APP_URL') ?? 'https://www.bailanow.com',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };

@@ -53,7 +53,7 @@ const RouteSeo: React.FC = () => {
   //  1. `useSeo` depende de [title, description, path, image]: con todo
   //     indefinido el efecto no se repite al cambiar de ruta, así que el
   //     canonical se quedaba congelado en el de la primera carga. Las páginas
-  //     sin meta propio declaraban canonical = https://bailanow.com/ — o sea,
+  //     sin meta propio declaraban canonical = https://www.bailanow.com/ — o sea,
   //     le decían a Google "esta página es en realidad la portada", que es
   //     pedirle que no la indexe. Lo detectó la prueba en navegador.
   //  2. Del resto solo escribe lo que recibe, así que una página con meta
