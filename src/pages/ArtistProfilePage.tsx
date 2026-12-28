@@ -260,7 +260,14 @@ const ArtistProfilePage: React.FC = () => {
     ).slice(0, 300),
     path: `/artistas/${dbArtist.id}`,
     image: dbArtist.cover || dbArtist.avatar || undefined,
-  } : {});
+    noindex: false,
+  } : loadingDb ? {} : {
+    // Mismo caso que las fichas de local: 9 artistas tienen `deleted_at` y su
+    // URL devuelve el HTML de respaldo del SPA, que declara el canonical de la
+    // PORTADA. Sin esto le decimos a Google que esa URL es la portada.
+    title: 'Artista no encontrado | BailaNow',
+    noindex: true,
+  });
 
   useJsonLd(dbArtist ? {
     '@context': 'https://schema.org',

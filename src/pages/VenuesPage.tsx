@@ -350,7 +350,19 @@ const VenueDetail: React.FC<{ venueId: string }> = ({ venueId }) => {
     ).slice(0, 300),
     path: `/venues/${venue.id}`,
     image: venue.cover || undefined,
-  } : {});
+    // Una ficha que SÍ existe nunca lleva noindex. Se pasa explícito para que
+    // el hook retire la etiqueta si se llega aquí desde una que no existía.
+    noindex: false,
+  } : loadingVenue ? {} : {
+    // Local inexistente u oculto (hay 73 con `deleted_at`). El HTML de respaldo
+    // del SPA declara el canonical de la PORTADA, así que sin esto le estamos
+    // diciendo a Google que esta URL es la portada — que es el "Página
+    // alternativa con etiqueta canónica adecuada" que salía en Search Console.
+    // Mientras carga NO se marca: el renderizador de Google podría verlo antes
+    // de que llegue la fila y despublicar una ficha buena.
+    title: 'Local no encontrado | BailaNow',
+    noindex: true,
+  });
 
   useJsonLd(venue ? {
     '@context': 'https://schema.org',

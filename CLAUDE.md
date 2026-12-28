@@ -918,6 +918,34 @@ es decir, cuando la generación falló (que es no-fatal a propósito).
 - **Un local nuevo no entra en el sitemap hasta el siguiente despliegue.** Con
   despliegue en cada push no suele importar, pero conviene saberlo.
 
+### Las fichas ocultas le decían a Google que eran la PORTADA (28/12/2026)
+Salió al revisar Search Console, que daba la ficha de HOMERUN como **«Página
+alternativa con etiqueta canónica adecuada»** y no indexada, con *canonical
+declarada por el usuario: `https://bailanow.com/`*.
+
+En HOMERUN era **dato viejo** (último rastreo del 13/12, anterior al arreglo
+del canonical): hoy sirve el suyo, comprobado en producción. Pero tirando del
+hilo apareció el caso que **sí sigue vivo**: una ficha oculta o inexistente
+cae en el HTML de respaldo del SPA, que **declara el canonical de la portada**.
+O sea que por cada una le estábamos diciendo a Google «esta URL es en realidad
+la portada». No es un caso raro: **73 locales y 9 artistas** tienen
+`deleted_at`.
+
+- `useSeo` admite ahora `noindex`. Pone o **quita** la etiqueta: en un SPA el
+  `<head>` persiste entre rutas, y un `noindex` pegado despublicaría la ficha
+  siguiente. Por eso las fichas válidas pasan `noindex: false` explícito.
+- **Mientras carga NO se marca.** Con `loadingVenue`/`loadingDb` todavía a
+  true se pasa `{}`: el renderizador de Google podría ver el `noindex` antes
+  de que llegue la fila y despublicar una ficha buena.
+- Lo correcto de verdad sería un **410**, pero con el SPA y los `rewrites` de
+  Vercel toda ruta responde 200. `noindex` es el apaño estándar para esto.
+- Comprobado que el HTML prerenderizado de una ficha buena **no** lleva la
+  etiqueta.
+
+**Cómo se comprobó producción desde aquí**: `net.http_get` desde Postgres (la
+red de la sesión no alcanza bailanow.com, la BD sí). Una ficha oculta devolvía
+**200** con el `<title>` y el `<link rel=canonical>` de la portada.
+
 ### Rutas gemelas: dos URLs para la misma página son contenido duplicado
 Hay dos pares que sirven **exactamente la misma página**, y sin canonical
 competirían entre ellas en Google:
