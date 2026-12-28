@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
-import { urlMosaicos, ATRIBUCION_MAPA, useTonoMapa } from '../lib/mapTiles';
+import { useUrlMosaicos, ATRIBUCION_MAPA, useTonoMapa } from '../lib/mapTiles';
 import { pinMapa } from '../lib/mapPins';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -51,11 +51,12 @@ const FitStops: React.FC<{ stops: Stop[] }> = ({ stops }) => {
 
 const RutaMap: React.FC<{ stops: Stop[] }> = ({ stops }) => {
   const tonoMapa = useTonoMapa();
+  const urlMapa = useUrlMosaicos(tonoMapa);
   return (
   <MapErrorBoundary>
     <MapContainer center={[40.4168, -3.7038]} zoom={12}
       style={{ width: '100%', height: '100%', background: tonoMapa === 'oscuro' ? '#11131a' : '#e5e3df' }} zoomControl={false}>
-      <TileLayer url={urlMosaicos(tonoMapa)} attribution={ATRIBUCION_MAPA} />
+      <TileLayer key={urlMapa} url={urlMapa} attribution={ATRIBUCION_MAPA} />
       <FitStops stops={stops} />
       {stops.map((s, i) => (
         <Marker key={i} position={[s.lat, s.lng]} icon={numberPin(i + 1)}>

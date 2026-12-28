@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
-import { urlMosaicos, ATRIBUCION_MAPA, useTonoMapa } from '../lib/mapTiles';
+import { useUrlMosaicos, ATRIBUCION_MAPA, useTonoMapa } from '../lib/mapTiles';
 import { pinMapa } from '../lib/mapPins';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -84,6 +84,7 @@ type FilterType = 'all' | 'venues' | 'events' | 'artists' | 'dancers' | 'djs' | 
 const MapPage: React.FC = () => {
   const navigate = useNavigate();
   const tonoMapa = useTonoMapa();
+  const urlMapa = useUrlMosaicos(tonoMapa);
   const [filter, setFilter]     = useState<FilterType>('all');
   const [selected, setSelected] = useState<string | null>(null);
   const [search, setSearch]     = useState('');
@@ -308,7 +309,7 @@ const MapPage: React.FC = () => {
           zoomControl={false}
           worldCopyJump
         >
-          <TileLayer url={urlMosaicos(tonoMapa)} attribution={ATRIBUCION_MAPA} />
+          <TileLayer key={urlMapa} url={urlMapa} attribution={ATRIBUCION_MAPA} />
 
           <FlyToPos pos={flyTo} />
 

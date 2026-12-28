@@ -1,0 +1,42 @@
+-- ── CLAVE DEL MAPA Y CIERRE DE site_config (28/12/2026) ─────────────────
+-- Migración: `site_config_claves_privadas_y_clave_del_mapa`
+--
+-- CARTO exige clave para las teselas raster desde el 25/09/2026, así que los
+-- cuatro mapas salían con «API KEY REQUIRED» estampado encima.
+--
+-- La clave NO se puso en una variable de entorno, y es deliberado: la web la
+-- sirve Vercel (apex CNAME gris a cname.vercel-dns.com, comprobado en el DNS
+-- el 28/12/2026) y el conector de Vercel de esta sesión NO ve ese proyecto
+-- —está firmado como otra cuenta—, así que una variable de entorno habría
+-- dejado el arreglo bloqueado. En `site_config` la pega el propietario desde
+-- el panel y funciona en la siguiente carga, sin desplegar.
+--
+-- No es menos seguro: la clave acaba en el navegador de cualquiera de las dos
+-- formas. Lo que la protege es restringirla por dominio en el panel de CARTO.
+--
+-- EL HALLAZGO GORDO, que salió al comprobar el RLS:
+-- `site_config` tenía DOS políticas SELECT distintas, las dos `using (true)`,
+-- así que `anon` leía la tabla ENTERA. Hoy no se escapaba nada porque
+-- `datos_fiscales` está vacía — pero en cuanto el propietario rellene su NIF,
+-- su nombre fiscal y su domicilio en el panel de Facturación (que es lo que
+-- se le había pedido hacer), eso habría quedado legible por cualquiera con la
+-- clave anon, que va en el paquete del navegador. Es dato personal.
+--
+-- **Las políticas permisivas se SUMAN**: arreglar una sola no habría servido
+-- de nada mientras la otra siguiera diciendo `true`. Hay que tocar las dos.
+--
+-- La lista es EXPLÍCITA y no un patrón por el nombre, a propósito: la clave
+-- del mapa se llama `mapa_carto_key` y debe ser pública, así que una regla
+-- del tipo «todo lo que contenga key es privado» habría roto justo lo que se
+-- estaba montando. Para lo que venga queda la convención del prefijo
+-- `privado_`, que nace cerrado.
+--
+-- Comprobado con `set local role anon` y las credenciales limpias, en un
+-- bloque que se deshace: anon ve 16 de 17 filas · `datos_fiscales` → 0 ·
+-- `mapa_carto_key` → 1 · el superadmin ve 17 y puede escribirla.
+-- Las funciones de facturación no se ven afectadas: `emitir_factura`,
+-- `facturar_transaccion` y `facturar_pendientes` son `security definer` con
+-- dueño que salta el RLS.
+--
+-- `ghl_locations` se deja PÚBLICA a propósito: la lee `NewsletterForm`, que
+-- es un formulario público.

@@ -3695,6 +3695,64 @@ const SEO_KEYS = [
   { key: 'seo_description',  label: 'Meta descripción',    placeholder: 'La plataforma #1 de entretenimiento latino...' },
 ];
 
+// Clave de las teselas del mapa. Vive en `site_config` y no en una variable de
+// entorno a propósito: así se cambia desde aquí, sin tocar el proveedor de
+// despliegue ni volver a construir. La clave acaba en el navegador de todos
+// modos — lo que protege es restringirla por dominio en el panel de CARTO.
+const ClaveMapaCard: React.FC = () => {
+  const [valor, setValor] = useState('');
+  const [guardando, setGuardando] = useState(false);
+  const [guardado, setGuardado] = useState(false);
+
+  useEffect(() => {
+    supabase.from('site_config').select('value').eq('key', 'mapa_carto_key').maybeSingle()
+      .then(({ data }) => {
+        const v = typeof data?.value === 'string' ? data.value : ((data?.value as any)?.v ?? '');
+        setValor(String(v || ''));
+      });
+  }, []);
+
+  const guardar = async () => {
+    setGuardando(true);
+    await supabase.from('site_config')
+      .upsert([{ key: 'mapa_carto_key', value: { v: valor.trim() } }], { onConflict: 'key' });
+    setGuardando(false);
+    setGuardado(true);
+  };
+
+  return (
+    <>
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="font-bold text-gray-900">Clave del mapa (CARTO)</h3>
+        <button onClick={guardar} disabled={guardando} className="btn-orange text-xs px-3 py-1.5 flex items-center gap-1.5 disabled:opacity-50">
+          {guardando ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />} Guardar
+        </button>
+      </div>
+      <p className="text-xs text-gray-500 mb-3">
+        Sin esta clave los mapas salen con <strong>«API KEY REQUIRED»</strong> estampado encima:
+        CARTO la exige desde el 25/09/2026. Pídela en{' '}
+        <a href="https://carto.com/basemaps/apikey" target="_blank" rel="noopener noreferrer"
+           className="text-brand-orange font-semibold underline">carto.com/basemaps/apikey</a>{' '}
+        — es gratis, <strong>no hace falta crear cuenta</strong> y llega por correo. El tramo
+        gratuito para uso comercial es de 1.000.000 de teselas al mes.
+      </p>
+      <input
+        value={valor}
+        onChange={e => { setValor(e.target.value); setGuardado(false); }}
+        placeholder="Pega aquí la clave que te manden por correo"
+        className="w-full text-xs border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-brand-orange"
+      />
+      <p className="text-[10px] text-gray-400 mt-2">
+        Al guardar, el mapa se limpia en la siguiente carga de la web; no hace falta desplegar.
+        En el panel de CARTO, restringe la clave a <code>bailanow.com</code>,{' '}
+        <code>www.bailanow.com</code> y <code>localhost</code>: va dentro del navegador, así que
+        lo que la protege es el dominio, no el secreto.
+      </p>
+      {guardado && <p className="text-[10px] text-green-600 mt-1 font-semibold">Guardada.</p>}
+    </>
+  );
+};
+
 const SeoTextsCard: React.FC = () => {
   const [vals, setVals] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -3872,6 +3930,9 @@ const DisenoSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
         </div>
         <div className="card-white p-6">
           <SeoTextsCard />
+        </div>
+        <div className="card-white p-6">
+          <ClaveMapaCard />
         </div>
         <div className="card-white p-6 lg:col-span-2">
           <HeroBannerEditor addToast={addToast} />

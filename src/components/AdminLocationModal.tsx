@@ -6,7 +6,7 @@
  */
 import React, { useState, useEffect, useMemo } from 'react';
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-leaflet';
-import { urlMosaicos, ATRIBUCION_MAPA } from '../lib/mapTiles';
+import { useUrlMosaicos, ATRIBUCION_MAPA } from '../lib/mapTiles';
 import { pinMapa } from '../lib/mapPins';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -41,6 +41,7 @@ interface Props {
 }
 
 const AdminLocationModal: React.FC<Props> = ({ open, mode, onClose, onSaved }) => {
+  const urlMapa = useUrlMosaicos('claro');
   const { addToast } = useUIStore();
   const [saving, setSaving]   = useState(false);
   const [searching, setSearching] = useState(false);
@@ -250,7 +251,7 @@ const AdminLocationModal: React.FC<Props> = ({ open, mode, onClose, onSaved }) =
 
             <MapErrorBoundary>
             <MapContainer center={mapDefault} zoom={5} style={{ width: '100%', height: '100%' }} zoomControl>
-              <TileLayer url={urlMosaicos('claro')} attribution={ATRIBUCION_MAPA} />
+              <TileLayer key={urlMapa} url={urlMapa} attribution={ATRIBUCION_MAPA} />
               <ClickHandler onPick={(lat, lng) => setPosition([lat, lng])} />
               <FlyTo pos={position} />
               {position && (

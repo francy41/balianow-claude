@@ -1658,8 +1658,40 @@ porque son las mismas teselas que ya se usaban.
   condiciones un uso comercial como este. Mejor marcado y honesto que fuera de
   licencia.
 
-`src/lib/mapTiles.ts` · afecta a los cuatro mapas (`MapPage`, `HomePage`,
-`RutasPage`, `AdminLocationModal`).
+### La clave se pega en el PANEL, no en una variable de entorno
+Porque el conector de Vercel de la sesión **no ve el proyecto `balianow`**
+(está firmado como otra cuenta), así que una variable de entorno habría dejado
+el arreglo bloqueado esperando. En `site_config.mapa_carto_key` la pega el
+propietario en **SuperAdmin → Diseño Web → «Clave del mapa (CARTO)»** y el
+mapa se limpia en la siguiente carga, sin desplegar. La variable de entorno
+sigue teniendo preferencia si algún día se pone.
+
+`useUrlMosaicos(tono)` sustituye a `urlMosaicos(tono)` en los componentes:
+vuelve a pintar cuando llega la clave. **Es un hook, así que va en la primera
+línea del componente** — en `AdminLocationModal` hay un `if (!open) return
+null` en la 203 y ponerlo después habría repetido exactamente la caída del
+`DonationButton`. Pasado `npm run lint:hooks`.
+
+### Y al comprobarlo apareció que `site_config` se leía ENTERA
+`site_config` tenía **dos** políticas SELECT distintas, las dos `using (true)`.
+Hoy no se escapaba nada porque `datos_fiscales` está vacía, pero **en cuanto
+se rellene el NIF, el nombre fiscal y el domicilio en el panel de Facturación
+—que es justo lo que se había pedido hacer— eso quedaba público** para
+cualquiera con la clave anon. Es dato personal.
+
+- **Las políticas permisivas se SUMAN**: tocar una sola no sirve de nada
+  mientras la otra diga `true`. Era el fallo fácil de cometer aquí.
+- La lista de claves privadas es **explícita, no un patrón por el nombre**: la
+  del mapa se llama `mapa_carto_key` y debe ser pública, así que un «todo lo
+  que contenga key es privado» habría roto justo lo que se montaba. Para el
+  futuro queda el prefijo **`privado_`**, que nace cerrado.
+- `ghl_locations` se queda pública a propósito: la lee `NewsletterForm`.
+- Las funciones de facturación no se rompen: son `security definer` con dueño
+  que salta el RLS.
+
+`src/lib/mapTiles.ts` · `ClaveMapaCard` en `AdminPage.tsx` · afecta a los
+cuatro mapas (`MapPage`, `HomePage`, `RutasPage`, `AdminLocationModal`) ·
+SQL: `supabase/clave-del-mapa.sql`.
 
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y

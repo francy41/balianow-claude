@@ -1,4 +1,5 @@
 import { useState as useReactState, useEffect as useReactEffect } from 'react';
+import { supabase } from './supabase';
 
 // Mosaicos del mapa. Admite DOS proveedores, y el orden importa.
 //
@@ -41,6 +42,30 @@ export type TonoMapa = keyof typeof ESTILOS;
 // mismo carácter con cualquiera de los dos proveedores.
 const ESTILOS_CARTO: Record<TonoMapa, string> = { claro: 'rastertiles/voyager', oscuro: 'dark_all' };
 
+// La clave de CARTO también se puede guardar en `site_config.mapa_carto_key`,
+// y esa es la vía pensada para el propietario: pegarla en el panel y listo,
+// sin tocar Vercel y sin volver a desplegar. La variable de entorno tiene
+// preferencia si existe. No es menos seguro guardarla aquí: la clave acaba en
+// el navegador de cualquier modo (quien protege es la restricción por dominio
+// del panel de CARTO), y `site_config` ya sirve otros valores públicos.
+let claveGuardada = '';
+const oyentes = new Set<() => void>();
+let yaPedida = false;
+
+async function pedirClaveGuardada() {
+  if (yaPedida) return;
+  yaPedida = true;
+  try {
+    const { data } = await supabase
+      .from('site_config').select('value').eq('key', 'mapa_carto_key').maybeSingle();
+    const v = typeof data?.value === 'string' ? data.value : ((data?.value as any)?.v ?? '');
+    claveGuardada = String(v || '').trim();
+  } catch {
+    claveGuardada = '';
+  }
+  if (claveGuardada) oyentes.forEach(avisar => avisar());
+}
+
 export function urlMosaicos(tono: TonoMapa = 'claro'): string {
   // {r} es el sufijo de pantalla retina que pone Leaflet ("@2x"); los dos
   // proveedores lo sirven, así que en móviles buenos el mapa no se ve borroso.
@@ -48,7 +73,24 @@ export function urlMosaicos(tono: TonoMapa = 'claro'): string {
     return `https://api.maptiler.com/maps/${ESTILOS[tono]}/{z}/{x}/{y}{r}.png?key=${CLAVE_MAPTILER}`;
   }
   const base = `https://{s}.basemaps.cartocdn.com/${ESTILOS_CARTO[tono]}/{z}/{x}/{y}{r}.png`;
-  return CLAVE_CARTO ? `${base}?key=${CLAVE_CARTO}` : base;
+  const clave = CLAVE_CARTO || claveGuardada;
+  return clave ? `${base}?key=${clave}` : base;
+}
+
+// Úsalo en lugar de `urlMosaicos` dentro de un componente: devuelve la misma
+// URL, pero vuelve a pintar cuando llega la clave guardada en `site_config`.
+// Como todo hook, va en la PRIMERA línea del componente, nunca después de un
+// `return` condicional — este proyecto ya se cayó entero por eso una vez.
+export function useUrlMosaicos(tono: TonoMapa = 'claro'): string {
+  const [, repintar] = useReactState(0);
+  useReactEffect(() => {
+    if (CLAVE_MAPTILER || CLAVE_CARTO) return;
+    const avisar = () => repintar(n => n + 1);
+    oyentes.add(avisar);
+    void pedirClaveGuardada();
+    return () => { oyentes.delete(avisar); };
+  }, []);
+  return urlMosaicos(tono);
 }
 
 // La atribución es obligatoria en las condiciones de los dos proveedores, y la

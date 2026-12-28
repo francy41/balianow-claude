@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
-import { urlMosaicos, ATRIBUCION_MAPA } from '../lib/mapTiles';
+import { useUrlMosaicos, ATRIBUCION_MAPA } from '../lib/mapTiles';
 import L from 'leaflet';
 import MapErrorBoundary from '../components/MapErrorBoundary';
 import { Play, Pause, ChevronRight, MapPin, Star, Check, X, ArrowRight, LayoutDashboard, Wallet, Briefcase, Clock, Shield, DollarSign, Users, TrendingUp, Radio, ListMusic, Plus, Volume2, SkipForward, SkipBack, Youtube, Instagram, Download, Smartphone, Video, DoorOpen, Tv, Search, Calendar, Ticket, Loader2, Route as RouteIcon, Heart, Building2, GraduationCap, Music2, Handshake, VolumeX, Sparkles, MessageCircle } from 'lucide-react';
@@ -760,6 +760,7 @@ const FitDiscoverPins: React.FC<{ pins: { lat: number; lng: number }[] }> = ({ p
 };
 
 const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; onCityChange: (city: string) => void }> = ({ navigate, cityFilter, onCityChange }) => {
+  const urlMapa = useUrlMosaicos('oscuro');
   const [loaded, setLoaded] = useState(false);
   // Ubicación del usuario para calcular distancias reales. No se pide permiso
   // aquí: solo se lee si YA fue concedido (p. ej. desde el buscador), para no
@@ -998,7 +999,7 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
                   esquina; apagarla sería usar el mapa fuera de licencia. */}
               <MapContainer center={mapCenter} zoom={pins.length > 1 ? 6 : 12} style={{ width: '100%', height: '100%' }}
                 zoomControl={false} scrollWheelZoom={false}>
-                <TileLayer url={urlMosaicos('oscuro')} attribution={ATRIBUCION_MAPA} />
+                <TileLayer key={urlMapa} url={urlMapa} attribution={ATRIBUCION_MAPA} />
                 <FitDiscoverPins pins={pins} />
                 {pins.map(p => (
                   <Marker key={p.id} position={[p.lat, p.lng]} icon={DISCOVER_PIN_ICON[p.kind]}
