@@ -1704,7 +1704,55 @@ Bailongu no se le puso**: salsavida dice Aragó 231 y goandance Passatge d''Utse
 11-13, y ante fuentes que no coinciden no se elige una.
 
 Sitemap: 285 → **281 URLs**. Locales visibles en toda la web: 70 → **66**.
-Quedan **21 ciudades sin revisar**.
+
+## Valencia: 7 de 9 son REALES (28/12/2026)
+Vuelco respecto a Madrid (4 de 13) y Barcelona (3 de 10), y la lección es esa:
+**la huella del local sembrado marcaba a los 9 y aun así 7 existen.** Las
+señales (centroide de la ciudad, 0,0 del lote del 29/07, sin teléfono, foto de
+`picsum`, sin reclamar) sirven para saber **a quién mirar**, no para dictaminar.
+Si se hubieran dado por falsos por la huella, se habrían ocultado siete locales
+de verdad, dos de ellos veteranos.
+
+- **Verificados (7)**: Asucar (Beat Nicolau Factor 12, Patraix, desde 2005) ·
+  La 57 (Campos Crespo 57) · Sala Canal (Camí Vell del Saler 7, más de 40 años)
+  · Akuarela Playa (Eugènia Vines 152) · Noches de Salsa (Av. de l'Equador 69,
+  Benicalap) · **La Bora Bora**, que existe como «Bora Bora», sin el «La»
+  (Gaspar Aguilar 17) · **Tropicana, que existe pero NO en la ciudad**: está en
+  **Alginet**, a unos 25 km. Se deja visible; cambiarle la ciudad es decisión
+  del propietario.
+- **Ocultados (2)**: Azúcar Rooftop («Plaza del Ayuntamiento 5») y Azúcar Club
+  Valencia («Calle del Mar 28»). Ninguna fuente los sostiene: el único
+  «Azúcar/Asucar» de Valencia es la sala de Patraix, **que ya estaba en el
+  catálogo**. Duplicados con dirección inventada, como el Antilla de Barcelona.
+- **Trampa nueva: la CIRCULARIDAD.** Buscar los dos «Azúcar» devolvió
+  **bailanow.com como única fuente**. Nuestra propia web no confirma nada. Al
+  buscar hay que excluir el dominio propio, y ahora que estamos indexados esto
+  irá a más.
+- Rellenados los `style` vacíos de los tres que no tenían (Bora Bora, Noches de
+  Salsa, Tropicana): sin estilos no salían en ningún filtro, el mismo fallo que
+  tenía Azúcar Madrid.
+
+### `verificado is null` NO quiere decir «sin revisar»
+Lo destapó la propia consulta de seguimiento. Los **5 dudosos** que se dejaron
+visibles a propósito (El Son y Tropical House en Madrid; Mojito, Catwalk y Parc
+del Fòrum en Barcelona) están juzgados y siguen en `null`, porque esa decisión
+es del propietario. Contarlos como pendientes habría hecho que la siguiente
+ciudad **revisara cinco fichas por segunda vez**. Lo que distingue al que nadie
+ha mirado es que **no tiene nota**:
+
+| estado | significado |
+|---|---|
+| `verificado = true` | comprobado, existe |
+| `verificado = false` | comprobado, no existe (va con `deleted_at`) |
+| `null` **con** nota | mirado, decisión pendiente del propietario |
+| **sin nota** | nadie lo ha mirado todavía |
+
+Estado: **14 verificados · 5 en duda · 45 sin mirar**, en **18 ciudades**.
+Sitemap: 281 → **279 URLs**; locales visibles: 66 → **64**.
+
+El método, la huella completa, las tres trampas y las plantillas de `update`
+están en **`supabase/verificacion-de-locales.sql`** (Madrid y Barcelona se
+aplicaron directos y no dejaron fichero).
 
 ## El mapa sale con «API KEY REQUIRED» (28/12/2026)
 **CARTO exige clave para las teselas raster desde el 25/09/2026.** No se cae el
