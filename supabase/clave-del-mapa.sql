@@ -40,3 +40,19 @@
 --
 -- `ghl_locations` se deja PÚBLICA a propósito: la lee `NewsletterForm`, que
 -- es un formulario público.
+--
+-- ── LA URL SE AJUSTÓ A LA QUE DOCUMENTA CARTO (28/12/2026) ──────────────
+-- El propietario pasó el formato oficial que da CARTO al emitir la clave:
+--   https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=...
+-- Sin `{s}` y sin `{r}`. La nuestra llevaba los dos, heredados del uso sin
+-- clave, y se quitaron:
+--   * `{s}` repartía entre a./b./c., un apaño del límite de conexiones de
+--     HTTP/1 que con HTTP/2 ya no sirve de nada.
+--   * `{r}` era la trampa: Leaflet lo expande a "@2x" SIEMPRE que la pantalla
+--     sea retina (leaflet-src.js:12201), sin depender de `detectRetina`. Si
+--     el endpoint con clave no sirviera @2x, el mapa se rompería en los
+--     MÓVILES y se vería perfecto en un escritorio. No se puede comprobar
+--     desde aquí (la red de la sesión no alcanza carto.com).
+-- Comprobado que la URL generada coincide carácter a carácter con la oficial.
+-- La variante vector (`/gl/voyager-gl-style/style.json`) no se usa: Leaflet
+-- pinta raster; el vector exigiría MapLibre.

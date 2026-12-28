@@ -1689,6 +1689,26 @@ cualquiera con la clave anon. Es dato personal.
 - Las funciones de facturación no se rompen: son `security definer` con dueño
   que salta el RLS.
 
+### La URL lleva lo que documenta CARTO, ni un token más
+Su formato oficial con clave es
+`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=…`,
+**sin `{s}` y sin `{r}`**. La nuestra llevaba los dos, heredados del uso sin
+clave. Quitados:
+
+- **`{s}`** repartía entre `a./b./c.`, un apaño del límite de conexiones por
+  dominio de HTTP/1 que con HTTP/2 no aporta nada.
+- **`{r}` era la trampa.** Leaflet lo expande a `@2x` **siempre que la
+  pantalla sea retina** (`leaflet-src.js:12201`), sin depender de
+  `detectRetina`, que aquí no se usa. Si el endpoint con clave no sirviera
+  `@2x`, **el mapa se rompería en los MÓVILES y se vería perfecto en un
+  escritorio** — el fallo más caro de encontrar. Desde la sesión no se puede
+  comprobar (la red no alcanza carto.com), así que se usa lo documentado.
+  Si alguien lo confirma en un móvil real, devolver `{r}` deja los mapas más
+  nítidos; mientras tanto, nítido pero en blanco no sirve.
+
+La variante vector (`/gl/voyager-gl-style/style.json`) no se usa: Leaflet
+pinta raster y el vector exigiría MapLibre.
+
 `src/lib/mapTiles.ts` · `ClaveMapaCard` en `AdminPage.tsx` · afecta a los
 cuatro mapas (`MapPage`, `HomePage`, `RutasPage`, `AdminLocationModal`) ·
 SQL: `supabase/clave-del-mapa.sql`.

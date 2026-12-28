@@ -72,7 +72,22 @@ export function urlMosaicos(tono: TonoMapa = 'claro'): string {
   if (CLAVE_MAPTILER) {
     return `https://api.maptiler.com/maps/${ESTILOS[tono]}/{z}/{x}/{y}{r}.png?key=${CLAVE_MAPTILER}`;
   }
-  const base = `https://{s}.basemaps.cartocdn.com/${ESTILOS_CARTO[tono]}/{z}/{x}/{y}{r}.png`;
+  // Esta URL es EXACTAMENTE la que documenta CARTO para raster con clave:
+  // sin `{s}` y sin `{r}`. Las dos se quitaron a conciencia:
+  //
+  // - `{s}` repartía las peticiones entre a./b./c., un apaño para el límite de
+  //   conexiones por dominio de HTTP/1 que con HTTP/2 ya no pinta nada.
+  // - `{r}` es la trampa. Leaflet lo expande a "@2x" **siempre que la pantalla
+  //   sea retina** (leaflet-src.js:12201), sin depender de `detectRetina`, que
+  //   aquí no se usa. Si el endpoint con clave no sirve @2x, el mapa se
+  //   rompería en los MÓVILES y se vería perfecto en un escritorio — el fallo
+  //   más caro de encontrar. No se puede comprobar desde aquí (esta red no
+  //   alcanza carto.com), así que se usa lo documentado, que sí funciona.
+  //
+  // Si alguien confirma en un móvil real que @2x responde, volver a poner
+  // `{r}` antes de `.png` deja los mapas más nítidos. Mientras no esté
+  // comprobado, nítido pero en blanco no sirve de nada.
+  const base = `https://basemaps.cartocdn.com/${ESTILOS_CARTO[tono]}/{z}/{x}/{y}.png`;
   const clave = CLAVE_CARTO || claveGuardada;
   return clave ? `${base}?key=${clave}` : base;
 }
