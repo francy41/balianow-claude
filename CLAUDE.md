@@ -1626,6 +1626,41 @@ Bailongu no se le puso**: salsavida dice Aragó 231 y goandance Passatge d''Utse
 Sitemap: 285 → **281 URLs**. Locales visibles en toda la web: 70 → **66**.
 Quedan **21 ciudades sin revisar**.
 
+## El mapa sale con «API KEY REQUIRED» (28/12/2026)
+**CARTO exige clave para las teselas raster desde el 25/09/2026.** No se cae el
+mapa: las teselas llegan, pero con la marca estampada encima, que para una web
+comercial es peor que un mapa en blanco. Lo vio el propietario en producción.
+
+El código ya estaba preparado para MapTiler y caía a CARTO sin clave. **El plan
+era erróneo en dos puntos, y los dos importan:**
+
+- **El plan gratuito de MapTiler es solo para uso NO COMERCIAL.** BailaNow es un
+  negocio, así que ese camino nunca habría sido válido: habría hecho falta su
+  plan de pago. El comentario del fichero lo daba por bueno.
+- **El comentario mandaba a poner la variable en el panel de Cloudflare**, y
+  quien sirve bailanow.com es **Vercel** desde el 28/11/2026. Puesta ahí no
+  habría tenido ningún efecto y el mapa seguiría marcado.
+
+La vía buena es **la clave de CARTO**: gratis, **sin crear cuenta** (se pide en
+`carto.com/basemaps/apikey` y llega por correo), y su tramo gratuito para uso
+**comercial** es de **1.000.000 de teselas al mes**. Además no cambia el estilo,
+porque son las mismas teselas que ya se usaban.
+
+- `VITE_CARTO_KEY` (la recomendada) y `VITE_MAPTILER_KEY` (si algún día se paga,
+  tiene preferencia). Las dos en **Vercel → Settings → Environment Variables**.
+- Son **públicas por definición**: Vite las incrusta en el bundle. Hay que
+  restringirlas por dominio en el panel del proveedor, no confiar en que nadie
+  las vea.
+- **Sin ninguna clave la URL generada es idéntica byte a byte a la de hoy**, así
+  que no hay regresión posible: solo se añade el camino con clave.
+- **No se buscó un proveedor sin clave que disimulara el problema**: ninguno de
+  los gratuitos sin clave (OpenStreetMap estándar incluido) permite en sus
+  condiciones un uso comercial como este. Mejor marcado y honesto que fuera de
+  licencia.
+
+`src/lib/mapTiles.ts` · afecta a los cuatro mapas (`MapPage`, `HomePage`,
+`RutasPage`, `AdminLocationModal`).
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
   `ANDROID_KEYSTORE_PASSWORD`, y 2-4 capturas más hechas desde el móvil. Todo lo demás está

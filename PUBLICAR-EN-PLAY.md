@@ -35,7 +35,7 @@ En GitHub → **Settings → Secrets and variables → Actions → New repositor
 - [ ] `ANDROID_KEYSTORE_BASE64` → el keystore en base64
 - [ ] `ANDROID_KEYSTORE_PASSWORD` → su contraseña
 - [ ] `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`
-- [ ] `VITE_STRIPE_PUBLISHABLE_KEY`, `VITE_PAYPAL_CLIENT_ID`, `VITE_MAPTILER_KEY` (opcionales; si faltan, se compila igual)
+- [ ] `VITE_STRIPE_PUBLISHABLE_KEY`, `VITE_PAYPAL_CLIENT_ID`, `VITE_CARTO_KEY` (opcionales; si faltan, se compila igual)
 
 El alias de la clave es `bailanow` y está fijado en los workflows.
 

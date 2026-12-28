@@ -1,25 +1,34 @@
 import { useState as useReactState, useEffect as useReactEffect } from 'react';
 
-// Mosaicos del mapa — MapTiler.
+// Mosaicos del mapa. Admite DOS proveedores, y el orden importa.
 //
-// Hasta ahora los cuatro mapas de la web tiraban de CARTO sin clave. CARTO ya
-// la exige: los mosaicos siguen llegando, pero con un "API KEY REQUIRED"
-// estampado encima. No es que el mapa se rompa, es que sale marcado, que para
-// una web comercial es peor.
+// CARTO exige clave para las teselas raster desde el 25/09/2026: los mosaicos
+// siguen llegando, pero con un "API KEY REQUIRED" estampado encima. No es que
+// el mapa se rompa, es que sale marcado, que para una web comercial es peor.
 //
-// La clave NO va en el código. Se lee de `VITE_MAPTILER_KEY`, que vive en el
-// panel de Cloudflare (Settings → Environment variables) igual que el resto de
-// variables `VITE_`. Vite la incrusta en el bundle al construir, así que es una
-// clave pública por definición: hay que restringirla por dominio en el panel de
-// MapTiler (Account → Keys → allowed origins), no confiar en que nadie la vea.
+// **CARTO es la vía recomendada aquí, no MapTiler.** El plan gratuito de
+// MapTiler es **solo para uso NO comercial**, y BailaNow es un negocio: usarlo
+// gratis incumpliría sus condiciones. La clave de CARTO, en cambio, es gratis,
+// **no hace falta crear cuenta** (se pide en carto.com/basemaps/apikey y llega
+// por correo), y su tramo gratuito **comercial** es de 1 millón de teselas al
+// mes. Con el tráfico de hoy eso no se roza. MapTiler se deja soportado por si
+// algún día se contrata su plan de pago.
 //
-// Sin clave NO se cae nada: se vuelve a CARTO, que es exactamente lo que hay
-// hoy. Así el día que se ponga la variable el mapa se limpia solo, y mientras
-// tanto no hay ninguna regresión.
+// Ninguna clave va en el código. Se leen de `VITE_CARTO_KEY` y
+// `VITE_MAPTILER_KEY`, que viven en **Vercel** (Settings → Environment
+// Variables), que es quien sirve bailanow.com — NO en el panel de Cloudflare,
+// que solo construye el despliegue de respaldo. Vite las incrusta en el bundle
+// al construir, así que son públicas por definición: hay que restringirlas por
+// dominio en el panel del proveedor, no confiar en que nadie las vea.
+//
+// Sin ninguna clave NO se cae nada: se sirve CARTO sin clave, o sea el mapa
+// marcado que hay hoy. Es feo a propósito y no se disimula — no hay ninguna
+// alternativa sin clave cuyas condiciones permitan un uso comercial como este.
 
-const CLAVE = (import.meta.env.VITE_MAPTILER_KEY as string | undefined)?.trim() || '';
+const CLAVE_MAPTILER = (import.meta.env.VITE_MAPTILER_KEY as string | undefined)?.trim() || '';
+const CLAVE_CARTO = (import.meta.env.VITE_CARTO_KEY as string | undefined)?.trim() || '';
 
-export const hayClaveMapa = CLAVE.length > 0;
+export const hayClaveMapa = CLAVE_MAPTILER.length > 0 || CLAVE_CARTO.length > 0;
 
 // `dataviz` y `dataviz-dark` son los estilos sobrios de MapTiler, los que menos
 // compiten con los marcadores; son los parientes directos de los `voyager` y
@@ -28,23 +37,26 @@ const ESTILOS = { claro: 'dataviz', oscuro: 'dataviz-dark' } as const;
 
 export type TonoMapa = keyof typeof ESTILOS;
 
-const RESPALDO: Record<TonoMapa, string> = {
-  claro: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-  oscuro: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-};
+// Estilos de CARTO equivalentes a los de MapTiler, para que el mapa tenga el
+// mismo carácter con cualquiera de los dos proveedores.
+const ESTILOS_CARTO: Record<TonoMapa, string> = { claro: 'rastertiles/voyager', oscuro: 'dark_all' };
 
 export function urlMosaicos(tono: TonoMapa = 'claro'): string {
-  if (!hayClaveMapa) return RESPALDO[tono];
-  // {r} es el sufijo de pantalla retina que pone Leaflet ("@2x"); MapTiler lo
-  // sirve, así que en móviles buenos el mapa no se ve borroso.
-  return `https://api.maptiler.com/maps/${ESTILOS[tono]}/{z}/{x}/{y}{r}.png?key=${CLAVE}`;
+  // {r} es el sufijo de pantalla retina que pone Leaflet ("@2x"); los dos
+  // proveedores lo sirven, así que en móviles buenos el mapa no se ve borroso.
+  if (CLAVE_MAPTILER) {
+    return `https://api.maptiler.com/maps/${ESTILOS[tono]}/{z}/{x}/{y}{r}.png?key=${CLAVE_MAPTILER}`;
+  }
+  const base = `https://{s}.basemaps.cartocdn.com/${ESTILOS_CARTO[tono]}/{z}/{x}/{y}{r}.png`;
+  return CLAVE_CARTO ? `${base}?key=${CLAVE_CARTO}` : base;
 }
 
-// La atribución es obligatoria en las condiciones de ambos proveedores, y la de
-// OpenStreetMap lo es siempre porque los datos vienen de ahí.
-export const ATRIBUCION_MAPA = hayClaveMapa
-  ? '&copy; <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
-  : '&copy; <a href="https://carto.com/" target="_blank" rel="noopener">CARTO</a> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+// La atribución es obligatoria en las condiciones de los dos proveedores, y la
+// de OpenStreetMap lo es siempre porque los datos vienen de ahí.
+const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+export const ATRIBUCION_MAPA = CLAVE_MAPTILER
+  ? `&copy; <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">MapTiler</a> ${OSM}`
+  : `&copy; <a href="https://carto.com/" target="_blank" rel="noopener">CARTO</a> ${OSM}`;
 
 // Tono del mapa según el tema de la app. `html.dark` es la fuente de verdad
 // (la pone DarkModeToggle y también el store), así que se observa esa clase en
