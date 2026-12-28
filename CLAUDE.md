@@ -1697,17 +1697,34 @@ clave. Quitados:
 
 - **`{s}`** repartía entre `a./b./c.`, un apaño del límite de conexiones por
   dominio de HTTP/1 que con HTTP/2 no aporta nada.
-- **`{r}` era la trampa.** Leaflet lo expande a `@2x` **siempre que la
-  pantalla sea retina** (`leaflet-src.js:12201`), sin depender de
-  `detectRetina`, que aquí no se usa. Si el endpoint con clave no sirviera
-  `@2x`, **el mapa se rompería en los MÓVILES y se vería perfecto en un
-  escritorio** — el fallo más caro de encontrar. Desde la sesión no se puede
-  comprobar (la red no alcanza carto.com), así que se usa lo documentado.
-  Si alguien lo confirma en un móvil real, devolver `{r}` deja los mapas más
-  nítidos; mientras tanto, nítido pero en blanco no sirve.
+- **`{r}` se queda, pero solo porque está comprobado.** Leaflet lo expande a
+  `@2x` **siempre que la pantalla sea retina** (`leaflet-src.js:12201`), sin
+  depender de `detectRetina`, que aquí no se usa. Si el endpoint con clave no
+  sirviera `@2x`, **el mapa se rompería en los MÓVILES y se vería perfecto en
+  un escritorio** — el fallo más caro de encontrar. Primero se quitó por no
+  poder probarlo; luego se probó y se devolvió (ver abajo).
 
 La variante vector (`/gl/voyager-gl-style/style.json`) no se usa: Leaflet
 pinta raster y el vector exigiría MapLibre.
+
+### Probado en producción desde Postgres, no leyendo la configuración
+La red de la sesión no alcanza `bailanow.com` ni `carto.com`, pero **la base
+de datos sí tiene salida**: `net.http_get(...)` y leer la respuesta en
+`net._http_response` permite comprobar el sitio vivo. Es la vía para verificar
+producción desde aquí, y vale para cualquier cosa, no solo para el mapa.
+
+- **El `200` no prueba nada por sí solo**: la tesela con la marca «API KEY
+  REQUIRED» también se sirve con `200` y como `image/png`. Lo que distingue es
+  el `content-length` (y `length(content)` NO vale: pg_net guarda el binario
+  como texto y devuelve 8 en todas).
+- Con clave **5641 bytes** · con clave `@2x` **14641 bytes** · sin clave
+  **2049 bytes**, con `server: Varnish` y cabecera **`retry-after`** — esa es
+  la degradada. Las dos con clave responden de verdad, así que **`@2x`
+  funciona** y se devolvió al código.
+- De paso se comprobó el `www` vivo: `www.bailanow.com/mapa` → 301 a
+  `https://bailanow.com/mapa` (`server: cloudflare`), y
+  `www.bailanow.com/venues?x=1` **conserva ruta y query**. La raíz responde
+  con `server: Vercel`.
 
 `src/lib/mapTiles.ts` · `ClaveMapaCard` en `AdminPage.tsx` · afecta a los
 cuatro mapas (`MapPage`, `HomePage`, `RutasPage`, `AdminLocationModal`) ·

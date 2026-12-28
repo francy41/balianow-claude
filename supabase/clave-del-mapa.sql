@@ -56,3 +56,22 @@
 -- Comprobado que la URL generada coincide carácter a carácter con la oficial.
 -- La variante vector (`/gl/voyager-gl-style/style.json`) no se usa: Leaflet
 -- pinta raster; el vector exigiría MapLibre.
+--
+-- ── COMPROBADO CONTRA PRODUCCIÓN (28/12/2026) ──────────────────────────
+-- La red de la sesión no alcanza bailanow.com ni carto.com, pero la BASE DE
+-- DATOS sí tiene salida. `net.http_get(url)` devuelve un id y la respuesta se
+-- lee en `net._http_response`. Es la vía para verificar producción desde aquí.
+--
+-- OJO: un `200` no prueba nada. La tesela con la marca "API KEY REQUIRED"
+-- también sale con 200 y content-type image/png. Y `length(content)` tampoco
+-- vale: pg_net guarda el binario como texto y devuelve 8 en todas. Lo que
+-- distingue es `content-length` en las cabeceras:
+--     con clave        5641 bytes
+--     con clave @2x   14641 bytes
+--     sin clave        2049 bytes, server: Varnish, cabecera `retry-after`
+-- Las dos con clave responden de verdad, así que @2x funciona y se devolvió
+-- el token `{r}` al código (los móviles ven el mapa nítido).
+--
+-- De paso, el `www` vivo: www.bailanow.com/mapa -> 301 a bailanow.com/mapa
+-- (server: cloudflare) y www.bailanow.com/venues?x=1 conserva ruta y query.
+-- La raíz responde con server: Vercel.

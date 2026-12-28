@@ -72,22 +72,23 @@ export function urlMosaicos(tono: TonoMapa = 'claro'): string {
   if (CLAVE_MAPTILER) {
     return `https://api.maptiler.com/maps/${ESTILOS[tono]}/{z}/{x}/{y}{r}.png?key=${CLAVE_MAPTILER}`;
   }
-  // Esta URL es EXACTAMENTE la que documenta CARTO para raster con clave:
-  // sin `{s}` y sin `{r}`. Las dos se quitaron a conciencia:
+  // La URL que documenta CARTO para raster con clave no lleva `{s}` ni `{r}`.
+  // De los dos que arrastrábamos se quitó uno y se conservó el otro:
   //
-  // - `{s}` repartía las peticiones entre a./b./c., un apaño para el límite de
-  //   conexiones por dominio de HTTP/1 que con HTTP/2 ya no pinta nada.
-  // - `{r}` es la trampa. Leaflet lo expande a "@2x" **siempre que la pantalla
-  //   sea retina** (leaflet-src.js:12201), sin depender de `detectRetina`, que
-  //   aquí no se usa. Si el endpoint con clave no sirve @2x, el mapa se
-  //   rompería en los MÓVILES y se vería perfecto en un escritorio — el fallo
-  //   más caro de encontrar. No se puede comprobar desde aquí (esta red no
-  //   alcanza carto.com), así que se usa lo documentado, que sí funciona.
+  // - `{s}` FUERA. Repartía las peticiones entre a./b./c., un apaño para el
+  //   límite de conexiones por dominio de HTTP/1 que con HTTP/2 no aporta nada.
+  // - `{r}` SE QUEDA, pero solo porque está comprobado. Leaflet lo expande a
+  //   "@2x" siempre que la pantalla sea retina (leaflet-src.js:12201), sin
+  //   depender de `detectRetina`, que aquí no se usa. O sea que si el endpoint
+  //   con clave no sirviera @2x, el mapa se rompería en los MÓVILES y se vería
+  //   perfecto en un escritorio. Probado contra CARTO pidiendo las dos teselas:
+  //   normal 5641 bytes · @2x 14641 bytes · sin clave 2049 bytes con cabecera
+  //   `retry-after` (esa es la tesela con la marca "API KEY REQUIRED"). Las dos
+  //   con clave responden de verdad, así que el móvil las ve nítidas.
   //
-  // Si alguien confirma en un móvil real que @2x responde, volver a poner
-  // `{r}` antes de `.png` deja los mapas más nítidos. Mientras no esté
-  // comprobado, nítido pero en blanco no sirve de nada.
-  const base = `https://basemaps.cartocdn.com/${ESTILOS_CARTO[tono]}/{z}/{x}/{y}.png`;
+  // Si algún día el mapa sale en blanco solo en móviles, esto es lo primero
+  // que hay que mirar: quitar `{r}` deja teselas normales en todas partes.
+  const base = `https://basemaps.cartocdn.com/${ESTILOS_CARTO[tono]}/{z}/{x}/{y}{r}.png`;
   const clave = CLAVE_CARTO || claveGuardada;
   return clave ? `${base}?key=${clave}` : base;
 }
