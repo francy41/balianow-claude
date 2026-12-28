@@ -106,3 +106,17 @@
 --
 -- Limpieza por plazo de conservación (solo funciona por encima de 365 días):
 --   delete from audit_logs where created_at < now() - interval '365 days';
+
+-- ── search_path fijado (28/12/2026) ─────────────────────────────────────
+-- Migración: `search_path_de_las_funciones_nuevas`.
+-- `audit_logs_solo_añadir`, `facturas_inmutables` y `base_desde_total` salían
+-- en el linter con `search_path` mutable. Se fijó a '' en las tres: sus
+-- cuerpos solo usan `now()`, `round()` e `interval`, de `pg_catalog`, que se
+-- resuelven al margen del search_path, así que no cambia ningún resultado.
+--
+-- OJO con la prueba: el primer intento salió falsamente en verde porque
+-- `invoices` y `audit_logs` están VACÍAS, y un `update ... where true` sobre
+-- cero filas NO dispara el trigger. Repetida insertando un apunte primero:
+-- modificar → 42501 · borrar → 42501. `facturas_inmutables` no se pudo
+-- ejercitar (hace falta una factura, y para eso hacen falta los datos
+-- fiscales), pero es el mismo cambio sobre la misma forma de función.
