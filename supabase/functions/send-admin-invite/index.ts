@@ -29,7 +29,7 @@ serve(async (req) => {
 
     const { data: caller, error: profileErr } = await supabaseAdmin
       .from('profiles')
-      .select('role, name')
+      .select('role, full_name')
       .eq('id', user.id)
       .single();
 
@@ -93,7 +93,7 @@ serve(async (req) => {
 <body style="margin:0;padding:0;background:#f9fafb;font-family:'Helvetica Neue',Arial,sans-serif;">
   <div style="max-width:560px;margin:40px auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
     <!-- Header -->
-    <div style="background:linear-gradient(135deg,#EC4899,#F97316);padding:36px 32px;text-align:center;">
+    <div style="background:#E5127D;background:linear-gradient(135deg,#E5127D,#C026D3);padding:36px 32px;text-align:center;">
       <h1 style="color:#fff;margin:0;font-size:28px;font-weight:800;letter-spacing:-0.5px;">💃 BailaNow</h1>
       <p style="color:rgba(255,255,255,0.85);margin:8px 0 0;font-size:14px;">La plataforma del mundo latino</p>
     </div>
@@ -101,8 +101,8 @@ serve(async (req) => {
     <div style="padding:40px 32px;">
       <h2 style="color:#111827;font-size:20px;font-weight:700;margin:0 0 12px;">🎉 ¡Has sido invitado!</h2>
       <p style="color:#6B7280;font-size:15px;line-height:1.6;margin:0 0 8px;">
-        <strong style="color:#111827;">${caller.name}</strong> te ha invitado a unirte como
-        <strong style="color:#EC4899;">${roleLabel}</strong> de BailaNow.
+        <strong style="color:#111827;">${caller.full_name ?? 'Un administrador'}</strong> te ha invitado a unirte como
+        <strong style="color:#E5127D;">${roleLabel}</strong> de BailaNow.
       </p>
       <p style="color:#6B7280;font-size:14px;line-height:1.6;margin:0 0 28px;">
         Tendrás acceso al panel de control de la plataforma para gestionar usuarios, artistas, eventos y mucho más.
@@ -110,7 +110,7 @@ serve(async (req) => {
       <!-- CTA Button -->
       <div style="text-align:center;margin:0 0 28px;">
         <a href="${inviteUrl}"
-           style="display:inline-block;background:linear-gradient(135deg,#EC4899,#F97316);color:#fff;text-decoration:none;padding:14px 32px;border-radius:12px;font-size:16px;font-weight:700;letter-spacing:0.3px;">
+           style="display:inline-block;background:#E5127D;background:linear-gradient(135deg,#E5127D,#C026D3);color:#fff;text-decoration:none;padding:14px 32px;border-radius:12px;font-size:16px;font-weight:700;letter-spacing:0.3px;">
           ✅ Aceptar invitación
         </a>
       </div>
@@ -124,7 +124,7 @@ serve(async (req) => {
       <!-- Link fallback -->
       <p style="color:#9CA3AF;font-size:12px;margin:0;">
         Si el botón no funciona, copia este enlace en tu navegador:<br>
-        <a href="${inviteUrl}" style="color:#EC4899;word-break:break-all;">${inviteUrl}</a>
+        <a href="${inviteUrl}" style="color:#E5127D;word-break:break-all;">${inviteUrl}</a>
       </p>
     </div>
     <!-- Footer -->

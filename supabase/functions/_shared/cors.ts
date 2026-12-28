@@ -3,9 +3,12 @@
  * Restricts origins to known app domains — never wildcard on payment endpoints.
  */
 
+// www primero a propósito: es el host principal desde el 28/12/2026 y el
+// primer elemento es el que se devuelve cuando el origen no se reconoce.
+// La raíz se queda en la lista porque sigue existiendo y redirige.
 const ALLOWED_ORIGINS = [
-  'https://bailanow.com',
   'https://www.bailanow.com',
+  'https://bailanow.com',
   'https://bailanow.vercel.app',
   // Add preview / staging domains as needed:
   // 'https://bailanow-staging.vercel.app',
