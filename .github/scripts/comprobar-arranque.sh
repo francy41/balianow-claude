@@ -12,15 +12,40 @@ APK=android/app/build/outputs/apk/debug/app-debug.apk
 OUT=artefactos
 mkdir -p "$OUT"
 
+# El emulador puede estar aun arrancando: si se lanza la app antes de tiempo,
+# `monkey` devuelve 0 igualmente y el proceso no llega a vivir. Fue justo lo
+# que paso en la segunda ejecucion -- "la app se cerro sola" cuando en realidad
+# nunca se abrio.
+echo "=== Esperando a que el sistema termine de arrancar"
+adb wait-for-device
+for i in $(seq 1 60); do
+  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+  sleep 2
+done
+echo "   sys.boot_completed=$(adb shell getprop sys.boot_completed | tr -d '\r')"
+# Quitar el bloqueo de pantalla: con el puesto, la actividad no pasa a primer plano.
+adb shell wm dismiss-keyguard >/dev/null 2>&1 || adb shell input keyevent 82 >/dev/null 2>&1 || true
+
 echo "=== Instalando el APK"
 adb install -r "$APK" || { echo "::error::No se pudo instalar el APK."; exit 1; }
 
 # Log limpio desde cero, para que lo que salga sea de este arranque.
 adb logcat -c
 
+# `am start -W` ESPERA y dice si fue bien; `monkey` devuelve 0 aunque no haya
+# encontrado la actividad, que es por lo que la ejecucion anterior no dejo
+# rastro de la causa. La salida NO se silencia, a proposito.
 echo "=== Abriendo la app"
-adb shell monkey -p "$PAQUETE" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 \
-  || { echo "::error::No se pudo abrir la app."; exit 1; }
+abrir() {
+  adb shell am start -W -n "$PAQUETE/.MainActivity" 2>&1 | tee /tmp/am.txt
+  grep -qE "Error|Warning: Activity not started|does not exist" /tmp/am.txt && return 1
+  return 0
+}
+if ! abrir; then
+  echo "   primer intento fallido, reintentando a los 5 s"
+  sleep 5
+  abrir || { echo "::error::No se pudo abrir la app."; exit 1; }
+fi
 
 # Tres momentos a proposito: el splash se quita a los 2500 ms (launchAutoHide),
 # asi que 1 s cae dentro del splash, 4 s justo despues, y 12 s con la app ya
@@ -55,6 +80,21 @@ if adb shell pidof "$PAQUETE" >/dev/null 2>&1; then
   echo "   vivo (pid $(adb shell pidof "$PAQUETE" | tr -d '\r'))"
 else
   echo "::error::El proceso ya no existe: la app se cerró sola."
+  FALLOS=1
+fi
+
+echo
+echo "=== 2b. ¿Está la app en PRIMER PLANO?"
+# Esta es la que habria ensenyado la causa de la ejecucion fallida al instante:
+# alli las tres capturas eran identicas y de 1,3 MB (el escritorio del
+# emulador, que es una foto), frente a los 120 KB de la buena. "Vivo" no es
+# "en pantalla".
+FOCO=$(adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|mFocusedApp' | tr -d '\r')
+echo "   $FOCO"
+if echo "$FOCO" | grep -q "$PAQUETE"; then
+  echo "   la app tiene el foco"
+else
+  echo "::error::La app NO está en primer plano. Lo que hay en las capturas no es la app."
   FALLOS=1
 fi
 
