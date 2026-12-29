@@ -37,7 +37,15 @@ const STATIC_URLS = [
   '/marketplace', '/live', '/mapa', '/promocionate', '/vendedores',
   '/tv', '/rutas', '/comunidad', '/partner/aplicar', '/unete', '/membresias',
   '/radio', '/parejas', '/retos', '/precios', '/explorar', '/muro', '/blog',
+  // Las SIETE paginas de LegalPage, no tres. Faltaban cuatro con contenido
+  // real (aviso, reembolsos, vendedores, conducta) y por eso servian el
+  // <title> y el canonical de la PORTADA: comprobado en produccion el
+  // 29/12/2026, las cuatro devolvian 200 diciendo ser bailanow.com/.
+  // Las rutas CORTAS (/privacidad, /terminos, /cookies, /legal) NO van aqui a
+  // proposito: son <Navigate> y su canonical apunta a la larga. Una URL en el
+  // sitemap que canonicaliza a otra se contradice sola.
   '/legal/terminos', '/legal/privacidad', '/legal/cookies',
+  '/legal/aviso', '/legal/reembolsos', '/legal/vendedores', '/legal/conducta',
 ];
 
 Deno.serve(async () => {

@@ -119,5 +119,49 @@
     "title": "Blog de baile latino: bachata, salsa y kizomba | BailaNow",
     "description": "Guias de ciudad, consejos y cultura del baile latino: donde bailar, como empezar y que pasa en cada escena.",
     "soloHtml": true
+  },
+  "/legal/aviso": {
+    "title": "Aviso Legal · BailaNow",
+    "description": "Información legal exigida por la Ley 34/2002 (LSSI-CE) sobre el prestador de los servicios de la sociedad de la información.",
+    "soloHtml": true
+  },
+  "/legal/reembolsos": {
+    "title": "Política de Reembolsos · BailaNow",
+    "description": "Política detallada de cancelaciones y reembolsos por tipo de servicio en BailaNow.",
+    "soloHtml": true
+  },
+  "/legal/vendedores": {
+    "title": "Política para Vendedores y Profesionales · BailaNow",
+    "description": "Términos específicos para profesionales, vendedores, venues y promotores que ofrecen servicios en BailaNow.",
+    "soloHtml": true
+  },
+  "/legal/conducta": {
+    "title": "Código de Conducta y Normas de la Comunidad · BailaNow",
+    "description": "Normas de la comunidad de BailaNow para garantizar un entorno respetuoso y seguro en eventos, chat y perfiles.",
+    "soloHtml": true
+  },
+  "/privacidad": {
+    "title": "Política de Privacidad · BailaNow",
+    "description": "Política de Privacidad de BailaNow — Documentación legal completa para el marketplace latino #1.",
+    "canonical": "/legal/privacidad",
+    "soloHtml": true
+  },
+  "/terminos": {
+    "title": "Términos y Condiciones de Uso · BailaNow",
+    "description": "Términos y Condiciones de Uso de BailaNow — Documentación legal completa para el marketplace latino #1.",
+    "canonical": "/legal/terminos",
+    "soloHtml": true
+  },
+  "/cookies": {
+    "title": "Política de Cookies · BailaNow",
+    "description": "Política de Cookies de BailaNow — Documentación legal completa para el marketplace latino #1.",
+    "canonical": "/legal/cookies",
+    "soloHtml": true
+  },
+  "/legal": {
+    "title": "Términos y Condiciones de Uso · BailaNow",
+    "description": "Términos y Condiciones de Uso de BailaNow — Documentación legal completa para el marketplace latino #1.",
+    "canonical": "/legal/terminos",
+    "soloHtml": true
   }
 }
