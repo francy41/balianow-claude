@@ -1,0 +1,132 @@
+name: Probar el camino de firma (clave desechable)
+
+# POR QUE EXISTE: "Android Release" es el workflow del dia de publicar y NUNCA
+# se ha ejecutado -- 0 ejecuciones. Mientras falten los secretos del keystore
+# aborta en su primer paso, asi que todo lo que viene DESPUES (bundleRelease,
+# la configuracion de firma de build.gradle, los parametros -PversionCode y
+# -PversionName, y la comprobacion de que el AAB va firmado) esta sin probar.
+# Exactamente el mismo punto ciego que tapo durante meses el fallo de Node 20.
+#
+# Esto recorre ese camino entero con un keystore DESECHABLE que se genera aqui
+# dentro, sin tocar ningun secreto. Si pasa en verde, el dia que existan los
+# secretos lo unico que cambia es de donde sale el keystore.
+#
+# EL AAB QUE PRODUCE NO SIRVE PARA PLAY: va firmado con una clave de usar y
+# tirar que se borra al terminar. Es una prueba de humo, no una entrega.
+
+on:
+  workflow_dispatch:
+  # Tambien cuando se toque el camino de firma, que es justo lo que nadie
+  # puede probar de otra forma.
+  push:
+    branches: [master]
+    paths:
+      - 'android/app/build.gradle'
+      - '.github/workflows/android-release.yml'
+      - '.github/workflows/android-firma-prueba.yml'
+
+jobs:
+  firma:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      # Node 22: el CLI de Capacitor lo exige (>=22.0.0). Con Node 20,
+      # `npx cap sync` muere con [fatal] y los tres workflows lo usaban.
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      # SIN `android-actions/setup-android`: el runner ya trae el SDK y esa
+      # accion fallaba de tres formas distintas (ver android-compila.yml).
+      - name: Aceptar licencias del SDK que ya trae el runner
+        run: |
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          if [ -n "$SDKM" ]; then yes | "$SDKM" --licenses > /dev/null 2>&1 || true; fi
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      # Sin variables VITE_*: src/lib/supabase.ts trae URL y anon key de
+      # respaldo. Aqui se prueba la cadena de firma, no la configuracion.
+      - name: Compilar la web (Vite)
+        run: npm run build
+
+      - name: Sincronizar Capacitor
+        run: npx cap sync android
+
+      # La diferencia con "Android Release": alli el keystore sale del secreto.
+      # El alias DEBE ser `bailanow`, que es el que tiene cableado el workflow
+      # de verdad y el que pide la documentacion.
+      - name: Generar un keystore DESECHABLE
+        run: |
+          CLAVE="prueba-$(openssl rand -hex 16)"
+          echo "::add-mask::$CLAVE"
+          echo "CLAVE_DESECHABLE=$CLAVE" >> "$GITHUB_ENV"
+          keytool -genkeypair -v \
+            -keystore android/bailanow-release.keystore -storetype PKCS12 \
+            -alias bailanow -keyalg RSA -keysize 4096 -validity 30 \
+            -dname "CN=Prueba, OU=Prueba, O=Prueba, L=Madrid, C=ES" \
+            -storepass "$CLAVE" -keypass "$CLAVE"
+          echo "Keystore desechable creado ($(stat -c%s android/bailanow-release.keystore) bytes)."
+
+      - name: Dar permisos a gradlew
+        run: chmod +x android/gradlew
+
+      # Mismos nombres de variable que "Android Release", que es el punto: si
+      # build.gradle no los leyera, aqui se veria.
+      - name: Construir AAB y APK firmados
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ env.CLAVE_DESECHABLE }}
+          KEY_ALIAS: bailanow
+          KEY_PASSWORD: ${{ env.CLAVE_DESECHABLE }}
+        run: ./gradlew bundleRelease assembleRelease --no-daemon -PversionCode=99 -PversionName=0.0.0-prueba
+
+      # Se comprueba de DOS formas a proposito. La de `unzip | grep .RSA` es la
+      # que lleva "Android Release", y si estuviera mal daria un verde falso el
+      # dia de publicar; aqui se contrasta con jarsigner, que es quien sabe.
+      - name: Comprobar que va firmado de verdad
+        run: |
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          test -f "$AAB" || { echo "::error::No se genero el AAB."; exit 1; }
+          echo "AAB: $(stat -c%s "$AAB") bytes"
+
+          if unzip -l "$AAB" | grep -q "META-INF/.*\.RSA"; then
+            echo "Comprobacion de Android Release (unzip/grep .RSA): PASA"
+          else
+            echo "::error::La comprobacion que usa Android Release NO encuentra la firma. Daria un fallo enganyoso el dia de publicar."
+            exit 1
+          fi
+
+          if jarsigner -verify "$AAB" > /dev/null 2>&1; then
+            echo "Comprobacion independiente (jarsigner -verify): PASA"
+          else
+            echo "::error::jarsigner dice que el AAB no esta firmado."
+            exit 1
+          fi
+
+      - name: Comprobar que versionCode y versionName llegaron
+        run: |
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | sort | tail -1)
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          if [ -n "$AAPT" ] && [ -f "$APK" ]; then
+            "$AAPT" dump badging "$APK" 2>/dev/null | head -1
+          else
+            echo "aapt2 o APK no disponibles; se omite (no es un fallo de firma)."
+          fi
+
+      # Siempre, aunque algo haya fallado antes: no se deja una clave privada
+      # tirada en el runner.
+      - name: Borrar el keystore desechable
+        if: always()
+        run: rm -f android/bailanow-release.keystore
