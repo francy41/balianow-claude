@@ -2189,6 +2189,95 @@ emulador. Veinte veces de diferencia según por dónde vaya la carga en ese
 instante, así que cualquier umbral daría fallos falsos. Sirve para decidir si
 mirar la captura, no para decidir.
 
+### `/cerca` y «mi ubicación» estaban MUERTOS en la app Android (29/12/2026)
+Salió preparando la subida a Play, auditando los permisos del manifiesto contra
+lo que el código usa de verdad. Declaraba `INTERNET`, `CAMERA`, `RECORD_AUDIO`
+y `MODIFY_AUDIO_SETTINGS`, y **ningún permiso de ubicación**. Pero el código
+llama a `navigator.geolocation` en **tres** sitios: `NearMePage` (`/cerca`),
+`MapPage` y `HomePage`. `/cerca` es «locales, eventos y artistas cerca de ti»,
+una función central, y en la app **no funcionaba**.
+
+**Fallaba en silencio, sin una línea en el log.** Verificado leyendo el código
+de Capacitor en `node_modules`, no de memoria:
+
+- **No está instalado `@capacitor/geolocation`**, así que es la API web dentro
+  de la WebView y pasa por `BridgeWebChromeClient.onGeolocationPermissionsShowPrompt`.
+- Esa función comprueba si la **app** tiene el permiso y, si no, lo pide en
+  tiempo de ejecución. **Android deniega al instante, sin enseñar diálogo, un
+  permiso que no está declarado en el manifiesto.**
+- Resultado: `getCurrentPosition` llamaba a su callback de error con `code 1`,
+  «Permiso de ubicación denegado», en todos los móviles.
+
+**Por qué se declaran LAS DOS** y no solo la aproximada, que es lo único que la
+app necesita (pide `enableHighAccuracy: false`): `PermissionHelper.hasPermissions`
+exige **todos** los permisos del array y el callback del lanzador hace el AND de
+todos. Con solo `COARSE`, `FINE` se autodeniega y el agregado sale `false`; el
+respaldo de Capacitor que rescata el caso «solo aproximada» exige
+`Build.VERSION_CODES.S`, o sea **Android 12**. Con `minSdk 24`, en Android 7 a
+11 quedaría denegado igual. En Android 12+ el usuario sigue pudiendo elegir
+«aproximada» y ese respaldo la acepta.
+
+- Van con **`uses-feature` `location` y `location.gps` con `required="false"`**,
+  y eso **no es decorativo**: declarar `ACCESS_FINE_LOCATION` hace que Play dé
+  el GPS por obligatorio y **filtre la app en los dispositivos que no lo
+  tienen** (tablets wifi). Quitar esa línea la haría desaparecer de la tienda
+  para esa gente sin que nadie avise.
+- **Seguridad de Datos: la posición NO se recopila.** Comprobado cómo se usa:
+  va a estado de React y se consume **solo en el cliente** con `distanceKm()`
+  para ordenar lo que ya está cargado; nunca se manda a Supabase ni se escribe
+  en `localStorage`, y no toca `profiles.lat/lng`, que salen de
+  `resolveCityCoords(city)`. Para Google «recopilar» es que el dato **salga del
+  dispositivo**. Si algún día se manda al servidor, **cambiar esa respuesta
+  antes de publicar**.
+- `ENVIAR-A-PLAY.md` decía «no pidas el permiso de ubicación precisa» y partía
+  de una premisa **incompleta**: acertaba en que lo guardado sale del nombre de
+  la ciudad, pero ignoraba que la app además lee el GPS. Corregido.
+
+**Cámara y micrófono sí estaban bien**, comprobado por el mismo camino:
+`onPermissionRequest` pide `CAMERA`/`RECORD_AUDIO`/`MODIFY_AUDIO_SETTINGS`, que
+están los tres, y solo concede a orígenes de confianza (un iframe de terceros
+se deniega). Eso mueve el escáner QR de la barra, `DanceStage`,
+`DanceSyncCamera` y `MoveRecorder`.
+
+### Lo que se comprobó y NO había que tocar
+- **`usesCleartextTraffic` sigue sin ponerse, y es lo correcto.** Desde Android
+  9 el HTTP sin cifrar está bloqueado por defecto, así que una URL `http://`
+  fallaría en la app. Contadas en 12 campos de 6 tablas (streams de radio,
+  portadas, avatares, vídeos): **cero**. Y aunque apareciera una, **no sería un
+  problema de la app**: una página HTTPS también bloquea un stream `http://`
+  como contenido mixto, así que la web ya impone lo mismo. Añadir el permiso
+  debilitaría la app para nada y Play lo marca.
+- **`navigator.share` no existe en la WebView de Android**, pero las dos
+  llamadas (`ProfileEditModal`, `PublicProfilePage`) van dentro de
+  `if (navigator.share)` con salida alternativa. No hay nada roto.
+
+### Cuatro páginas legales le decían a Google que eran la PORTADA (29/12/2026)
+Salió comprobando que la URL de la política de privacidad **que se declara en la
+ficha de Play** responde de verdad. Esa está bien (`/legal/privacidad`: 200,
+título propio, canonical propio), pero tirando del hilo apareció que
+`LegalPage` sirve **siete** páginas con contenido real y solo **tres** estaban
+en el mapa de prerenderizado. Comprobado en producción con `net.http_get`: las
+cuatro que faltaban —`aviso`, `reembolsos`, `vendedores`, `conducta`— devolvían
+200 con el `<title>` y el `<link rel=canonical>` **de la portada**.
+
+Es la misma familia que las fichas ocultas del 28/12: por cada una se le decía
+a Google «esta URL es en realidad la portada», o sea que la descarte. Y dos de
+ellas importan para una app social que se sube a Play: la **política de
+reembolsos** y el **código de conducta**.
+
+- Título y descripción copiados **literalmente** de `CONTENT` en
+  `LegalPage.tsx` (`title` + `intro`), que es lo que pinta `usePageMeta` con el
+  sufijo ` · BailaNow`. Si no coincidieran, el HTML del build y el navegador
+  dirían cosas distintas de la misma página.
+- Añadidas también a `STATIC_URLS` del sitemap: las dos listas van a la par.
+- Las **cuatro rutas cortas** (`/privacidad`, `/terminos`, `/cookies`, `/legal`)
+  son `<Navigate>` puro y también declaraban ser la portada. Se les puso
+  canonical a su destino, el mecanismo de `/negocios` → `/precios`. **No** van
+  al sitemap: una URL del sitemap que canonicaliza a otra se contradice sola.
+  Nada las enlazaba y no estaban indexadas, así que el daño era pequeño.
+- Páginas fijas prerenderizadas: 67 → **75**. Sitemap v8: **279 URLs**, 7
+  legales.
+
 ### El workflow de compilación ahora corre también una vez por semana
 Llevaba desde el 26/12 sin ejecutarse (30 commits) porque solo se dispara con
 `android/**`. **Eso no era un fallo**: la mitad web la prueba Vercel en cada
