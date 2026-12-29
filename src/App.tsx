@@ -18,6 +18,7 @@ import DonationButton from './components/DonationButton';
 import { ToastContainer, FullPageLoader } from './components/ui';
 import { useSupabaseAuthListener } from './hooks/useSupabaseAuth';
 import { useSiteConfigLoader } from './hooks/useSiteConfig';
+import { ocultarSplashNativo } from './lib/plataforma';
 
 // DevRoleSwitcher — solo en desarrollo
 const DevRoleSwitcher = import.meta.env.DEV
@@ -134,6 +135,9 @@ const App: React.FC = () => {
     if (localStorage.getItem('bailanow-dark') === 'true') {
       document.documentElement.classList.add('dark');
     }
+    // Native app only: take the splash down once we've actually painted,
+    // instead of letting it sit for its full 2500 ms. See plataforma.ts.
+    ocultarSplashNativo();
   }, []);
 
   // Global search: Ctrl/Cmd+K to open, Esc to close, custom event

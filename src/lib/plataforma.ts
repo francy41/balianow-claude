@@ -36,3 +36,35 @@ export const plataforma = (): 'android' | 'ios' | 'web' => {
 export const AVISO_COMPRA_EN_WEB =
   'Las compras y suscripciones se gestionan desde tu cuenta en bailanow.com. '
   + 'Al entrar aquí con esa cuenta tendrás tu plan activo.';
+
+/**
+ * Hide the native splash screen once React has actually painted.
+ *
+ * WHY: `capacitor.config.ts` has `launchAutoHide: true` with
+ * `launchShowDuration: 2500`, and NOBODY called `SplashScreen.hide()` — the only
+ * call lived in `useCapacitorApp`, which nothing imports. So the splash came
+ * down at 2500 ms no matter what: too early on a slow phone (white screen
+ * between splash and first paint) and too late on a fast one (1,5 s of staring
+ * at a static image that was already done).
+ *
+ * WHY `launchAutoHide` is deliberately LEFT ON: it is the safety net. If this
+ * import fails, or the plugin is missing, or React throws before mounting, the
+ * splash still disappears on its own. Turning it off and relying on this call
+ * would turn a cosmetic problem into a frozen app, which is far worse.
+ *
+ * WHY two `requestAnimationFrame`: a `useEffect` fires after React commits the
+ * DOM but before the browser has painted it. Hiding there shows a blank frame.
+ * Two frames puts us safely after the first real paint.
+ *
+ * Does nothing on the web.
+ */
+export const ocultarSplashNativo = (): void => {
+  if (!esAppNativa()) return;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      import('@capacitor/splash-screen')
+        .then(({ SplashScreen }) => SplashScreen.hide({ fadeOutDuration: 250 }))
+        .catch(() => { /* autoHide lo recoge a los 2500 ms */ });
+    });
+  });
+};
