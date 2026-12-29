@@ -1962,6 +1962,74 @@ configuración**: el del hook es código muerto mientras `useCapacitorApp` no se
 llame desde ningún sitio. **No se conectó** — engancharlo cambiaría también el
 botón de atrás de Android, y eso no se toca sin pedirlo.
 
+### Las pantallas de inicio: icono viejo y el modo claro sin la suya (29/12/2026)
+`assets/splash.png` y `assets/splash-dark.png` eran **el mismo fichero byte a
+byte**. Y como la app **arranca en claro** salvo que guardes lo contrario
+(`App.tsx` solo pone `dark` si `localStorage['bailanow-dark'] === 'true'`) pero
+**Android elige el splash por el tema del SISTEMA**, la mayoría veía un
+destello negro que daba paso a una app blanca, en cada arranque.
+
+- **Pintaba el icono anterior al rediseño del 26/12**: un bailarín solo en
+  degradado anaranjado, cuando el icono actual es la pareja en el rosa de la
+  marca. **No había SVG de origen**, así que no se podía regenerar. Ahora hay
+  dos (`splash.svg`, `splash-oscuro.svg`) y **salen del mismo dibujo que el
+  icono**, de modo que no pueden volver a separarse.
+- **Montserrat de verdad** (Black y ExtraBold), que está instalada en el
+  entorno de render. No es Nunito.
+- **ZONA SEGURA, medida y no estimada**: con `androidScaleType: CENTER_CROP` la
+  imagen cuadrada se recorta para cubrir, y en un móvil 1080×2400 **solo se ve
+  el 45% central del ancho** (unos 1230 px de 2732). Todo el contenido vive en
+  `1366 ± 575`. Comprobado simulando el recorte en móvil estrecho, móvil 16:9 y
+  tablet horizontal: no se corta nada.
+- **`SplashScreen.backgroundColor` se queda en `#0a0a0a`** a propósito: es un
+  único valor que no puede variar por tema, y la imagen cubre la pantalla
+  entera, así que cambiarlo solo movería de sitio el destello.
+- **Los 11 MB de las 136 densidades no son coste de descarga**: el AAB reparte
+  por densidad y cada móvil se baja las suyas. Comprimir los PNG generados se
+  midió y da **solo un 3%**, así que no se hace.
+
+### `npm run assets:android`: el paso manual ya no depende de la memoria
+`npx @capacitor/assets generate` vuelve a poner `inset="16.7%"` en la capa de
+**fondo** del icono adaptativo **y borra el comentario que explica por qué no
+debe llevarlo**. Estaba documentado como «quitarlo a mano después de cada
+generate» y ya se había tenido que hacer dos veces. Ahora lo hace
+`scripts/iconos-splash-android.mjs` (renderiza → genera → corrige → comprueba),
+y **el script detectó y corrigió el inset al ejecutarlo**, así que no es
+teórico. Usar eso y no `generate` a secas.
+
+### Una optimización «sin pérdida» rompió la conformidad, y se veía idéntica
+Al recomprimir los PNG (el icono de 171 a 50 KB, el splash de 2018 a 647 KB,
+sin tocar un píxel) pasé `effort` a `sharp`. **`effort` solo lo usa sharp en
+modo paleta, y pasarlo lo activa**: las cuatro imágenes de la ficha salieron
+como **PNG de paleta**, que no es ni «32 bits con alfa» (lo que Google exige
+para el icono) ni «24 bits sin alfa» (para el gráfico destacado). La
+optimización rompió justo la conformidad del cambio anterior, **y las imágenes
+se ven exactamente igual**: lo cazó la comprobación del tipo de color, no la
+vista. Arreglado con `palette: false`, y ahora el script **comprueba el tipo de
+color al final y sale con error** si no cumple.
+
+### El camino de firma ya está probado, sin tocar los secretos
+`android-release.yml` es el workflow del día de publicar y tiene **0
+ejecuciones**: mientras falten los secretos aborta en su primer paso, así que
+`bundleRelease`, la configuración de firma de `build.gradle`, los parámetros
+`-PversionCode`/`-PversionName` y la comprobación de que el AAB va firmado
+**nunca se habían ejecutado**. Es el mismo punto ciego que tapó durante meses
+el fallo de Node 20.
+
+**`android-firma-prueba.yml`** recorre ese camino entero con un keystore que se
+genera dentro del runner y se borra al final. Mismo alias `bailanow` y mismos
+nombres de variable que el de verdad, que es el punto: si `build.gradle` no los
+leyera, se vería ahí. **El AAB que produce NO sirve para Play** (clave de usar
+y tirar): es una prueba de humo.
+
+Contrasta la firma **de dos formas a propósito**: con el mismo
+`unzip | grep .RSA` que usa `android-release.yml`, y con `jarsigner -verify`.
+Si la primera estuviera mal daría un verde falso justo el día de publicar.
+
+Cruzado además a mano y cuadra: el workflow define `KEYSTORE_PASSWORD`,
+`KEY_ALIAS: bailanow` y `KEY_PASSWORD`, y `build.gradle` lee exactamente esos,
+con el keystore en `../bailanow-release.keystore`, que es donde lo deja.
+
 ### El workflow de compilación ahora corre también una vez por semana
 Llevaba desde el 26/12 sin ejecutarse (30 commits) porque solo se dispara con
 `android/**`. **Eso no era un fallo**: la mitad web la prueba Vercel en cada
