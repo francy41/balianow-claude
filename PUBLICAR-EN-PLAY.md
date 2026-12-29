@@ -85,14 +85,39 @@ El workflow comprueba por su cuenta que el AAB sale firmado y falla si no.
 ## 6) Contenido de la app (cuestionarios obligatorios)
 - [ ] **Política de privacidad**: `https://www.bailanow.com/legal/privacidad` ✅ (con `www`,
       que es el host principal desde el 28/12/2026)
-- [ ] **Seguridad de los datos**: cámara/micro se procesan en el dispositivo, NO se sube vídeo; email/nombre para login y ranking; cifrado en tránsito; no se venden datos.
+- [ ] **Seguridad de los datos** → **rellénalo con la tabla de `ENVIAR-A-PLAY.md`**, que
+      está comprobada campo a campo contra el código. **No lo contestes de memoria.**
+      Lo esencial, y los dos puntos donde es fácil mentir sin querer:
+  - **Vídeo y audio SÍ se suben.** Esta línea decía *«cámara/micro se procesan en el
+        dispositivo, NO se sube vídeo»* y **era falsa**: `MoveRecorder` graba con
+        `audio: true` y sube el fichero a `choreo-moves`
+        (`MoveRecorder.tsx:168`). Es cierto que `DanceStage` y `DanceSyncCamera`
+        analizan en el dispositivo con `audio: false`, pero basta un camino que suba
+        para que la respuesta sea «sí». **Si declaras que no subes vídeo y lo subes,
+        te retiran la app.** Los vídeos son privados (bucket cerrado, solo su dueño).
+  - **Ubicación: se ACCEDE, no se RECOPILA.** La app lee el GPS en `/cerca`, el
+        mapa y el Home, pero la posición **nunca sale del dispositivo**: va a estado
+        de React y solo se usa en el cliente para ordenar por distancia. Para Google
+        «recopilar» es que el dato salga del dispositivo, así que va como **«no se
+        recopila»**; lo recopilado es la **ciudad**, que es aproximada y pública.
+  - Email y nombre para la cuenta y el perfil · cifrado en tránsito · no se venden
+        datos · el pago no lo toca la app (Stripe/PayPal).
 - [ ] **Clasificación de contenido**.
 - [ ] **Público objetivo y contenido**.
 - [ ] **Anuncios**: hoy **No**. Si algún día se activa AdMob, hay que cambiarlo aquí, añadir el
       SDK **UMP de consentimiento** (obligatorio en España) y excluir a los suscriptores: los
       tres planes prometen "Sin anuncios".
-- [ ] **Permisos** cámara y micrófono: justificados por las clases de baile interactivas
-      (`DanceStudio`, `MoveRecorder`, `DanceSyncCamera`).
+- [ ] **Permisos**. Son **seis**, no dos. La tabla con la justificación de cada uno está
+      en `ENVIAR-A-PLAY.md`:
+  - `CAMERA` y `RECORD_AUDIO` (+ `MODIFY_AUDIO_SETTINGS`): clases interactivas y
+        escáner QR de la barra (`DanceStage`, `DanceStudio`, `DanceSyncCamera`,
+        `MoveRecorder`, `BarraEscanerPanel`).
+  - `ACCESS_COARSE_LOCATION` y `ACCESS_FINE_LOCATION`: mostrar locales, eventos y
+        artistas cerca del usuario (`/cerca`, mapa, Home). **Añadidos el 29/12/2026**:
+        no estaban, y sin ellos esa función estaba **muerta en la app**, en silencio.
+        La precisa está solo porque sin ella no arranca en Android 7-11; el motivo
+        exacto está escrito en el `AndroidManifest.xml`.
+  - `INTERNET`: todo.
 
 ## 7) Versión (release)
 - [ ] **Pruebas internas** primero: subir `app-release.aab`, añadirte como tester, instalar y probar.
