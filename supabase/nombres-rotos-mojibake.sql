@@ -70,3 +70,32 @@ union all select 'events', title from events where title ~ '(Ã|Â|â€)';
 --
 -- Ojo: 'Â' casa también con usos legítimos (Â° por ejemplo), por eso la guarda
 -- `mejora()` comprueba el resultado y no solo la entrada.
+
+-- ════════════════════════════════════════════════════════════════
+-- SEGUNDA PASADA (29/12/2026): el arreglo anterior se dejo COLUMNAS
+-- ════════════════════════════════════════════════════════════════
+-- Salio de rebote al crear el evento de inauguracion de Bar El Patio: al mirar
+-- un evento futuro para copiar sus convenciones, su country decia "EspaÃ±a".
+--
+-- LA LECCION: la primera pasada arreglo los NOMBRES (artists.name, events.title)
+-- porque eran los que se habian visto rotos, y dio el problema por cerrado. Pero
+-- el mojibake no esta en una columna, esta en el LOTE DE DATOS: cualquier texto
+-- que entrara por la misma via quedo igual. Buscar solo donde ya habias mirado
+-- encuentra solo lo que ya sabias.
+--
+-- Arregladas 22 filas mas, con la MISMA conversion WIN1252 y la MISMA guarda:
+--   events.country     19 filas  (EspaÃ±a 11, RepÃºblica Checa 2, RumanÃ­a 2,
+--                                 BÃ©lgica 2, TurquÃ­a 1, PaÃ­ses Bajos 1)
+--   events.venue_name   3 filas  (Parc del FÃ²rum, Plaza de Toros CaÃ±averalejo,
+--                                 Hotel MeliÃ¡ Castilla)
+--
+-- Barrido completo despues: events (title, description, city, country, location,
+-- venue_name), venues (name, description, address) y artists.name -> 0 en todas.
+--
+-- Para la proxima vez, la consulta que las encuentra TODAS de golpe en vez de
+-- ir columna por columna:
+--
+--   select table_name, column_name
+--   from information_schema.columns
+--   where table_schema='public' and data_type in ('text','character varying');
+--   -- y sobre cada una:  where <col> ~ '[ÃÂâ][\u0080-\u00bf]'
