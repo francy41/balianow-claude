@@ -145,6 +145,17 @@ Supabase) · **Permite solicitar su eliminación:** Sí (indica tu correo de sop
 | `MODIFY_AUDIO_SETTINGS` | Acompaña al anterior | — |
 | `ACCESS_COARSE_LOCATION` | Mostrar locales, eventos y artistas cerca del usuario | `NearMePage`, `MapPage`, `HomePage` |
 | `ACCESS_FINE_LOCATION` | **Solo** para que funcione en Android 7-11; la app pide precisión baja | lo mismo |
+| `VIBRATE` | **No lo declaramos nosotros**: lo mete `@capacitor/haptics` al fusionar | nada todavía |
+
+**`VIBRATE` aparecerá en Play aunque no esté en nuestro manifiesto.** Lo añade
+`@capacitor/haptics` (su propio `AndroidManifest.xml`) cuando Gradle fusiona, y
+**ningún fichero de `src/` usa Haptics**: es un plugin instalado y sin conectar,
+como pasó con `useCapacitor` y el avatar VRM. **No se ha quitado a propósito**:
+`VIBRATE` es un permiso normal, no pide nada al usuario y no entra en Seguridad
+de Datos, así que arrancar una dependencia la víspera de subir, por una ganancia
+cosmética, sería mal cambio — y la vibración en una app de baile es una función
+razonable de añadir. Si algún día se decide que sobra, desinstalar el plugin y
+`npx cap sync android`; no basta con borrar la línea, porque la pone la librería.
 
 Los dos de ubicación se añadieron el **29/12/2026**, al preparar la subida: no
 estaban, y sin ellos `/cerca` y «mi ubicación» del mapa **estaban muertos en la

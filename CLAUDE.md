@@ -2239,6 +2239,23 @@ están los tres, y solo concede a orígenes de confianza (un iframe de terceros
 se deniega). Eso mueve el escáner QR de la barra, `DanceStage`,
 `DanceSyncCamera` y `MoveRecorder`.
 
+**Comprobado contra el APK instalado, no contra el XML.** El manifiesto del
+repositorio es solo la entrada: Gradle lo fusiona con los de las librerías y lo
+que acaba dentro puede no ser lo escrito. El test de arranque lee ahora los
+permisos con `dumpsys package` del APK ya instalado, y pasó en verde con los seis
+esperados. **Es informativo a propósito** (imprime y no suspende): así añadirlo
+no podía tumbar un workflow que ya estaba en verde, y un cambio legítimo de
+permisos no da un fallo falso.
+
+Y esa comprobación **enseñó algo a la primera**: el APK declara también
+**`VIBRATE`**, que no está en nuestro manifiesto — lo mete
+`@capacitor/haptics`, y **ningún fichero de `src/` usa Haptics**. Otro plugin
+instalado y sin conectar, como `useCapacitor` y el avatar VRM. **No se quita a
+propósito**: es un permiso normal, no pide nada al usuario ni entra en Seguridad
+de Datos, y arrancar una dependencia la víspera de subir por una ganancia
+cosmética es mal cambio. Si algún día sobra, desinstalar el plugin y
+`npx cap sync android`; borrar la línea no sirve, la pone la librería.
+
 ### Lo que se comprobó y NO había que tocar
 - **`usesCleartextTraffic` sigue sin ponerse, y es lo correcto.** Desde Android
   9 el HTTP sin cifrar está bloqueado por defecto, así que una URL `http://`
