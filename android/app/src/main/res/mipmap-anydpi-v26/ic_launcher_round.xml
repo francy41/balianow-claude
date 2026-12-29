@@ -5,8 +5,9 @@
   centrales: Android reserva los 18dp de cada borde para el enmascarado y el
   paralaje del lanzador, asi que al desplazarse asoma el vacio.
   El primer plano SI lleva inset: ahi es donde tiene que estar el dibujo.
-  Si se vuelve a ejecutar `npx @capacitor/assets generate`, hay que quitar
-  otra vez el inset del fondo.
+
+  NO EDITAR A MANO: lo reescribe scripts/iconos-splash-android.mjs, que es lo
+  que hay que ejecutar (npm run assets:android) en vez de "generate" a secas.
 -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@mipmap/ic_launcher_background" />

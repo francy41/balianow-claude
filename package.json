@@ -24,7 +24,8 @@
     "test:ui": "playwright test --ui",
     "test:report": "playwright show-report",
     "test:local": "E2E_BASE_URL=http://localhost:3000 playwright test",
-    "lint:hooks": "eslint --no-eslintrc -c .eslintrc.hooks.json --ext .ts,.tsx src/"
+    "lint:hooks": "eslint --no-eslintrc -c .eslintrc.hooks.json --ext .ts,.tsx src/",
+    "assets:android": "node scripts/iconos-splash-android.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
