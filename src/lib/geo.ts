@@ -6,6 +6,11 @@ export interface LatLng { lat: number; lng: number }
 
 export const CITY_COORDS: Record<string, LatLng> = {
   'madrid':           { lat: 40.4168, lng: -3.7038 },
+  // Municipio propio de la Comunidad de Madrid, a ~30 km de la capital, no un
+  // barrio: su centroide NO es el de Madrid. Entra aqui porque ya hay un local
+  // real en el catalogo (Bar El Patio) y sin esta linea cualquier ficha de esa
+  // ciudad sin lat/lng cae a null y desaparece del mapa y de /cerca.
+  'colmenar viejo':   { lat: 40.6593, lng: -3.7658 },
   'barcelona':        { lat: 41.3851, lng:  2.1734 },
   'valencia':         { lat: 39.4699, lng: -0.3763 },
   'sevilla':          { lat: 37.3891, lng: -5.9845 },
