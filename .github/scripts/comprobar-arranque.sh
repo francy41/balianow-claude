@@ -141,11 +141,36 @@ for ruta in sorted(glob.glob('artefactos/t*s.png')):
     desv = (sum((v - media) ** 2 for v in vals) / n) ** 0.5
     distintos = len(set(vals))
     estado = 'PINTADO' if desv > 6 and distintos > 8 else 'EN BLANCO / UN SOLO COLOR'
-    print(f'   {ruta}: {w}x{h}  media {media:.0f}  desviacion {desv:.1f}  tonos {distintos}  -> {estado}')
+
+    # "No esta en blanco" no es "es nuestra app": una pagina de error del
+    # navegador tambien tiene tonos. Se buscan los colores de la marca
+    # (#E5127D rosa y #C026D3 fucsia), que estan en la barra y los botones de
+    # la Home. Si no hay ni uno, la WebView pinto OTRA cosa.
+    marca = 0
+    if bpp >= 3:
+        for y in range(0, h, 8):
+            f = filas[y]
+            for x in range(0, w, 8):
+                o = x * bpp
+                r, g, b = f[o], f[o+1], f[o+2]
+                if (abs(r-0xE5) < 40 and abs(g-0x12) < 50 and abs(b-0x7D) < 50) or \
+                   (abs(r-0xC0) < 40 and abs(g-0x26) < 50 and abs(b-0xD3) < 50):
+                    marca += 1
+    print(f'   {ruta}: {w}x{h}  media {media:.0f}  desviacion {desv:.1f}  tonos {distintos}  '
+          f'pixeles de marca {marca}  -> {estado}')
     # Solo la ultima captura decide: a 1 s puede estar el splash (que tambien
     # esta pintado) y a 4 s puede haber transicion.
-    if ruta.endswith('t12s.png') and estado != 'PINTADO':
-        fallo = True
+    if ruta.endswith('t12s.png'):
+        if estado != 'PINTADO':
+            fallo = True
+        # SIN CALIBRAR TODAVIA: solo se avisa. No se pone un umbral a ojo
+        # porque un numero inventado da fallos falsos. Cuando una ejecucion
+        # buena diga cuantos hay de verdad, se convierte en fallo con ese
+        # dato -- y con el numero observado escrito aqui al lado.
+        if marca == 0:
+            print('   AVISO: ni un pixel de los colores de marca a los 12 s. '
+                  'Puede ser normal (pantalla casi blanca) o puede ser que la '
+                  'WebView haya pintado otra cosa. Mira la captura.')
 
 if fallo:
     print('::error::A los 12 segundos la pantalla sigue en blanco. La app abre pero no pinta nada.')
