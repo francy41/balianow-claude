@@ -2131,29 +2131,63 @@ devuelve 0 aunque no encuentre la actividad** (ahora `am start -W -n
 .MainActivity`). Y el error propio: **silenciar la salida del lanzamiento**, que
 era justo donde estaba la respuesta.
 
-### El test cazó una regresión MÍA en el splash (29/12/2026)
-Se intentó ocultar el splash desde JavaScript, razonando que los 2500 ms fijos de
-`launchAutoHide` eran demasiado en un móvil rápido y demasiado poco en uno lento.
-**Era peor, y lo demostró la medición:**
+### Lo del splash: una comparación mal hecha, y la corrección
+Se intentó ocultar el splash desde JavaScript (los 2500 ms fijos de
+`launchAutoHide` son demasiado en un móvil rápido y poco en uno lento). Al ver
+que la pantalla salía blanca a 1 s y 4 s **se dio por «regresión mía», y esa
+conclusión estaba mal sacada**: las dos ejecuciones comparadas **también
+diferían en cómo se lanzaba la app**.
 
-```
-antes:   1 s y 4 s -> 86-88 tonos, el splash se ve
-después: 1 s y 4 s -> 8 tonos, 0 píxeles de marca: pantalla BLANCA
-```
+| commit | splash oculto por JS | lanzamiento | 1 s / 4 s |
+|---|---|---|---|
+| `1b660f7` | no | `monkey` | 86-88 tonos |
+| `22ea98d` | **sí** | `am start -W` | 8 tonos |
+| `960db73` | no | `am start -W` | 10 tonos |
 
-**El primer fotograma de React es el armazón vacío, no contenido.** Como el
-bundle va dentro del APK, pinta en unos cientos de milisegundos: el splash
-desaparecía casi al instante y el usuario se quedaba mirando una app en blanco
-varios segundos. **Revertido.**
+Con el método de lanzamiento **fijo**, quitar el cambio no devolvió el splash:
+8 tonos contra 10. O sea que **el cambio no tenía efecto medible**, ni bueno ni
+malo, y lo que mueve el número es `am start -W`, que **espera a que la actividad
+esté arriba** antes de devolver — así que el cronómetro de las capturas empieza
+más tarde en la vida del arranque.
 
-- Ocultarlo bien exige esperar a que haya **contenido**, no al primer fotograma,
-  y eso es una decisión de toda la app sobre qué significa «listo» — no algo que
-  se engancha a un efecto de montaje.
-- **El armazón blanco de los primeros segundos es un problema REAL y aparte**: el
-  splash solo lo estaba tapando. Arreglar eso es lo que haría que el arranque se
-  sienta rápido; quitar el splash antes solo lo destapa.
-- `launchAutoHide: true` se queda porque es el valor seguro: no puede dejar la
-  app congelada detrás de un splash que no se levanta.
+- **Se queda revertido igualmente**, porque sin evidencia de que mejore nada, el
+  valor seguro es `launchAutoHide`: no puede dejar la app congelada detrás de un
+  splash que no se levanta. La función está documentada con este dato en
+  `plataforma.ts`, no borrada, para que no se reintente a ciegas.
+- **Lección del método, que vale para cualquier medición de aquí**: si entre dos
+  ejecuciones cambian dos cosas, la comparación no dice cuál fue. Hay que fijar
+  una.
+- **El armazón blanco de los primeros segundos sigue siendo un problema REAL y
+  aparte**, no causado por esto: el splash lo tapa durante 2,5 s. Arreglar eso
+  —esperar a que haya **contenido**, no al primer fotograma— es lo que haría que
+  el arranque se sienta rápido, y es una decisión de toda la app sobre qué
+  significa «listo».
+
+### Un fallo falso del test, y el error de JavaScript que NO es nuestro
+La ejecución de la reversión salió **roja con la app viva y ejecutando
+JavaScript**. La causa era mi comprobación del foco: un solo
+`grep mCurrentFocus` que devolvió **cadena vacía**. Eso es «no se puede saber»,
+**no «otra app está delante»**, y una comprobación que no sabe responder no
+puede suspender — un fallo falso acaba en que nadie mira el verde. Ahora prueba
+**tres fuentes de `dumpsys` con reintentos** y distingue los dos casos.
+
+De paso salió en el log, 3 veces por arranque:
+
+> `Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')`
+
+**No es nuestro y no afecta a nada.** Lo lanza el propio Capacitor
+(`@capacitor/android/.../plugin/SystemBars.java`), que inyecta
+`document.documentElement.style.setProperty(...)` antes de que el documento
+exista. Comprobado: en `src/` y en `index.html` **no se usa ni una vez**
+`var(--safe-area-inset-*)`; lo que usamos es `env(safe-area-inset-*)`, que lo da
+el navegador por su cuenta. Filtrado en el script **con el aviso de quitar el
+filtro** si algún día se empieza a usar esa variable.
+
+**Y el contador de píxeles de marca se queda como aviso, ahora sabiendo por
+qué**: dos ejecuciones buenas dieron **120 y 6** con el mismo APK y el mismo
+emulador. Veinte veces de diferencia según por dónde vaya la carga en ese
+instante, así que cualquier umbral daría fallos falsos. Sirve para decidir si
+mirar la captura, no para decidir.
 
 ### El workflow de compilación ahora corre también una vez por semana
 Llevaba desde el 26/12 sin ejecutarse (30 commits) porque solo se dispara con

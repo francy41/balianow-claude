@@ -89,12 +89,33 @@ echo "=== 2b. ¿Está la app en PRIMER PLANO?"
 # alli las tres capturas eran identicas y de 1,3 MB (el escritorio del
 # emulador, que es una foto), frente a los 120 KB de la buena. "Vivo" no es
 # "en pantalla".
-FOCO=$(adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|mFocusedApp' | tr -d '\r')
-echo "   $FOCO"
-if echo "$FOCO" | grep -q "$PAQUETE"; then
+# TRES fuentes y reintentos, y la distincion que importa: "no lo se" NO es
+# "otra app tiene el foco". La version anterior hacia un solo grep de
+# mCurrentFocus; el 29/12/2026 ese grep devolvio CADENA VACIA y la ejecucion
+# salio roja con la app viva y ejecutando JavaScript. Una comprobacion que no
+# sabe responder no puede suspender: eso es un fallo falso, y un fallo falso
+# acaba en que nadie mira el verde.
+FOCO=""
+for intento in 1 2 3 4 5 6 7 8; do
+  FOCO=$(
+    { adb shell dumpsys window 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp'
+      adb shell dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity|topResumedActivity'
+      adb shell dumpsys activity top 2>/dev/null | grep -E '^TASK|ACTIVITY'
+    } | tr -d '\r' | grep -v 'null' | head -4
+  )
+  [ -n "$FOCO" ] && break
+  sleep 2
+done
+if [ -z "$FOCO" ]; then
+  echo "   AVISO: ninguna de las tres fuentes de dumpsys dijo quien tiene el foco."
+  echo "   Eso es 'no se puede saber', NO 'otra app esta delante'. No cuenta como fallo;"
+  echo "   lo que decide entonces es la comprobacion 4 (hay algo pintado) junto con la 2."
+elif echo "$FOCO" | grep -q "$PAQUETE"; then
   echo "   la app tiene el foco"
+  echo "$FOCO" | head -2 | sed 's/^/   /'
 else
-  echo "::error::La app NO está en primer plano. Lo que hay en las capturas no es la app."
+  echo "::error::Otra cosa esta en primer plano. Lo que hay en las capturas no es la app:"
+  echo "$FOCO" | sed 's/^/   /'
   FALLOS=1
 fi
 
@@ -203,10 +224,12 @@ for ruta in sorted(glob.glob('artefactos/t*s.png')):
     if ruta.endswith('t12s.png'):
         if estado != 'PINTADO':
             fallo = True
-        # SIN CALIBRAR TODAVIA: solo se avisa. No se pone un umbral a ojo
-        # porque un numero inventado da fallos falsos. Cuando una ejecucion
-        # buena diga cuantos hay de verdad, se convierte en fallo con ese
-        # dato -- y con el numero observado escrito aqui al lado.
+        # SE QUEDA COMO AVISO, Y AHORA SE SABE POR QUE. Dos ejecuciones buenas
+        # dieron 120 y 6 pixeles de marca a los 12 s: mismo APK, mismo
+        # emulador, veinte veces de diferencia. Depende de por donde vaya la
+        # carga en ese instante, asi que CUALQUIER umbral daria fallos falsos.
+        # No se convierte en fallo. Sirve para mirar la captura, no para
+        # decidir.
         if marca == 0:
             print('   AVISO: ni un pixel de los colores de marca a los 12 s. '
                   'Puede ser normal (pantalla casi blanca) o puede ser que la '
@@ -220,8 +243,22 @@ PY
 
 echo
 echo "=== Errores de JavaScript en la consola de la WebView"
-grep -iE "chromium.*(Uncaught|SyntaxError|TypeError|ReferenceError)|console.*error" "$OUT/logcat.txt" | head -12 \
-  || echo "   ninguno"
+# Informativo, NO decide. Y uno conocido se filtra a proposito:
+#
+#   "Error injecting safe area CSS: TypeError: Cannot read properties of null
+#    (reading 'style')"
+#
+# Sale 3 veces en cada arranque y NO es nuestro. Lo lanza el propio Capacitor
+# desde node_modules/@capacitor/android/.../plugin/SystemBars.java, que inyecta
+# un script con document.documentElement.style.setProperty(...) antes de que el
+# documento exista, asi que documentElement es null. Comprobado que no nos
+# afecta: en src/ y en index.html no se usa ni una vez var(--safe-area-inset-*);
+# lo que usamos es env(safe-area-inset-*), que lo da el navegador por su cuenta
+# y no depende de esa inyeccion. Si algun dia se empieza a usar la variable de
+# Capacitor, QUITAR este filtro: entonces si importaria.
+grep -iE "chromium.*(Uncaught|SyntaxError|TypeError|ReferenceError)|console.*error" "$OUT/logcat.txt" \
+  | grep -v "Error injecting safe area CSS" | head -12 \
+  || echo "   ninguno (sin contar el de 'safe area CSS' de Capacitor, explicado arriba)"
 
 echo
 if [ "$FALLOS" -ne 0 ]; then
