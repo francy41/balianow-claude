@@ -111,10 +111,29 @@ Supabase) · **Permite solicitar su eliminación:** Sí (indica tu correo de sop
   (`DanceStage` y `DanceSyncCamera` llaman a la cámara con `audio: false`), pero
   `MoveRecorder` graba con `audio: true` y sube el fichero. Si declaras que no
   subes vídeo y subes vídeo, te retiran la app.
-- **Ubicación: marca "aproximada", no "precisa".** Las coordenadas salen de
-  `resolveCityCoords(ciudad)`, o sea del nombre de la ciudad, no del GPS.
-  Comprobado: 10 perfiles con coordenadas y solo 4 pares distintos, todos
-  centroides de ciudad. No pidas el permiso de ubicación precisa.
+- **Ubicación: la app SÍ lee el GPS, pero NO lo recopila.** Esta entrada decía
+  «no pidas el permiso de ubicación precisa» y partía de una premisa
+  **incompleta**: lo que se GUARDA (`profiles.city`, `lat`, `lng`) sí sale de
+  `resolveCityCoords(ciudad)` y no del GPS — comprobado, 10 perfiles con
+  coordenadas y solo 4 pares distintos, todos centroides de ciudad. Pero además
+  la app **lee la ubicación del dispositivo** con `navigator.geolocation` en
+  `/cerca` (`NearMePage`), en el mapa (`MapPage`) y en el Home, y sin el permiso
+  **esa función está muerta** (ver el comentario del `AndroidManifest.xml`).
+  - En el **cuestionario de Seguridad de Datos**, «recopilar» significa para
+    Google **que el dato salga del dispositivo**. Aquí no sale: la posición va a
+    estado de React y se usa solo en el cliente con `distanceKm()` para ordenar
+    lo que ya está cargado. Nunca se manda a Supabase ni se escribe en
+    `localStorage`. Así que **ubicación → «No se recopila»**, y lo que sí se
+    declara recopilado es la **ciudad** (la fila de arriba), que es aproximada y
+    pública.
+  - **Si algún día la posición se envía al servidor** (por ejemplo una consulta
+    de locales cercanos hecha en la base de datos en vez de en el cliente), hay
+    que cambiar esa respuesta **antes** de publicar la actualización.
+  - En la sección de **permisos** sí hay que declarar los dos de ubicación, y la
+    justificación es «mostrar locales, eventos y artistas cerca del usuario». El
+    código pide `enableHighAccuracy: false`, así que basta la aproximada; el
+    permiso preciso está declarado solo porque sin él la función **no arranca en
+    Android 7 a 11** — el motivo técnico exacto está en el manifiesto.
 
 **Permisos del manifest y cómo justificarlos:**
 
@@ -124,6 +143,20 @@ Supabase) · **Permite solicitar su eliminación:** Sí (indica tu correo de sop
 | `CAMERA` | Clases con cámara, escáner QR del local, grabar movimientos | `DanceStage`, `BarraEscanerPanel`, `MoveRecorder` |
 | `RECORD_AUDIO` | El estudio coreográfico graba vídeo **con sonido** | `MoveRecorder` |
 | `MODIFY_AUDIO_SETTINGS` | Acompaña al anterior | — |
+| `ACCESS_COARSE_LOCATION` | Mostrar locales, eventos y artistas cerca del usuario | `NearMePage`, `MapPage`, `HomePage` |
+| `ACCESS_FINE_LOCATION` | **Solo** para que funcione en Android 7-11; la app pide precisión baja | lo mismo |
+
+Los dos de ubicación se añadieron el **29/12/2026**, al preparar la subida: no
+estaban, y sin ellos `/cerca` y «mi ubicación» del mapa **estaban muertos en la
+app**, en silencio y sin un solo error en el log. Se verificó leyendo el código
+de Capacitor (`BridgeWebChromeClient` y `PermissionHelper`), no de memoria. El
+porqué de declarar también la precisa está escrito en el manifiesto.
+
+Van acompañados de `<uses-feature android:name="android.hardware.location.gps"
+android:required="false" />`, y **eso no es decorativo**: declarar
+`ACCESS_FINE_LOCATION` hace que Play dé el GPS por obligatorio y **filtre la app
+en los dispositivos que no lo tienen** (tablets wifi, por ejemplo). Si se quita
+esa línea, la app desaparece de la tienda para esa gente sin que nadie avise.
 
 `RECORD_AUDIO` está justificado de verdad: lo comprobé. Si algún día quitas la
 grabación con sonido, quita también el permiso — un permiso de micrófono sin uso

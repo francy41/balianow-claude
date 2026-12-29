@@ -36,6 +36,40 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
+    <!--
+      UBICACION. Sin estas dos lineas, /cerca y "mi ubicacion" del mapa estan
+      MUERTOS en la app, en silencio y sin un solo error en el log.
+
+      El codigo usa navigator.geolocation (la API web), no @capacitor/geolocation,
+      que no esta instalado. Dentro de una WebView eso pasa por
+      BridgeWebChromeClient.onGeolocationPermissionsShowPrompt, que comprueba si
+      la APP tiene el permiso y, si no, lo pide en tiempo de ejecucion. Android
+      deniega al instante, SIN ensenyar dialogo, un permiso que no esta
+      declarado aqui: getCurrentPosition llamaba a su callback de error con
+      code 1 ("Permiso de ubicacion denegado") en todos los moviles.
+
+      POR QUE LAS DOS Y NO SOLO LA APROXIMADA, que es lo unico que la app
+      necesita (pide enableHighAccuracy: false): PermissionHelper.hasPermissions
+      exige TODOS los permisos del array, y el callback del lanzador hace el AND
+      de todos. Con solo COARSE declarada, FINE se autodeniega y el agregado sale
+      false; el respaldo de Capacitor que rescata el caso "solo aproximada" pide
+      Build.VERSION_CODES.S, o sea Android 12. Con minSdk 24, en Android 7 a 11
+      quedaria denegado igual. En Android 12+ el usuario sigue pudiendo elegir
+      "aproximada" en el dialogo del sistema y ese respaldo lo acepta.
+
+      La posicion NO SE GUARDA NI SE ENVIA: va a estado de React y se usa solo
+      en el cliente con distanceKm() para ordenar lo que ya esta cargado. No
+      toca profiles.lat/lng, que salen de resolveCityCoords(city) y no del GPS.
+      Eso es lo que sostiene la respuesta del cuestionario de Seguridad de
+      Datos de Play: se ACCEDE a la ubicacion, no se RECOPILA (no sale del
+      dispositivo). Si algun dia se manda al servidor, hay que cambiar esa
+      declaracion ANTES de publicar.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 </manifest>
