@@ -6,6 +6,7 @@ import { useAuthStore, useUIStore } from '../store/appStore';
 import { createSubscriptionCheckout } from '../lib/payments';
 import { DANCE_PLANS, planById, MEMBERSHIP_PLAN_IDS, DancePlan } from '../data/dancePlans';
 import { useSeo } from '../hooks/useSeo';
+import { esAppNativa, AVISO_COMPRA_EN_WEB } from '../lib/plataforma';
 
 interface Sub { id: string; plan: string; plan_name: string; status: string; }
 interface Member { id: string; email: string; member_id: string | null; status: string; }
@@ -39,6 +40,9 @@ const MembershipPlansPage: React.FC = () => {
   useEffect(() => { load().catch(() => setLoading(false)); }, [load]);
 
   const subscribe = async (plan: DancePlan) => {
+    // Antes del insert: si no, quedan filas `pending` sin pagar. Ver
+    // AVISO_COMPRA_EN_WEB.
+    if (esAppNativa()) { addToast({ message: AVISO_COMPRA_EN_WEB, type: 'info' }); return; }
     if (!isAuthenticated || !user) { navigate('/auth?redirect=/membresias'); return; }
     setBusy(plan.id);
     const now = new Date(); const end = new Date(now); end.setMonth(end.getMonth() + 1);

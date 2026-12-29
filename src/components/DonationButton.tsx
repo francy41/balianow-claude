@@ -6,6 +6,7 @@ import { Heart, X, Loader2, CreditCard, ArrowLeft, CheckCircle2 } from 'lucide-r
 import { createDonationCheckout } from '../lib/payments';
 import { supabase } from '../lib/supabase';
 import { useUIStore } from '../store/appStore';
+import { esAppNativa, AVISO_COMPRA_EN_WEB } from '../lib/plataforma';
 
 const HIDE_PREFIXES = ['/admin', '/auth', '/dashboard', '/wallet', '/chat', '/partner', '/pago-exitoso', '/practicar'];
 const AMOUNTS = [1, 3, 5, 10, 20];
@@ -51,6 +52,7 @@ const DonationButton: React.FC = () => {
   const close = () => { setOpen(false); setTimeout(reset, 200); };
 
   const payStripe = async () => {
+    if (esAppNativa()) { addToast({ message: AVISO_COMPRA_EN_WEB, type: 'info' }); return; }
     setLoading(true);
     try {
       const res = await createDonationCheckout({ amount: value, message: message.trim() || undefined });
@@ -118,7 +120,19 @@ const DonationButton: React.FC = () => {
                   </>
                 )}
 
-                {step === 'method' && (
+                {/* En la app nativa no se ofrece ninguna forma de pago. PayPal
+                    no vale con cortar su manejador: su SDK pinta el botón y
+                    cobra DENTRO de la página, que es justo lo que la política
+                    de pagos de Play mira. Ver AVISO_COMPRA_EN_WEB. */}
+                {step === 'method' && esAppNativa() && (
+                  <div className="mt-5">
+                    <p className="text-center text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+                      {AVISO_COMPRA_EN_WEB}
+                    </p>
+                  </div>
+                )}
+
+                {step === 'method' && !esAppNativa() && (
                   <div className="mt-5 space-y-3">
                     <button onClick={payStripe} disabled={loading} className="w-full flex items-center justify-center gap-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold rounded-xl py-3.5 disabled:opacity-60">
                       {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <CreditCard className="w-5 h-5" />} Pagar con tarjeta

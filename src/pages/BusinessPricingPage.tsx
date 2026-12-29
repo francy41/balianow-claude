@@ -4,6 +4,7 @@ import { CheckCircle, ArrowRight, Calendar, QrCode, ShoppingBag, Wine, BarChart3
 import { AD_PLANS, AD_BOOST } from '../data/adPlans';
 import { useAuthStore, useUIStore } from '../store/appStore';
 import { contratarPlanNegocio } from '../lib/businessPlans';
+import { esAppNativa, AVISO_COMPRA_EN_WEB } from '../lib/plataforma';
 
 const TOOLS = [
   { icon: <Calendar className="w-5 h-5" />,   title: 'Reservas con seña',  desc: 'Cobra un depósito y el resto en el local' },
@@ -44,7 +45,9 @@ const BusinessPricingPage: React.FC = () => {
     const r = await contratarPlanNegocio({ idTarjeta, nombre, precio, userId: user.id });
     if (r.estado === 'redirigiendo') return;  // el navegador ya se va a Stripe
     setCobrando(null);
-    if (r.estado === 'sin-pagos') {
+    if (r.estado === 'solo-web') {
+      addToast({ message: AVISO_COMPRA_EN_WEB, type: 'info' });
+    } else if (r.estado === 'sin-pagos') {
       addToast({ message: 'Los pagos se están activando. Escríbenos y lo gestionamos a mano.', type: 'info' });
       navigate(`/chat?asunto=${encodeURIComponent(`Quiero el plan ${nombre} (€${precio}/mes)`)}`);
     } else if (r.estado === 'error') {

@@ -1,16 +1,13 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-// Detect if running inside a Capacitor native shell
-export const isNative = (): boolean => {
-  return typeof (window as any).Capacitor !== 'undefined' &&
-    (window as any).Capacitor.isNativePlatform();
-};
+// Single source of truth is src/lib/plataforma.ts. These two are kept as
+// re-exports so existing imports don't break; two copies of the same check
+// would drift apart at the first edit.
+import { esAppNativa, plataforma } from '../lib/plataforma';
 
-export const getPlatform = (): 'android' | 'ios' | 'web' => {
-  if (typeof (window as any).Capacitor === 'undefined') return 'web';
-  return (window as any).Capacitor.getPlatform() ?? 'web';
-};
+export const isNative = esAppNativa;
+export const getPlatform = plataforma;
 
 /**
  * Call this once in App.tsx — handles:
@@ -35,8 +32,10 @@ export function useCapacitorApp() {
           import('@capacitor/splash-screen'),
         ]);
 
-        // Set status bar style
-        await StatusBar.setBackgroundColor({ color: '#FF6B35' });
+        // Brand pink from src/index.css (--brand). It said #FF6B35 — an orange,
+        // a THIRD different value, and from the same legacy orange family that
+        // was already painting the emails the wrong colour.
+        await StatusBar.setBackgroundColor({ color: '#E5127D' });
         await StatusBar.setStyle({ style: 'LIGHT' });
 
         // Hide splash after app is ready

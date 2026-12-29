@@ -1,5 +1,6 @@
 import { supabase } from './supabase';
 import { createSubscriptionCheckout } from './payments';
+import { esAppNativa } from './plataforma';
 
 // ── Contratar un plan de negocio ────────────────────────────────────────────
 // Hasta ahora los planes de 100/200/400 € solo abrían el chat de soporte con un
@@ -20,6 +21,7 @@ export type ResultadoContratar =
   | { estado: 'redirigiendo' }
   | { estado: 'sin-sesion' }
   | { estado: 'sin-pagos' }
+  | { estado: 'solo-web' }
   | { estado: 'error'; mensaje: string };
 
 export async function contratarPlanNegocio(opts: {
@@ -29,6 +31,10 @@ export async function contratarPlanNegocio(opts: {
   userId: string | undefined;
 }): Promise<ResultadoContratar> {
   if (!opts.userId) return { estado: 'sin-sesion' };
+  // Antes de crear la fila: en la app nativa no se contrata (ver
+  // AVISO_COMPRA_EN_WEB en ./plataforma). Cortar más abajo dejaría una fila
+  // 'pending' que nadie va a pagar.
+  if (esAppNativa()) return { estado: 'solo-web' };
 
   const planId = idPlanNegocio(opts.idTarjeta);
   const ahora = new Date();

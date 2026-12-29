@@ -6,6 +6,7 @@ import { useAuthStore, useUIStore } from '../store/appStore';
 import { createModuleCheckout } from '../lib/payments';
 import { CREATOR_MODULES, FULL_PACK, MODULE_PRICE, FULL_PACK_PRICE, CreatorModule } from '../data/creatorModules';
 import { useSeo } from '../hooks/useSeo';
+import { esAppNativa, AVISO_COMPRA_EN_WEB } from '../lib/plataforma';
 
 interface CatalogRow { module_id: string; name: string; emoji: string | null; description: string | null; price: number; active: boolean; is_full: boolean; sort: number; }
 interface Override { module_id: string; scope_type: string; scope_value: string; price: number | null; active: boolean | null; }
@@ -60,6 +61,7 @@ const CreatorModulesPage: React.FC = () => {
   const has = (id: string) => hasFull || owned.has(id);
 
   const buy = async (moduleId: string, moduleName: string, price: number) => {
+    if (esAppNativa()) { addToast({ message: AVISO_COMPRA_EN_WEB, type: 'info' }); return; }
     if (!isAuthenticated || !user) { navigate('/auth?redirect=/modulos'); return; }
     setBuying(moduleId);
     try {

@@ -1913,6 +1913,55 @@ correos), `LANZAMIENTO.md`, `LAUNCH_PLAN.md` y `ENVIAR-A-PLAY.md`. **Se dejan
 en la raíz a propósito** las de `deploy/CAMBIAR-HOSTING.md` y la auditoría:
 son comprobaciones del 301, y cambiarlas rompería la prueba.
 
+### En la app nativa NO se compra nada (29/12/2026)
+Decisión del propietario, tomada sobre dos problemas distintos que compartían
+causa: los **seis** caminos de pago (suscripciones, membresías, planes de
+negocio, módulos, puntos y donaciones) hacen `window.location.href` a un
+checkout de Stripe o PayPal, y **la app no sabía que era una app**.
+
+- **El defecto que no depende de ninguna política**: Capacitor declara en sus
+  propios tipos que *«by default, all external URLs are opened in the external
+  browser (not the Web View)»*, y `capacitor.config.ts` no tiene
+  `allowNavigation`. Así que el pago se va al navegador del móvil y el
+  `success_url` de Stripe **aterriza ahí, no en la app**: se paga y te quedas
+  fuera, sin camino de vuelta, con la app sin enterarse hasta que recargue.
+- **Y el de política**: Google regula que se **enlace al pago desde dentro** de
+  la app; dar acceso a lo comprado **fuera** sí está permitido. Los seis
+  enlaces son lo primero. (Las reglas cambiaron en junio de 2026 para
+  EEUU/Reino Unido/EEE y **no hay cifra fiable**: las fuentes son blogs que se
+  contradicen entre sí. No se apoya ninguna decisión en un número inventado.)
+- **`useCapacitor` ya existía y no lo usaba nadie.** El mecanismo estaba
+  escrito y sin conectar, como pasó con el avatar VRM y las funciones de
+  donación. La detección se movió a **`src/lib/plataforma.ts`** (una sola
+  fuente; el hook reexporta) porque `businessPlans.ts` es una librería y no
+  puede usar un hook.
+- **El corte va al PRINCIPIO de cada manejador**, antes del `insert`. En
+  suscripciones, membresías y planes de negocio la fila de `subscriptions` se
+  crea *antes* del checkout: cortar después dejaría filas `pending` que nadie
+  va a pagar nunca.
+- **Con PayPal no basta con cortar el manejador**: su SDK pinta el botón y
+  cobra **dentro de la página**, así que en `DonationButton` se sustituye el
+  paso de método de pago entero.
+- El aviso **nombra la web pero NO es un enlace** al pago, a propósito.
+- **Lo que sigue funcionando en la app**: recargar puntos en la barra y con
+  vale, que además es donde tienen sentido (se usan estando en el local).
+
+**Probado en un navegador de verdad**, simulando `window.Capacitor`, no por
+lectura: donaciones → app: sale el aviso, **sin botón de tarjeta y sin
+PayPal**; web: botón de tarjeta y sin aviso. Membresías → app: sale el aviso y
+**no navega**; web: sigue yendo a `/auth` como antes. **Los otros cuatro no se
+pudieron ejercitar aquí**: exigen sesión iniciada y este contenedor no alcanza
+Supabase. Usan el mismo mecanismo, pero no están probados de punta a punta.
+
+### Tres colores distintos para la barra de estado, y ninguno era el de la marca
+`capacitor.config.ts` decía `#EC4899` (el rosa de **Tailwind**) y
+`useCapacitor` decía `#FF6B35` (un **naranja**, de la misma familia del naranja
+heredado que ya pintaba mal los correos). El de la marca es `#E5127D`.
+Corregidos los dos, aunque **el que de verdad pinta la barra es el de la
+configuración**: el del hook es código muerto mientras `useCapacitorApp` no se
+llame desde ningún sitio. **No se conectó** — engancharlo cambiaría también el
+botón de atrás de Android, y eso no se toca sin pedirlo.
+
 ### El workflow de compilación ahora corre también una vez por semana
 Llevaba desde el 26/12 sin ejecutarse (30 commits) porque solo se dispara con
 `android/**`. **Eso no era un fallo**: la mitad web la prueba Vercel en cada

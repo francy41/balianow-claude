@@ -6,6 +6,7 @@ import { useAuthStore, useUIStore } from '../store/appStore';
 import { supabase } from '../lib/supabase';
 import { createSubscriptionCheckout } from '../lib/payments';
 import { Button, Badge } from '../components/ui';
+import { esAppNativa, AVISO_COMPRA_EN_WEB } from '../lib/plataforma';
 
 const SubscriptionsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -15,6 +16,10 @@ const SubscriptionsPage: React.FC = () => {
   const [period, setPeriod] = useState<'month' | 'year'>('month');
 
   const handleSubscribe = async (planId: string) => {
+    // Antes de insertar la fila: en la app nativa no se compra (ver
+    // AVISO_COMPRA_EN_WEB). Cortar después dejaría filas `pending` que nadie
+    // va a pagar.
+    if (esAppNativa()) { addToast({ message: AVISO_COMPRA_EN_WEB, type: 'info' }); return; }
     if (!isAuthenticated) { navigate('/auth'); return; }
     const plan = SUBSCRIPTION_PLANS.find(p => p.id === planId);
     if (!plan) return;

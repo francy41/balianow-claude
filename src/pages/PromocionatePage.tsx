@@ -12,6 +12,7 @@ import BusinessToolsHub from '../components/BusinessToolsHub';
 import PaymentGateway from '../components/payment/PaymentGateway';
 import { AD_PLANS } from '../data/adPlans';
 import { contratarPlanNegocio } from '../lib/businessPlans';
+import { esAppNativa, AVISO_COMPRA_EN_WEB } from '../lib/plataforma';
 
 const CATEGORY_TABS = [
   { id: 'all', label: 'Todo', icon: '🔥' },
@@ -873,7 +874,9 @@ const PromocionatePage: React.FC = () => {
     const r = await contratarPlanNegocio({ idTarjeta, nombre, precio, userId: user.id });
     if (r.estado === 'redirigiendo') return;  // el navegador ya se va a Stripe
     setCobrandoPlan(null);
-    if (r.estado === 'sin-pagos') {
+    if (r.estado === 'solo-web') {
+      addToast({ message: AVISO_COMPRA_EN_WEB, type: 'info' });
+    } else if (r.estado === 'sin-pagos') {
       addToast({ message: 'Los pagos se están activando. Escríbenos y lo gestionamos a mano.', type: 'info' });
       navigate(`/chat?asunto=${encodeURIComponent(`Quiero el plan de publicidad ${nombre} (€${precio}/mes)`)}`);
     } else if (r.estado === 'error') {

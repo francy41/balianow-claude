@@ -11,6 +11,7 @@ import {
   type SaldoPuntos,
 } from '../lib/matchPuntos';
 import { useUIStore } from '../store/appStore';
+import { esAppNativa, AVISO_COMPRA_EN_WEB } from '../lib/plataforma';
 
 // Los puntos se gastan en dar like a gente que todavía no te ha dado like.
 // Cerrar un match es gratis siempre, así que quien viene a buscar a la
@@ -104,6 +105,10 @@ export default function PuntosMatchPanel({ venueId, venueName }: Props) {
   };
 
   const comprar = async (packId: string) => {
+    // En la app nativa no se recarga con tarjeta. Los otros dos caminos
+    // (barra y vale) siguen funcionando dentro de la app, que además es
+    // donde tienen sentido: se usan estando en el local.
+    if (esAppNativa()) { addToast({ message: AVISO_COMPRA_EN_WEB, type: 'info' }); return; }
     setComprando(packId);
     try {
       const url = await recargarConTarjeta(packId);
