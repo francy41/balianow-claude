@@ -29,6 +29,24 @@ adb shell wm dismiss-keyguard >/dev/null 2>&1 || adb shell input keyevent 82 >/d
 echo "=== Instalando el APK"
 adb install -r "$APK" || { echo "::error::No se pudo instalar el APK."; exit 1; }
 
+# Los permisos del APK FUSIONADO, no los del XML. El manifiesto del repositorio
+# es solo la entrada: Gradle fusiona el de la app con los de las librerias, y lo
+# que acaba dentro puede no ser lo que uno escribio. El 29/12/2026 se anyadieron
+# los dos de ubicacion porque sin ellos /cerca y "mi ubicacion" del mapa estaban
+# MUERTOS en la app, en silencio: Android deniega al instante, sin dialogo, un
+# permiso que no esta declarado. Si alguna vez desaparecen de aqui, esa funcion
+# se rompe otra vez sin un solo error en el log, que es justo lo que costo
+# encontrar. Informativo a proposito: se imprime y NO suspende, para no tumbar
+# el test por un cambio legitimo de permisos.
+echo "=== Permisos que declara el APK instalado"
+PERMS=$(adb shell dumpsys package "$PAQUETE" 2>/dev/null | grep -oE 'android\.permission\.[A-Z_]+' | sort -u | tr -d '\r')
+echo "$PERMS" | sed 's/^/   /'
+for p in ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION CAMERA RECORD_AUDIO INTERNET; do
+  echo "$PERMS" | grep -q "android.permission.$p" \
+    && echo "   OK  $p" \
+    || echo "   AVISO: falta android.permission.$p en el APK fusionado"
+done
+
 # Log limpio desde cero, para que lo que salga sea de este arranque.
 adb logcat -c
 
