@@ -556,12 +556,12 @@ const VenueDetail: React.FC<{ venueId: string }> = ({ venueId }) => {
           id: e.id, day: (e.date || '').split('-')[2] || '--',
           month: MONTHS[(Number((e.date || '').split('-')[1]) || 1) - 1] || '', title: e.title || 'Evento',
         }));
-        const examples = [
-          { id: 'ex1', day: '21', month: 'JUN', title: 'Noche de Salsa Cubana' },
-          { id: 'ex2', day: '28', month: 'JUN', title: 'Bachata Sensual Night' },
-          { id: 'ex3', day: '05', month: 'JUL', title: 'Festival Latino Summer' },
-        ];
-        const strip = mapped.length ? mapped : examples;
+        // Sin eventos reales NO se pinta la tira. Antes caía a tres de muestra
+        // ('Noche de Salsa Cubana', 'Bachata Sensual Night', 'Festival Latino
+        // Summer'), que salían en cualquier local sin eventos: 63 de 64 fichas
+        // anunciaban fiestas que no existen, y al pulsarlas no hay nada. Es el
+        // mismo patrón que las notas inventadas de venues.rating.
+        const strip = mapped;
         if (strip.length === 0) return null;
         const chips = [...strip, ...strip]; // duplicado para el loop del marquee
         return (
