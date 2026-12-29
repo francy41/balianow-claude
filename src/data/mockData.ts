@@ -139,6 +139,8 @@ export interface Venue {
   lat: number;
   lng: number;
   priceRange: 1 | 2 | 3 | 4;
+  /** Vídeo de la ficha: una URL de YouTube o un .mp4 nuestro. Vacío = sin vídeo. */
+  videoUrl?: string;
   userId?: string;
   socials?: Record<string, string>;
 }

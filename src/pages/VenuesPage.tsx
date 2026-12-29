@@ -14,6 +14,7 @@ import { useAuthStore, useUIStore, getYouTubeId, useSiteConfigStore } from '../s
 import BookingModal from '../components/BookingModal';
 import VenueReservationModal from '../components/VenueReservationModal';
 import VenueCheckIn from '../components/VenueCheckIn';
+import VideoLocal from '../components/VideoLocal';
 import VenuePresencePanel from '../components/VenuePresencePanel';
 import PuntosMatchPanel from '../components/PuntosMatchPanel';
 import BarraEscanerPanel from '../components/BarraEscanerPanel';
@@ -58,6 +59,7 @@ function mapDbVenue(v: any): Venue {
     lat:         Number(v.lat) || 0,
     lng:         Number(v.lng) || 0,
     priceRange:  Number(v.price_range) || 2,
+    videoUrl:    v.video_url || '',
     userId:      v.user_id || v.owner_id || '',
     socials: {
       ...(v.instagram_url  ? { instagram:  v.instagram_url }  : {}),
@@ -693,6 +695,13 @@ const VenueDetail: React.FC<{ venueId: string }> = ({ venueId }) => {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* Left column */}
             <div className="lg:col-span-2 space-y-4">
+              {/* Vídeo del local. Va EL PRIMERO a propósito: arranca solo al
+                  abrir el enlace, así que tiene que estar a la vista sin
+                  desplazarse. Quien no tenga vídeo no ve ningún hueco. */}
+              {!!venue.videoUrl && (
+                <VideoLocal url={venue.videoUrl} nombre={venue.name} poster={venue.cover || undefined} />
+              )}
+
               {/* CTA de reservas destacado */}
               <button onClick={handleReserve}
                 className="w-full text-left relative overflow-hidden rounded-2xl p-5 bg-gradient-to-r from-brand-orange to-brand text-white shadow-lg hover:shadow-xl hover:shadow-brand/30 hover:-translate-y-0.5 transition-all group">
