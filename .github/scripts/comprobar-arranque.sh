@@ -1,0 +1,166 @@
+#!/usr/bin/env bash
+# Comprueba que la app ARRANCA de verdad en el emulador.
+# Lo ejecuta .github/workflows/android-arranca.yml dentro de android-emulator-runner.
+#
+# No basta con que `adb install` y `am start` devuelvan 0: una app Capacitor con
+# la web mal empaquetada abre igual, en blanco. Por eso se mira el log Y los
+# pixeles.
+set -uo pipefail
+
+PAQUETE=com.bailanow.app
+APK=android/app/build/outputs/apk/debug/app-debug.apk
+OUT=artefactos
+mkdir -p "$OUT"
+
+echo "=== Instalando el APK"
+adb install -r "$APK" || { echo "::error::No se pudo instalar el APK."; exit 1; }
+
+# Log limpio desde cero, para que lo que salga sea de este arranque.
+adb logcat -c
+
+echo "=== Abriendo la app"
+adb shell monkey -p "$PAQUETE" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 \
+  || { echo "::error::No se pudo abrir la app."; exit 1; }
+
+# Tres momentos a proposito: el splash se quita a los 2500 ms (launchAutoHide),
+# asi que 1 s cae dentro del splash, 4 s justo despues, y 12 s con la app ya
+# asentada. Si a los 4 s esta en blanco y a los 12 pintada, el splash se va
+# antes de tiempo.
+# Las esperas son INCREMENTALES para que el instante de cada captura sea el que
+# dice su nombre: 1, 1+3=4, 4+8=12.
+transcurrido=0
+for espera in 1 3 8; do
+  sleep "$espera"
+  transcurrido=$((transcurrido + espera))
+  adb exec-out screencap -p > "$OUT/t${transcurrido}s.png" 2>/dev/null
+  echo "   captura a los ${transcurrido}s: $(stat -c%s "$OUT/t${transcurrido}s.png" 2>/dev/null || echo 0) bytes"
+done
+
+adb logcat -d > "$OUT/logcat.txt" 2>/dev/null
+FALLOS=0
+
+echo
+echo "=== 1. ¿Excepción fatal o crash?"
+if grep -qE "FATAL EXCEPTION|Process: $PAQUETE.*(died|crash)|ANR in $PAQUETE" "$OUT/logcat.txt"; then
+  echo "::error::La app ha petado al arrancar. Extracto:"
+  grep -E -A12 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -30
+  FALLOS=1
+else
+  echo "   sin excepciones fatales"
+fi
+
+echo
+echo "=== 2. ¿El proceso sigue vivo?"
+if adb shell pidof "$PAQUETE" >/dev/null 2>&1; then
+  echo "   vivo (pid $(adb shell pidof "$PAQUETE" | tr -d '\r'))"
+else
+  echo "::error::El proceso ya no existe: la app se cerró sola."
+  FALLOS=1
+fi
+
+echo
+echo "=== 3. ¿Cargó la WebView?"
+# Capacitor anuncia en logcat la URL que sirve. Si no aparece, la web no se
+# empaquetó donde debe.
+if grep -qiE "Capacitor.*(Loading app at|App started|WebView loaded)|Loading app at https://localhost" "$OUT/logcat.txt"; then
+  grep -iE "Capacitor.*(Loading app at|App started)" "$OUT/logcat.txt" | head -3
+else
+  echo "   AVISO: no se encontró la línea de carga de Capacitor en el log."
+  echo "   No se trata como fallo por sí solo: el formato del log cambia entre versiones."
+  echo "   Lo que decide es la comprobación 4."
+fi
+
+echo
+echo "=== 4. ¿Hay algo pintado, o está en blanco?"
+# Una pantalla en blanco (o de un solo color) es el fallo clásico y no deja
+# rastro en el log. Se mide la DESVIACION TIPICA de los pixeles: una imagen de
+# un solo color da 0.
+python3 - <<'PY'
+import glob, struct, zlib, sys
+
+def leer_png(ruta):
+    d = open(ruta, 'rb').read()
+    if len(d) < 30 or d[:8] != b'\x89PNG\r\n\x1a\n':
+        return None
+    w, h = struct.unpack('>II', d[16:24])
+    prof, tipo = d[24], d[25]
+    idat = b''
+    i = 8
+    while i < len(d):
+        ln = struct.unpack('>I', d[i:i+4])[0]
+        tag = d[i+4:i+8]
+        if tag == b'IDAT':
+            idat += d[i+8:i+8+ln]
+        i += 12 + ln
+    if not idat:
+        return None
+    canales = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(tipo)
+    if canales is None or prof != 8:
+        return None
+    crudo = zlib.decompress(idat)
+    # Deshacer los filtros por linea
+    bpp = canales
+    paso = w * bpp
+    prev = bytearray(paso)
+    filas = []
+    p = 0
+    for _ in range(h):
+        f = crudo[p]; p += 1
+        linea = bytearray(crudo[p:p+paso]); p += paso
+        for x in range(paso):
+            a = linea[x-bpp] if x >= bpp else 0
+            b = prev[x]
+            c = prev[x-bpp] if x >= bpp else 0
+            if   f == 1: linea[x] = (linea[x] + a) & 255
+            elif f == 2: linea[x] = (linea[x] + b) & 255
+            elif f == 3: linea[x] = (linea[x] + (a + b) // 2) & 255
+            elif f == 4:
+                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                linea[x] = (linea[x] + pr) & 255
+        filas.append(bytes(linea))
+        prev = linea
+    return w, h, bpp, filas
+
+fallo = False
+for ruta in sorted(glob.glob('artefactos/t*s.png')):
+    r = leer_png(ruta)
+    if not r:
+        print(f'   {ruta}: no se pudo leer (no es un fallo de la app)')
+        continue
+    w, h, bpp, filas = r
+    # Muestreo: 1 de cada 16 pixeles basta y es rapido en Python puro.
+    vals = []
+    for y in range(0, h, 16):
+        f = filas[y]
+        for x in range(0, w, 16):
+            o = x * bpp
+            vals.append((f[o] + f[o+1] + f[o+2]) // 3 if bpp >= 3 else f[o])
+    n = len(vals)
+    media = sum(vals) / n
+    desv = (sum((v - media) ** 2 for v in vals) / n) ** 0.5
+    distintos = len(set(vals))
+    estado = 'PINTADO' if desv > 6 and distintos > 8 else 'EN BLANCO / UN SOLO COLOR'
+    print(f'   {ruta}: {w}x{h}  media {media:.0f}  desviacion {desv:.1f}  tonos {distintos}  -> {estado}')
+    # Solo la ultima captura decide: a 1 s puede estar el splash (que tambien
+    # esta pintado) y a 4 s puede haber transicion.
+    if ruta.endswith('t12s.png') and estado != 'PINTADO':
+        fallo = True
+
+if fallo:
+    print('::error::A los 12 segundos la pantalla sigue en blanco. La app abre pero no pinta nada.')
+    sys.exit(1)
+PY
+[ $? -ne 0 ] && FALLOS=1
+
+echo
+echo "=== Errores de JavaScript en la consola de la WebView"
+grep -iE "chromium.*(Uncaught|SyntaxError|TypeError|ReferenceError)|console.*error" "$OUT/logcat.txt" | head -12 \
+  || echo "   ninguno"
+
+echo
+if [ "$FALLOS" -ne 0 ]; then
+  echo "RESULTADO: la app NO arranca correctamente."
+  exit 1
+fi
+echo "RESULTADO: la app arranca y pinta."

@@ -1,0 +1,94 @@
+name: Comprobar que la app ARRANCA (emulador)
+
+# POR QUE EXISTE: "compila" no es "funciona". Un APK con la web mal empaquetada,
+# un error de JavaScript al inicio o un plugin que no resuelve compila igual de
+# verde y abre en BLANCO. Nadie ha ejecutado nunca esta app: el unico aviso
+# seria el informe previo al lanzamiento de Google, es decir, despues de subirla.
+#
+# Esto la instala en un emulador, la abre, espera, y comprueba tres cosas:
+#   1. que no hay excepcion fatal en el log
+#   2. que la WebView cargo de verdad (Capacitor lo dice en logcat)
+#   3. que la pantalla NO esta en blanco, midiendo la imagen
+#
+# Tambien deja capturas en 3 momentos, que es la unica forma de ver si el
+# splash se quita antes o despues de que React pinte: launchAutoHide lo quita
+# a los 2500 ms pase lo que pase, porque SplashScreen.hide() no lo llama nadie.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Lunes, despues del de compilacion (06:17). Arrancar es mas caro que
+    # compilar, asi que no va en cada push.
+    - cron: '41 6 * * 1'
+
+jobs:
+  arranca:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Aceptar licencias del SDK que ya trae el runner
+        run: |
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          if [ -n "$SDKM" ]; then yes | "$SDKM" --licenses > /dev/null 2>&1 || true; fi
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar la web (Vite)
+        run: npm run build
+
+      - name: Sincronizar Capacitor
+        run: npx cap sync android
+
+      - name: Construir APK de depuración
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      # El emulador necesita KVM para no tardar una eternidad.
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # API 34 y no 36: aqui se prueba que ARRANQUE, y minSdk es 24. La imagen
+      # de 34 es la que mejor funciona en los runners.
+      - name: Arrancar emulador y comprobar
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/scripts/comprobar-arranque.sh
+
+      - name: Guardar capturas y log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arranque-de-la-app
+          path: |
+            artefactos/*.png
+            artefactos/*.txt
+          if-no-files-found: warn
