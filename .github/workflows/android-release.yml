@@ -68,6 +68,12 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_STRIPE_PUBLISHABLE_KEY: ${{ secrets.VITE_STRIPE_PUBLISHABLE_KEY }}
           VITE_PAYPAL_CLIENT_ID: ${{ secrets.VITE_PAYPAL_CLIENT_ID }}
+          # CARTO es la clave buena desde el 28/12/2026: su tramo gratuito SÍ
+          # permite uso comercial, y el de MapTiler no. Faltaba aquí, así que
+          # el mapa de la app dependía por completo del respaldo de
+          # site_config.mapa_carto_key. MapTiler se queda por si algún día se
+          # paga: tiene preferencia en src/lib/mapTiles.ts.
+          VITE_CARTO_KEY: ${{ secrets.VITE_CARTO_KEY }}
           VITE_MAPTILER_KEY: ${{ secrets.VITE_MAPTILER_KEY }}
         run: npm run build
 

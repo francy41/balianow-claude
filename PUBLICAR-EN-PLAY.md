@@ -17,7 +17,17 @@ funcionar sin conexión.
 ## 0) Antes de empezar
 - [ ] Cuenta de **Google Play Console** → https://play.google.com/console (pago único 25 USD + verificación de identidad).
 - [ ] Decidir tipo de cuenta: **Personal** (obliga a una prueba cerrada con 12+ testers durante 14 días antes de poder ir a producción) o **Organización/Empresa** (sin ese requisito; recomendado si puedes).
-- [ ] Decidir lo de **Google Play Billing**: vender las suscripciones *dentro* de la app Android cuesta un 15% de comisión. Venderlas en la web y entrar en la app con la cuenta ya activa está permitido y lo evita. Mientras no haya compras dentro de la app, no hay que integrar Billing.
+- [ ] **Google Play Billing: hoy NO hace falta integrarlo.** Desde el 29/12/2026 la app
+      nativa **no ofrece ninguna forma de pago** (`src/lib/plataforma.ts`): los seis
+      botones de compra se sustituyen por un aviso que dice que el plan se gestiona en
+      la web. Google permite dar acceso a lo comprado **fuera** de la app; lo que regula
+      es **enlazar al pago desde dentro**, que es lo que se ha quitado.
+      **Cuidado con la cifra**: aquí se decía «15% de comisión» y eso ya no se puede
+      afirmar. Las reglas cambiaron el 30/06/2026 para EEUU, Reino Unido y el EEE
+      —España incluida— y las fuentes de terceros se contradicen entre sí sobre tarifas,
+      programas de inscripción y obligaciones de informar. **Si algún día se quiere
+      vender dentro de la app, hay que mirar las páginas oficiales de Play Console
+      antes, no un blog ni esta línea.**
 
 ## 1) Nivel de API — requisito que rechaza la subida ✅ resuelto
 Google Play exige **API 36 (Android 16)** para apps nuevas y actualizaciones desde el
