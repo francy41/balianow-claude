@@ -2304,6 +2304,42 @@ ese momento y Gradle se baja plataforma, build-tools y plugins, y cualquiera de
 esas piezas puede dejar de resolver sin un solo commit, justo como pasó con
 `android-actions/setup-android`. Añadido `schedule` los lunes a las 06:17 UTC.
 
+## Bar El Patio: el primer local con imagen REAL propia (29/12/2026)
+Alta aportada por el propietario (bar dominicano en Colmenar Viejo, inaugura el
+31/12/2026). Importa por el **precedente**, no por la ficha:
+
+- **Las fotos se sirven desde el PROPIO DOMINIO**, en `public/locales/`. Es la
+  salida al problema pendiente de `picsum.photos` y Unsplash: no se puede subir
+  a Supabase Storage desde esta sesión (la red del contenedor no alcanza
+  `*.supabase.co`), pero un fichero en `public/` lo copia Vite a `dist/` y lo
+  sirve Vercel. 3 MB de PNG → **306 KB** de JPEG a 1200 px (portada) + **76 KB**
+  de recorte cuadrado (logo).
+- **Se descartó WebP a propósito**: pesa menos, pero algún rastreador de vistas
+  previas puede no pintarlo y aquí los enlaces vuelan por WhatsApp. El riesgo no
+  compensa unos KB.
+- **La dirección se geocodificó, no se estimó.** `net.http_get` a Nominatim
+  desde la BD devolvió el **número de portal** (`40.6595041,-3.7687627`, CP
+  28770). Es la primera ficha con coordenada exacta en vez del centroide de la
+  ciudad. Vale para cualquier local: la red de la sesión no sale, la de Postgres sí.
+- **`verificado = true` con fuente PRIMARIA, y la nota lo dice.** No hay fuentes
+  de terceros porque el negocio aún no ha abierto; la nota deja escrito que el
+  origen es el anuncio del propietario y que la dirección sí está contrastada.
+  Es distinto de los 14 verificados con prensa y directorios.
+- El estilo **Merengue sale del hashtag** del anuncio y la nota avisa de que
+  **no está confirmado que el bar tenga baile**. Dejarlo vacío lo habría sacado
+  de todos los filtros (el fallo de Azúcar Madrid y La Carbonería).
+- Sin horario a propósito: el anuncio no lo da. Hasta rellenarlo, la tarjeta
+  dice **«Cerrado»**, porque `is_open` pinta ese distintivo.
+- `geo.ts`: **Colmenar Viejo es municipio propio**, a ~30 km de la capital, no
+  un barrio. Su centroide no es el de Madrid.
+
+**Las URLs de ciudad llevan espacio y mayúsculas** (`/Colmenar%20Viejo`,
+`/donde-bailar/salsa/Colmenar%20Viejo`). Es feo pero **no está roto**: las
+cuatro se comprobaron en producción y sirven su propio `<title>` y su propio
+canonical, no el de la portada. Es la convención que ya tienen las 20 ciudades;
+pasarlas a slug movería ~80 URLs ya indexadas, así que es una migración, no un
+arreglo. Sitemap: 279 → **284**.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: faltan **SOLO** los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
   `ANDROID_KEYSTORE_PASSWORD`. **Las capturas ya NO faltan** — ver «Los recursos de la
