@@ -73,7 +73,8 @@ El workflow comprueba por su cuenta que el AAB sale firmado y falla si no.
       Google exige que las capturas representen la app de verdad; no uses montajes.
 
 ## 6) Contenido de la app (cuestionarios obligatorios)
-- [ ] **Política de privacidad**: `https://bailanow.com/legal/privacidad` ✅
+- [ ] **Política de privacidad**: `https://www.bailanow.com/legal/privacidad` ✅ (con `www`,
+      que es el host principal desde el 28/12/2026)
 - [ ] **Seguridad de los datos**: cámara/micro se procesan en el dispositivo, NO se sube vídeo; email/nombre para login y ranking; cifrado en tránsito; no se venden datos.
 - [ ] **Clasificación de contenido**.
 - [ ] **Público objetivo y contenido**.

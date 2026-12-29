@@ -1858,11 +1858,76 @@ producción desde aquí, y vale para cualquier cosa, no solo para el mapa.
 cuatro mapas (`MapPage`, `HomePage`, `RutasPage`, `AdminLocationModal`) ·
 SQL: `supabase/clave-del-mapa.sql`.
 
+## Los recursos de la ficha ya cumplen, y el correo de soporte NO existía (29/12/2026)
+Repaso de la app contra la **documentación oficial de Play**, leída con
+`net.http_get` desde Postgres porque la red de la sesión no alcanza
+`support.google.com` (la de la base de datos sí). Las cifras de blogs no valen
+para un requisito que rechaza la subida.
+
+- **El icono incumplía.** Google pide literalmente «Archivo PNG de **32 bits
+  (con alfa)**» y el nuestro era **24 bits sin alfa**: Chromium escribe RGB
+  cuando la imagen sale totalmente opaca, que es justo este caso. Arreglado en
+  **`scripts/render-store-assets.mjs`** (bandera `alfa` + `sharp.ensureAlpha`),
+  no a mano, para que una regeneración no lo deshaga. El canal va **opaco
+  (255/255)**: no se redondean las esquinas, porque la máscara la pone Play y
+  un icono ya redondeado **se redondea dos veces**.
+- **Las capturas NO faltaban.** El documento decía «faltan 2-4 más» y era
+  falso: el mínimo para publicar son **2** y el listón de las recomendaciones
+  editoriales son **4 con 1080 px de lado corto en 9:16**. Tenemos exactamente
+  4 a 1080×1920, así que se cumplen los dos. Nada que hacer.
+- Lo demás, comprobado byte a byte contra la especificación: cabecera 1024×500
+  de 24 bits sin alfa ✅, capturas 24 bits sin alfa ✅, icono 207 KB sobre un
+  límite de 1024 KB ✅, y `1920 ≤ 2×1080` para la regla de que el lado mayor no
+  puede pasar del doble del menor (justo dentro).
+
+### `soporte@bailanow.com` no existe y la ficha lo declaraba
+`PLAY-STORE-LISTING.md` ponía ese correo como contacto de soporte. **Comprobado
+contra Cloudflare Email Routing**: la única dirección encaminada es `hola@` →
+`solfamendez41@gmail.com`, y **no hay regla de recogida** para el resto. Play
+**publica** ese correo en la ficha y Google lo usa para avisar al
+desarrollador, así que uno que rebota no es cosmético. Cambiado a `hola@`. No
+se creó `soporte@` a propósito: el propietario dijo **«no toques el correo»**.
+El placeholder de `contact_email` en el panel sugería el mismo correo
+inexistente (el campo, además, **no lo lee nadie**: `site_config.contact_email`
+no tiene fila y los `contact_email` de `src/` son de reservas y consultas de
+partner, otra cosa).
+
+### Había CUATRO documentos de Play y dos se contradecían
+`PUBLICAR-EN-PLAY.md` (pasos) y `ENVIAR-A-PLAY.md` (cuestionarios) están bien:
+el segundo declara en su cabecera que complementa al primero. El problema eran
+los otros dos, los dos «ficha»: **`store-assets/android/FICHA-PLAY-STORE.md`
+(18/12) decía otro nombre de app y otra categoría** que
+`PLAY-STORE-LISTING.md` (26/12), que es la que cita la guía — `BailaNow` contra
+**`BailaNow: Baila con IA`**, y Estilo de vida contra **Salud y bienestar**.
+Teclear la vieja daría una ficha distinta de la prevista. **No se borró**: sus
+tablas de seguridad de datos siguen siendo las más detalladas, así que lleva un
+aviso arriba con la tabla de diferencias y a qué documento ir.
+
+### Y las URLs de la ficha seguían en la raíz pelada
+Consecuencia del cambio a `www` que nadie había repasado: la política de
+privacidad y el sitio web que **se declaran por escrito en Play** apuntaban a
+`bailanow.com`. Funciona (301), pero se declara la URL definitiva, no una que
+rebota. Corregido también en `README.md` (producción, health, sitemap),
+`LANZAMIENTO-CHECKLIST.md` (`APP_URL`, que es lo que pinta los botones de los
+correos), `LANZAMIENTO.md`, `LAUNCH_PLAN.md` y `ENVIAR-A-PLAY.md`. **Se dejan
+en la raíz a propósito** las de `deploy/CAMBIAR-HOSTING.md` y la auditoría:
+son comprobaciones del 301, y cambiarlas rompería la prueba.
+
+### El workflow de compilación ahora corre también una vez por semana
+Llevaba desde el 26/12 sin ejecutarse (30 commits) porque solo se dispara con
+`android/**`. **Eso no era un fallo**: la mitad web la prueba Vercel en cada
+push y una pantalla rota no rompe Gradle. Lo que no vigilaba nadie es la
+**deriva externa** — `npx cap sync` resuelve el CLI de Capacitor desde npm en
+ese momento y Gradle se baja plataforma, build-tools y plugins, y cualquiera de
+esas piezas puede dejar de resolver sin un solo commit, justo como pasó con
+`android-actions/setup-android`. Añadido `schedule` los lunes a las 06:17 UTC.
+
 ## Pendiente de producto (no bloquea nada)
-- **Play Store**: faltan SOLO los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
-  `ANDROID_KEYSTORE_PASSWORD`, y 2-4 capturas más hechas desde el móvil. Todo lo demás está
-  listo: Capacitor 8 (SDK 36) **comprobado compilando** (ver "Android SÍ compila"), workflows de firma, icono, ficha y capturas base. Guía paso a
-  paso en `PUBLICAR-EN-PLAY.md`. Y decidir lo del **Google Play Billing**: vender las
+- **Play Store**: faltan **SOLO** los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
+  `ANDROID_KEYSTORE_PASSWORD`. **Las capturas ya NO faltan** — ver «Los recursos de la
+  ficha ya cumplen». Todo lo demás está listo: Capacitor 8 (SDK 36) **comprobado
+  compilando el 29/12/2026 sobre el HEAD del día** (APK de 8,1 MB, 6,7 min), workflows de
+  firma, icono, ficha y capturas. Guía paso a paso en `PUBLICAR-EN-PLAY.md`. Y decidir lo del **Google Play Billing**: vender las
   suscripciones dentro de la app Android cuesta un 15% de comisión; venderlas en la web y
   entrar en la app con la cuenta ya activa está permitido y lo evita.
 - **AdMob** con consentimiento GDPR (SDK UMP, obligatorio en España) y exclusión de

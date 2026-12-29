@@ -27,6 +27,18 @@ on:
       - 'package.json'
       - '.github/workflows/android-compila.yml'
 
+  # Y una vez por semana aunque nadie toque nada. NO es por si se rompe `src/`:
+  # eso ya lo prueba Vercel, que compila `npm run build` en cada push, y una
+  # pantalla rota no rompe Gradle. Es por la DERIVA EXTERNA, que es lo que no
+  # vigila nadie: `npx cap sync` resuelve el CLI de Capacitor desde npm en ese
+  # momento y Gradle se descarga plataforma, build-tools y plugins. Cualquiera
+  # de esas piezas puede dejar de resolver sin que haya un solo commit de por
+  # medio -- justo como paso con `android-actions/setup-android`.
+  #
+  # Lunes a las 06:17 UTC: minuto raro a proposito, las tareas en punto compiten.
+  schedule:
+    - cron: '17 6 * * 1'
+
 jobs:
   compila:
     runs-on: ubuntu-latest

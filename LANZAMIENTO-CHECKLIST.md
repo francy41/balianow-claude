@@ -35,7 +35,7 @@ supabase functions deploy sitemap --no-verify-jwt
 - [ ] `STRIPE_SECRET_KEY` = sk_live_…
 - [ ] `STRIPE_WEBHOOK_SECRET` = whsec_… (paso 5)
 - [ ] `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV=production`
-- [ ] `APP_URL=https://bailanow.com`
+- [ ] `APP_URL=https://www.bailanow.com`  ← con `www`: es lo que pinta los botones de los correos
 - [ ] `RESEND_API_KEY` = re_… + `EMAIL_FROM="BailaNow <hola@bailanow.com>"` (correos)
 - [ ] `DEEPL_API_KEY` (o `GOOGLE_TRANSLATE_KEY`) — traducir vídeos/cursos
 

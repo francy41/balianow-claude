@@ -90,7 +90,7 @@ mundo latino del baile en España: DJs, bailarines,
 eventos, venues...
 
 Te invito al beta cerrado (50 personas):
-→ https://bailanow.com
+→ https://www.bailanow.com
 
 Me encantaría tu feedback honesto. ¡Si encuentras
 algún bug, mándamelo directamente!

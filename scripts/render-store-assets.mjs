@@ -8,6 +8,7 @@
  * Uso: node scripts/render-store-assets.mjs
  */
 import { chromium } from 'playwright';
+import sharp from 'sharp';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
@@ -17,8 +18,15 @@ const F = (p) => resolve(raiz, p);
 const TRABAJOS = [
   // `icono-tienda` lleva la pareja más grande: Play solo redondea las esquinas
   // del 512, no aplica la máscara adaptativa, así que ahí sobra margen.
-  { svg: 'store-assets/fuentes/icono-tienda.svg',     png: 'store-assets/icon-512.png',                 w: 512,  h: 512 },
-  { svg: 'store-assets/fuentes/icono-tienda.svg',     png: 'store-assets/android/icono-512.png',        w: 512,  h: 512 },
+  // `alfa` fuerza RGBA de 32 bits. Google lo exige LITERALMENTE para el icono
+  // de la tienda: «Archivo PNG de 32 bits (con alfa)». Chromium escribe RGB de
+  // 24 bits cuando la imagen sale totalmente opaca, que es justo el caso de
+  // este icono, así que sin este paso el fichero incumple la especificación.
+  // El canal se añade OPACO: no se redondean las esquinas ni se recorta nada,
+  // porque la máscara la aplica Play. Un icono que llegue ya redondeado se
+  // redondea dos veces (ver CLAUDE.md).
+  { svg: 'store-assets/fuentes/icono-tienda.svg',     png: 'store-assets/icon-512.png',                 w: 512,  h: 512, alfa: true },
+  { svg: 'store-assets/fuentes/icono-tienda.svg',     png: 'store-assets/android/icono-512.png',        w: 512,  h: 512, alfa: true },
   { svg: 'store-assets/fuentes/icono-tienda.svg',     png: 'assets/icon.png',                           w: 1024, h: 1024 },
   // El primer plano adaptativo SÍ respeta la zona segura (círculo central del
   // 66%): los lanzadores de Android recortan todo lo que sobresalga.
@@ -51,9 +59,9 @@ for (const t of TRABAJOS) {
   );
   mkdirSync(dirname(F(t.png)), { recursive: true });
   const buf = await pagina.screenshot({ omitBackground: true });
-  writeFileSync(F(t.png), buf);
+  writeFileSync(F(t.png), t.alfa ? await sharp(buf).ensureAlpha(1).png().toBuffer() : buf);
   await pagina.close();
-  console.log(`  ${t.png}  ${t.w}x${t.h}`);
+  console.log(`  ${t.png}  ${t.w}x${t.h}${t.alfa ? '  (RGBA 32 bits)' : ''}`);
 }
 await navegador.close();
 console.log('Listo.');

@@ -73,9 +73,19 @@ academia de baile, coreografias, baile latino, fitness, ritmo
 ```
 
 ## Datos de contacto
-- **Correo de soporte:** soporte@bailanow.com  *(o el tuyo)*
-- **Sitio web:** https://bailanow.com
-- **Política de privacidad:** https://bailanow.com/legal/privacidad
+- **Correo de soporte:** hola@bailanow.com
+  > **No pongas `soporte@bailanow.com`**, que es lo que decía aquí antes y **no
+  > existe**: comprobado contra Cloudflare Email Routing el 28/12/2026, la única
+  > dirección encaminada es `hola@` → `solfamendez41@gmail.com`, y no hay regla
+  > de recogida para el resto. Play **publica** este correo en la ficha y Google
+  > lo usa para avisar al desarrollador, así que uno que rebota no es un detalle
+  > cosmético. Si prefieres `soporte@`, créalo antes en Cloudflare → Email →
+  > Routing y vuelve a cambiarlo aquí.
+- **Sitio web:** https://www.bailanow.com
+- **Política de privacidad:** https://www.bailanow.com/legal/privacidad
+  > Con **`www`** desde el 28/12/2026, que es el host principal. La raíz
+  > redirige con un 301 y Play la aceptaría, pero conviene declarar la URL
+  > definitiva y no una que rebota a otra.
 
 ## Novedades de esta versión (Release notes v1.0)
 ```

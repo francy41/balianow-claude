@@ -1,7 +1,22 @@
 # Ficha de Google Play — BailaNow
 
-Todo lo que pide Play Console, listo para copiar y pegar. Auditado contra el
-código real: lo que dice el cuestionario de datos es lo que la aplicación hace.
+> ## ⚠️ ESTE NO ES EL DOCUMENTO BUENO (aviso del 28/12/2026)
+> Hay **dos** fichas de Play en el repositorio y solo una la cita la guía de
+> publicación. La buena es **`PLAY-STORE-LISTING.md`** (raíz del repositorio).
+> Esta es de 18/12/2026 y se quedó atrás: **no se borra** porque sus tablas de
+> «Seguridad de los datos» (sección 4) siguen siendo las más detalladas y
+> están auditadas contra el código, pero **los datos básicos de aquí no
+> coinciden** con la ficha buena y teclearlos en Play daría una ficha distinta
+> de la prevista:
+>
+> | Campo | Aquí (viejo) | `PLAY-STORE-LISTING.md` (bueno) |
+> |---|---|---|
+> | Nombre | `BailaNow` | **`BailaNow: Baila con IA`** |
+> | Categoría | Estilo de vida | **Salud y bienestar** |
+> | Sitio web | raíz | **`www`** (host principal desde el 28/12/2026) |
+>
+> **Para copiar y pegar en Play, usa `PLAY-STORE-LISTING.md`.** De aquí, solo
+> la sección 4 como apoyo al cuestionario de datos.
 
 ---
 
@@ -14,8 +29,8 @@ código real: lo que dice el cuestionario de datos es lo que la aplicación hace
 | Categoría | **Estilo de vida** *(alternativa: Entretenimiento)* |
 | Etiquetas | Baile · Eventos · Comunidad · Música · Local |
 | Correo de contacto | `hola@bailanow.com` |
-| Sitio web | `https://bailanow.com` |
-| Política de privacidad | `https://bailanow.com/legal/privacidad` |
+| Sitio web | `https://www.bailanow.com` |
+| Política de privacidad | `https://www.bailanow.com/legal/privacidad` |
 
 ---
 

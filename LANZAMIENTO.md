@@ -18,7 +18,7 @@ Push a `master` → Vercel construye producción. Verifica en **Deployments** qu
      verificación y pégalo en `index.html` donde dice
      `<!-- <meta name="google-site-verification" ... -->` (quita los comentarios), push.
    - O verifica por DNS/registro TXT.
-2. En Search Console → **Sitemaps** → envía `https://bailanow.com/sitemap.xml`.
+2. En Search Console → **Sitemaps** → envía `https://www.bailanow.com/sitemap.xml`.
    (Ya está enrutado en `vercel.json` y ahora incluye TV, rutas, comunidad,
    captación de partner y las páginas de ciudad de cada partner.)
 3. Pide indexación de las URLs clave con **"Inspección de URL" → Solicitar indexación**

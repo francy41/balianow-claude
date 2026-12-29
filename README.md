@@ -2,13 +2,13 @@
 
 > **El ecosistema latino #1** — DJs, bailarines, artistas, eventos, venues, marketplace y livestreams 100% latino.
 
-[![Status](https://img.shields.io/badge/status-beta-pink)](https://bailanow.com)
+[![Status](https://img.shields.io/badge/status-beta-pink)](https://www.bailanow.com)
 [![Build](https://img.shields.io/badge/build-passing-success)](https://vercel.com)
-[![Deploy](https://img.shields.io/badge/deploy-vercel-black)](https://bailanow.com)
+[![Deploy](https://img.shields.io/badge/deploy-vercel-black)](https://www.bailanow.com)
 
-🌐 **Production:** https://bailanow.com
-🩺 **Health:** https://bailanow.com/api/health
-🗺️ **Sitemap:** https://bailanow.com/sitemap.xml
+🌐 **Production:** https://www.bailanow.com
+🩺 **Health:** https://www.bailanow.com/api/health
+🗺️ **Sitemap:** https://www.bailanow.com/sitemap.xml
 
 ---
 
@@ -100,7 +100,7 @@ VITE_PAYPAL_CLIENT_ID=xxx
 # Plataforma
 VITE_PLATFORM_COMMISSION=0.15      # 15% comisión por defecto
 VITE_APP_NAME=BailaNow
-VITE_APP_URL=https://bailanow.com
+VITE_APP_URL=https://www.bailanow.com
 
 # Sentry (opcional) — sentry.io
 VITE_SENTRY_DSN=https://xxx@oXXX.ingest.sentry.io/XXX
@@ -398,7 +398,7 @@ git push origin feat/nombre-de-feature
 
 ## 📞 Soporte
 
-- 🌐 https://bailanow.com
+- 🌐 https://www.bailanow.com
 - 📧 hola@bailanow.com
 - 🐛 Errores en producción: Sentry alertará automáticamente
 

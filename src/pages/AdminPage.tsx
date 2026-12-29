@@ -3945,7 +3945,11 @@ const DisenoSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
 // ── 14. CONFIGURACIÓN ─────────────────────────────────────────────────────
 const CONFIG_FIELDS: { key: string; label: string; placeholder: string; group: string }[] = [
   { key: 'platform_name', label: 'Nombre de la plataforma', placeholder: 'BailaNow', group: 'General' },
-  { key: 'contact_email', label: 'Email de contacto', placeholder: 'soporte@bailanow.com', group: 'General' },
+  // hola@ y no soporte@: es la UNICA direccion del dominio que esta encaminada
+  // (Cloudflare Email Routing -> solfamendez41@gmail.com, sin regla de recogida
+  // para el resto). Un placeholder con una direccion que rebota invita a
+  // teclearla.
+  { key: 'contact_email', label: 'Email de contacto', placeholder: 'hola@bailanow.com', group: 'General' },
   { key: 'support_phone', label: 'Teléfono de soporte', placeholder: '+34 ...', group: 'General' },
   { key: 'commission_pct', label: 'Comisión plataforma (%)', placeholder: '15', group: 'Pagos' },
   { key: 'main_currency', label: 'Moneda principal', placeholder: 'EUR', group: 'Pagos' },

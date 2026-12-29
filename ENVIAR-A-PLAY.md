@@ -216,7 +216,7 @@ otro AAB con `versionCode` mayor y otra revisión de Play.
 5. Ficha: textos de `PLAY-STORE-LISTING.md`, icono, gráfico destacado, capturas.
 6. Seguridad de los datos: la tabla de este documento.
 7. Clasificación de contenido: las respuestas de este documento.
-8. Política de privacidad: `https://bailanow.com/legal/privacidad`
+8. Política de privacidad: `https://www.bailanow.com/legal/privacidad`
 9. Aceptar **Play App Signing** (tu clave queda como clave de subida; si la
    pierdes, Google te la resetea y no pierdes la app).
 10. Subir el AAB a **Pruebas internas** primero. Instálalo y pruébalo tú.
