@@ -2030,6 +2030,29 @@ Cruzado además a mano y cuadra: el workflow define `KEYSTORE_PASSWORD`,
 `KEY_ALIAS: bailanow` y `KEY_PASSWORD`, y `build.gradle` lee exactamente esos,
 con el keystore en `../bailanow-release.keystore`, que es donde lo deja.
 
+**Pasó en verde el 29/12/2026** (3,7 min). Lo que queda demostrado, y que nunca
+lo había estado:
+
+```
+BUILD SUCCESSFUL in 1m 57s
+package: name='com.bailanow.app' versionCode='99' versionName='0.0.0-prueba'
+         compileSdkVersion='36' platformBuildVersionName='16'
+AAB: 15587986 bytes
+Comprobacion de Android Release (unzip/grep .RSA): PASA
+Comprobacion independiente (jarsigner -verify): PASA
+```
+
+- **`-PversionCode` y `-PversionName` llegan de verdad**: salen 99 y
+  `0.0.0-prueba`, que es justo lo que se pasó. Eso es lo que evita el rechazo
+  por `versionCode` repetido, y estaba sin comprobar.
+- **`compileSdk` 36**, que es lo que Play exige desde el 31/08/2026.
+- **La comprobación de `android-release.yml` no es un verde falso**: coincide
+  con `jarsigner`.
+- El AAB firmado pesa **14,9 MB**. No es lo que se descarga nadie: Play reparte
+  el AAB por densidad, ABI e idioma.
+
+Lo único que cambia el día de publicar es **de dónde sale el keystore**.
+
 ### El workflow de compilación ahora corre también una vez por semana
 Llevaba desde el 26/12 sin ejecutarse (30 commits) porque solo se dispara con
 `android/**`. **Eso no era un fallo**: la mitad web la prueba Vercel en cada
