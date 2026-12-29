@@ -38,33 +38,30 @@ export const AVISO_COMPRA_EN_WEB =
   + 'Al entrar aquí con esa cuenta tendrás tu plan activo.';
 
 /**
- * Hide the native splash screen once React has actually painted.
+ * DO NOT hide the splash from JavaScript. This is deliberate, and it is the
+ * result of a measurement, not an opinion.
  *
- * WHY: `capacitor.config.ts` has `launchAutoHide: true` with
- * `launchShowDuration: 2500`, and NOBODY called `SplashScreen.hide()` — the only
- * call lived in `useCapacitorApp`, which nothing imports. So the splash came
- * down at 2500 ms no matter what: too early on a slow phone (white screen
- * between splash and first paint) and too late on a fast one (1,5 s of staring
- * at a static image that was already done).
+ * It was tried: on 29/12/2026 this function called `SplashScreen.hide()` from a
+ * mount effect, after two `requestAnimationFrame`s, reasoning that
+ * `launchAutoHide`'s fixed 2500 ms was both too long on a fast phone and too
+ * short on a slow one. The emulator test (`android-arranca.yml`) caught the
+ * regression:
  *
- * WHY `launchAutoHide` is deliberately LEFT ON: it is the safety net. If this
- * import fails, or the plugin is missing, or React throws before mounting, the
- * splash still disappears on its own. Turning it off and relying on this call
- * would turn a cosmetic problem into a frozen app, which is far worse.
+ *   before:  1 s and 4 s -> 86-88 tones, splash visible
+ *   after:   1 s and 4 s -> 8 tones, 0 brand pixels: a WHITE screen
  *
- * WHY two `requestAnimationFrame`: a `useEffect` fires after React commits the
- * DOM but before the browser has painted it. Hiding there shows a blank frame.
- * Two frames puts us safely after the first real paint.
+ * React's first paint is the empty shell, not content. The bundle is local so it
+ * paints almost immediately — meaning the splash vanished in a few hundred ms
+ * and the user was left staring at a blank white app for seconds. That is worse
+ * than the 2500 ms it was meant to improve.
  *
- * Does nothing on the web.
+ * Hiding it properly means waiting for real content, not for the first frame,
+ * and that is an app-wide decision about what "ready" means — not something to
+ * bolt onto a mount effect. Until then `launchAutoHide: true` in
+ * `capacitor.config.ts` is what takes the splash down, and it is the safe
+ * default: it cannot leave the app frozen behind a splash that never lifts.
+ *
+ * The white shell during those first seconds is a REAL and SEPARATE issue — the
+ * splash was merely covering it. Fixing that is what would make the startup feel
+ * fast; hiding the splash sooner only exposes it.
  */
-export const ocultarSplashNativo = (): void => {
-  if (!esAppNativa()) return;
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      import('@capacitor/splash-screen')
-        .then(({ SplashScreen }) => SplashScreen.hide({ fadeOutDuration: 250 }))
-        .catch(() => { /* autoHide lo recoge a los 2500 ms */ });
-    });
-  });
-};

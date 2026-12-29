@@ -1754,6 +1754,53 @@ El método, la huella completa, las tres trampas y las plantillas de `update`
 están en **`supabase/verificacion-de-locales.sql`** (Madrid y Barcelona se
 aplicaron directos y no dejaron fichero).
 
+## Sevilla: 2 de 4, y uno es real pero no es de baile latino (29/12/2026)
+- **Verificados (2)**: **Esencia Sevilla** existe como «Esencia Latina
+  Sevilla», social dominical 80% bachata / 20% salsa **en Sala Pandora**
+  (c/ Gramil 2, Polígono Store) — igual que «La Bora Bora» era «Bora Bora».
+  **Ojo: no es un local, es una fiesta recurrente**; el local es Pandora.
+  · **La Carbonería** existe (Calle Levíes 18, confirmado por la Junta de
+  Andalucía y Guía del Ocio).
+- **Ocultados (2)**: **Salsa Sabor y Control** («Av. de la Buhaira 14»): la
+  academia real de esa zona es **Bailarte**, en C/ Fernando Tirado 9; el nombre
+  es además una frase hecha de la salsa, como los «Azúcar» de Valencia. ·
+  **Rooftop 360**: varias azoteas reales de Sevilla anuncian vistas de 360°,
+  pero **ninguna se llama así**.
+
+**La Carbonería destapa un hueco de la taxonomía**: es un bar de **flamenco**, y
+**«Flamenco» NO existe en `dance_styles`** (los 17 son latinos). Por eso su
+`style` sigue **vacío** y no sale en ningún filtro. **No se le inventa un estilo
+latino.** Decidir: dejarlo, retirarlo del directorio, o añadir Flamenco al
+catálogo. Tenía además `lat/lng` **0,0** —que lo pinta en el golfo de Guinea— y
+se le puso el centroide de ciudad, que es lo que `resolveCityCoords` da al resto.
+
+## Los nombres salían rotos: «Daniel y DesirÃ©e» (29/12/2026)
+Salió de rebote al revisar Sevilla, porque la consulta devolvió **6 filas donde
+había 4**: dos duplicados ya ocultos, y uno con el nombre corrupto. Tirando del
+hilo, el daño estaba en fichas **visibles**:
+
+- **3 artistas**: `Daniel y DesirÃ©e` —una pareja de bachata mundialmente
+  conocida—, `DJ KumbÃ©`, `Alfredo & Andrea Sabor DinÃ¡mico`.
+- **5 eventos**: `Freedom OtoÃ±o Festival`, `GuaguancÃ³ Festival 2027`,
+  `Ola BembÃ© Festival`, `World Salsa Meeting 2027 (17Âª Ed.)`,
+  `Salsa & Bachata Night â€” Gran Gala`.
+
+Es UTF-8 leído como Latin-1. No es cosmético: esos nombres van al `<title>`, al
+JSON-LD, al prerenderizado y al sitemap, así que **es lo que ve Google y lo que
+se enseña al compartir el enlace por WhatsApp**.
+
+- **La conversión es `WIN1252`, no `LATIN1`.** El guion largo roto (`â€—`) lleva
+  el byte `0x80`, que es el euro en CP1252 y **no existe en Latin-1**: con
+  `LATIN1` la conversión falla y esas filas se quedan sin arreglar.
+- **No se actualizó a ciegas**: primero un `select` con el antes y el después de
+  las 8, y solo entonces el `update`. La guarda exige que la conversión no
+  falle, que cambie algo y que **el resultado ya no tenga marcas de mojibake**,
+  para que una cadena doblemente codificada no se quede a medias en silencio.
+- Quedan **17 en `venues`, todas ya ocultas** (`deleted_at`), así que no las ve
+  nadie. Si alguna se reactiva, pasarle la misma conversión antes.
+- **Los cambios se ven en producción en el siguiente despliegue**, no al
+  instante: el prerenderizado y el sitemap se generan en el build.
+
 ## El mapa sale con «API KEY REQUIRED» (28/12/2026)
 **CARTO exige clave para las teselas raster desde el 25/09/2026.** No se cae el
 mapa: las teselas llegan, pero con la marca estampada encima, que para una web
@@ -2052,6 +2099,61 @@ Comprobacion independiente (jarsigner -verify): PASA
   el AAB por densidad, ABI e idioma.
 
 Lo único que cambia el día de publicar es **de dónde sale el keystore**.
+
+### La app ARRANCA — comprobado ejecutándola (29/12/2026)
+«Compila» no es «funciona». Un APK con la web mal empaquetada, un error de
+JavaScript al inicio o un plugin que no resuelve **compila igual de verde y abre
+en blanco**, y eso no deja rastro en el log. El único aviso habría sido el
+informe previo al lanzamiento de Google, o sea **después** de subirla.
+
+**`android-arranca.yml`** la instala en un emulador, la abre y comprueba: que no
+hay excepción fatal, que el proceso vive, que **tiene el foco**, que Capacitor
+cargó la WebView (`Loading app at https://localhost`) y que la pantalla **no está
+en blanco**, midiendo la desviación típica de los píxeles. Semanal, no en cada
+push: arrancar cuesta ~20 min frente a los 7 de compilar.
+
+- **El detector de pantalla en blanco está probado en las dos ramas**, no solo
+  visto pasar: imagen pintada → `PINTADO` y salida 0; plana → `EN BLANCO` y
+  salida 1.
+- **Busca además los colores de marca** (#E5127D y #C026D3). «No está en blanco»
+  no es «es nuestra app»: una página de error del navegador también tiene tonos.
+- **Las capturas no se pueden descargar desde esta sesión** (el almacenamiento de
+  artefactos de GitHub está fuera de su red). Se bajan desde la página de la
+  ejecución.
+
+**Un fallo del test que parecía un fallo de la app.** La segunda ejecución dijo
+«sin excepciones fatales» pero «el proceso ya no existe». Engañoso: las tres
+capturas eran **idénticas y de 1,3 MB**, frente a los 120 KB de la buena — eso es
+el escritorio del emulador, o sea que la app **nunca llegó a abrirse**, no que se
+cerrara. Tres causas, todas en cómo se lanzaba: faltaba esperar a
+`sys.boot_completed`, faltaba quitar el bloqueo de pantalla, y **`monkey`
+devuelve 0 aunque no encuentre la actividad** (ahora `am start -W -n
+.MainActivity`). Y el error propio: **silenciar la salida del lanzamiento**, que
+era justo donde estaba la respuesta.
+
+### El test cazó una regresión MÍA en el splash (29/12/2026)
+Se intentó ocultar el splash desde JavaScript, razonando que los 2500 ms fijos de
+`launchAutoHide` eran demasiado en un móvil rápido y demasiado poco en uno lento.
+**Era peor, y lo demostró la medición:**
+
+```
+antes:   1 s y 4 s -> 86-88 tonos, el splash se ve
+después: 1 s y 4 s -> 8 tonos, 0 píxeles de marca: pantalla BLANCA
+```
+
+**El primer fotograma de React es el armazón vacío, no contenido.** Como el
+bundle va dentro del APK, pinta en unos cientos de milisegundos: el splash
+desaparecía casi al instante y el usuario se quedaba mirando una app en blanco
+varios segundos. **Revertido.**
+
+- Ocultarlo bien exige esperar a que haya **contenido**, no al primer fotograma,
+  y eso es una decisión de toda la app sobre qué significa «listo» — no algo que
+  se engancha a un efecto de montaje.
+- **El armazón blanco de los primeros segundos es un problema REAL y aparte**: el
+  splash solo lo estaba tapando. Arreglar eso es lo que haría que el arranque se
+  sienta rápido; quitar el splash antes solo lo destapa.
+- `launchAutoHide: true` se queda porque es el valor seguro: no puede dejar la
+  app congelada detrás de un splash que no se levanta.
 
 ### El workflow de compilación ahora corre también una vez por semana
 Llevaba desde el 26/12 sin ejecutarse (30 commits) porque solo se dispara con
