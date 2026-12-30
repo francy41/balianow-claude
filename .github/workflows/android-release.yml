@@ -13,13 +13,13 @@ on:
   workflow_dispatch:
     inputs:
       versionCode:
-        description: 'versionCode (entero, SIEMPRE mayor que el de la última subida a Play)'
+        description: 'versionCode — la PRIMERA subida es 1; a partir de ahí SIEMPRE mayor que el último subido a Play'
         required: false
-        default: ''
+        default: '1'
       versionName:
-        description: 'versionName visible (ej. 1.0.3)'
+        description: 'versionName visible en la ficha (la primera es 1.0)'
         required: false
-        default: ''
+        default: '1.0'
   push:
     tags:
       - 'v*'
@@ -45,6 +45,46 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
+
+      # Comprobar los secretos ANTES de compilar. Sin esto, una contraseña con
+      # una errata o un base64 cortado al copiar no se descubre hasta el paso de
+      # firma, al final: unos 8 minutos de build tirados por un fallo de 20
+      # segundos. Y el error de Gradle en ese punto no dice "contraseña mal",
+      # dice que no puede leer el almacén, que manda a buscar donde no es.
+      #
+      # `keytool -list` no imprime la contraseña ni material de la clave: solo
+      # el alias, las fechas y las huellas del certificado, que son públicas
+      # (Play las muestra en su panel). Aun así se vuelca a /dev/null y solo se
+      # dice si abre o no.
+      - name: Comprobar los secretos de firma antes de compilar
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Falta el secreto ANDROID_KEYSTORE_BASE64 (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          if [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Falta el secreto ANDROID_KEYSTORE_PASSWORD."
+            exit 1
+          fi
+          TMP=$(mktemp -d)
+          trap 'rm -rf "$TMP"' EXIT
+          if ! printf '%s' "$KEYSTORE_B64" | base64 -d > "$TMP/k.jks" 2>/dev/null; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 no es base64 válido. Suele ser que se copió a medias: vuelve a generarlo y pégalo entero, sin saltos de línea."
+            exit 1
+          fi
+          echo "Keystore decodificado: $(stat -c%s "$TMP/k.jks") bytes."
+          if ! keytool -list -keystore "$TMP/k.jks" -storepass "$KEYSTORE_PASSWORD" > /dev/null 2>&1; then
+            echo "::error::El keystore no abre con ANDROID_KEYSTORE_PASSWORD. Revisa la contraseña (o que el base64 sea de ESE keystore)."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$TMP/k.jks" -storepass "$KEYSTORE_PASSWORD" -alias bailanow > /dev/null 2>&1; then
+            echo "::error::El keystore abre, pero no contiene el alias 'bailanow', que es el que espera android/app/build.gradle."
+            exit 1
+          fi
+          echo "Secretos correctos: el keystore abre y tiene el alias 'bailanow'."
 
       # SIN `android-actions/setup-android`: ese es exactamente el paso que hizo
       # fallar la comprobación de compilación de tres maneras distintas (licencias
