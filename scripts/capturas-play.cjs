@@ -28,22 +28,44 @@ function servidor() {
   });
 }
 
+// `scroll: 600` en la segunda NO es un número al azar: es la posición medida en
+// la que entra ENTERA la rejilla de 9 secciones (Cerca de mí, Ciudades,
+// Eventos, Artistas, Bailarines, Marketplace, Promociónate, En Directo,
+// Comunidad) y además asoman BailaNow TV y FM. Es la captura que más cosas de
+// la app enseña de una vez. Antes estaba en 1500 y caía más abajo, con la
+// rejilla ya fuera de cuadro.
+// NO añadir aquí rutas de catálogo (/tv, /venues, /eventos, /artistas): desde
+// esta sesión la base de datos no se alcanza y la captura sale con el cargador
+// girando sobre negro. Pasó con /tv al añadirlo. Esas hay que hacerlas desde el
+// móvil, con la app conectada de verdad.
 const PANTALLAS = [
   { ruta: '/',            nombre: '1-inicio',      scroll: 0,    espera: 4500 },
-  { ruta: '/',            nombre: '2-categorias',  scroll: 1500, espera: 1200 },
-  { ruta: '/membresias',  nombre: '3-membresias',  scroll: 0,    espera: 3500 },
-  { ruta: '/membresias',  nombre: '4-planes',      scroll: 900,  espera: 1200 },
-  { ruta: '/unete',       nombre: '5-unete',       scroll: 0,    espera: 3500 },
-  { ruta: '/tv',          nombre: '6-tv',          scroll: 0,    espera: 3500 },
+  { ruta: '/',            nombre: '2-secciones',   scroll: 600,  espera: 1500 },
+  { ruta: '/',            nombre: '3-menu',        scroll: 0,    espera: 1500, abrirMenu: true },
+  { ruta: '/membresias',  nombre: '4-membresias',  scroll: 0,    espera: 3500 },
+  { ruta: '/membresias',  nombre: '5-planes',      scroll: 900,  espera: 1200 },
+  { ruta: '/unete',       nombre: '6-unete',       scroll: 0,    espera: 3500 },
 ];
 
 (async () => {
-  fs.rmSync(SALIDA, { recursive: true, force: true });
+  // Sólo los PNG. Antes borraba la carpeta ENTERA, y ahí vive también el
+  // README.md que explica para qué es cada captura: regenerarlas se llevaba
+  // por delante su documentación.
   fs.mkdirSync(SALIDA, { recursive: true });
+  for (const f of fs.readdirSync(SALIDA)) {
+    if (f.toLowerCase().endsWith('.png')) fs.rmSync(path.join(SALIDA, f));
+  }
   const srv = servidor();
   await new Promise(r => srv.listen(PUERTO, r));
 
-  const navegador = await chromium.launch({ args: ['--no-sandbox'] });
+  // En un entorno donde Chromium no está donde Playwright lo busca (un
+  // contenedor con el navegador preinstalado en otra ruta), se le dice por
+  // PLAYWRIGHT_CHROMIUM. Sin esa variable se comporta como siempre, así que en
+  // un portátil normal no hay que hacer nada.
+  const navegador = await chromium.launch({
+    args: ['--no-sandbox'],
+    ...(process.env.PLAYWRIGHT_CHROMIUM ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM } : {}),
+  });
   const ctx = await navegador.newContext({
     viewport: { width: 540, height: 960 },
     deviceScaleFactor: 2,          // 540x960 @2x = 1080x1920, lo que pide Play
@@ -82,6 +104,17 @@ const PANTALLAS = [
     } else {
       await pagina.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await pagina.waitForTimeout(300);
+    }
+
+    // El menú lateral con todas las secciones. Se abre pulsando su botón de
+    // verdad (el del icono de lucide `menu`, que en móvil es el primero de la
+    // barra), no inyectando estado: lo que se fotografía tiene que ser la app
+    // tal y como la usa una persona, que es lo que Google exige.
+    if (p.abrirMenu) {
+      const hamburguesa = await pagina.$('button:has(svg.lucide-menu)');
+      if (!hamburguesa) { console.log(`  ! ${p.nombre}: no encuentro el botón del menú`); continue; }
+      await hamburguesa.click();
+      await pagina.waitForTimeout(1200);
     }
 
     const destino = path.join(SALIDA, `${p.nombre}.png`);
