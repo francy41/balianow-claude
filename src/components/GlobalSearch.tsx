@@ -171,7 +171,7 @@ const GlobalSearch: React.FC<Props> = ({ open, onClose, initialQuery }) => {
             <div className="space-y-4">
               {recent.length > 0 && (
                 <div>
-                  <p className="text-[10px] uppercase font-black text-gray-400 tracking-wider mb-2 px-2">Recientes</p>
+                  <p className="text-xs uppercase font-black text-ink-tertiary tracking-wider mb-2 px-2">Recientes</p>
                   <div className="flex flex-wrap gap-1.5">
                     {recent.map(r => (
                       <button key={r} onClick={() => setQuery(r)}
@@ -183,7 +183,7 @@ const GlobalSearch: React.FC<Props> = ({ open, onClose, initialQuery }) => {
                 </div>
               )}
               <div>
-                <p className="text-[10px] uppercase font-black text-gray-400 tracking-wider mb-2 px-2 flex items-center gap-1">
+                <p className="text-xs uppercase font-black text-ink-tertiary tracking-wider mb-2 px-2 flex items-center gap-1">
                   <TrendingUp className="w-3 h-3" /> Tendencias
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -196,7 +196,7 @@ const GlobalSearch: React.FC<Props> = ({ open, onClose, initialQuery }) => {
                 </div>
               </div>
               <div>
-                <p className="text-[10px] uppercase font-black text-gray-400 tracking-wider mb-2 px-2">Ciudades populares</p>
+                <p className="text-xs uppercase font-black text-ink-tertiary tracking-wider mb-2 px-2">Ciudades populares</p>
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
                   {POPULAR_CITIES.slice(0, 8).map(c => (
                     <button key={c} onClick={() => { navigate(`/cerca?city=${encodeURIComponent(c)}`); onClose(); }}
@@ -212,7 +212,7 @@ const GlobalSearch: React.FC<Props> = ({ open, onClose, initialQuery }) => {
             <div className="text-center py-10">
               <p className="text-4xl mb-2">🔍</p>
               <p className="font-bold text-gray-700 dark:text-gray-300">Sin resultados para "{query}"</p>
-              <p className="text-xs text-gray-400 mt-1">Prueba con otra palabra</p>
+              <p className="text-xs text-ink-tertiary mt-1">Prueba con otra palabra</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -220,7 +220,7 @@ const GlobalSearch: React.FC<Props> = ({ open, onClose, initialQuery }) => {
                 const meta = TYPE_META[type as keyof typeof TYPE_META];
                 return (
                   <div key={type}>
-                    <p className="text-[10px] uppercase font-black text-gray-400 tracking-wider mb-1.5 px-2 flex items-center gap-1">
+                    <p className="text-xs uppercase font-black text-ink-tertiary tracking-wider mb-1.5 px-2 flex items-center gap-1">
                       <span>{meta.emoji}</span> {meta.label} ({items.length})
                     </p>
                     <div className="space-y-1">
@@ -236,7 +236,7 @@ const GlobalSearch: React.FC<Props> = ({ open, onClose, initialQuery }) => {
                             <p className="font-bold text-sm text-gray-900 dark:text-white truncate">{r.title}</p>
                             {r.subtitle && <p className="text-xs text-gray-500 truncate">{r.subtitle}</p>}
                           </div>
-                          <span className={`text-[10px] font-bold text-white px-2 py-0.5 rounded-full ${meta.color} flex-shrink-0`}>
+                          <span className={`text-xs font-bold text-white px-2 py-0.5 rounded-full ${meta.color} flex-shrink-0`}>
                             {meta.emoji}
                           </span>
                         </button>
@@ -250,7 +250,7 @@ const GlobalSearch: React.FC<Props> = ({ open, onClose, initialQuery }) => {
         </div>
 
         {/* Footer hint */}
-        <div className="px-4 py-2 border-t border-gray-100 dark:border-gray-800 text-[10px] text-gray-400 flex justify-between flex-shrink-0">
+        <div className="px-4 py-2 border-t border-gray-100 dark:border-gray-800 text-xs text-ink-tertiary flex justify-between flex-shrink-0">
           <span>Esc para cerrar</span>
           <span className="text-pink-500 font-bold">BailaNow Search</span>
         </div>

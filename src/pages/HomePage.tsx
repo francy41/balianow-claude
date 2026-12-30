@@ -173,7 +173,7 @@ const FeaturedSlider: React.FC<{ navigate: ReturnType<typeof useNavigate> }> = (
               <p className="mt-1.5 text-xs font-bold text-gray-900 dark:text-white leading-tight line-clamp-1 group-hover:text-brand transition-colors">
                 {sp.name}
               </p>
-              <p className="text-xs text-gray-400 dark:text-gray-500 leading-tight line-clamp-1">
+              <p className="text-xs text-ink-tertiary leading-tight line-clamp-1">
                 {sp.city || FEATURED_TYPE_LABEL[sp.type] || ''}
               </p>
             </button>
@@ -199,7 +199,7 @@ const SponsorsFooterStrip: React.FC<{ navigate: ReturnType<typeof useNavigate> }
     <section className="mt-8 mx-4">
       <div className="flex items-center gap-1.5 mb-3">
         <div className="w-1 h-3 rounded-full bg-gray-800" />
-        <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Nuestros Patrocinadores</span>
+        <span className="text-xs font-black uppercase tracking-widest text-ink-tertiary">Nuestros Patrocinadores</span>
       </div>
       <div className="relative overflow-hidden" style={{
         maskImage: 'linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)',
@@ -1024,15 +1024,15 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
             <div className="flex flex-wrap gap-1 sm:gap-1.5 mt-1.5 sm:mt-2.5 pointer-events-auto">
               <div className="flex items-center gap-1 sm:gap-1.5 bg-white/15 border border-white/25 shadow-md shadow-black/10 rounded-lg px-1.5 sm:px-2.5 py-0.5 sm:py-1">
                 <span className="text-white font-extrabold text-[10px] sm:text-xs">{stats.abiertos}</span>
-                <span className="text-pink-200/70 text-[8px] sm:text-xs">abiertos</span>
+                <span className="text-pink-100/90 text-xs">abiertos</span>
               </div>
               <div className="flex items-center gap-1 sm:gap-1.5 bg-white/15 border border-white/25 shadow-md shadow-black/10 rounded-lg px-1.5 sm:px-2.5 py-0.5 sm:py-1">
                 <span className="text-white font-extrabold text-[10px] sm:text-xs">{stats.pareja}</span>
-                <span className="text-pink-200/70 text-[8px] sm:text-xs">pareja</span>
+                <span className="text-pink-100/90 text-xs">pareja</span>
               </div>
               <div className="flex items-center gap-1 sm:gap-1.5 bg-white/15 border border-white/25 shadow-md shadow-black/10 rounded-lg px-1.5 sm:px-2.5 py-0.5 sm:py-1">
                 <span className="text-white font-extrabold text-[10px] sm:text-xs">{stats.vivo}</span>
-                <span className="text-pink-200/70 text-[8px] sm:text-xs">en vivo</span>
+                <span className="text-pink-100/90 text-xs">en vivo</span>
               </div>
               {stats.rating > 0 && (
                 <div className="hidden sm:flex items-center gap-1.5 bg-white/15 border border-white/25 shadow-md shadow-black/10 rounded-lg px-2.5 py-1">
@@ -2848,7 +2848,7 @@ const HomePage: React.FC = () => {
             <span className="font-display font-black text-sm text-brand">Now</span>
             <span className="text-gray-400 text-xs ml-1">© 2025</span>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-gray-400">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-ink-tertiary">
             <a href="/legal/terminos" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Términos</a>
             <a href="/legal/privacidad" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Privacidad</a>
             <a href="/legal/cookies" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Cookies</a>
