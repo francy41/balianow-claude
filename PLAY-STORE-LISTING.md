@@ -11,59 +11,97 @@ BailaNow: Baila con IA
 
 ## Descripción breve (máx. 80 caracteres)
 ```
-Aprende a bailar con tu cámara, ritmo en vivo y ranking mundial. ¡A bailar! 💃
+Dónde bailar esta noche, con quién y cómo: locales, eventos y clases con IA.
 ```
+> 76/80. Reescrita el 30/12/2026. La anterior («Aprende a bailar con tu cámara,
+> ritmo en vivo y ranking mundial») hablaba **solo de las clases con IA**, que es
+> una parte de la app, no lo que más tiene.
+
 
 ## Descripción completa (máx. 4000 caracteres)
 ```
-💃🕺 BailaNow — Tu academia de baile latino con Inteligencia Artificial
+💃 BailaNow — todo el baile latino, en un solo sitio
 
-Aprende a bailar bachata, salsa, reggaetón y kizomba desde casa, a tu ritmo y con un profe IA que te guía paso a paso. Enciende tu cámara, sigue al avatar y el sistema mide tu sincronización en tiempo real. ¡Como un videojuego, pero bailando de verdad!
+Dónde se baila esta noche, con quién, y los pasos que te faltan. BailaNow reúne los locales, los eventos, los artistas y la gente del baile latino en una sola app.
 
-🎯 SINCRONIZACIÓN INTELIGENTE
-Nuestra IA analiza tus movimientos con tu cámara (sin enviar tu vídeo a ningún sitio) y te dice al instante cuánto te pareces al profe con un medidor de “MATCH %”. El avatar te corrige por voz: “¡marca más la cadera!”, “¡eso es, sigue!”.
+📍 DÓNDE SE BAILA
+Discotecas, escuelas y bares latinos en más de 20 ciudades, cada uno con su ficha, su mapa y sus estilos. Filtra por salsa, bachata, kizomba, merengue, reggaetón, timba y 11 estilos más. Mira cuáles están abiertos ahora mismo y qué tienes cerca de ti.
 
-🕺 PROFES IA POR GÉNERO
-- Bachata sensual
-- Salsa en línea
-- Reggaetón urbano
-- Kizomba
-Cada profe te lleva de lo más básico a tu primera coreografía completa.
+🎉 AGENDA
+Socials, festivales, congresos, talleres y noches de club, con su fecha, su ciudad y su local. Para enterarte antes, no al día siguiente.
 
-🎮 APRENDE JUGANDO
-- Vidas, combos y estrellas
-- Puntos y ranking mundial: compite con bailarines de todo el planeta 🌍
-- Niveles: principiante, intermedio y más retos por desbloquear
-- 9 pasos + 1 baile completo para subir de nivel
+🎤 ARTISTAS Y BAILARINES
+Perfiles de DJs, bailarines, parejas y escuelas: sus estilos, su trabajo y cómo contactar.
 
-🗣️ EL PROFE TE HABLA
-Instrucciones por voz en tu idioma, conteos del ritmo y ánimos constantes. Tú solo tienes que bailar y disfrutar.
+🤝 CONECTA CON QUIEN BAILA
+Di que estás en un local y mira quién más está. Si os gustáis los dos, se abre el chat. Pensado para lo de siempre: bailaste toda la noche con alguien y te fuiste sin saber su nombre.
+Con reglas claras: la lista solo la ve quien también estuvo allí, la presencia caduca sola, y hay bloqueo, denuncia y moderación de verdad.
 
-📲 USA TU MÓVIL COMO CÁMARA
-¿Bailas frente a la tele o el ordenador? Conecta el móvil como cámara con un código y muévete con espacio, viéndote en grande.
+🤖 APRENDE CON TU CÁMARA
+Enciende la cámara y sigue al profe. La app analiza tus movimientos y te dice al instante cuánto encajas, con un medidor de MATCH. Vidas, combos, estrellas y ranking, para que apetezca repetir.
+Bachata, salsa, reggaetón y kizomba.
 
 🎬 ESTUDIO COREOGRÁFICO
-Crea tus propias coreografías: coloca bailarines en la pista, diseña recorridos y formaciones, añade música y comparte.
+Coloca bailarines en la pista, diseña recorridos y formaciones, graba tus propios movimientos y monta tu coreografía.
 
-🔒 PRIVACIDAD PRIMERO
-En las clases, el análisis de tu cámara se hace en tu dispositivo: solo se procesan los puntos de tu esqueleto para medir el ritmo, y ese vídeo no sale del móvil.
-Si grabas un movimiento para tu coreografía, ese vídeo sí se guarda en tu cuenta, porque es la única forma de que puedas volver a verlo y usarlo. Tú decides cuándo grabar.
+📺 TV Y RADIO
+Clases y vídeos en BailaNow TV, y música latina sonando en directo en BailaNow FM.
 
-✨ ¿PARA QUIÉN ES?
-- Para quien siempre quiso aprender a bailar y le da vergüenza
-- Para mejorar tu técnica desde casa
-- Para profesores y coreógrafos que quieren enseñar con tecnología
-- Para divertirte solo o en pareja
+📸 EL MURO
+Sube tus vídeos y tus fotos de la pista, sigue a quien te inspire y comenta.
 
-Descarga BailaNow y empieza tu primera clase gratis. ¡El ritmo lo llevas dentro, nosotros te ayudamos a sacarlo! 💃🔥
+🛍️ MERCADO
+Clases particulares, talleres y servicios de profesionales del baile.
+
+🔒 EN LAS CLASES, TU CÁMARA NO SALE DEL MÓVIL
+El análisis se hace en tu propio dispositivo: solo se procesan los puntos de tu esqueleto para medir el ritmo, y ese vídeo no se sube a ningún sitio.
+Si grabas un movimiento en el estudio coreográfico, ese vídeo sí se guarda en tu cuenta, porque es la única forma de que puedas volver a verlo y usarlo. Es privado: solo lo ves tú. Tú decides cuándo grabar.
+
+Gratis. Empieza por tu ciudad.
 
 bailanow.com
 ```
 
+> **Reescrita el 30/12/2026, y el motivo no es de estilo.** La anterior no
+> nombraba ni una vez *discoteca*, *local*, *evento*, *artista*, *marketplace*,
+> *radio*, *muro* ni *comunidad* — comprobado palabra por palabra. Vendía la app
+> como una academia de baile con IA, cuando el directorio es la mayor parte de
+> lo que hay. **Y las capturas que se suben enseñan el directorio**: descripción
+> y capturas se contradecían, que es de lo que Google rechaza fichas.
+>
+> **Cada cifra está contada contra la base de datos el 30/12/2026**, no estimada:
+> 61 locales en **22** ciudades (de ahí «más de 20»), 43 artistas, **17** estilos
+> en `dance_styles` (nombro 6, así que «y 11 estilos más» es exacto), 7 eventos
+> futuros, 13 servicios en el mercado, 3 clases en TV y 1 emisora de radio.
+>
+> **Lo que se dejó fuera a propósito, y por qué:**
+> - **Ninguna cifra de eventos, mercado, TV ni radio.** 7 eventos futuros, 13
+>   servicios, 3 clases y 1 emisora son números que hoy restan en vez de sumar, y
+>   envejecen mal en una ficha que no se toca en meses.
+> - **El muro está a 0 publicaciones.** Se nombra como lo que es —un sitio donde
+>   subes lo tuyo— y no como una comunidad que ya está llena, porque no lo está.
+> - **Ni una palabra de precios, planes ni suscripciones.** Desde el 29/12/2026
+>   la app Android no cobra nada por dentro, y una ficha que invita a comprar
+>   cuando la app manda fuera a pagar es justo lo que sanciona Play.
+> - **BailaNow TV sí se nombra**: las 3 clases usan URL externa y **no** dependen
+>   de los secretos de Cloudflare que faltan (`video_uid` a 0), así que se ven hoy.
+>
+> **Si cambias esto, mira antes el apartado de privacidad del final.** Esas dos
+> frases son la versión cierta y cuesta acertarlas: en las clases el vídeo NO
+> sale del dispositivo, pero en el estudio coreográfico SÍ se sube (con sonido).
+> Declarar lo contrario en Seguridad de los Datos es motivo de retirada.
+
+
 ---
 
 ## Categoría
-- **Principal:** Salud y bienestar  *(alternativa: Estilo de vida)*
+- **Principal:** **Estilo de vida**  *(antes decía «Salud y bienestar»)*
+  > Cambiado el 30/12/2026. «Salud y bienestar» no describe lo que es la app:
+  > un directorio de ocio nocturno —bares y discotecas, con referencias a
+  > alcohol que hay que declarar en la clasificación de contenido— más clases y
+  > una parte social. La categoría debe coincidir con lo que la ficha enseña, y
+  > las capturas enseñan el directorio. **Es reversible desde Play Console en
+  > cualquier momento**, así que si prefieres la otra, cámbiala sin tocar nada más.
 - **Tipo de app:** Aplicaciones
 
 ## Etiquetas / palabras clave (para ASO)

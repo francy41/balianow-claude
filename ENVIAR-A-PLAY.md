@@ -55,8 +55,12 @@ de respaldo, así que compila sin ellos.
 
 ### 3. Las capturas de catálogo
 
-Hay 4 capturas reales en `store-assets/capturas/`, y Play pide mínimo 2, así que
-ya puedes enviar. Si quieres 2-4 más (locales, eventos, el muro), tienen que
+Hay **6** capturas reales en `store-assets/capturas/` (actualizado el
+30/12/2026: portada, la rejilla de las 9 secciones con TV y FM, el menú lateral
+desplegado, membresías, planes y únete). Play pide mínimo 2 y el listón de las
+recomendaciones editoriales son 4, así que **se cumplen los dos**. Todas
+1080×1920 y PNG de 24 bits sin alfa, comprobado. Si quieres más (locales,
+eventos, el muro con contenido), tienen que
 salir de tu móvil con la app instalada: necesitan datos reales y aquí no hay
 forma de generarlas sin montar un decorado, que es justo lo que Google rechaza.
 
@@ -72,13 +76,20 @@ Pestaña **Actions → "Android Release (AAB + APK firmados)" → Run workflow**
 Descarga `app-release.aab` de *Artifacts*. El workflow comprueba solo que el AAB
 sale firmado y falla si no.
 
-> **Aviso honesto**: este workflow **no se ha ejecutado nunca**. Le quité el
-> 26/12/2026 la acción `android-actions/setup-android`, que es la causa
-> comprobada de que fallara, y revisé que `build.gradle` lee bien el keystore y
-> el `versionCode`. Pero revisar no es ejecutar. Lo que sí está probado es que
-> **el proyecto compila**: el workflow "Comprobar que Android compila" pasa en
-> verde (APK de 8,5 MB) con el código de hoy. Si el de firma falla la primera
-> vez, será en el paso de firma y el log lo dirá.
+> **Estado real al 30/12/2026**: `android-release.yml` sigue con **0
+> ejecuciones** —no se ha lanzado nunca, porque sin los secretos aborta—, pero
+> **su camino ya no está sin probar**. `android-firma-prueba.yml` lo recorre
+> entero con una clave desechable que se genera dentro del runner y se borra al
+> acabar: 4 ejecuciones, la última en verde. Queda demostrado que
+> `bundleRelease` funciona, que la configuración de firma de `build.gradle` lee
+> las variables, que `-PversionCode` y `-PversionName` llegan de verdad, y que
+> el AAB sale firmado (comprobado por dos vías: `unzip | grep .RSA` y
+> `jarsigner -verify`).
+>
+> Lo único que cambia el día de publicar es **de dónde sale el keystore**.
+> Además: compila en verde (18 ejecuciones) y **arranca en un emulador** de
+> verdad (9 ejecuciones), que es otra cosa — un APK con la web mal empaquetada
+> compila igual y abre en blanco.
 
 ---
 
@@ -187,7 +198,15 @@ En el cuestionario responde:
 - **¿Los usuarios pueden interactuar o comunicarse entre sí?** → **Sí**
 - **¿Pueden compartir contenido que ellos mismos crean?** → **Sí** (muro, fotos, reseñas)
 - **¿Pueden compartir su ubicación con otros usuarios?** → **Sí** (la ciudad y el local donde están)
-- **¿Hay compras digitales?** → **Sí** (suscripciones y puntos)
+- **¿Hay compras digitales?** → **NO.** ⚠️ Esta respuesta cambió el 29/12/2026 y
+  la de antes («Sí, suscripciones y puntos») **ya no es cierta**: ese día se
+  cortaron los **seis** caminos de pago dentro de la app Android (suscripciones,
+  membresías, planes de negocio, módulos, puntos y donaciones). Verificado el
+  30/12/2026: nueve ficheros de `src/` consultan `esAppNativa()` de
+  `src/lib/plataforma.ts` antes de cobrar. En la app no se compra nada, así que
+  en Play Console **«¿Tu app tiene compras en la aplicación?» también va a No**.
+  Recargar puntos en la barra o con un vale sigue funcionando y **no cuenta**:
+  ahí se paga al camarero, no dentro de la app.
 - **¿Referencias a alcohol o tabaco?** → **Sí**, suave: el catálogo lista bares y discotecas
 - **Violencia, contenido sexual, apuestas, drogas** → **No**
 - **¿Hay moderación y forma de denunciar?** → **Sí**, y dilo: existen `user_reports`,
@@ -230,6 +249,34 @@ salen de la cuenta de quien los graba.
 
 ---
 
+## Acceso a la app (App access) — faltaba en este documento
+
+Play pregunta si alguna parte de la app está detrás de un inicio de sesión. **Lo
+está**: verificado el 30/12/2026, `src/App.tsx` tiene **16 rutas** envueltas en
+`ProtectedRoute` — `/chat`, `/dashboard`, `/perfil`, `/wallet`, `/social`,
+`/modulos`, `/afiliados`, `/practicar/:room`, `/partner`, `/subscripciones`,
+`/clase/:bookingId`, `/pantalla/:venueId`, `/tv/estudio`, `/tv/admin`, `/admin`
+y `/admin/:section`.
+
+Así que hay que elegir **«Todas o algunas funciones están restringidas»** y dar
+al revisor un usuario y una contraseña que funcionen.
+
+- **Crea una cuenta de demostración normal** desde `bailanow.com` (no la tuya de
+  superadmin: el revisor no tiene por qué ver el panel de administración, ni
+  conviene que lo vea).
+- Dale un nombre reconocible, por ejemplo `demo.play@…`, para poder suspenderla
+  después sin dudar.
+- **Que el revisor pueda llegar al chat**: el chat exige *match* mutuo, así que
+  una cuenta recién creada y sola enseña una pantalla vacía. Si quieres que vea
+  la función, haz match con ella desde otra cuenta antes de enviar.
+- **Esto no te lo puedo hacer yo**: la contraseña la tienes que teclear tú en
+  Play Console y no debe pasar por este chat.
+
+Que el registro esté abierto **no te exime**: Google quiere credenciales que
+funcionen, no la posibilidad de crearse una cuenta.
+
+---
+
 ## Decisión pendiente: Google Play Billing
 
 Vender las suscripciones **dentro** de la app Android obliga a usar Play Billing
@@ -261,9 +308,27 @@ otro AAB con `versionCode` mayor y otra revisión de Play.
 6. Seguridad de los datos: la tabla de este documento.
 7. Clasificación de contenido: las respuestas de este documento.
 8. Política de privacidad: `https://www.bailanow.com/legal/privacidad`
+   > Comprobada en producción el 30/12/2026: responde **200**, con su propio
+   > `<title>` y su propio canonical (no el de la portada, que es el fallo que
+   > tenían otras cuatro páginas legales hasta el 29/12).
+8 bis. **Acceso a la app**: credenciales de la cuenta de demostración (ver arriba).
+8 ter. **¿Contiene anuncios?** Decisión tuya. Hoy `video_ads` tiene 1 fila y **0
+   activas**, así que no se sirve ninguno; pero el reproductor VAST viaja dentro
+   del APK y basta con activar una fila en la base de datos —sin publicar nada—
+   para que empiecen. Declarar **Sí** es lo seguro: la casilla se puede cambiar
+   en Play Console cuando quieras, pero tener anuncios habiéndolo negado es una
+   infracción.
 9. Aceptar **Play App Signing** (tu clave queda como clave de subida; si la
    pierdes, Google te la resetea y no pierdes la app).
 10. Subir el AAB a **Pruebas internas** primero. Instálalo y pruébalo tú.
-11. Si tu cuenta es **personal**: prueba cerrada con 12+ testers durante 14 días
-    seguidos antes de poder ir a producción. Si es de **organización**, no hace falta.
+11. Si tu cuenta es **personal**: prueba cerrada con **12 testers como mínimo,
+    participando de forma continua durante al menos 14 días**, antes de poder
+    pedir acceso a producción. Si es de **organización**, no hace falta.
+    > Comprobado el 30/12/2026 leyendo la página viva de Google (no de memoria):
+    > el requisito es para las cuentas **personales creadas después del
+    > 13/11/2023**. Y literalmente, «los testers que se unan, participen menos de
+    > 14 días y la abandonen **no se tendrán en cuenta**»: los 14 días tienen que
+    > ser seguidos. **Esto, y no el keystore, es lo que marca el calendario** si
+    > tu cuenta es personal y nueva. Puedes ir reuniendo a las 12 personas desde
+    > hoy, en paralelo a todo lo demás.
 12. Promover a Producción y enviar a revisión.
