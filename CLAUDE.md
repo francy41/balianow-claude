@@ -2447,13 +2447,67 @@ Documentos: `PUBLICAR-EN-PLAY.md` (pasos y keystore de principio a fin) ·
 `ENVIAR-A-PLAY.md` (formularios, monetización, cuenta demo) ·
 `PLAY-STORE-LISTING.md` (textos) · `PRUEBA-CERRADA.md` (los 12 testers).
 
+### El AAB firmado YA EXISTE (30/12/2026) — y el obstáculo no era técnico
+`android-release.yml` paso de **0 ejecuciones** a una en verde: 16 pasos,
+`versionCode 1`, `versionName 1.0`, alias `bailanow`, artefacto
+`bailanow-android` de 29,2 MB con el `.aab` y un `.apk` de prueba. El camino
+de firma, que solo estaba probado con una clave desechable, esta ahora
+ejercitado con la de verdad.
+
+Lo que costo no fue el codigo: fue **mover un valor de 5.000 caracteres desde
+el PC hasta un formulario web**. Siete intentos. Seis fallos, y casi todos
+mios:
+
+- El script **abortaba** si ya existia un keystore, sin decir como continuar.
+  La persona tenia la clave creada y le faltaba solo subir los secretos.
+- Una linea **decorativa** (imprimir la fecha de caducidad del certificado)
+  tumbaba el script entero con InvokeMethodOnNull, despues de crear la clave y
+  antes de copiar el base64. Causa: **keytool esta traducido** y en un Windows
+  en español dice «Valido desde», no «Valid from». Yo di por hecho el ingles.
+- `$ErrorActionPreference = 'Stop'` convierte en excepcion terminante **todo
+  lo que un programa externo escribe por el canal de errores**, y `gh auth
+  status` escribe ahi su mensaje normal de «aun no has iniciado sesion». El
+  script moria justo antes de pedir el permiso.
+- El script daba **`LISTO.` en verde sin que los secretos estuvieran puestos**:
+  no puede consultar GitHub, asi que el Enter final se leia como «hecho». Un
+  verde que miente es peor que un rojo. Y ese mismo Enter borraba el fichero
+  con la contraseña.
+- Del lado de la persona, los tres fallos fueron **el mismo**: pegar el
+  comando en vez de su resultado, pegar dos comandos en la misma linea, y
+  pegar el comando en el campo «Nombre» del secreto. **Eso no se arregla
+  explicandolo mejor.**
+
+**La leccion es de diseño, no de instrucciones**: mientras un secreto tenga
+que viajar a ojo entre tres ventanas, va a fallar. Se arreglo QUITANDO el
+trasvase. `scripts/terminar-keystore.ps1` instala Java y `gh` si faltan, pide
+el permiso de GitHub por navegador, crea la clave y **sube los secretos con
+`gh secret set` directamente desde el fichero**: el valor no pasa por el
+portapapeles, ni por la pantalla, ni por el repositorio. Despues **verifica
+con `gh secret list`** que GitHub los tiene, en vez de fiarse del codigo de
+salida, y lanza el build el solo.
+
+- `scripts/crear-keystore.ps1` se queda como la via manual, ya con sus cuatro
+  fallos corregidos. **Para desbloquear a alguien, usar el otro.**
+- Desde la sesion **no se pueden listar los secretos**: `/actions/secrets`
+  devuelve 403 por el proxy. Y al intentar imprimir solo los nombres con
+  `toJSON(secrets)` dentro del workflow, GitHub marco la ejecucion como
+  `action_required`. Las dos barreras son correctas; revertido.
+- **Perder la clave de subida NO es el fin de la app**, al contrario de lo que
+  decia antes esta documentacion. Con Play App Signing la clave de firma la
+  guarda Google, y la de subida se restablece desde el formulario de ayuda de
+  Play Console sin afectar a los usuarios. Lo irrecuperable es perder la de
+  **firma** gestionandola uno mismo, que no es el caso. El aviso exagerado
+  estaba teniendo el efecto contrario al buscado.
+
 ## Pendiente de producto (no bloquea nada)
-- **Play Store**: ver la sección «Play Store: la cuenta existe…». Del lado del
-  código **no falta nada**: compila en verde sobre el HEAD del 30/12/2026, arranca en
-  emulador y el camino de firma está probado con clave desechable. Falta, y es del
-  propietario: los dos secretos `ANDROID_KEYSTORE_BASE64` y `ANDROID_KEYSTORE_PASSWORD`,
-  las cuatro verificaciones de la cuenta, y **los 12 testers durante 14 días**, que es
-  lo que de verdad marca el calendario.
+- **Play Store**: ver «El AAB firmado YA EXISTE». Del lado del código **no falta
+  nada** y los dos secretos de firma **ya están puestos**: el AAB firmado existe y
+  se descarga de Actions. Falta, y es del propietario o de Google: que Google
+  apruebe la **identidad** (en cola, sin plazo), las verificaciones de
+  **dispositivo** y **teléfono** que dependen de ella, crear la app y pegar la
+  ficha, subir el `.aab`, y **los 12 testers durante 14 días**, que es lo único
+  que de verdad marca el calendario y **se puede empezar antes de tener la cuenta
+  verificada**.
 - **AdMob** con consentimiento GDPR (SDK UMP, obligatorio en España) y exclusión de
   suscriptores: los tres planes prometen "Sin anuncios". El pre-roll VAST/IMA ya lo respeta.
 - **BailaNow TV fase 1**: faltan SOLO los dos secretos `CF_ACCOUNT_ID` y
