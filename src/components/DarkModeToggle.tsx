@@ -27,7 +27,7 @@ const DarkModeToggle: React.FC = () => {
     // suelto en medio de la pantalla tapando titulares.
     <button
       onClick={() => setDarkMode(v => !v)}
-      className={`bn-flotante ${oculto ? 'bn-flotante-fuera lg:!opacity-100 lg:!translate-y-0 lg:pointer-events-auto' : ''} fixed bottom-20 left-3 lg:bottom-4 lg:left-auto lg:right-4 z-[60] w-10 h-10 lg:w-11 lg:h-11 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 border border-brand/30 hover:border-brand hover:scale-110 active:scale-95`}
+      className={`bn-flotante ${oculto ? 'bn-flotante-fuera lg:!opacity-100 lg:!translate-y-0 lg:pointer-events-auto' : ''} fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] left-3 lg:bottom-4 lg:left-auto lg:right-4 z-[60] w-10 h-10 lg:w-11 lg:h-11 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 border border-brand/30 hover:border-brand hover:scale-110 active:scale-95`}
       style={{
         background: darkMode
           ? 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)'

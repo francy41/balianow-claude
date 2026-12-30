@@ -607,8 +607,8 @@ const NearMePage: React.FC = () => {
             <MapPin className="w-12 h-12 text-ink-tertiary mx-auto mb-3" />
             <p className="font-bold text-ink-secondary">Activa tu ubicación</p>
             <p className="text-ink-tertiary text-xs mt-1 mb-4">o elige una ciudad para empezar</p>
-            <button onClick={handleLocate} className="bg-brand-orange text-white font-bold px-6 py-3 rounded-xl">
-              📍 Usar mi ubicación
+            <button onClick={handleLocate} className="inline-flex min-h-[44px] items-center gap-2 bg-brand-orange text-white font-bold px-6 py-3 rounded-xl">
+              <Navigation className="w-4 h-4" aria-hidden="true" /> Usar mi ubicación
             </button>
           </div>
         ) : filtered.length === 0 ? (

@@ -370,8 +370,10 @@ body {
   /* El item activo usa fondo suave + barra indicadora en vez de un degradado
      macizo: pesa menos visualmente y deja respirar al sidebar. Tokenizado, así
      que no depende del bloque de overrides !important de dark del final. */
+  /* min-h-[44px]: medido, antes quedaba en 40px y es la medida mínima de
+     objetivo táctil. Con py-2.5 y texto de 14px no llegaba. */
   .nav-link {
-    @apply relative flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl text-ink-secondary text-sm font-semibold transition-colors duration-200 hover:bg-accent/[0.07] hover:text-accent;
+    @apply relative flex min-h-[44px] items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl text-ink-secondary text-sm font-semibold transition-colors duration-200 hover:bg-accent/[0.07] hover:text-accent;
   }
   .nav-link.active {
     @apply bg-accent/10 text-accent font-bold;
@@ -380,8 +382,10 @@ body {
     content: '';
     @apply absolute left-1 top-1/2 -translate-y-1/2 w-1 h-5 rounded-full bg-accent;
   }
+  /* 10px era ilegible. 12px es el suelo que nos ponemos en toda la interfaz;
+     se compensa bajando el tracking para que la línea no se ensanche. */
   .nav-section {
-    @apply text-ink-tertiary text-[10px] font-bold uppercase tracking-widest px-3 pt-5 pb-1;
+    @apply text-ink-tertiary text-xs font-bold uppercase tracking-wider px-3 pt-5 pb-1;
   }
 
   /* ── INPUT ── */

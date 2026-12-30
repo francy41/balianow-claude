@@ -41,53 +41,50 @@ const CookieBanner: React.FC = () => {
 
   if (!visible) return null;
 
+  // Franja a todo el ancho, no tarjeta flotante: una tarjeta encima del
+  // contenido tapa lo que hay debajo (en escritorio se comía el menú) y se lee
+  // como un aviso aparte. Una franja de página se entiende de un vistazo y
+  // deja ver lo que tapa en cuanto se contesta.
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[100] lg:bottom-4 lg:left-4 lg:right-auto lg:max-w-sm">
-      <div className="bg-gray-950 border border-pink-500/30 rounded-t-2xl lg:rounded-2xl shadow-2xl shadow-black/50 overflow-y-auto max-h-[65vh]">
+    <div className="fixed bottom-0 left-0 right-0 z-[100]">
+      <div className="bg-gray-950 border-t border-pink-500/30 shadow-2xl shadow-black/50 overflow-y-auto max-h-[65vh]">
+        <div className="mx-auto max-w-5xl">
 
         {!showCustom ? (
-          <div className="p-5">
-            {/* Header */}
-            <div className="flex items-center gap-2 mb-3">
-              <div className="w-8 h-8 bg-pink-500/20 rounded-lg flex items-center justify-center">
-                <Cookie className="w-4 h-4 text-pink-400" />
-              </div>
-              <h3 className="font-black text-white text-sm">Usamos cookies</h3>
-            </div>
+          /* Franja baja en vez de tarjetón: antes ocupaba el 40% de la primera
+             pantalla en móvil, que es lo primero que ve quien llega. Las tres
+             acciones siguen al mismo nivel — rechazar tiene que costar lo mismo
+             que aceptar, eso lo pide el RGPD, no el diseño. */
+          <div className="px-4 py-3 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+            <Cookie className="w-5 h-5 text-pink-400 flex-shrink-0 hidden sm:block" aria-hidden="true" />
 
-            <p className="text-gray-400 text-xs leading-relaxed mb-4">
-              Usamos cookies propias y de terceros para mejorar tu experiencia, analizar el uso y mostrarte contenido relevante.
-              Puedes aceptar todas o personalizar tus preferencias.
+            <p className="text-gray-300 text-xs sm:text-sm leading-snug flex-1 min-w-0">
+              <span className="font-bold text-white">Usamos cookies</span>{' '}
+              para que la web funcione, medir el uso y mostrarte lo que te interesa.{' '}
+              <a href="/legal/cookies" className="text-pink-400 hover:text-pink-300 underline underline-offset-2">Más información</a>
             </p>
 
-            <div className="space-y-2">
+            <div className="flex gap-2 flex-shrink-0">
               <button
                 onClick={() => save('accepted', { analytics: true, marketing: true })}
-                className="w-full flex items-center justify-center gap-2 bg-brand-orange text-white font-bold text-sm py-2.5 rounded-xl hover:from-pink-600 hover:to-fuchsia-700 transition-all"
+                className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-brand text-white font-bold text-sm min-h-[44px] px-4 rounded-xl hover:opacity-90 transition-opacity"
               >
-                <Check className="w-4 h-4" /> Aceptar todas
+                <Check className="w-4 h-4" aria-hidden="true" /> Aceptar
               </button>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setShowCustom(true)}
-                  className="flex-1 flex items-center justify-center gap-1.5 border border-gray-700 text-gray-400 text-xs font-bold py-2 rounded-xl hover:bg-gray-800 transition-all"
-                >
-                  <Settings className="w-3 h-3" /> Personalizar
-                </button>
-                <button
-                  onClick={() => save('rejected', { analytics: false, marketing: false })}
-                  className="flex-1 flex items-center justify-center gap-1.5 border border-gray-700 text-gray-400 text-xs font-bold py-2 rounded-xl hover:bg-gray-800 transition-all"
-                >
-                  <X className="w-3 h-3" /> Solo necesarias
-                </button>
-              </div>
+              <button
+                onClick={() => save('rejected', { analytics: false, marketing: false })}
+                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 border border-gray-700 text-gray-300 text-sm font-bold min-h-[44px] px-4 rounded-xl hover:bg-gray-800 transition-colors"
+              >
+                <X className="w-4 h-4" aria-hidden="true" /> Rechazar
+              </button>
+              <button
+                onClick={() => setShowCustom(true)}
+                className="flex items-center justify-center gap-1.5 border border-gray-700 text-gray-300 text-sm font-bold min-h-[44px] px-4 rounded-xl hover:bg-gray-800 transition-colors"
+              >
+                <Settings className="w-4 h-4" aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">Ajustes</span>
+              </button>
             </div>
-
-            <p className="text-gray-600 text-[10px] mt-3 text-center">
-              <a href="/legal/cookies" className="hover:text-pink-400 transition-colors underline underline-offset-2">Política de cookies</a>
-              {' · '}
-              <a href="/legal/privacidad" className="hover:text-pink-400 transition-colors underline underline-offset-2">Privacidad</a>
-            </p>
           </div>
         ) : (
           <div className="p-5">
@@ -103,7 +100,7 @@ const CookieBanner: React.FC = () => {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-white text-xs font-bold">Necesarias</p>
-                  <p className="text-gray-500 text-[10px]">Sesión, carrito, preferencias. Siempre activas.</p>
+                  <p className="text-gray-500 text-xs">Sesión, carrito, preferencias. Siempre activas.</p>
                 </div>
                 <div className="w-9 h-5 bg-green-600 rounded-full flex items-center justify-end px-0.5 flex-shrink-0 mt-0.5">
                   <div className="w-4 h-4 bg-white rounded-full" />
@@ -114,11 +111,13 @@ const CookieBanner: React.FC = () => {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-white text-xs font-bold">Análisis</p>
-                  <p className="text-gray-500 text-[10px]">Nos ayudan a mejorar la plataforma (anónimas).</p>
+                  <p className="text-gray-500 text-xs">Nos ayudan a mejorar la plataforma (anónimas).</p>
                 </div>
                 <button
                   onClick={() => setPrefs(p => ({ ...p, analytics: !p.analytics }))}
-                  className={`w-9 h-5 rounded-full flex items-center px-0.5 transition-all flex-shrink-0 mt-0.5 ${prefs.analytics ? 'bg-pink-500 justify-end' : 'bg-gray-700 justify-start'}`}
+                  aria-pressed={prefs.analytics}
+                  aria-label="Cookies de análisis"
+                  className={`w-9 h-5 rounded-full flex items-center px-0.5 transition-all flex-shrink-0 mt-0.5 box-content py-3 -my-2.5 bg-clip-content ${prefs.analytics ? 'bg-pink-500 justify-end' : 'bg-gray-700 justify-start'}`}
                 >
                   <div className="w-4 h-4 bg-white rounded-full" />
                 </button>
@@ -128,11 +127,13 @@ const CookieBanner: React.FC = () => {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-white text-xs font-bold">Marketing</p>
-                  <p className="text-gray-500 text-[10px]">Anuncios relevantes en otras plataformas.</p>
+                  <p className="text-gray-500 text-xs">Anuncios relevantes en otras plataformas.</p>
                 </div>
                 <button
                   onClick={() => setPrefs(p => ({ ...p, marketing: !p.marketing }))}
-                  className={`w-9 h-5 rounded-full flex items-center px-0.5 transition-all flex-shrink-0 mt-0.5 ${prefs.marketing ? 'bg-pink-500 justify-end' : 'bg-gray-700 justify-start'}`}
+                  aria-pressed={prefs.marketing}
+                  aria-label="Cookies de marketing"
+                  className={`w-9 h-5 rounded-full flex items-center px-0.5 transition-all flex-shrink-0 mt-0.5 box-content py-3 -my-2.5 bg-clip-content ${prefs.marketing ? 'bg-pink-500 justify-end' : 'bg-gray-700 justify-start'}`}
                 >
                   <div className="w-4 h-4 bg-white rounded-full" />
                 </button>
@@ -147,6 +148,7 @@ const CookieBanner: React.FC = () => {
             </button>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

@@ -86,7 +86,7 @@ const HomeFabStack: React.FC = () => {
       )}
 
       {/* Botones de acción (se despliegan en columna) */}
-      <div className="fixed bottom-28 right-4 z-40 flex flex-col items-end gap-3 pointer-events-none">
+      <div className="fixed bottom-[calc(9rem+env(safe-area-inset-bottom,0px))] right-4 z-40 flex flex-col items-end gap-3 pointer-events-none">
         {actions.map((action, i) => (
           <div
             key={action.label}
@@ -110,7 +110,7 @@ const HomeFabStack: React.FC = () => {
       {/* Botón principal toggle */}
       <button
         onClick={() => setOpen(o => !o)}
-        className={`bn-flotante ${oculto && !open ? 'bn-flotante-fuera' : ''} fixed bottom-20 right-4 z-40 w-16 h-16 rounded-full shadow-2xl flex items-center justify-center text-white transition-all duration-300 active:scale-95 ${open ? 'bg-gray-800 rotate-45' : 'bg-brand-orange hover:scale-110 shadow-pink-500/50'}`}
+        className={`bn-flotante ${oculto && !open ? 'bn-flotante-fuera' : ''} fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] right-4 z-40 w-16 h-16 rounded-full shadow-2xl flex items-center justify-center text-white transition-all duration-300 active:scale-95 ${open ? 'bg-gray-800 rotate-45' : 'bg-brand-orange hover:scale-110 shadow-pink-500/50'}`}
         aria-label={open ? 'Cerrar menú' : 'Abrir acciones rápidas'}
       >
         {open ? <X className="w-7 h-7" /> : <Plus className="w-7 h-7" />}

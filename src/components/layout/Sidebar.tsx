@@ -4,10 +4,17 @@ import {
   Compass, MapPin, Calendar, Users, Music2,
   Briefcase, BookOpen, Radio, Megaphone, MessageCircle,
   LayoutDashboard, User, ChevronDown, ChevronRight,
-  Ticket, Video, Gift, Sparkles, Home, Tv, Heart, Trophy, LogOut, Images
+  Ticket, Video, Gift, Sparkles, Home, Tv, Heart, Trophy, LogOut, Images, Crown
 } from 'lucide-react';
 import { useSiteConfigStore, useAuthStore } from '../../store/appStore';
 import { supabaseLogout } from '../../hooks/useSupabaseAuth';
+import { iconoDeRuta } from '../../lib/iconosNav';
+
+// Varias categorías traen el emoji metido DENTRO del texto ("📢 Promociónate").
+// Con un icono SVG delante quedarían los dos, así que se quita del rótulo.
+// Solo se toca lo que se pinta: en la base de datos el nombre sigue igual.
+const sinEmojiInicial = (texto: string) =>
+  texto.replace(/^[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{200D}]+\s*/u, '');
 
 interface NavItem {
   label: string;
@@ -165,8 +172,12 @@ const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
                   onClick={onClose}
                   className={() => `nav-link mb-0.5 ${isNavItemActive(item.label + item.to) ? 'active' : ''}`}
                 >
-                  <span className="w-[18px] flex items-center justify-center text-base flex-shrink-0">{item.icon}</span>
-                  <span className="truncate">{item.label}</span>
+                  {/* Icono SVG por ruta; si la categoría no está mapeada, cae
+                      al emoji que trae la base de datos. Ver src/lib/iconosNav. */}
+                  {iconoDeRuta(item.to) ?? (
+                    <span className="w-[18px] flex items-center justify-center text-base flex-shrink-0" aria-hidden="true">{item.icon}</span>
+                  )}
+                  <span className="truncate">{sinEmojiInicial(item.label)}</span>
                 </NavLink>
               ))}
             </div>
@@ -204,10 +215,12 @@ const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
         <div className="px-3 pb-3">
           <NavLink to="/promocionate" onClick={onClose}
             className="flex items-center gap-2.5 px-3 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-fuchsia-600 text-white shadow-lg shadow-pink-500/25 hover:shadow-xl hover:shadow-pink-500/30 transition-all">
-            <span className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">👑</span>
+            <span className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
+              <Crown className="w-4 h-4" aria-hidden="true" />
+            </span>
             <div className="min-w-0">
               <p className="font-black text-xs leading-tight">Baila sin límites</p>
-              <p className="text-white/80 text-[10px] leading-tight">Hazte Premium</p>
+              <p className="text-white/80 text-xs leading-tight">Hazte Premium</p>
             </div>
           </NavLink>
         </div>
