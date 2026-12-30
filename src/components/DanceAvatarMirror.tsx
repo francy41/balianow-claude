@@ -24,20 +24,32 @@ export interface DanceAvatarMirrorProps {
 }
 
 /**
- * Modelo de respaldo, y SOLO eso.
+ * NO HAY MODELO POR DEFECTO, y es deliberado desde el 30/12/2026.
  *
- * WHY está marcado como respaldo y no como "el avatar": es un modelo de prueba
- * de pixiv (literalmente su ejemplo de restricciones de huesos) enlazado en
- * caliente a las GitHub Pages de otro proyecto. No es un avatar de BailaNow y
- * puede dar 404 cualquier día sin aviso. Durante meses fue lo único que se
- * veía, porque nadie pasaba nunca `vrmUrl`.
+ * Aquí había una constante con el modelo de prueba de pixiv (literalmente su
+ * ejemplo de restricciones de huesos) enlazado en caliente a las GitHub Pages
+ * de otro proyecto, y se usaba como valor por defecto de `vrmUrl`. Como nadie
+ * pasaba nunca ese parámetro, durante meses ESO fue lo único que se veía.
+ *
+ * Se quita antes de subir a Google Play por dos motivos distintos, y los dos
+ * bastan por sí solos:
+ *
+ *  - Es contenido de un tercero en una app comercial. La política de propiedad
+ *    intelectual de Play no distingue entre "lo puse de ejemplo" y "lo puse".
+ *  - Depende de un servidor ajeno. El día que dé 404, la función no degrada:
+ *    enseña un visor roto. Google rechaza por "broken functionality" lo que ve
+ *    fallar en pantalla, y aquí el fallo no estaría ni en nuestras manos.
  *
  * El modelo bueno sale de la base de datos: `dance_choreographers.vrm_url`, o
- * en su defecto `site_config.danceflow_vrm_default`. Cuando haya uno con
- * licencia propia, esta constante deja de usarse sola.
+ * en su defecto `site_config.danceflow_vrm_default` (hoy vacía a propósito:
+ * poner ahí el de pixiv sería volver a dar por bueno un asset ajeno).
+ *
+ * Sin modelo configurado, este componente NO carga nada y lo dice; y
+ * `DanceSyncCamera` ni siquiera enseña el botón de avatar. La función no se ha
+ * borrado: queda esperando a un .vrm con licencia de uso comercial, que hay
+ * que encargar o comprar (VRoid Hub, Booth, o uno a medida). Eso no lo puede
+ * resolver el código.
  */
-const DEFAULT_VRM_URL =
-  'https://pixiv.github.io/three-vrm/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm';
 
 // Suavizado de rotación (lerp factor) — mayor = más suave pero más lento
 const LERP = 0.12;
@@ -48,7 +60,7 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const DanceAvatarMirror: React.FC<DanceAvatarMirrorProps> = ({
   landmarks,
   worldLandmarks,
-  vrmUrl = DEFAULT_VRM_URL,
+  vrmUrl,
   width = 320,
   height = 480,
   className = '',
@@ -69,6 +81,15 @@ export const DanceAvatarMirror: React.FC<DanceAvatarMirrorProps> = ({
   const initScene = useCallback(async () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+
+    // Sin modelo configurado no se carga NADA: ni Three.js, ni el visor, ni un
+    // asset de terceros. Antes aquí caía el modelo de muestra de pixiv por
+    // defecto; ver el comentario largo de arriba.
+    if (!vrmUrl) {
+      setStatus('error');
+      setErrorMsg('El avatar 3D todavía no está disponible.');
+      return;
+    }
 
     try {
       // Dynamic imports — Three.js es ~600KB, cargarlo lazy

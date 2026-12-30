@@ -50,6 +50,12 @@ const DanceSyncCamera = forwardRef<DanceSyncCameraHandle, Props>((
   const [hasMultiple, setHasMultiple] = useState(false);
   const [dims, setDims] = useState({ w: 320, h: 180 });
   const [avatarMode, setAvatarMode] = useState(false);
+  // Se DERIVA en vez de usar el estado a secas: sin modelo VRM no puede haber
+  // modo avatar. Si vrmUrl desapareciera estando dentro, el estado seguiría a
+  // true, la webcam oculta y el botón de salida no se pinta -> pantalla en
+  // blanco sin salida. Derivarlo lo hace imposible por construcción, que es
+  // mejor que un efecto que lo corrija después.
+  const enAvatar = avatarMode && !!vrmUrl;
 
   useImperativeHandle(ref, () => ({ videoEl: videoRef.current }));
 
@@ -197,12 +203,12 @@ const DanceSyncCamera = forwardRef<DanceSyncCameraHandle, Props>((
           <video
             ref={videoRef}
             autoPlay playsInline muted
-            className={`absolute inset-0 w-full h-full ${objectFit === 'contain' ? 'object-contain' : 'object-cover'} ${avatarMode ? 'opacity-0 pointer-events-none' : ''}`}
+            className={`absolute inset-0 w-full h-full ${objectFit === 'contain' ? 'object-contain' : 'object-cover'} ${enAvatar ? 'opacity-0 pointer-events-none' : ''}`}
             style={{ transform: mirror ? 'scaleX(-1)' : 'none' }}
           />
 
           {/* Modo avatar 3D: VRM que espeja tus movimientos */}
-          {avatarMode && (
+          {enAvatar && (
             <DanceAvatarMirror
               landmarks={landmarks}
               worldLandmarks={worldLandmarks}
@@ -215,7 +221,7 @@ const DanceSyncCamera = forwardRef<DanceSyncCameraHandle, Props>((
           )}
 
           {/* Esqueleto 2D (solo visible cuando NO está en modo avatar) */}
-          {!avatarMode && (
+          {!enAvatar && (
             <DanceSyncOverlay
               landmarks={landmarks} syncScore={syncScore}
               phase={phase} countdown={countdown} attemptProgress={attemptProgress}
@@ -239,11 +245,19 @@ const DanceSyncCamera = forwardRef<DanceSyncCameraHandle, Props>((
           {/* Controles */}
           <div className={`absolute z-20 flex gap-2 ${isTV ? 'bottom-4 left-4 gap-4' : 'bottom-2 left-2 gap-1.5'}`}>
             <CtrlBtn onClick={toggleCamera} title="Apagar cámara" isTV={isTV}><CameraOff className={isTV ? 'w-7 h-7' : 'w-3.5 h-3.5'} /></CtrlBtn>
-            {!avatarMode && <CtrlBtn onClick={() => setMirror(m => !m)} title="Espejo" active={mirror} isTV={isTV}><FlipHorizontal2 className={isTV ? 'w-7 h-7' : 'w-3.5 h-3.5'} /></CtrlBtn>}
-            {hasMultiple && !avatarMode && <CtrlBtn onClick={switchCamera} title="Cambiar cámara" isTV={isTV}><SwitchCamera className={isTV ? 'w-7 h-7' : 'w-3.5 h-3.5'} /></CtrlBtn>}
-            <CtrlBtn onClick={() => setAvatarMode(m => !m)} title={avatarMode ? 'Ver cámara' : 'Ver avatar 3D'} active={avatarMode} isTV={isTV}>
-              <User2 className={isTV ? 'w-7 h-7' : 'w-3.5 h-3.5'} />
-            </CtrlBtn>
+            {!enAvatar && <CtrlBtn onClick={() => setMirror(m => !m)} title="Espejo" active={mirror} isTV={isTV}><FlipHorizontal2 className={isTV ? 'w-7 h-7' : 'w-3.5 h-3.5'} /></CtrlBtn>}
+            {hasMultiple && !enAvatar && <CtrlBtn onClick={switchCamera} title="Cambiar cámara" isTV={isTV}><SwitchCamera className={isTV ? 'w-7 h-7' : 'w-3.5 h-3.5'} /></CtrlBtn>}
+            {/* Solo si hay un modelo VRM configurado (dance_choreographers.vrm_url
+                o site_config.danceflow_vrm_default). Sin él, el botón llevaba a
+                un visor que cargaba un modelo de muestra de pixiv desde un
+                servidor ajeno: contenido de terceros en una app comercial, y una
+                función que se rompe en pantalla el día que ese servidor falle.
+                Ofrecer un botón que no lleva a nada es peor que no ofrecerlo. */}
+            {vrmUrl && (
+              <CtrlBtn onClick={() => setAvatarMode(m => !m)} title={enAvatar ? 'Ver cámara' : 'Ver avatar 3D'} active={enAvatar} isTV={isTV}>
+                <User2 className={isTV ? 'w-7 h-7' : 'w-3.5 h-3.5'} />
+              </CtrlBtn>
+            )}
           </div>
         </>
       ) : (
