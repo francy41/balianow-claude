@@ -18,7 +18,18 @@
 #
 # NINGUN secreto se escribe en pantalla, en el repositorio ni en ningun log.
 
-$ErrorActionPreference = 'Stop'
+# 'Continue' y NO 'Stop', y no es dejadez. En PowerShell 5.1 todo lo que un
+# programa externo escribe por el canal de errores se convierte en excepcion
+# terminante cuando esto vale 'Stop'. Y "gh auth status" escribe justo ahi su
+# mensaje normal de "aun no has iniciado sesion", que no es un fallo sino la
+# respuesta a la pregunta: el script moria con NativeCommandError en el paso
+# previo a pedir el permiso de GitHub. Lo mismo haria winget o keytool con
+# cualquier aviso inofensivo.
+#
+# No se pierde control de errores: despues de CADA llamada externa se mira
+# $LASTEXITCODE, que es lo fiable, y los pasos que crean ficheros se verifican
+# con Test-Path.
+$ErrorActionPreference = 'Continue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 
 $REPO     = 'francy41/balianow-claude'
@@ -122,7 +133,12 @@ Titulo 'Clave de firma'
 New-Item -ItemType Directory -Force -Path $CARPETA | Out-Null
 if (Test-Path $KEYSTORE) {
   $viejo = Join-Path $CARPETA ("anterior-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + ".keystore")
-  Move-Item $KEYSTORE $viejo
+  Move-Item $KEYSTORE $viejo -ErrorAction SilentlyContinue
+  if (Test-Path $KEYSTORE) {
+    Mal "No he podido apartar la clave anterior: $KEYSTORE"
+    Write-Host '       Cierra cualquier programa que la tenga abierta y repite.'
+    exit 1
+  }
   Bien "La anterior se guarda como: $(Split-Path $viejo -Leaf)"
 }
 
