@@ -2643,6 +2643,48 @@ La regla (8 caracteres, una letra, un número) vive ya en un solo sitio,
 `src/lib/contrasena.ts`, y `ResetPasswordPage` la importa: eran dos copias a
 punto de separarse.
 
+## Los duplicados estaban INVERTIDOS: la ficha vacia era la visible (30/12/2026)
+Veinticinco locales tenian dos fichas, una visible y otra oculta, y en trece de
+ellos **la que se mostraba era el cascaron**: sin direccion, sin coordenadas,
+sin descripcion y sin horario, mientras la oculta llevaba todo. Siete estaban
+**completamente vacias** (Quiebra Canto Bogota, Siboney, Mama Rumba, La Clave
+Paris, La Pachanga Paris, Afrika Club y Merengue Club Zona Colonial) y seis a
+medias (los tres de Valencia sin coordenadas, los tres de Londres sin
+descripcion).
+
+- **Se RELLENA, no se pisa.** El `UPDATE` solo escribe donde la ficha visible
+  esta vacia: `coalesce(nullif(trim(v.campo),''), …)`. La visible es la buena;
+  la oculta solo aporta lo que a aquella le falta. En La Pollera Colora, por
+  ejemplo, la visible ya tenia direccion y se quedo con la suya, no con la de
+  la gemela, que era otra.
+- **El mojibake habia que arreglarlo AL COPIAR.** Las fichas ocultas son de un
+  lote sembrado con UTF-8 leido como CP1252, y su `open_hours` lleva el guion
+  largo roto (`â€"`) **casi siempre**: copiarlas tal cual habria metido
+  "Vie-SÃ¡b" en trece fichas vivas, o sea en el `<title>`, el JSON-LD y la
+  vista previa de WhatsApp. Conversion `WIN1252` -> `UTF8`, la misma de la
+  seccion de los nombres rotos.
+- **La conversion se probo ANTES, en un `select` aparte**, porque
+  `convert_to` lanza excepcion con cualquier caracter que no exista en CP1252
+  y en medio de un `UPDATE` eso lo tumba entero: 33 fuentes, todas
+  convertibles, 0 restos. Resultado comprobado despues: **0 fichas visibles
+  con mojibake**.
+- **Una comprobacion mia parecia estar mintiendo y no lo estaba.** El aviso de
+  mojibake salia en 24 de 25 filas y el de "falta horario" en las 25, que es la
+  pinta tipica de una expresion regular mal escrita (la leccion de
+  `trg_profiles_sin_direccion`). Mirados los valores en crudo, las dos cifras
+  eran **correctas**: el guion roto esta en casi todos los horarios y ninguna
+  ficha visible tenia `open_hours`. Comprobarlo costo una consulta; darlo por
+  bueno en cualquiera de los dos sentidos habria costado mucho mas.
+- Las 39 gemelas ocultas quedan marcadas como duplicado en
+  `verificacion_nota`, con `verificado = false`. **No se borra ninguna**: son
+  el respaldo del volcado y borrar datos no lo decide Claude.
+- **Lo que esto NO hace: verificar.** Los datos volcados salen del mismo lote
+  sembrado y **no estan contrastados con ninguna fuente**. Trece fichas pasan
+  de vacias a completas, que es mejor para quien las lee, pero siguen
+  contando como «sin mirar» hasta que alguien las repase como se hizo con
+  Madrid, Barcelona, Valencia y Sevilla. Una ficha completa parece mas
+  fiable que una vacia sin serlo.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo
