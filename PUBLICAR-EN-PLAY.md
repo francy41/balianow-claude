@@ -238,6 +238,14 @@ El workflow comprueba por su cuenta que el AAB sale firmado y falla si no.
 - [ ] (Cuenta personal) Configurar **prueba cerrada**: 12+ testers, 14 días seguidos.
 
 ## 8) Producción
+
+> **Si tu cuenta es personal** (lo es), antes de producción hay que pasar por
+> una prueba cerrada de **12 testers durante 14 días seguidos**. No es un
+> trámite: tiene tres trampas que no se ven venir, una de ellas que hay que
+> **resumir los comentarios** de los testers para que te den producción. El
+> guion completo, con el mensaje listo para mandarles, está en
+> **`PRUEBA-CERRADA.md`**.
+
 - [ ] Promover la versión probada a **Producción**.
 - [ ] **Enviar a revisión** (de horas a varios días).
 - [ ] ¡Publicada! 🎉
