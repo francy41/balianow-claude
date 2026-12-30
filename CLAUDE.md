@@ -2340,14 +2340,120 @@ canonical, no el de la portada. Es la convención que ya tienen las 20 ciudades;
 pasarlas a slug movería ~80 URLs ya indexadas, así que es una migración, no un
 arreglo. Sitemap: 279 → **284**.
 
+## Play Store: la cuenta existe y el reloj lo marcan los testers (30/12/2026)
+La cuenta de desarrollador está **creada y pagada**, y es **personal**. Eso lo
+cambia todo respecto a lo que decía antes este documento: lo que bloquea la
+publicación **ya no son los secretos de firma**, es el calendario.
+
+Google exige a las cuentas **personales creadas después del 13/11/2023** una
+**prueba cerrada con 12 testers participando de forma continua 14 días** antes
+de poder pedir producción. Leído de su página viva, no de memoria. Tres cosas
+que no se ven venir y están en `PRUEBA-CERRADA.md`:
+
+- **Los 14 días son seguidos y se cuentan hacia atrás** desde el día que se pide
+  producción. *«Los testers que se unan, participen menos de 14 días y lo
+  abandonen no se tendrán en cuenta.»* Por eso hay que reunir **16-18 personas,
+  no 12**: una baja el día 13 reinicia a esa persona.
+- **Hay que RESUMIR los comentarios de los testers** para que concedan
+  producción. No basta con contar instalaciones: hay que recoger opiniones desde
+  el día 1. Es lo que más gente pilla por sorpresa.
+- **Las pruebas abiertas solo se habilitan DESPUÉS** de tener producción, así que
+  no hay atajo.
+
+**Las cuatro verificaciones tienen un orden obligatorio**, no es libre: Google
+dice que identidad y **dispositivo** son requisito previo del **teléfono**, que
+va el último. El dispositivo tarda *«menos de un minuto»* (app móvil de Play
+Console, Android 10+, no rooteado, y **no** tiene que ser el móvil del número
+registrado). La identidad es la única con revisión humana y **Google no da
+plazo**. La declaración de **operador** no tiene espera.
+
+- **BailaNow es «operador»** según la definición de Google (actividad comercial).
+  Y **en el EEE la declaración es visible para los consumidores**, así que la
+  dirección del perfil de pagos —si es el domicilio particular— puede acabar
+  pública. **Decidirlo antes de enviar la verificación**: cambiarla después
+  obliga a repetirla.
+- **Los 25 $ no se reembolsan si la verificación de identidad falla**, y los
+  documentos deben coincidir con el perfil de pagos.
+
+### La ficha vendía una app que no es
+La descripción larga no nombraba ni una vez *discoteca*, *local*, *evento*,
+*artista*, *marketplace*, *radio*, *muro* ni *comunidad* — comprobado palabra por
+palabra. Vendía una academia de baile con IA cuando el directorio es la mayor
+parte de lo que hay, **y las capturas que se suben enseñan el directorio**:
+descripción y capturas se contradecían. Reescrita en orden locales → filtros por
+estilo → eventos → artistas → clases, y luego lo demás.
+
+- **Cero palabras de compra**, comprobado automáticamente. No es estilo: la
+  política de pagos de Play prohíbe *«llevar a los usuarios a un método de pago
+  que no sea el sistema de facturación de Google Play»*.
+- Cifras contadas contra la BD, no estimadas: 61 locales / 22 ciudades / 43
+  artistas / 17 estilos. **Fuera las cifras de eventos, mercado, TV y radio** (7,
+  13, 3 y 1): hoy restan. **El muro está a 0 publicaciones** y se nombra como un
+  sitio donde subes lo tuyo, no como una comunidad llena.
+- **Categoría a «Estilo de vida»**, no «Salud y bienestar»: es un directorio de
+  ocio nocturno con referencias a alcohol que encima hay que declarar aparte.
+- Capturas: **6**, todas 1080×1920 y PNG de 24 bits sin alfa. `capturas-play.cjs`
+  tiene ahora **modo `--produccion`**, que fotografía www.bailanow.com en vez de
+  `dist/` y es el único que da capturas de catálogo con datos y fotos reales —
+  las páginas de catálogo leen Supabase y sus fotos salen de dominios externos,
+  los dos inalcanzables desde la sesión. Mockearlas daría imágenes rotas.
+
+### Play Billing: el marketplace NO lo necesita
+Leído de la política de pagos el 30/12/2026, y cambia el plan de monetización.
+Hay que usar Play Billing para *«funcionalidades, contenido digital o
+productos»*, y **no debe usarse** para *«productos físicos»* ni *«servicios
+físicos … o entradas para eventos en directo»*.
+
+| Vía | ¿Billing si se vende dentro? |
+|---|---|
+| Anuncios | No aplica. **Declarado «Sí contiene anuncios»** |
+| Suscripciones, streaming de pago, **puntos** (son «monedas virtuales») | **Sí, obligatorio** |
+| **Marketplace** (clases y servicios presenciales) y **entradas de eventos** | **NO**: la política los excluye por su nombre |
+
+O sea que **el marketplace y las entradas pueden entrar en la app sin pagar el
+15%**. Las suscripciones y los puntos, no.
+
+- **Compras digitales / compras en la aplicación → NO.** Dejó de ser «Sí» el
+  29/12/2026 al cortar los seis caminos de pago; nueve ficheros consultan
+  `esAppNativa()`. Los documentos decían lo contrario y estaban viejos.
+- **Riesgo abierto**: el aviso de la app dice *«se gestionan desde tu cuenta en
+  bailanow.com»*, y la política prohíbe los *«flujos … que dirijan a los
+  usuarios a un método de pago distinto»*. No es un enlace, pero nombrar el
+  dominio está en la zona gris. La alternativa segura es *«Esta función no está
+  disponible en la aplicación»*. **Decisión del propietario, sin tomar.**
+- **Acceso a la app**: 16 rutas van tras `ProtectedRoute`, así que Play exige
+  credenciales de demostración. Ojo: **el chat exige match mutuo** y sin
+  prepararlo el revisor lo ve vacío.
+
+### El APK se llevaba dentro 9,4 MB que no usa
+`dist/` entero viaja dentro del APK. El vídeo de Bar El Patio lo habría casi
+duplicado (7,3 MB sobre 8), y era peso muerto: la BD referencia esas fotos con
+URL **absoluta** y la app las pide a la red igual (comprobado: cero rutas
+relativas). Lo mismo con las **287 páginas prerenderizadas**, que existen solo
+para Google y WhatsApp.
+
+`scripts/aligerar-apk.mjs` las quita justo antes de `cap sync`; `npm run
+sync:android` lo encadena y **los cinco workflows** lo usan (la lección de
+`android-actions/setup-android`, que se arregló en uno de tres).
+
+- **Seguro porque se leyó el código de Capacitor**: `WebViewLocalServer.java:63`
+  devuelve `index.html` para toda ruta sin extensión.
+- **El mensaje del script decía «el APK baja 9,4 MB» y era falso**: 9,4 MB es lo
+  que baja `dist/`. El APK comprime: los 7,3 MB de JPEG y MP4 se descuentan casi
+  enteros, pero 2,1 MB de HTML casi idénticos se quedan en 0,69 MB empaquetados
+  (artefacto 17.431.542 → 16.740.650 bytes). El ahorro real ronda los **8 MB**.
+
+Documentos: `PUBLICAR-EN-PLAY.md` (pasos y keystore de principio a fin) ·
+`ENVIAR-A-PLAY.md` (formularios, monetización, cuenta demo) ·
+`PLAY-STORE-LISTING.md` (textos) · `PRUEBA-CERRADA.md` (los 12 testers).
+
 ## Pendiente de producto (no bloquea nada)
-- **Play Store**: faltan **SOLO** los dos secretos de GitHub `ANDROID_KEYSTORE_BASE64` y
-  `ANDROID_KEYSTORE_PASSWORD`. **Las capturas ya NO faltan** — ver «Los recursos de la
-  ficha ya cumplen». Todo lo demás está listo: Capacitor 8 (SDK 36) **comprobado
-  compilando el 29/12/2026 sobre el HEAD del día** (APK de 8,1 MB, 6,7 min), workflows de
-  firma, icono, ficha y capturas. Guía paso a paso en `PUBLICAR-EN-PLAY.md`. Y decidir lo del **Google Play Billing**: vender las
-  suscripciones dentro de la app Android cuesta un 15% de comisión; venderlas en la web y
-  entrar en la app con la cuenta ya activa está permitido y lo evita.
+- **Play Store**: ver la sección «Play Store: la cuenta existe…». Del lado del
+  código **no falta nada**: compila en verde sobre el HEAD del 30/12/2026, arranca en
+  emulador y el camino de firma está probado con clave desechable. Falta, y es del
+  propietario: los dos secretos `ANDROID_KEYSTORE_BASE64` y `ANDROID_KEYSTORE_PASSWORD`,
+  las cuatro verificaciones de la cuenta, y **los 12 testers durante 14 días**, que es
+  lo que de verdad marca el calendario.
 - **AdMob** con consentimiento GDPR (SDK UMP, obligatorio en España) y exclusión de
   suscriptores: los tres planes prometen "Sin anuncios". El pre-roll VAST/IMA ya lo respeta.
 - **BailaNow TV fase 1**: faltan SOLO los dos secretos `CF_ACCOUNT_ID` y
