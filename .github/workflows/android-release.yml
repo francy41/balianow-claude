@@ -60,9 +60,17 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          TODOS_LOS_SECRETOS: ${{ toJSON(secrets) }}
         run: |
           if [ -z "$KEYSTORE_B64" ]; then
             echo "::error::Falta el secreto ANDROID_KEYSTORE_BASE64 (Settings → Secrets and variables → Actions)."
+            # Imprime SOLO LOS NOMBRES de los secretos visibles, para distinguir
+            # un secreto guardado en "Environment secrets" (que este job no ve,
+            # porque no declara environment) de una errata en el nombre o de un
+            # "Add secret" que no se llego a pulsar. El valor nunca se escribe:
+            # jq saca unicamente las claves, y GitHub ademas los enmascara.
+            echo "Secretos del repositorio visibles para este workflow:"
+            echo "$TODOS_LOS_SECRETOS" | jq -r 'keys[]' | sed 's/^/  - /'
             exit 1
           fi
           if [ -z "$KEYSTORE_PASSWORD" ]; then
