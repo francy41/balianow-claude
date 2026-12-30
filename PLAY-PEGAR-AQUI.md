@@ -1,0 +1,235 @@
+# 📋 Play Console: la hoja de pegar
+
+**Este documento es para tenerlo abierto al lado de Play Console.** Solo lleva
+los valores: qué pantalla, qué campo, qué poner. Sin explicaciones.
+
+El **porqué** de cada respuesta está en los otros documentos, y ahí hay que ir
+si algo no cuadra o Google pregunta algo distinto:
+
+| Documento | Para qué |
+|---|---|
+| `PUBLICAR-EN-PLAY.md` | Los pasos y el keystore, de principio a fin |
+| `ENVIAR-A-PLAY.md` | Por qué cada respuesta de los formularios es la que es |
+| `PLAY-STORE-LISTING.md` | Los textos, con su historial de cambios |
+| `PRUEBA-CERRADA.md` | Los 12 testers y los 14 días |
+
+> Si alguna vez un documento dice una cosa y este otra, **gana el otro**: este
+> es una copia para teclear cómodo, no la fuente. En este proyecto ya pasó una
+> vez que dos documentos de la ficha se contradijeran en el nombre de la app y
+> en la categoría.
+
+---
+
+## 1 · Crear la aplicación
+
+| Campo | Valor |
+|---|---|
+| Nombre de la aplicación | `BailaNow: Baila con IA` |
+| Idioma predeterminado | Español (España) – es-ES |
+| Aplicación o juego | **Aplicación** |
+| Gratuita o de pago | **Gratuita** |
+
+⚠️ **Gratuita no se puede cambiar a de pago después.** Al revés sí.
+
+---
+
+## 2 · Ficha de Play Store principal
+
+**Nombre** (30 máx. — van 22)
+```
+BailaNow: Baila con IA
+```
+
+**Descripción breve** (80 máx. — van 76)
+```
+Dónde bailar esta noche, con quién y cómo: locales, eventos y clases con IA.
+```
+
+**Descripción completa** → cópiala de `PLAY-STORE-LISTING.md`, del bloque
+«Descripción completa». Son 2362 caracteres de 4000.
+
+**Gráficos** — los ficheros están listos, solo se suben:
+
+| Campo de Play | Fichero |
+|---|---|
+| Icono de la aplicación | `store-assets/android/icon-512.png` |
+| Gráfico destacado | `store-assets/android/feature-1024x500.png` |
+| Capturas de teléfono | los 6 PNG de `store-assets/capturas/` |
+
+---
+
+## 3 · Configuración de la tienda
+
+| Campo | Valor |
+|---|---|
+| Categoría de la aplicación | **Estilo de vida** |
+| Etiquetas | baile, salsa, bachata, ocio nocturno, eventos |
+| Correo electrónico (se publica) | `hola@bailanow.com` |
+| Teléfono | *dejar vacío* (es opcional y se publica) |
+| Sitio web | `https://www.bailanow.com` |
+
+---
+
+## 4 · Política de privacidad
+
+**Política de la aplicación → Contenido de la aplicación → Política de privacidad**
+
+```
+https://www.bailanow.com/legal/privacidad
+```
+
+Con `www`. Comprobado en producción: responde 200 con título y canonical propios.
+
+---
+
+## 5 · Acceso a la aplicación
+
+**Marca: «Todas o algunas funciones están restringidas»**
+
+| Campo | Valor |
+|---|---|
+| Nombre de las instrucciones | `Cuenta de demostración` |
+| Nombre de usuario | *(el correo de la cuenta demo)* |
+| Contraseña | *(la que elegiste al crearla)* |
+
+**Instrucciones** (pegar tal cual):
+```
+Inicia sesión en la app con el correo y la contraseña indicados.
+Esa cuenta tiene preparado:
+- Un match con conversación abierta, en la pestaña de chat. El chat de
+  BailaNow solo se abre cuando dos personas se dan "me gusta" mutuamente,
+  por eso la cuenta ya viene emparejada.
+- Presencia activa en un local de Madrid, para ver la lista social.
+- Una publicación en el muro.
+Todo lo demás (locales, eventos, artistas, mapa, radio) se ve sin iniciar sesión.
+```
+
+---
+
+## 6 · Anuncios
+
+**¿Tu aplicación contiene anuncios?** → **SÍ**
+
+---
+
+## 7 · Compras
+
+**¿Tu aplicación tiene compras en la aplicación?** → **NO**
+
+Desde el 29/12/2026 los seis caminos de pago están cortados en la app Android.
+En la app no se compra nada.
+
+---
+
+## 8 · Público objetivo
+
+| Campo | Valor |
+|---|---|
+| Franjas de edad | **18 y más** |
+| ¿Atrae a menores? | **No** |
+
+**No marques 12 o menos**: eso mete la app en Families Policy, que exige cosas
+que BailaNow no cumple.
+
+---
+
+## 9 · Clasificación de contenido
+
+| Pregunta | Respuesta |
+|---|---|
+| ¿Los usuarios interactúan o se comunican entre sí? | **Sí** |
+| ¿Comparten contenido creado por ellos? | **Sí** |
+| ¿Comparten su ubicación con otros usuarios? | **Sí** |
+| ¿Compras digitales? | **No** |
+| Referencias a alcohol o tabaco | **Sí** (leve: el catálogo lista bares y discotecas) |
+| Violencia | **No** |
+| Contenido sexual | **No** |
+| Lenguaje soez | **No** |
+| Apuestas | **No** |
+| Drogas | **No** |
+| ¿Hay moderación y forma de denunciar? | **Sí** |
+
+Resultado esperado: **PEGI 12 / Teen**. Es lo correcto; no penaliza.
+
+---
+
+## 10 · Seguridad de los datos
+
+**Preguntas generales**
+
+| Pregunta | Respuesta |
+|---|---|
+| ¿Recopila datos de usuario? | **Sí** |
+| ¿Se cifran en tránsito? | **Sí** |
+| ¿Se puede solicitar su eliminación? | **Sí** → `hola@bailanow.com` |
+| ¿Se venden a terceros? | **No** |
+
+**Tipos de datos** — marca solo estos:
+
+| Dato | Recogido | Compartido | Obligatorio |
+|---|---|---|---|
+| Nombre | Sí | Sí | Sí |
+| Dirección de correo | Sí | No | Sí |
+| Ubicación aproximada | Sí | Sí | No |
+| Fotos | Sí | Sí | No |
+| Vídeos | Sí | **No** | No |
+| Grabaciones de audio | Sí | **No** | No |
+| Mensajes en la aplicación | Sí | No | No |
+| Historial de compras | Sí | No | No |
+| ID de usuario | Sí | No | Sí |
+
+**Tres trampas:**
+
+- **Vídeo y audio SÍ se recogen.** El estudio coreográfico graba con micrófono
+  y sube el fichero. Son privados, pero *privado* no es *no subido*. Declarar
+  que no se suben y subirlos es motivo de retirada.
+- **Ubicación precisa: NO se recoge.** La app lee el GPS para ordenar lo que ya
+  tiene cargado, pero esa posición **no sale del móvil**. Para Google
+  «recopilar» es que el dato salga del dispositivo. Lo que sí se guarda es la
+  **ciudad**, que es ubicación aproximada y va marcada arriba.
+- **Información de pago: NO.** La manejan Stripe y PayPal; no pasa por los
+  servidores de BailaNow.
+
+---
+
+## 11 · Declaraciones restantes
+
+| Declaración | Respuesta |
+|---|---|
+| Aplicaciones de noticias | No |
+| COVID-19 | No |
+| Aplicaciones financieras | No |
+| Seguimiento de la salud | No |
+| Gobierno | No |
+
+---
+
+## 12 · La versión
+
+**Prueba cerrada → Crear nueva versión**
+
+| Campo | Valor |
+|---|---|
+| Firma de aplicaciones | **Dejar que Google gestione la clave** (Play App Signing) |
+| Fichero | `app-release.aab`, del artefacto `bailanow-android` |
+| Nombre de la versión | `1.0` |
+
+**Notas de la versión** → cópialas de `PLAY-STORE-LISTING.md`.
+
+---
+
+## Lista de control
+
+- [ ] 1 · Aplicación creada
+- [ ] 2 · Ficha: textos y los 3 gráficos
+- [ ] 3 · Categoría y contacto
+- [ ] 4 · Política de privacidad
+- [ ] 5 · Acceso a la aplicación (cuenta demo)
+- [ ] 6 · Anuncios: Sí
+- [ ] 7 · Compras: No
+- [ ] 8 · Público: 18+
+- [ ] 9 · Clasificación de contenido
+- [ ] 10 · Seguridad de los datos
+- [ ] 11 · Declaraciones restantes
+- [ ] 12 · AAB subido a prueba cerrada
+- [ ] Testers añadidos y enlace enviado → empiezan los 14 días

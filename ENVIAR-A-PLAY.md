@@ -104,7 +104,7 @@ Supabase) · **Permite solicitar su eliminación:** Sí (indica tu correo de sop
 
 | Tipo de dato | ¿Se recoge? | ¿Se comparte? | Obligatorio | Para qué | Dónde está en el código |
 |---|---|---|---|---|---|
-| Nombre | Sí | Sí, es público en tu perfil | Sí | Perfil, match, muro | `profiles.name` |
+| Nombre | Sí | Sí, es público en tu perfil | Sí | Perfil, match, muro | `profiles.full_name` |
 | Correo electrónico | Sí | No | Sí | Cuenta y avisos | `auth.users` |
 | Ciudad (ubicación aproximada) | Sí | Sí, pública | No | Buscar locales y gente cerca | `profiles.city` |
 | Fotos | Sí | Sí, públicas | No | Avatar y publicaciones del muro | buckets `avatars`, `media` |

@@ -135,12 +135,19 @@ academia de baile, coreografias, baile latino, fitness, ritmo
 ## Novedades de esta versión (Release notes v1.0)
 ```
 🎉 ¡Primera versión de BailaNow!
-- Clases con profes IA de bachata, salsa, reggaetón y kizomba
-- Sincronización en vivo con tu cámara y medidor de MATCH %
-- Ranking mundial, estrellas y niveles
-- Usa el móvil como cámara para bailar frente a la tele
+- Locales de baile latino en más de 20 ciudades, con mapa y horarios
+- Filtra por tu estilo: salsa, bachata, kizomba, reggaetón y 13 más
+- Eventos, festivales y socials por ciudad
+- Artistas, bailarines y escuelas
+- Clases con tu cámara y medidor de MATCH %
 ¡Gracias por bailar con nosotros! 💃
 ```
+
+> Reescritas el 30/12/2026, por el mismo motivo que la descripción larga:
+> enumeraban **solo** las clases con IA («profes IA», «ranking mundial», «bailar
+> frente a la tele») y no nombraban locales, eventos ni artistas, que es la
+> mayor parte de la app y lo que enseñan las capturas. Lo primero que lee un
+> usuario nuevo no puede contradecir a las imágenes que tiene al lado.
 
 ---
 
@@ -163,8 +170,22 @@ de locales de ocio nocturno. Eso obliga a declarar interacción entre usuarios y
 contenido generado por usuarios, y sale **PEGI 12+ / Teen**. Declararlo de menos es
 de lo que más rechazos provoca. Respuestas completas en `ENVIAR-A-PLAY.md`.
 
-## 🖼️ Material gráfico que necesitas subir (recordatorio)
-- **Icono:** 512×512 PNG (genera uno desde `assets-src/icon.svg` a 512px).
-- **Gráfico destacado (Feature graphic):** 1024×500 PNG.
-- **Capturas de teléfono:** 2–8, mínimo 1080px de ancho (haz capturas reales de la clase, el ranking y el estudio).
-- (Opcional) Capturas de tablet.
+## 🖼️ Material gráfico — YA ESTÁ HECHO, solo hay que subirlo
+
+Nada que generar. Los ficheros están en el repositorio y **cumplen la
+especificación de Google, comprobada byte a byte** el 29/12/2026, no a ojo:
+
+| Qué | Fichero | Comprobado |
+|---|---|---|
+| Icono | `store-assets/android/icon-512.png` | 512×512, **PNG de 32 bits con alfa** (lo que Google exige), 207 KB sobre un límite de 1024 KB |
+| Gráfico destacado | `store-assets/android/feature-1024x500.png` | 1024×500, 24 bits sin alfa |
+| Capturas | `store-assets/capturas/*.png` | **6**, todas 1080×1920, 24 bits sin alfa |
+
+- El mínimo para publicar son **2 capturas**; el listón de las recomendaciones
+  editoriales de Google son **4 a 1080 px de lado corto en 9:16**. Con 6 se
+  cumplen los dos.
+- **El icono no se redondea**: la máscara la aplica Play. Uno que llegue ya
+  redondeado se redondea dos veces.
+- Para añadir capturas del catálogo con locales y fotos reales:
+  `npm run capturas:play` (ver abajo).
+- Capturas de tablet: opcionales, no hacen falta.
