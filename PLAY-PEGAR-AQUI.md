@@ -149,7 +149,8 @@ que BailaNow no cumple.
 | ¿Comparten contenido creado por ellos? | **Sí** |
 | ¿Comparten su ubicación con otros usuarios? | **Sí** |
 | ¿Compras digitales? | **No** |
-| Referencias a alcohol o tabaco | **Sí** (leve: el catálogo lista bares y discotecas) |
+| **Sustancias controladas** → referencias a alcohol | **Sí**, leve |
+| **Miscelánea** → ¿permite **comprar** productos con restricción de edad? | **No** |
 | Violencia | **No** |
 | Contenido sexual | **No** |
 | Lenguaje soez | **No** |
@@ -157,7 +158,24 @@ que BailaNow no cumple.
 | Drogas | **No** |
 | ¿Hay moderación y forma de denunciar? | **Sí** |
 
-Resultado esperado: **PEGI 12 / Teen**. Es lo correcto; no penaliza.
+> **Son DOS preguntas distintas y es fácil confundirlas.** Una pregunta si la
+> app *menciona* alcohol; la otra, si *deja comprarlo*. Responder «No» a las dos
+> porque la app no vende bebida deja la primera mal.
+>
+> **Lo de «referencias a alcohol» no es el catálogo, que es lo que decía aquí
+> antes: es la propia interfaz.** `EventTicketModal`, que se abre desde
+> `/eventos`, ofrece dos entradas de respaldo cuando el evento no define las
+> suyas, y sus ventajas dicen literalmente **«Barra libre 2h»** y **«1
+> consumición incluida»**. Eso lo escribe la app, no un usuario, así que no hay
+> forma de sostener que no haya referencia. Además hay 2 locales visibles y 2
+> eventos cuya descripción menciona cócteles o bebidas.
+>
+> **No persigas una etiqueta concreta.** Antes ponía «resultado esperado: PEGI
+> 12», y eso era una predicción mía, no un requisito: el nivel lo calcula IARC
+> con las respuestas. Lo que importa es que sean ciertas — una clasificación
+> obtenida con respuestas inexactas es motivo de reclasificación o retirada.
+> Dicho eso, **PEGI 3 / «Para todos» chirría** en una app cuyo público objetivo
+> se declara 18+ y que tiene match y chat en discotecas.
 
 ---
 
