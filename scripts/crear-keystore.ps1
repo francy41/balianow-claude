@@ -87,23 +87,32 @@ if (-not (Buscar-Keytool)) {
 }
 Bien 'keytool disponible'
 
-# Pisar un keystore existente es IRREVERSIBLE y deja la app sin poder
-# actualizarse nunca. Es el unico error de este script que no tiene arreglo, asi
-# que se para en seco en vez de preguntar.
-Titulo 'Comprobando que no exista ya'
-if (Test-Path $KEYSTORE) {
-  Mal "Ya hay un keystore en: $KEYSTORE"
-  Write-Host '       NO se toca. Si de verdad quieres crear otro, mueve ese a otro sitio'
-  Write-Host '       primero, con la certeza de que no es el que firma la app publicada.'
-  exit 1
+# Si ya hay un keystore, NO se pisa nunca: sobrescribirlo es lo unico aqui que
+# obliga a pedirle un restablecimiento a Google. Pero tampoco se aborta, que es
+# lo que hacia antes y dejaba a la persona en un callejon sin salida: habia
+# creado la clave, le faltaba solo subir los secretos, y el script se negaba a
+# arrancar con un mensaje que no decia como continuar. Reutilizarlo y saltar
+# directo a la parte de GitHub es lo que hacia falta.
+#
+# Para esta via NO hace falta la contraseña: el base64 es leer los bytes del
+# fichero. La contraseña solo la necesita ella, para pegarla en GitHub.
+$REUTILIZA = Test-Path $KEYSTORE
+
+if ($REUTILIZA) {
+  Titulo 'Ya tienes la clave creada'
+  Bien "La encontre en: $KEYSTORE"
+  Write-Host '   No la toco. Seguimos directamente con los secretos de GitHub.'
+} else {
+  New-Item -ItemType Directory -Force -Path $CARPETA | Out-Null
+  Bien "Carpeta lista: $CARPETA"
 }
-New-Item -ItemType Directory -Force -Path $CARPETA | Out-Null
-Bien "Carpeta lista: $CARPETA"
 
 # Solo letras y numeros: 28 caracteres dan de sobra (unos 166 bits) y evitan por
 # completo los problemas de escapado al pasar la contraseña por variables de
 # entorno, YAML de GitHub Actions y Gradle. Un simbolo raro no añade seguridad
 # util aqui y si puede romper el build de forma dificil de diagnosticar.
+if (-not $REUTILIZA) {
+
 Titulo 'Generando contraseña'
 $abc  = ([char[]]('abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'))
 $rng  = [System.Security.Cryptography.RandomNumberGenerator]::Create()
@@ -160,6 +169,8 @@ $hasta = (& keytool -list -v -keystore $KEYSTORE -storepass $PASS |
           Select-String 'Valid from' | Select-Object -First 1).ToString().Trim()
 Bien $hasta
 
+} # fin del caso "hay que crearla"
+
 Titulo 'Base64 para GitHub'
 $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($KEYSTORE))
 Set-Clipboard -Value $b64
@@ -167,15 +178,20 @@ Bien "$($b64.Length) caracteres, ya en el portapapeles"
 
 Write-Host ''
 Write-Host '  ------------------------------------------------------------' -ForegroundColor Cyan
-Write-Host '   AHORA, en la pagina que se abre:' -ForegroundColor Cyan
+Write-Host '   AHORA, en la pagina que se abre, DOS cosas:' -ForegroundColor Cyan
 Write-Host ''
-Write-Host '   1) "New repository secret"'
+Write-Host '   1) Boton verde "New repository secret"'
 Write-Host '      Name:   ANDROID_KEYSTORE_BASE64'
 Write-Host '      Secret: Ctrl+V   (ya lo tienes copiado)'
+Write-Host '      Pulsa "Add secret"'
 Write-Host ''
-Write-Host '   2) "New repository secret" otra vez'
-Write-Host '      Name:   ANDROID_KEYSTORE_PASSWORD'
-Write-Host '      Secret: la contraseña que guardaste antes'
+Write-Host '   2) En la lista veras ANDROID_KEYSTORE_PASSWORD, de hace meses.'
+Write-Host '      Es de un keystore viejo que ya no existe: hay que CAMBIARLA.'
+Write-Host '      Pulsa el LAPIZ de su fila, borra lo que haya, pega la'
+Write-Host '      contraseña de esta clave y pulsa "Update secret".'
+Write-Host ''
+Write-Host '   Si dejas la vieja, el build fallara diciendo que la contraseña'
+Write-Host '   no abre el keystore, y parecera que te equivocaste al teclear.'
 Write-Host '  ------------------------------------------------------------' -ForegroundColor Cyan
 Write-Host ''
 Start-Process $SECRETOS
