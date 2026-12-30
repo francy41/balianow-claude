@@ -54,7 +54,7 @@ const pon = (html, patron, reemplazo) => {
   return re.test(html) ? html.replace(re, reemplazo) : html
 }
 
-function cabecera(html, { titulo, desc, url, imagen, jsonld }) {
+function cabecera(html, { titulo, desc, url, imagen, jsonld, cuerpo }) {
   let h = html
   h = pon(h, '<title>[\\s\\S]*?</title>', `<title>${esc(titulo)}</title>`)
   h = pon(h, '<meta name="description" content="[^"]*"', `<meta name="description" content="${esc(desc)}"`)
@@ -77,7 +77,56 @@ function cabecera(html, { titulo, desc, url, imagen, jsonld }) {
     const bloque = `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/<\//g, '<\\/')}</script>`
     h = h.replace('</head>', `  ${bloque}\n  </head>`)
   }
+  if (cuerpo) {
+    // SE PUEDE METER CONTENIDO EN #root SIN RIESGO porque src/main.tsx monta con
+    // `createRoot(...).render(...)`, NO con `hydrateRoot`: React descarta lo que
+    // haya dentro y pinta lo suyo. Con hidratacion esto daria un desajuste y
+    // romperia la pagina. Comprobado en src/main.tsx antes de hacerlo.
+    //
+    // Solo lo llevan las rutas que lo piden (hoy, /legal/eliminar-cuenta): no se
+    // toca el HTML de las otras paginas fijas.
+    h = h.replace('<div id="root"></div>', `<div id="root">${cuerpo}</div>`)
+  }
   return h
+}
+
+/**
+ * Convierte el texto de src/seo/eliminar-cuenta.json en HTML legible sin
+ * JavaScript. Es deliberadamente pobre: sin clases ni estilos, porque esto solo
+ * se ve mientras el bundle carga o si no carga nunca (rastreadores). React lo
+ * sustituye por la pagina de verdad en cuanto arranca.
+ *
+ * POR QUE EXISTE: Google abre la URL de eliminacion de cuenta que se declara en
+ * Play Console y comprueba que explica el nombre de la app, los pasos y los
+ * datos. Comprobado en produccion que antes de esto la pagina devolvia 200 con
+ * el titulo correcto pero SIN el cuerpo: todo el texto lo pintaba React.
+ */
+function cuerpoEliminarCuenta(doc) {
+  const parrafos = (texto) => String(texto)
+    .split('\n\n')
+    .map(p => p.trim())
+    .filter(Boolean)
+    .map(p => {
+      const lineas = p.split('\n').map(l => esc(l.trim())).filter(Boolean)
+      // Una lista escrita con vinetas o numeros se sirve como lista; el resto,
+      // como parrafo con saltos.
+      if (lineas.every(l => /^(•|\d+\.)\s/.test(l))) {
+        const ordenada = /^\d+\.\s/.test(lineas[0])
+        const items = lineas.map(l => `<li>${l.replace(/^(•|\d+\.)\s*/, '')}</li>`).join('')
+        return ordenada ? `<ol>${items}</ol>` : `<ul>${items}</ul>`
+      }
+      return `<p>${lineas.join('<br>')}</p>`
+    })
+    .join('')
+
+  return [
+    `<main>`,
+    `<h1>${esc(doc.title)}</h1>`,
+    `<p>${esc(doc.intro)}</p>`,
+    ...doc.sections.map(s => `<h2>${esc(s.heading)}</h2>${parrafos(s.body)}`),
+    `<p><a href="/legal/privacidad">Política de Privacidad</a></p>`,
+    `</main>`,
+  ].join('')
 }
 
 function deArticulo(b) {
@@ -206,10 +255,15 @@ function deEvento(e) {
  */
 async function fijas() {
   const texto = await readFile(join(RAIZ, 'src', 'seo', 'rutas-publicas.json'), 'utf8')
+  const eliminar = JSON.parse(
+    await readFile(join(RAIZ, 'src', 'seo', 'eliminar-cuenta.json'), 'utf8'))
   return Object.entries(JSON.parse(texto)).map(([ruta, m]) => ({
     ruta: ruta.replace(/^\//, ''),
     titulo: m.title,
     desc: m.description,
+    // Unica ruta con cuerpo en el HTML: Google abre esta URL y comprueba que
+    // explica los pasos, asi que no puede depender de que se ejecute el bundle.
+    cuerpo: ruta === '/legal/eliminar-cuenta' ? cuerpoEliminarCuenta(eliminar) : null,
     // `canonical` solo lo llevan las rutas que sirven la MISMA página que otra
     // (/negocios y /precios). Sin él competirían como contenido duplicado.
     url: `${BASE}${m.canonical ?? ruta}`,

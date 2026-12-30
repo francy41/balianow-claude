@@ -8,6 +8,7 @@ import {
 import { useAuthStore } from '../store/appStore';
 import { Avatar, Badge, Button } from '../components/ui';
 import ProfileEditModal from '../components/ProfileEditModal';
+import EliminarCuentaPanel from '../components/EliminarCuentaPanel';
 
 const SOCIAL_ICONS: Record<string, React.ReactNode> = {
   instagram:  <Instagram className="w-4 h-4" />,
@@ -124,6 +125,11 @@ const ProfilePage: React.FC = () => {
               </Button>
             </div>
           )}
+
+          {/* Google Play exige que la eliminación de cuenta se pueda INICIAR
+              dentro de la app, no solo desde la web. Va al final del perfil, no
+              en un menú: tiene que encontrarse sin buscarla. */}
+          <EliminarCuentaPanel />
         </div>
       </div>
 

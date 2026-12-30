@@ -1,0 +1,30 @@
+{
+  "_nota": "FUENTE UNICA del texto de /legal/eliminar-cuenta. La leen LegalPage.tsx (para pintar la pagina en React) y scripts/gen-prerender.mjs (para escribir el mismo texto en el HTML del build, de modo que la pagina se lea SIN JavaScript). Google abre esta URL y comprueba que explica los pasos, asi que no puede depender de que se ejecute el bundle. Si este fichero y la pagina se separaran, el HTML y React dirian cosas distintas: por eso es uno solo y no dos copias.",
+
+  "title": "Eliminar tu cuenta de BailaNow",
+  "short": "Eliminar cuenta",
+  "intro": "Esta página explica cómo eliminar tu cuenta de BailaNow y de la aplicación BailaNow: Baila con IA (com.bailanow.app), qué datos se borran, cuáles se conservan y durante cuánto tiempo.",
+
+  "sections": [
+    {
+      "heading": "Eliminarla tú desde la aplicación",
+      "body": "Es la forma más rápida y no hace falta esperar a que nadie la tramite:\n\n1. Entra en tu cuenta, en la aplicación o en www.bailanow.com.\n2. Abre tu perfil (menú lateral → Mi perfil, o www.bailanow.com/perfil).\n3. Baja hasta «Eliminar mi cuenta».\n4. Lee qué se borra y qué se conserva, escribe ELIMINAR para confirmar y pulsa «Eliminar definitivamente».\n\nLa cuenta se elimina en el momento y se cierra la sesión. No se puede deshacer.\n\nSi solo quieres dejar de aparecer en las listas de los locales, no hace falta eliminar la cuenta: tu presencia en un local caduca sola a las 12 horas."
+    },
+    {
+      "heading": "Pedir que la eliminemos nosotros",
+      "body": "Si no puedes entrar en tu cuenta, escribe a hola@bailanow.com desde la dirección de correo con la que te registraste, con el asunto «Eliminar mi cuenta».\n\nNo hace falta que des ningún motivo ni que vuelvas a instalar la aplicación.\n\nQué pasa después:\n\n1. Te respondemos confirmando que hemos recibido la solicitud.\n2. Comprobamos que la petición viene de la persona titular de la cuenta. Si escribes desde otra dirección te pediremos alguna forma de verificarlo, para que nadie pueda eliminar la cuenta de otra persona.\n3. Eliminamos la cuenta en un plazo máximo de 30 días desde la verificación.\n4. Te avisamos por correo cuando esté hecho."
+    },
+    {
+      "heading": "Qué se elimina",
+      "body": "Al eliminar la cuenta se borra:\n\n• Tu perfil: nombre, foto, biografía, ciudad, estilos y datos de contacto.\n• Tus fotos y tus vídeos, incluidos los grabados en el estudio coreográfico.\n• Tus publicaciones y comentarios en el muro.\n• Tus mensajes privados y tus «me gusta», y con ellos tus matches.\n• Tus presencias en locales, tus seguimientos y tus reseñas de baile.\n• Los anuncios y servicios que hayas publicado.\n• Tu acceso: la cuenta deja de existir y no se puede volver a entrar con ella.\n\nLos mensajes que enviaste a otra persona desaparecen también de la conversación de esa persona."
+    },
+    {
+      "heading": "Qué se conserva, por qué y cuánto tiempo",
+      "body": "Hay información que no podemos borrar aunque elimines la cuenta, porque la ley obliga a guardarla:\n\n• Facturas y apuntes contables de pagos que hayas hecho o recibido. Se conservan 6 años, el plazo del artículo 30 del Código de Comercio, y en ningún caso menos de los 4 años de prescripción tributaria. Dejan de estar asociados a tu cuenta. Una factura emitida no se modifica ni se borra: si hay que corregirla se emite una rectificativa.\n• El registro de seguridad (quién accedió y qué cambió) se conserva 1 año.\n• Las fichas de locales o eventos que hayas creado no se borran: dejan de tener propietario y siguen en el directorio, porque describen un sitio o un evento, no a ti.\n• Las estadísticas de uso de la web se guardan sin asociarse a ninguna persona: no llevan identificador de usuario, así que no hay nada que borrar en ellas ni forma de relacionarlas contigo.\n\nNada de lo anterior se usa para volver a contactarte ni para reconstruir tu perfil."
+    },
+    {
+      "heading": "Tus otros derechos",
+      "body": "Además de la eliminación, puedes pedir en cualquier momento el acceso a tus datos, su rectificación, su portabilidad, la limitación de su tratamiento o la oposición al mismo. Escribe a hola@bailanow.com.\n\nSi no estás conforme con nuestra respuesta, puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).\n\nLos detalles completos están en nuestra Política de Privacidad."
+    }
+  ]
+}
