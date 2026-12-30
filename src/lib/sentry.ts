@@ -58,6 +58,26 @@ export function initSentry() {
           'Non-Error promise rejection captured',
           /chrome-extension/i,
           /Failed to fetch dynamically imported module/i,
+          // "Java object is gone" lo lanza la WebView de Android, no nuestro
+          // codigo: `postMessage` no aparece ni una vez en src/. Es el puente
+          // de Capacitor llamando al objeto Java inyectado DESPUES de que la
+          // vista se haya destruido -- al cerrar la app, al navegar fuera o
+          // al pasarla a segundo plano. La operacion que no llega a ejecutarse
+          // ya no le importa a nadie, porque la pantalla que la pedia no
+          // existe.
+          //
+          // Se filtra porque es ruido de cierre y llega por cada salida: en
+          // Sentry eso tapa los errores que si importan, y una bandeja llena
+          // de avisos inofensivos se acaba ignorando entera. El mismo criterio
+          // que ya se aplico al aviso de safe-area de Capacitor en el test de
+          // arranque de Android.
+          //
+          // OJO: filtra por el texto exacto de la WebView. Si algun dia se usa
+          // `postMessage` de verdad en src/ (un iframe, un service worker, un
+          // Web Worker), revisar esto: un fallo real de ese codigo tendria
+          // otro mensaje, pero conviene comprobarlo antes de fiarse.
+          /Error invoking postMessage/i,
+          'Java object is gone',
         ],
       });
       console.log('[sentry] initialized (lazy)');
