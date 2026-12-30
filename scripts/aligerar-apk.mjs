@@ -23,10 +23,13 @@
  * de los fallos más caros de encontrar. Antes de hacerlo, o se quita este
  * script, o se pasa esa imagen a una URL absoluta.
  */
-import { existsSync, rmSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, rmSync, readdirSync, statSync, rmdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const FUERA = ['locales'];
+
+/** Ficheros de la raíz que sólo sirven para los buscadores. */
+const SOLO_WEB = ['sitemap.xml', 'robots.txt'];
 
 const pesa = (ruta) => {
   let total = 0;
@@ -45,6 +48,46 @@ for (const carpeta of FUERA) {
   rmSync(ruta, { recursive: true, force: true });
   ahorrado += bytes;
   console.log(`[apk] fuera dist/${carpeta} — ${(bytes / 1048576).toFixed(1)} MB`);
+}
+
+// ── Las páginas prerenderizadas ──
+// `gen-prerender.mjs` escribe un index.html por ruta (327 en el último build:
+// 75 fijas + 252 fichas). Son copias del mismo bundle con otra cabecera, y
+// existen SOLO para Google y para las vistas previas de WhatsApp, que no
+// ejecutan JavaScript. Dentro de la app no las abre nadie: Capacitor arranca
+// siempre en la raíz y a partir de ahí navega React Router por el historial,
+// sin pedirle una página al servidor local.
+//
+// Y aunque alguna se pidiera, no se rompe: WebViewLocalServer devuelve
+// `index.html` para toda ruta SIN EXTENSIÓN (su propio comentario lo dice en
+// WebViewLocalServer.java:63), que es exactamente la forma de estas rutas.
+// Comprobado ahí, no supuesto.
+//
+// El index.html de la RAÍZ no se toca: ese es la app.
+let htmls = 0;
+const purgar = (dir, raiz) => {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) {
+      if (raiz && e.name === 'assets') continue;
+      purgar(p, false);
+      try { rmdirSync(p); } catch { /* no estaba vacía: lleva otra cosa, se deja */ }
+    } else if (!raiz && e.name === 'index.html') {
+      ahorrado += statSync(p).size;
+      rmSync(p);
+      htmls++;
+    }
+  }
+};
+if (existsSync('dist')) purgar('dist', true);
+if (htmls) console.log(`[apk] fuera ${htmls} páginas prerenderizadas`);
+
+for (const f of SOLO_WEB) {
+  const p = join('dist', f);
+  if (!existsSync(p)) continue;
+  ahorrado += statSync(p).size;
+  rmSync(p);
+  console.log(`[apk] fuera dist/${f}`);
 }
 
 console.log(ahorrado
