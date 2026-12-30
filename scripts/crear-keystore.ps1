@@ -217,7 +217,26 @@ Write-Host '  ------------------------------------------------------------' -For
 Write-Host ''
 Start-Process $SECRETOS
 
-Read-Host '  Cuando hayas pegado LOS DOS secretos, pulsa Enter'
+# Antes aqui bastaba con pulsar Enter, y eso dio un "LISTO." verde a una
+# ejecucion en la que el secreto del base64 NO se habia llegado a guardar: el
+# script no puede comprobar GitHub, asi que un Enter de mas se lee como "hecho".
+# Peor aun, el Enter borraba acto seguido el fichero con la contraseña. Ahora
+# hay que escribir SI, y la pregunta nombra lo que tiene que verse en pantalla.
+Write-Host ''
+Write-Host '  Comprueba en la LISTA de secretos de GitHub que aparecen los dos:' -ForegroundColor Cyan
+Write-Host '    ANDROID_KEYSTORE_BASE64      <- nuevo'
+Write-Host '    ANDROID_KEYSTORE_PASSWORD    <- debe decir "now", no "5 months ago"'
+Write-Host ''
+$conf = Read-Host '  Los ves los dos, y tienes la contraseña guardada? (escribe SI)'
+if ($conf.Trim().ToUpper() -ne 'SI') {
+  Write-Host ''
+  Mal 'Parado sin borrar nada.'
+  Write-Host "   Tu contraseña sigue en: $APUNTE"
+  Write-Host '   El keystore sigue en:   ' $KEYSTORE
+  Write-Host '   Termina en GitHub y vuelve a lanzar este script: detectara la'
+  Write-Host '   clave ya creada y te traera otra vez hasta aqui.'
+  exit 1
+}
 
 # El apunte en claro solo existe como red por si se pierde el portapapeles entre
 # medias. Una vez usado, estorba: una contraseña en un .txt del escritorio es
