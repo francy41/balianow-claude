@@ -120,7 +120,7 @@ lista, y ahí es donde va el resumen de comentarios del punto 2.
 
 ---
 
-## Mensaje listo para mandar a los testers
+## Mensaje 1: pedirles el correo (antes de tener el enlace)
 
 > ¡Hola! Estoy a punto de publicar **BailaNow** en Google Play: la app para
 > encontrar dónde bailar salsa y bachata, con locales, eventos y artistas de más
@@ -139,6 +139,69 @@ lista, y ahí es donde va el resumen de comentarios del punto 2.
 >    qué echas en falta. Eso también me lo pide Google.
 >
 > Gracias de verdad 💃
+
+---
+
+## Mensaje 2: el enlace (EN CUANTO GOOGLE APRUEBE)
+
+**No mandarlo antes de que la prueba esté aprobada.** Hasta entonces el enlace
+existe pero está desactivado, y quien lo abra verá un error: se pierde el
+intento de la mitad de la gente, porque no vuelven.
+
+El enlace es el mismo para los 24 y no caduca:
+`https://play.google.com/apps/testing/com.bailanow.app`
+
+> ¡Ya está! 🎉 BailaNow ya se puede instalar. Son **2 pasos** y se tarda un
+> minuto:
+>
+> **1.** Abre este enlace **en el móvil**:
+> https://play.google.com/apps/testing/com.bailanow.app
+> y pulsa donde dice que aceptas ser tester.
+>
+> **2.** En esa misma página, pulsa **«Download it on Google Play»** e
+> **instálala desde Play**, como cualquier otra app.
+>
+> ⚠️ Importante: tiene que ser **con la misma cuenta de Gmail que me pasaste**.
+> Si tu móvil tiene varias cuentas, mira que esté puesta esa; con otra te dirá
+> que la app no existe.
+>
+> ⚠️ Y **no la desinstales durante 14 días**. Google cuenta los días que la
+> tienes puesta: si la quitas antes, no cuenta y tengo que empezar de cero
+> contigo.
+>
+> Ábrela de vez en cuando, mira locales de tu ciudad, y cuéntame lo que sea:
+> qué no se entiende, qué falla, qué te gustaría que tuviera. **Eso también me
+> lo pide Google**, así que hasta las quejas me sirven 😄
+>
+> Gracias de verdad, sin vosotros esto no sale 💃
+
+### Si alguien dice «no me aparece» o «dice que no existe»
+
+Casi siempre es una de estas tres, por este orden:
+
+1. **Cuenta distinta.** Abrió el enlace con otra cuenta de Google, o el móvil
+   tiene varias. Que mire qué cuenta usa Play.
+2. **No completó el paso 2.** Aceptó y cerró. Aceptar no instala nada: hay que
+   volver a entrar y pulsar el botón de descarga.
+3. **Lo abrió en el ordenador.** Funciona, pero la instalación hay que hacerla
+   en el móvil.
+
+**Nunca mandarles el APK por WhatsApp para arreglarlo**: eso no lo cuenta
+Google, y además deja de ser la versión de Play.
+
+### Recordatorio para el día 3
+
+> ¿Qué tal con BailaNow? 🙌 Dos cosas rápidas:
+> — Dime si **te llegó a instalar** o se te quedó a medias, que algunos me
+> aparecen sin instalar.
+> — Y cualquier cosa que hayas visto rara, por tonta que parezca.
+
+### Recordatorio para el día 10
+
+> Vamos por la recta final de la prueba 💪 Recordatorio: **no la desinstaléis
+> todavía**, quedan unos días para que Google me deje publicarla. Y si me
+> podéis decir en una línea qué es lo que más os ha gustado y lo que menos, me
+> viene genial — es justo lo que Google me pide por escrito.
 
 ---
 
