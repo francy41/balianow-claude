@@ -200,17 +200,41 @@ que BailaNow no cumple.
 
 **Tipos de datos** — marca solo estos:
 
-| Dato | Recogido | Compartido | Obligatorio |
-|---|---|---|---|
-| Nombre | Sí | Sí | Sí |
-| Dirección de correo | Sí | No | Sí |
-| Ubicación aproximada | Sí | Sí | No |
-| Fotos | Sí | Sí | No |
-| Vídeos | Sí | **No** | No |
-| Grabaciones de audio | Sí | **No** | No |
-| Mensajes en la aplicación | Sí | No | No |
-| Historial de compras | Sí | No | No |
-| ID de usuario | Sí | No | Sí |
+| Dato | Recogido | Compartido | Obligatorio | Fines que hay que marcar |
+|---|---|---|---|---|
+| Nombre | Sí | Sí | Sí | Funciones de la app · Gestión de la cuenta |
+| Dirección de correo | Sí | No | Sí | Funciones de la app · Gestión de la cuenta · Comunicaciones del desarrollador |
+| Ubicación aproximada | Sí | Sí | No | Funciones de la app |
+| Fotos | Sí | Sí | No | Funciones de la app |
+| Vídeos | Sí | **No** | No | Funciones de la app |
+| Grabaciones de audio | Sí | **No** | No | Funciones de la app |
+| Mensajes en la aplicación | Sí | No | No | Funciones de la app |
+| Historial de compras | Sí | No | No | Funciones de la app · Gestión de la cuenta |
+| ID de usuario | Sí | No | Sí | Funciones de la app · Gestión de la cuenta |
+| **Interacciones con la app** | Sí | No | **Sí** | **Estadísticas** |
+
+**Ninguno lleva «Publicidad o marketing» ni «Personalización».** Los anuncios
+se sirven desde el servidor (`tv_servir_anuncio`) y **no se segmentan con datos
+del usuario**: el sorteo va por peso de campaña, superficie y categoría del
+título. Marcar «Publicidad» aquí describiría una app distinta.
+
+**Dos huecos que tenía esta tabla, los dos encontrados comprobando el código
+el 30/12/2026, no leyéndolo:**
+
+- **Faltaba «Interacciones con la app».** `src/lib/analytics.ts` inserta en
+  `page_views` una fila por cada navegación, **siempre y sin forma de
+  desactivarlo**, así que es *obligatorio* en el sentido del formulario: la
+  persona no puede elegir. Lleva `path`, `referrer` y un `session_id` de
+  `localStorage`. Comprobado contra la base de datos: **4662 filas y 0 con
+  `user_id`**, o sea que no se ata a ninguna persona — por eso va sin
+  compartir y solo con fin estadístico.
+- **NO hay que declarar registros de fallos ni diagnósticos.** Es el error que
+  casi se comete: Sentry está en el código y activo en la **web**, pero
+  `VITE_SENTRY_DSN` **no está entre las variables de `android-release.yml`**,
+  así que el AAB se construye sin DSN y `initSentry()` sale sin hacer nada.
+  **El formulario describe la app, no la web.** Si algún día se añade ese
+  secreto al workflow, hay que volver aquí y declarar *Registros de fallos* y
+  *Diagnósticos* — y mirar bien el replay, que hoy va con `maskAllText: false`.
 
 **Tres trampas:**
 
