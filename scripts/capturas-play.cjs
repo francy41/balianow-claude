@@ -50,10 +50,22 @@ function servidor() {
 // móvil, con la app conectada de verdad.
 // Sólo en modo --produccion. Necesitan datos reales, así que desde un entorno
 // sin acceso a Supabase saldrían con el cargador girando.
+//
+// NO son /venues, /eventos ni /artistas, que es lo que parecería. Se miraron
+// las tres en producción y NINGUNA sirve para Play, por contenido y no por un
+// fallo técnico: ilustran las fichas con fotos de stock sin relación con el
+// local (un club de Santo Domingo con una refinería, otro con un pelícano),
+// casi toda tarjeta lleva el badge «Ejemplo» porque de 77 locales sólo uno
+// tiene dueño, y /eventos además repite cada tarjeta y enseña las etiquetas en
+// JSON crudo. Google rechaza capturas que no representen la app.
+// Las tres de aquí son las únicas sin eso. Ver el README de la carpeta.
 const CATALOGO = [
-  { ruta: '/venues',   nombre: '7-locales',  scroll: 420, espera: 6000 },
-  { ruta: '/eventos',  nombre: '8-eventos',  scroll: 380, espera: 6000 },
-  { ruta: '/artistas', nombre: '9-artistas', scroll: 380, espera: 6000 },
+  // El único local con dueño real de los 77: foto suya, horario y bio reales.
+  { ruta: '/venues/fec72196-a519-488b-a6ce-335160c84656',
+                       nombre: '7-local', scroll: 0,   espera: 8000 },
+  { ruta: '/cerca',    nombre: '8-cerca', scroll: 700, espera: 8000 },
+  // La que mejor aguanta: no depende de las fotos de las fichas.
+  { ruta: '/mapa',     nombre: '9-mapa',  scroll: 0,   espera: 8000 },
 ];
 
 const PANTALLAS = [
