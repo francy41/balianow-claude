@@ -35,8 +35,14 @@ iwr https://raw.githubusercontent.com/francy41/balianow-claude/master/scripts/cr
 aparecerán los dos secretos en la lista.
 
 **Después:** copia el fichero que te ha dicho (está en
-`Documentos\bailanow-claves`) a un USB o a tu Google Drive. Si lo pierdes, no
-puedes volver a actualizar la app nunca.
+`Documentos\bailanow-claves`) a un USB o a tu Google Drive.
+
+> **Corrección de algo que te dije mal antes:** perder este fichero **no** es
+> el fin de la app. Al subir la versión aceptas *Play App Signing*, así que la
+> clave importante la guarda Google y esta es solo la de subida. Si la
+> perdieras, se pide un restablecimiento desde el formulario de ayuda de Play
+> Console y no afecta a los usuarios. Sigue siendo un trámite que no quieres:
+> haz la copia. Pero no te juegas el proyecto en este paso.
 
 **Luego dímelo a mí** y yo genero la app.
 

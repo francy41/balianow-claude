@@ -4,11 +4,20 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\crear-keystore.ps1
 #
 # POR QUE ESTE SCRIPT NO LO EJECUTA CLAUDE, NI GENERA LA CLAVE EN CI:
-# el keystore es la identidad de la app para siempre. Quien lo tenga puede
-# publicar actualizaciones de BailaNow haciendose pasar por su dueño, y Google
-# no permite cambiarlo: perderlo obliga a publicar otra app con otro nombre de
-# paquete, desde cero. Por eso se genera en la maquina del propietario y no
-# viaja por ningun chat, log ni repositorio. Este repositorio ADEMAS es publico.
+# quien tenga este fichero y su contraseña puede publicar actualizaciones de
+# BailaNow haciendose pasar por su dueño. Por eso se genera en la maquina del
+# propietario y no viaja por ningun chat, log ni repositorio. Este repositorio
+# ADEMAS es publico.
+#
+# MATIZ que esta documentacion tenia MAL, y conviene saberlo porque cambia el
+# nivel de panico: con Play App Signing activado (que es lo que indica
+# PLAY-PEGAR-AQUI.md al subir la version), esta es la clave de SUBIDA, no la
+# de firma. Google guarda la de firma. Si se pierde la de subida, el
+# propietario puede pedir un restablecimiento desde el formulario de ayuda de
+# Play Console; no afecta ni a la clave de firma ni a los usuarios. Lo que SI
+# es irrecuperable es perder la clave de firma cuando la gestionas tu mismo,
+# sin Play App Signing. Perderla sigue siendo un problema serio y un tramite
+# con Google: haz copia. Pero no es el fin de la app.
 #
 # Lo que hace, en orden: comprueba Java, se niega a pisar un keystore que ya
 # exista, genera una contraseña fuerte, crea el keystore sin preguntas, lo
@@ -70,7 +79,8 @@ Write-Host '   La contraseña esta EN TU PORTAPAPELES y en este fichero:' -Foreg
 Write-Host "     $APUNTE" -ForegroundColor Yellow
 Write-Host ''
 Write-Host '   GUARDALA AHORA en tu gestor de contraseñas (Ctrl+V).' -ForegroundColor Yellow
-Write-Host '   Si la pierdes, pierdes la app: no se puede recuperar.' -ForegroundColor Yellow
+Write-Host '   Sin ella no puedes publicar actualizaciones hasta pedirle a' -ForegroundColor Yellow
+Write-Host '   Google un restablecimiento. Evitate el tramite: guardala.' -ForegroundColor Yellow
 Write-Host '  ------------------------------------------------------------' -ForegroundColor Yellow
 Write-Host ''
 Read-Host '  Cuando la tengas guardada, pulsa Enter para seguir'
@@ -143,7 +153,7 @@ Write-Host '  LISTO.' -ForegroundColor Green
 Write-Host ''
 Write-Host "  El keystore se queda en: $KEYSTORE"
 Write-Host '  COPIALO a un segundo sitio (USB, Drive privado, gestor con adjuntos).'
-Write-Host '  Un disco que se rompe sin copia es la app perdida para siempre.'
+Write-Host '  Sin copia, recuperarte de un disco roto es un tramite con Google.'
 Write-Host ''
 Write-Host '  Siguiente: Actions -> "Android Release" -> Run workflow (ya viene 1 y 1.0).'
 Write-Host ''
