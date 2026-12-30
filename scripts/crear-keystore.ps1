@@ -25,6 +25,9 @@
 # se pega.
 
 $ErrorActionPreference = 'Stop'
+# Sin esto la consola de Windows pinta "contraseÃ±as" en vez de "contraseñas",
+# que parece que algo va mal cuando no va mal nada.
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 
 $CARPETA  = Join-Path $HOME 'Documents\bailanow-claves'
 $KEYSTORE = Join-Path $CARPETA 'bailanow-release.keystore'
@@ -102,6 +105,12 @@ if ($REUTILIZA) {
   Titulo 'Ya tienes la clave creada'
   Bien "La encontre en: $KEYSTORE"
   Write-Host '   No la toco. Seguimos directamente con los secretos de GitHub.'
+  if (Test-Path $APUNTE) {
+    Write-Host ''
+    Write-Host '   Tu contraseña sigue guardada aqui:' -ForegroundColor Yellow
+    Write-Host "     $APUNTE" -ForegroundColor Yellow
+    Write-Host '   Abrela con el Bloc de notas cuando GitHub te la pida.' -ForegroundColor Yellow
+  }
 } else {
   New-Item -ItemType Directory -Force -Path $CARPETA | Out-Null
   Bien "Carpeta lista: $CARPETA"
@@ -165,9 +174,21 @@ Titulo 'Verificando'
 & keytool -list -keystore $KEYSTORE -storepass $PASS -alias $ALIAS | Out-Null
 if ($LASTEXITCODE -ne 0) { Mal "El keystore no contiene el alias '$ALIAS'."; exit 1 }
 Bien "Abre con la contraseña y tiene el alias '$ALIAS'"
-$hasta = (& keytool -list -v -keystore $KEYSTORE -storepass $PASS |
-          Select-String 'Valid from' | Select-Object -First 1).ToString().Trim()
-Bien $hasta
+# Esta linea es SOLO informativa (imprimir hasta cuando vale el certificado) y
+# aun asi tumbaba el script entero, justo despues de crear la clave y justo
+# antes de copiar el base64: el peor sitio posible para morirse.
+#
+# Dos fallos encadenados, los dos vistos en una ejecucion real:
+#  - keytool esta TRADUCIDO. En un Windows en español imprime "Valido desde",
+#    no "Valid from", asi que Select-String no casaba nada.
+#  - Y sobre ese nada se llamaba .ToString(), que revienta con
+#    InvokeMethodOnNull en vez de no imprimir la fecha y ya.
+# Ahora busca el patron en los dos idiomas y, pase lo que pase, no corta.
+try {
+  $linea = & keytool -list -v -keystore $KEYSTORE -storepass $PASS 2>$null |
+           Select-String -Pattern 'Valid from|lido desde' | Select-Object -First 1
+  if ($linea) { Bien ($linea.ToString().Trim()) } else { Bien 'Certificado valido unos 27 años' }
+} catch { Bien 'Certificado creado' }
 
 } # fin del caso "hay que crearla"
 
