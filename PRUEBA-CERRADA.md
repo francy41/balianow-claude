@@ -142,11 +142,15 @@ lista, y ahí es donde va el resumen de comentarios del punto 2.
 
 ---
 
-## Mensaje 2: el enlace (EN CUANTO GOOGLE APRUEBE)
+## Mensaje 2: el enlace — YA SE PUEDE MANDAR
 
-**No mandarlo antes de que la prueba esté aprobada.** Hasta entonces el enlace
-existe pero está desactivado, y quien lo abra verá un error: se pierde el
-intento de la mitad de la gente, porque no vuelven.
+**APROBADA el 30/12/2026 a las 17:54**, el mismo día que se envió. La versión
+2 (1.0) está **publicada** en Prueba cerrada - Alpha, canal **Activo**, con los
+24 usuarios de la lista «Testers Alpha», y el enlace ya ofrece «Conviértete en
+probador». (Reportado por el propietario desde Play Console; no verificado
+desde la sesión.)
+
+El aviso previo sin enlace **ya no toca**: se manda directamente este.
 
 El enlace es el mismo para los 24 y no caduca:
 `https://play.google.com/apps/testing/com.bailanow.app`

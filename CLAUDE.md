@@ -2499,7 +2499,7 @@ salida, y lanza el build el solo.
   **firma** gestionandola uno mismo, que no es el caso. El aviso exagerado
   estaba teniendo el efecto contrario al buscado.
 
-### Enviada a revisión (30/12/2026): Alpha, versión 2 (1.0)
+### Enviada a revisión y PUBLICADA en Alpha el mismo día (30/12/2026)
 **14 cambios enviados**, prueba cerrada Alpha, 177 países + resto del mundo,
 lista «Testers Alpha». Nada en producción. Lo que salió por el camino y no
 estaba previsto en ningún documento:
@@ -2526,10 +2526,17 @@ estaba previsto en ningún documento:
   se rasterizan de SVG **escritos por Claude**. Ningún modelo generó píxeles, el
   diseño sí salió de una IA. Etiquetar no penaliza; no etiquetar sería inexacto.
 
-**Lo que queda no es técnico**: que Google apruebe, mandar el enlace de la
-prueba a los 24, y que **instalen** (aceptar no basta). Y recoger sus
-comentarios **desde el día 1**: Play pide un resumen para conceder producción, y
-es lo que más gente pilla por sorpresa.
+**APROBADA el 30/12/2026 a las 17:54**, el mismo día: versión 2 (1.0)
+**publicada** en Prueba cerrada - Alpha, canal **Activo**, 24 usuarios, y el
+enlace `https://play.google.com/apps/testing/com.bailanow.app` ya ofrece
+«Conviértete en probador». Horas, no los 2-7 días que se habían previsto.
+Dato **reportado por el propietario**: no se pudo comprobar desde la sesión.
+
+**Lo que queda no es técnico**: que los 24 **instalen** (aceptar no basta) y
+recoger sus comentarios **desde el día 1** — Play pide un resumen para conceder
+producción, y es lo que más gente pilla por sorpresa. El reloj de los 14 días
+es **por persona**, desde que cada una instala, así que hay que apuntar la
+fecha de cada uno; Play no lo enseña de forma cómoda.
 
 ## Eliminar la cuenta: la mitad que faltaba estaba DENTRO de la app (30/12/2026)
 Google Play lo exige a toda app que permita registrarse, y son **dos** cosas:
@@ -2637,10 +2644,10 @@ La regla (8 caracteres, una letra, un número) vive ya en un solo sitio,
 punto de separarse.
 
 ## Pendiente de producto (no bloquea nada)
-- **Play Store**: ver «Enviada a revisión». Del lado del código **no falta nada**.
-  Lo único que marca el calendario son **los 12 testers durante 14 días
-  seguidos**, y no empiezan a contar hasta que Google apruebe la prueba cerrada y
-  los testers **instalen** (aceptar la invitación no basta).
+- **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
+  «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo
+  único que marca el calendario son **los 12 testers durante 14 días seguidos**,
+  que cuentan desde que cada uno **instala** (aceptar la invitación no basta).
 - **AdMob** con consentimiento GDPR (SDK UMP, obligatorio en España) y exclusión de
   suscriptores: los tres planes prometen "Sin anuncios". El pre-roll VAST/IMA ya lo respeta.
 - **BailaNow TV fase 1**: faltan SOLO los dos secretos `CF_ACCOUNT_ID` y
