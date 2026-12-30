@@ -49,6 +49,28 @@ los artefactos de una ejecución de GitHub Actions son descargables, así que la
 clave no debe nacer aquí, ni pasar por un chat, ni quedar en un registro.
 Nace en tu ordenador y de ahí no sale más que cifrada.
 
+### Atajo: un solo comando en vez de los ocho pasos
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\crear-keystore.ps1
+```
+
+`scripts/crear-keystore.ps1` hace todo lo de abajo: comprueba Java, **se niega a
+pisar un keystore que ya exista** (el único error aquí que no tiene arreglo),
+genera una contraseña de 28 caracteres, crea el keystore sin las siete preguntas
+interactivas, lo verifica, deja el base64 en el portapapeles y abre la página de
+GitHub donde se pega.
+
+Los pasos manuales se mantienen abajo como referencia, y porque conviene
+entender qué hace el script antes de ejecutarlo.
+
+> **Ojo con un detalle de los pasos manuales**: aquí abajo el fichero se llama
+> `bailanow-upload.keystore` y el workflow lo restaura como
+> `bailanow-release.keystore`, que es lo que lee `android/app/build.gradle`. No
+> rompe nada —lo único que viaja a GitHub es el base64, y el workflow le pone su
+> propio nombre al escribirlo— pero el script usa ya el nombre definitivo para
+> no tener dos nombres rondando.
+
 ### Paso 1 — Comprobar que tienes Java
 
 `keytool` viene con Java. En PowerShell:

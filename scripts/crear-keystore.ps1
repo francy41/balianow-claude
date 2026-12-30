@@ -1,0 +1,149 @@
+# Crea la clave de firma de BailaNow. Se ejecuta UNA SOLA VEZ en la vida de la app.
+#
+# Uso (PowerShell):
+#   powershell -ExecutionPolicy Bypass -File scripts\crear-keystore.ps1
+#
+# POR QUE ESTE SCRIPT NO LO EJECUTA CLAUDE, NI GENERA LA CLAVE EN CI:
+# el keystore es la identidad de la app para siempre. Quien lo tenga puede
+# publicar actualizaciones de BailaNow haciendose pasar por su dueño, y Google
+# no permite cambiarlo: perderlo obliga a publicar otra app con otro nombre de
+# paquete, desde cero. Por eso se genera en la maquina del propietario y no
+# viaja por ningun chat, log ni repositorio. Este repositorio ADEMAS es publico.
+#
+# Lo que hace, en orden: comprueba Java, se niega a pisar un keystore que ya
+# exista, genera una contraseña fuerte, crea el keystore sin preguntas, lo
+# verifica, deja el base64 en el portapapeles y abre la pagina de GitHub donde
+# se pega.
+
+$ErrorActionPreference = 'Stop'
+
+$CARPETA  = Join-Path $HOME 'Documents\bailanow-claves'
+$KEYSTORE = Join-Path $CARPETA 'bailanow-release.keystore'
+$APUNTE   = Join-Path $CARPETA 'CONTRASENA-GUARDALA-Y-BORRA-ESTE-FICHERO.txt'
+$ALIAS    = 'bailanow'   # lo lee android/app/build.gradle; cambiarlo rompe la firma
+$SECRETOS = 'https://github.com/francy41/balianow-claude/settings/secrets/actions'
+
+function Titulo($t) { Write-Host ''; Write-Host "== $t" -ForegroundColor Cyan }
+function Bien($t)   { Write-Host "   OK  $t" -ForegroundColor Green }
+function Mal($t)    { Write-Host "   !!  $t" -ForegroundColor Red }
+
+Titulo 'Comprobando Java'
+if (-not (Get-Command keytool -ErrorAction SilentlyContinue)) {
+  Mal 'No encuentro "keytool", que viene con Java.'
+  Write-Host '       Instala Temurin 21 desde https://adoptium.net, cierra PowerShell,'
+  Write-Host '       abrelo de nuevo y vuelve a lanzar este script.'
+  exit 1
+}
+Bien 'keytool disponible'
+
+# Pisar un keystore existente es IRREVERSIBLE y deja la app sin poder
+# actualizarse nunca. Es el unico error de este script que no tiene arreglo, asi
+# que se para en seco en vez de preguntar.
+Titulo 'Comprobando que no exista ya'
+if (Test-Path $KEYSTORE) {
+  Mal "Ya hay un keystore en: $KEYSTORE"
+  Write-Host '       NO se toca. Si de verdad quieres crear otro, mueve ese a otro sitio'
+  Write-Host '       primero, con la certeza de que no es el que firma la app publicada.'
+  exit 1
+}
+New-Item -ItemType Directory -Force -Path $CARPETA | Out-Null
+Bien "Carpeta lista: $CARPETA"
+
+# Solo letras y numeros: 28 caracteres dan de sobra (unos 166 bits) y evitan por
+# completo los problemas de escapado al pasar la contraseña por variables de
+# entorno, YAML de GitHub Actions y Gradle. Un simbolo raro no añade seguridad
+# util aqui y si puede romper el build de forma dificil de diagnosticar.
+Titulo 'Generando contraseña'
+$abc  = ([char[]]('abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'))
+$rng  = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$buf  = New-Object byte[] 28
+$rng.GetBytes($buf)
+$PASS = -join ($buf | ForEach-Object { $abc[$_ % $abc.Length] })
+Bien '28 caracteres, generada en tu equipo (no ha salido de aqui)'
+
+Set-Clipboard -Value $PASS
+Set-Content -Path $APUNTE -Value $PASS -Encoding UTF8
+
+Write-Host ''
+Write-Host '  ------------------------------------------------------------' -ForegroundColor Yellow
+Write-Host '   La contraseña esta EN TU PORTAPAPELES y en este fichero:' -ForegroundColor Yellow
+Write-Host "     $APUNTE" -ForegroundColor Yellow
+Write-Host ''
+Write-Host '   GUARDALA AHORA en tu gestor de contraseñas (Ctrl+V).' -ForegroundColor Yellow
+Write-Host '   Si la pierdes, pierdes la app: no se puede recuperar.' -ForegroundColor Yellow
+Write-Host '  ------------------------------------------------------------' -ForegroundColor Yellow
+Write-Host ''
+Read-Host '  Cuando la tengas guardada, pulsa Enter para seguir'
+
+Titulo 'Creando el keystore'
+# -validity 10000 son unos 27 años: Google exige que el certificado siga siendo
+# valido mucho despues de 2033. -dname evita las siete preguntas interactivas.
+#
+# Los argumentos van en un ARRAY y no en una sola linea con comillas: PowerShell
+# 5.1 tiene fama ganada de romper el paso de parametros con espacios a un
+# ejecutable nativo, y aqui "Colmenar Viejo" y el -dname entero los llevan. Con
+# el array, cada elemento llega como un argumento y no depende de como decida
+# PowerShell recomponer la linea.
+$args_keytool = @(
+  '-genkeypair', '-v',
+  '-keystore', $KEYSTORE,
+  '-alias', $ALIAS,
+  '-keyalg', 'RSA',
+  '-keysize', '4096',
+  '-validity', '10000',
+  '-storetype', 'PKCS12',
+  '-storepass', $PASS,
+  '-keypass', $PASS,
+  '-dname', 'CN=BailaNow, OU=BailaNow, O=BailaNow, L=Colmenar Viejo, ST=Madrid, C=ES'
+)
+& keytool @args_keytool | Out-Null
+if ($LASTEXITCODE -ne 0) { Mal 'keytool fallo al crear el keystore.'; exit 1 }
+Bien "Creado: $KEYSTORE"
+
+Titulo 'Verificando'
+& keytool -list -keystore $KEYSTORE -storepass $PASS -alias $ALIAS | Out-Null
+if ($LASTEXITCODE -ne 0) { Mal "El keystore no contiene el alias '$ALIAS'."; exit 1 }
+Bien "Abre con la contraseña y tiene el alias '$ALIAS'"
+$hasta = (& keytool -list -v -keystore $KEYSTORE -storepass $PASS |
+          Select-String 'Valid from' | Select-Object -First 1).ToString().Trim()
+Bien $hasta
+
+Titulo 'Base64 para GitHub'
+$b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($KEYSTORE))
+Set-Clipboard -Value $b64
+Bien "$($b64.Length) caracteres, ya en el portapapeles"
+
+Write-Host ''
+Write-Host '  ------------------------------------------------------------' -ForegroundColor Cyan
+Write-Host '   AHORA, en la pagina que se abre:' -ForegroundColor Cyan
+Write-Host ''
+Write-Host '   1) "New repository secret"'
+Write-Host '      Name:   ANDROID_KEYSTORE_BASE64'
+Write-Host '      Secret: Ctrl+V   (ya lo tienes copiado)'
+Write-Host ''
+Write-Host '   2) "New repository secret" otra vez'
+Write-Host '      Name:   ANDROID_KEYSTORE_PASSWORD'
+Write-Host '      Secret: la contraseña que guardaste antes'
+Write-Host '  ------------------------------------------------------------' -ForegroundColor Cyan
+Write-Host ''
+Start-Process $SECRETOS
+
+Read-Host '  Cuando hayas pegado LOS DOS secretos, pulsa Enter'
+
+# El apunte en claro solo existe como red por si se pierde el portapapeles entre
+# medias. Una vez usado, estorba: una contraseña en un .txt del escritorio es
+# justo lo que no debe quedarse ahi.
+if (Test-Path $APUNTE) {
+  Remove-Item $APUNTE -Force
+  Bien 'Borrado el fichero con la contraseña en claro'
+}
+
+Write-Host ''
+Write-Host '  LISTO.' -ForegroundColor Green
+Write-Host ''
+Write-Host "  El keystore se queda en: $KEYSTORE"
+Write-Host '  COPIALO a un segundo sitio (USB, Drive privado, gestor con adjuntos).'
+Write-Host '  Un disco que se rompe sin copia es la app perdida para siempre.'
+Write-Host ''
+Write-Host '  Siguiente: Actions -> "Android Release" -> Run workflow (ya viene 1 y 1.0).'
+Write-Host ''
