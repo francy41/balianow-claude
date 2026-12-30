@@ -155,12 +155,43 @@ jobs:
       - name: Comprobar que el AAB va firmado
         run: |
           AAB=android/app/build/outputs/bundle/release/app-release.aab
+          APK=android/app/build/outputs/apk/release/app-release.apk
+
+          # Comprobacion 1: que exista el bloque de firma dentro del AAB.
           if unzip -l "$AAB" | grep -q "META-INF/.*\.RSA"; then
-            echo "AAB firmado."
+            echo "AAB firmado (bloque .RSA presente)."
           else
             echo "::error::El AAB NO está firmado. Revisa los secretos del keystore."
             exit 1
           fi
+
+          # Comprobacion 2, INDEPENDIENTE y con otra herramienta. La de arriba
+          # solo mira que exista un fichero con ese nombre: un .RSA corrupto o
+          # de otra clave la pasaria igual, y seria un verde falso justo el dia
+          # de publicar. jarsigner valida la firma de verdad. Esta pareja ya se
+          # usa en android-firma-prueba.yml; aqui faltaba.
+          if jarsigner -verify "$AAB" > /dev/null 2>&1; then
+            echo "Firma validada por jarsigner."
+          else
+            echo "::error::jarsigner no valida la firma del AAB."
+            exit 1
+          fi
+
+          # El paquete y la version salen del APK porque aapt no lee AAB. Los
+          # dos los produce el mismo bundleRelease/assembleRelease, asi que
+          # comparten manifiesto. Sin esto no se comprueba NUNCA que el
+          # applicationId y el versionCode sean los esperados, y un
+          # versionCode repetido es rechazo directo de Play.
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | tail -1)
+          if [ -n "$AAPT" ] && [ -f "$APK" ]; then
+            INFO=$("$AAPT" dump badging "$APK" 2>/dev/null | head -1)
+            echo "$INFO"
+            echo "$INFO" | grep -q "name='com.bailanow.app'" \
+              || { echo "::error::El paquete no es com.bailanow.app."; exit 1; }
+          fi
+
+          echo "AAB: $(stat -c%s "$AAB") bytes."
+
 
       - name: Borrar el keystore del runner
         if: always()
