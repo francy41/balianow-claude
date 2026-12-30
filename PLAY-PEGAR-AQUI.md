@@ -149,8 +149,8 @@ que BailaNow no cumple.
 | ¿Comparten contenido creado por ellos? | **Sí** |
 | ¿Comparten su ubicación con otros usuarios? | **Sí** |
 | ¿Compras digitales? | **No** |
-| **Sustancias controladas** → referencias a alcohol | **Sí**, leve |
-| **Miscelánea** → ¿permite **comprar** productos con restricción de edad? | **No** |
+| ¿Hace **hincapié en la promoción o venta** de artículos con restricción de edad? | **No** |
+| ¿Hace **hincapié en la promoción** de alcohol o tabaco? | **No** |
 | Violencia | **No** |
 | Contenido sexual | **No** |
 | Lenguaje soez | **No** |
@@ -158,24 +158,32 @@ que BailaNow no cumple.
 | Drogas | **No** |
 | ¿Hay moderación y forma de denunciar? | **Sí** |
 
-> **Son DOS preguntas distintas y es fácil confundirlas.** Una pregunta si la
-> app *menciona* alcohol; la otra, si *deja comprarlo*. Responder «No» a las dos
-> porque la app no vende bebida deja la primera mal.
+> **IARC no pregunta si la app MENCIONA alcohol, sino si hace HINCAPIÉ en
+> promocionarlo o venderlo.** Es la diferencia que decide la respuesta, y este
+> documento llegó a decir lo contrario durante un rato el 30/12/2026: ponía
+> «referencias a alcohol → Sí», que con la redacción real del cuestionario da
+> **PEGI 18 / Solo adultos** y el descriptor *«objetivo principal de la
+> promoción de alcohol»*. Eso es falso sobre BailaNow y además espanta.
 >
-> **Lo de «referencias a alcohol» no es el catálogo, que es lo que decía aquí
-> antes: es la propia interfaz.** `EventTicketModal`, que se abre desde
-> `/eventos`, ofrece dos entradas de respaldo cuando el evento no define las
-> suyas, y sus ventajas dicen literalmente **«Barra libre 2h»** y **«1
-> consumición incluida»**. Eso lo escribe la app, no un usuario, así que no hay
-> forma de sostener que no haya referencia. Además hay 2 locales visibles y 2
-> eventos cuya descripción menciona cócteles o bebidas.
+> **La exactitud corta en los dos sentidos.** Declarar de más es tan inexacto
+> como declarar de menos, y aquí pegaría a la ficha una etiqueta que no
+> describe el producto.
 >
-> **No persigas una etiqueta concreta.** Antes ponía «resultado esperado: PEGI
-> 12», y eso era una predicción mía, no un requisito: el nivel lo calcula IARC
-> con las respuestas. Lo que importa es que sean ciertas — una clasificación
-> obtenida con respuestas inexactas es motivo de reclasificación o retirada.
-> Dicho eso, **PEGI 3 / «Para todos» chirría** en una app cuyo público objetivo
-> se declara 18+ y que tiene match y chat en discotecas.
+> Lo que sí hay, por si alguna vez Google pregunta de otra forma o el
+> cuestionario cambia: la app nombra alcohol en **21 de 1008 textos**. Casi
+> todo son descripciones de bares escritas por terceros (2 locales visibles y 2
+> eventos mencionan cócteles), pero **una la escribe la app**:
+> `EventTicketModal`, abierto desde `/eventos`, define dos entradas de respaldo
+> para los eventos que no traen las suyas, y sus ventajas dicen «Barra libre
+> 2h» y «1 consumición incluida». Es incidental, no es el objeto de la app, y
+> por eso la respuesta sigue siendo No.
+>
+> **No persigas una etiqueta concreta.** Aquí ponía «resultado esperado: PEGI
+> 12»: era una predicción, no un requisito. El nivel lo calcula IARC con las
+> respuestas; lo que se controla es que sean ciertas. Con estas, sale **PEGI 3
+> más los descriptores de interacción**, que es lo normal en un directorio con
+> parte social, y convive sin problema con el público objetivo 18+, que es una
+> declaración aparte.
 
 ---
 
