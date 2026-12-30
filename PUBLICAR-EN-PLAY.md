@@ -49,14 +49,46 @@ En GitHub → **Settings → Secrets and variables → Actions → New repositor
 
 El alias de la clave es `bailanow` y está fijado en los workflows.
 
-### Generar un keystore nuevo (si lo pierdes o quieres rotarlo)
+### Generar el keystore (la primera vez, o si lo pierdes)
+
+**Hace falta `keytool`, que viene con Java.** Comprueba si lo tienes con
+`keytool -help`. Si no, instala el JDK de Temurin (gratis,
+[adoptium.net](https://adoptium.net)) y abre una terminal nueva.
+
+**El keystore lo generas TÚ, en tu ordenador.** No lo genera Claude ni un
+workflow: es la credencial que firma tu app, y lo correcto es que no haya
+pasado por un chat, por un registro de ejecución ni por un artefacto
+descargable. El repositorio es público.
+
+#### PowerShell (Windows) — es tu caso
+```powershell
+keytool -genkeypair -v `
+  -keystore bailanow-upload.keystore -storetype PKCS12 `
+  -alias bailanow -keyalg RSA -keysize 4096 -validity 10000 `
+  -dname "CN=BailaNow, OU=BailaNow, O=BailaNow, L=Madrid, C=ES"
+
+# te pide una contraseña y que la repitas: ESA es ANDROID_KEYSTORE_PASSWORD
+# (PKCS12 usa la misma para el almacén y para la clave, por eso sólo la pide una vez)
+
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("bailanow-upload.keystore")) | Set-Clipboard
+# ya lo tienes en el portapapeles: pégalo en ANDROID_KEYSTORE_BASE64
+```
+
+#### bash (Linux/macOS)
 ```bash
 keytool -genkeypair -v \
   -keystore bailanow-upload.keystore -storetype PKCS12 \
   -alias bailanow -keyalg RSA -keysize 4096 -validity 10000 \
   -dname "CN=BailaNow, OU=BailaNow, O=BailaNow, L=Madrid, C=ES"
-base64 -w0 bailanow-upload.keystore   # pega esto en ANDROID_KEYSTORE_BASE64
+
+base64 -w0 bailanow-upload.keystore          # Linux
+base64 -i  bailanow-upload.keystore | tr -d '\n'   # macOS (no tiene -w0)
 ```
+
+**Guarda el fichero `.keystore` y la contraseña** en tu gestor de contraseñas.
+**No lo metas en el repositorio**: ya pasó una vez (había un `android/keystore.enc`
+commiteado con la contraseña en claro al lado, en la documentación).
+
 Con **Play App Signing** esto es sólo la *clave de subida*: la clave final la guarda Google.
 Si pierdes la de subida, puedes pedirle a Google que te la resetee — no pierdes la app.
 
