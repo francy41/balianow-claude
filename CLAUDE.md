@@ -2499,6 +2499,38 @@ salida, y lanza el build el solo.
   **firma** gestionandola uno mismo, que no es el caso. El aviso exagerado
   estaba teniendo el efecto contrario al buscado.
 
+### Enviada a revisión (30/12/2026): Alpha, versión 2 (1.0)
+**14 cambios enviados**, prueba cerrada Alpha, 177 países + resto del mundo,
+lista «Testers Alpha». Nada en producción. Lo que salió por el camino y no
+estaba previsto en ningún documento:
+
+- **El canal pedía países y tenía 0.** Se seleccionaron **todos**: en una prueba
+  cerrada quien puede instalar lo decide la **lista de correos**, y el país solo
+  filtra dentro de ella. Limitar a España habría dejado fuera a los testers
+  dominicanos y a cualquiera de viaje, y **esos no cuentan para los 12**.
+- **Google rechazó 2 de los 26 correos por inexistentes** y no deja crear la
+  lista hasta quitarlos: quedan **24**. Contar 23 a efectos del mínimo, porque
+  la cuenta de desarrollador (`solfamendez41@`) normalmente no cuenta como
+  tester.
+- **«Declaración de ID de publicidad»** → **No**, y comprobado por dos vías, no
+  leyendo el manifiesto del repositorio (que no basta: las librerías inyectan
+  permisos al fusionar). El APK ya compilado declara 7 permisos vía
+  `dumpsys package` y **`AD_ID` no está**; y no hay ninguna dependencia que lo
+  pida (ni AdMob, ni `play-services-ads`, ni Firebase Analytics). El pre-roll
+  usa el **IMA HTML5** dentro de la WebView, que **no alcanza el ID de Android**
+  —eso es del SDK nativo— y las etiquetas VAST no llevan `rdid`/`idtype`/`is_lat`.
+  **El día que entre AdMob, `play-services-ads` meterá `AD_ID` solo y esta
+  declaración pasa a «Sí»**: cambiarla ANTES de subir esa versión.
+- **Declaración de recursos de IA** → **etiquetados**. Las 8 capturas son
+  pantallazos reales de la app (Playwright), sin IA; pero el icono y la cabecera
+  se rasterizan de SVG **escritos por Claude**. Ningún modelo generó píxeles, el
+  diseño sí salió de una IA. Etiquetar no penaliza; no etiquetar sería inexacto.
+
+**Lo que queda no es técnico**: que Google apruebe, mandar el enlace de la
+prueba a los 24, y que **instalen** (aceptar no basta). Y recoger sus
+comentarios **desde el día 1**: Play pide un resumen para conceder producción, y
+es lo que más gente pilla por sorpresa.
+
 ## Eliminar la cuenta: la mitad que faltaba estaba DENTRO de la app (30/12/2026)
 Google Play lo exige a toda app que permita registrarse, y son **dos** cosas:
 una URL pública que lo explique **y** poder iniciarlo desde la app. Faltaban las
@@ -2605,14 +2637,10 @@ La regla (8 caracteres, una letra, un número) vive ya en un solo sitio,
 punto de separarse.
 
 ## Pendiente de producto (no bloquea nada)
-- **Play Store**: ver «El AAB firmado YA EXISTE». Del lado del código **no falta
-  nada** y los dos secretos de firma **ya están puestos**: el AAB firmado existe y
-  se descarga de Actions. Falta, y es del propietario o de Google: que Google
-  apruebe la **identidad** (en cola, sin plazo), las verificaciones de
-  **dispositivo** y **teléfono** que dependen de ella, crear la app y pegar la
-  ficha, subir el `.aab`, y **los 12 testers durante 14 días**, que es lo único
-  que de verdad marca el calendario y **se puede empezar antes de tener la cuenta
-  verificada**.
+- **Play Store**: ver «Enviada a revisión». Del lado del código **no falta nada**.
+  Lo único que marca el calendario son **los 12 testers durante 14 días
+  seguidos**, y no empiezan a contar hasta que Google apruebe la prueba cerrada y
+  los testers **instalen** (aceptar la invitación no basta).
 - **AdMob** con consentimiento GDPR (SDK UMP, obligatorio en España) y exclusión de
   suscriptores: los tres planes prometen "Sin anuncios". El pre-roll VAST/IMA ya lo respeta.
 - **BailaNow TV fase 1**: faltan SOLO los dos secretos `CF_ACCOUNT_ID` y
