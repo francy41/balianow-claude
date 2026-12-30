@@ -101,15 +101,15 @@ const TVAdminPage: React.FC = () => {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-gray-900 dark:text-white truncate">{t.title}</p>
-                    <p className="text-[11px] text-gray-400 capitalize">{t.style} · {t.access}
-                      <span className={`ml-2 font-bold ${t.status === 'published' ? 'text-emerald-600' : 'text-gray-400'}`}>{t.status === 'published' ? '● Publicado' : '○ Borrador'}</span>
+                    <p className="text-[11px] text-ink-tertiary capitalize">{t.style} · {t.access}
+                      <span className={`ml-2 font-bold ${t.status === 'published' ? 'text-emerald-600' : 'text-ink-tertiary'}`}>{t.status === 'published' ? '● Publicado' : '○ Borrador'}</span>
                       {t.featured && <span className="ml-2 text-amber-500 font-bold">★ Destacado</span>}
                     </p>
                   </div>
                   <button onClick={() => patch(t.id, { featured: !t.featured }, t.featured ? 'Quitado de destacados' : 'Destacado ★')} title="Destacar" className={t.featured ? 'text-amber-500' : 'text-gray-300 hover:text-amber-500'}>
                     <Star className="w-4 h-4" fill={t.featured ? 'currentColor' : 'none'} />
                   </button>
-                  <button onClick={() => patch(t.id, { status: t.status === 'published' ? 'draft' : 'published' }, t.status === 'published' ? 'Despublicado' : 'Publicado ✔️')} title="Publicar" className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">
+                  <button onClick={() => patch(t.id, { status: t.status === 'published' ? 'draft' : 'published' }, t.status === 'published' ? 'Despublicado' : 'Publicado ✔️')} title="Publicar" className="text-ink-tertiary hover:text-gray-700 dark:hover:text-gray-200">
                     {t.status === 'published' ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                   </button>
                   <button onClick={() => del(t.id)} title="Eliminar" className="text-gray-300 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
@@ -145,13 +145,13 @@ const TVAdminPage: React.FC = () => {
               </div>
             ) : (
               <div className="card-white rounded-2xl overflow-hidden">
-                <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-800"><p className="text-xs font-black uppercase tracking-wide text-gray-400">Reparto estimado por rendimiento</p></div>
+                <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-800"><p className="text-xs font-black uppercase tracking-wide text-ink-tertiary">Reparto estimado por rendimiento</p></div>
                 {shares.map((s, i) => (
                   <div key={i} className="flex items-center gap-3 px-4 py-3 border-b border-gray-50 dark:border-gray-800 last:border-0">
-                    <span className="w-6 text-center text-sm font-bold text-gray-400">{i + 1}</span>
+                    <span className="w-6 text-center text-sm font-bold text-ink-tertiary">{i + 1}</span>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{s.creator}</p>
-                      <p className="text-[11px] text-gray-400">{s.count} clases completadas · {(s.pct * 100).toFixed(1)}% del consumo</p>
+                      <p className="text-[11px] text-ink-tertiary">{s.count} clases completadas · {(s.pct * 100).toFixed(1)}% del consumo</p>
                     </div>
                     <span className="font-black text-emerald-600">€{s.amount.toFixed(2)}</span>
                   </div>
@@ -159,7 +159,7 @@ const TVAdminPage: React.FC = () => {
               </div>
             )}
 
-            <p className="text-[11px] text-gray-400 leading-relaxed">
+            <p className="text-[11px] text-ink-tertiary leading-relaxed">
               ⚠️ Cálculo <b>estimado</b> basado en clases completadas (proxy de consumo). El motor real de Fase 2 usará <b>minutos validados</b> (anti-fraude) y pagará vía Stripe Connect. Ver <code>docs/bailanow-tv/ARCHITECTURE.md</code>.
             </p>
           </div>

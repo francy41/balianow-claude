@@ -225,12 +225,12 @@ const EventTicketModal: React.FC<Props> = ({
                       <span className="text-xl">{SECTION_ICONS[sec.type] || '🎫'}</span>
                       <div>
                         <p className="font-black text-gray-900 text-sm">{sec.name}</p>
-                        <p className="text-xs text-gray-400">{sec.available} disponibles</p>
+                        <p className="text-xs text-ink-tertiary">{sec.available} disponibles</p>
                       </div>
                     </div>
                     <div className="text-right">
                       <p className="font-black text-brand-orange text-lg">€{sec.price}</p>
-                      <p className="text-[10px] text-gray-400">por persona</p>
+                      <p className="text-[10px] text-ink-tertiary">por persona</p>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-1">
@@ -265,8 +265,8 @@ const EventTicketModal: React.FC<Props> = ({
                   </div>
                   {serviceFee > 0 && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-400">Tarifa de servicio ({qty}×€{saleFees.ticket.toFixed(2)})</span>
-                      <span className="text-gray-400">€{serviceFee.toFixed(2)}</span>
+                      <span className="text-ink-tertiary">Tarifa de servicio ({qty}×€{saleFees.ticket.toFixed(2)})</span>
+                      <span className="text-ink-tertiary">€{serviceFee.toFixed(2)}</span>
                     </div>
                   )}
                   <div className="border-t border-gray-200 pt-2 flex justify-between font-black">
@@ -332,21 +332,21 @@ const EventTicketModal: React.FC<Props> = ({
               <div className="bg-white border-2 border-dashed border-gray-200 rounded-3xl p-6">
                 <div className="text-center mb-4">
                   <p className="font-black text-gray-900">{eventTitle}</p>
-                  <p className="text-sm text-gray-400">{new Date(eventDate).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+                  <p className="text-sm text-ink-tertiary">{new Date(eventDate).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
                 </div>
                 <QRCodeCanvas token={doneTicket.qrToken} size={200} />
-                <p className="text-center text-[10px] text-gray-400 mt-2 font-mono break-all">{doneTicket.qrToken}</p>
+                <p className="text-center text-[10px] text-ink-tertiary mt-2 font-mono break-all">{doneTicket.qrToken}</p>
                 <div className="mt-4 pt-4 border-t border-dashed border-gray-200 space-y-1.5">
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-400">Sección</span>
+                    <span className="text-ink-tertiary">Sección</span>
                     <span className="font-bold text-gray-900">{doneTicket.section}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-400">Entradas</span>
+                    <span className="text-ink-tertiary">Entradas</span>
                     <span className="font-bold text-gray-900">{qty}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-400">Total pagado</span>
+                    <span className="text-ink-tertiary">Total pagado</span>
                     <span className="font-black text-brand-orange">€{doneTicket.total.toFixed(2)}</span>
                   </div>
                 </div>

@@ -201,13 +201,13 @@ const ImageCropperModal: React.FC<Props> = ({
         {/* Controls */}
         <div className="p-4 space-y-3">
           <div className="flex items-center gap-3">
-            <ZoomOut className="w-4 h-4 text-gray-400 flex-shrink-0" />
+            <ZoomOut className="w-4 h-4 text-ink-tertiary flex-shrink-0" />
             <input
               type="range" min={1} max={3} step={0.05} value={zoom}
               onChange={e => setZoom(+e.target.value)}
               className="flex-1 accent-pink-500"
             />
-            <ZoomIn className="w-4 h-4 text-gray-400 flex-shrink-0" />
+            <ZoomIn className="w-4 h-4 text-ink-tertiary flex-shrink-0" />
             <span className="text-xs font-bold text-gray-500 w-10 text-right">{zoom.toFixed(2)}x</span>
           </div>
 

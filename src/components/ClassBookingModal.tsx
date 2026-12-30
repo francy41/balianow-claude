@@ -279,12 +279,12 @@ const ClassBookingModal: React.FC<Props> = ({ offering, onClose, onBooked }) => 
                     : <div className="w-12 h-12 rounded-full bg-brand-orange flex items-center justify-center text-white text-lg font-black">{offering.vendor_name[0]}</div>
                   }
                   <div className="flex-1">
-                    <p className="text-[10px] uppercase font-bold text-gray-400">Profesor</p>
+                    <p className="text-[10px] uppercase font-bold text-ink-tertiary">Profesor</p>
                     <p className="font-black text-sm text-gray-900 dark:text-white">{offering.vendor_name}</p>
                     <div className="flex items-center gap-1 text-yellow-500 text-xs">
                       <Star className="w-3 h-3 fill-yellow-400" />
                       <span className="font-bold">4.9</span>
-                      <span className="text-gray-400">· 200+ clases</span>
+                      <span className="text-ink-tertiary">· 200+ clases</span>
                     </div>
                   </div>
                 </div>
@@ -334,7 +334,7 @@ const ClassBookingModal: React.FC<Props> = ({ offering, onClose, onBooked }) => 
                           onClick={() => setSelectedSlot(slot)}
                           className={`py-2 rounded-xl text-xs font-bold transition-all ${
                             isFull
-                              ? 'bg-gray-100 dark:bg-gray-800 text-gray-400 line-through cursor-not-allowed'
+                              ? 'bg-gray-100 dark:bg-gray-800 text-ink-tertiary line-through cursor-not-allowed'
                               : isSelected
                                 ? 'bg-brand-orange text-white shadow-lg'
                                 : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-pink-300'
@@ -351,7 +351,7 @@ const ClassBookingModal: React.FC<Props> = ({ offering, onClose, onBooked }) => 
               )}
 
               {!selectedDate && !loading && (
-                <div className="text-center py-6 text-sm text-gray-400">👆 Toca un día para ver los horarios</div>
+                <div className="text-center py-6 text-sm text-ink-tertiary">👆 Toca un día para ver los horarios</div>
               )}
             </div>
           )}
@@ -392,9 +392,9 @@ const ClassBookingModal: React.FC<Props> = ({ offering, onClose, onBooked }) => 
         {step === 'select' && (
           <div className="border-t border-gray-100 dark:border-gray-800 p-4 flex items-center justify-between gap-3 flex-shrink-0 bg-gray-50 dark:bg-gray-950/50">
             <div>
-              <p className="text-[10px] uppercase font-bold text-gray-400">Total</p>
+              <p className="text-[10px] uppercase font-bold text-ink-tertiary">Total</p>
               <p className="font-black text-2xl text-gray-900 dark:text-white">€{offering.price.toFixed(2)}</p>
-              <p className="text-[10px] text-gray-400">Incluye {commissionPct}% plataforma</p>
+              <p className="text-[10px] text-ink-tertiary">Incluye {commissionPct}% plataforma</p>
             </div>
             <button onClick={handleConfirm} disabled={!selectedSlot || submitting}
               className="bg-brand-orange text-white font-black px-6 py-3 rounded-2xl shadow-lg shadow-brand/30 flex items-center gap-2 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
@@ -407,7 +407,7 @@ const ClassBookingModal: React.FC<Props> = ({ offering, onClose, onBooked }) => 
 
         {/* Trust */}
         {step === 'select' && (
-          <div className="px-4 pb-3 flex items-center justify-center gap-3 text-[10px] text-gray-400 bg-gray-50 dark:bg-gray-950/50">
+          <div className="px-4 pb-3 flex items-center justify-center gap-3 text-[10px] text-ink-tertiary bg-gray-50 dark:bg-gray-950/50">
             <span className="flex items-center gap-1"><Shield className="w-3 h-3" />Pago seguro SSL</span>
             <span>·</span>
             <span>Cancelación gratuita 24h antes</span>

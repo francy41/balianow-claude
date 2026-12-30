@@ -98,13 +98,13 @@ const DonationButton: React.FC = () => {
               <>
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2">
-                    {step === 'method' && <button onClick={() => setStep('amount')} className="p-1 text-gray-400 hover:text-gray-700 dark:hover:text-white"><ArrowLeft className="w-5 h-5" /></button>}
+                    {step === 'method' && <button onClick={() => setStep('amount')} className="p-1 text-ink-tertiary hover:text-gray-700 dark:hover:text-white"><ArrowLeft className="w-5 h-5" /></button>}
                     <div>
                       <h3 className="font-display font-black text-xl text-gray-900 dark:text-white">Apoya a BailaNow ❤️</h3>
                       <p className="text-gray-500 dark:text-gray-400 text-sm mt-0.5">{step === 'amount' ? 'Desde 1€. Elige cuánto quieres aportar.' : `Vas a donar ${value}€. Elige cómo pagar.`}</p>
                     </div>
                   </div>
-                  <button onClick={close} className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-white"><X className="w-5 h-5" /></button>
+                  <button onClick={close} className="p-1.5 text-ink-tertiary hover:text-gray-700 dark:hover:text-white"><X className="w-5 h-5" /></button>
                 </div>
 
                 {step === 'amount' && (
@@ -155,9 +155,9 @@ const DonationButton: React.FC = () => {
                         />
                       </PayPalScriptProvider>
                     ) : (
-                      <p className="text-center text-xs text-gray-400">PayPal se activará muy pronto.</p>
+                      <p className="text-center text-xs text-ink-tertiary">PayPal se activará muy pronto.</p>
                     )}
-                    <p className="text-center text-[11px] text-gray-400">Pago seguro · tarjeta vía Stripe o PayPal</p>
+                    <p className="text-center text-[11px] text-ink-tertiary">Pago seguro · tarjeta vía Stripe o PayPal</p>
                   </div>
                 )}
               </>

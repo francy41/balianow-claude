@@ -34,7 +34,7 @@ const AdminCMS: React.FC = () => {
     <div>
       <div>
         <h2 className="font-display font-black text-2xl text-gray-900">Panel CMS</h2>
-        <p className="text-gray-400 text-sm">Edita categorías, menús, secciones del home y media sin tocar código. Cambios en vivo.</p>
+        <p className="text-ink-tertiary text-sm">Edita categorías, menús, secciones del home y media sin tocar código. Cambios en vivo.</p>
       </div>
 
       <div className="card-white rounded-2xl p-1.5 my-6 flex gap-1 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
@@ -170,7 +170,7 @@ const CategoriesPanel: React.FC = () => {
                       <div className="w-8 h-8 rounded-lg flex items-center justify-center text-lg flex-shrink-0" style={{ backgroundColor: c.color + '20', color: c.color }}>{c.icon}</div>
                       <div>
                         <p className="font-bold text-gray-900">{c.name}</p>
-                        {c.description && <p className="text-[10px] text-gray-400">{c.description}</p>}
+                        {c.description && <p className="text-[10px] text-ink-tertiary">{c.description}</p>}
                       </div>
                     </div>
                   </td>
@@ -191,7 +191,7 @@ const CategoriesPanel: React.FC = () => {
                     ) : (
                       <div className="flex gap-1 justify-end">
                         <button onClick={() => cms.updateCategory(c.id, { isActive: !c.isActive })} className="bg-gray-50 hover:bg-gray-100 p-1.5 rounded" title={c.isActive ? 'Ocultar' : 'Mostrar'}>
-                          {c.isActive ? <Eye className="w-3.5 h-3.5 text-gray-600" /> : <EyeOff className="w-3.5 h-3.5 text-gray-400" />}
+                          {c.isActive ? <Eye className="w-3.5 h-3.5 text-gray-600" /> : <EyeOff className="w-3.5 h-3.5 text-ink-tertiary" />}
                         </button>
                         <button onClick={() => { setEdit(c); setShowForm(true); }} className="bg-blue-50 hover:bg-blue-100 p-1.5 rounded" title="Editar"><Edit3 className="w-3.5 h-3.5 text-blue-600" /></button>
                         <button onClick={() => cms.cloneCategory(c.id)} className="bg-fuchsia-50 hover:bg-fuchsia-100 p-1.5 rounded" title="Duplicar"><Copy className="w-3.5 h-3.5 text-brand-secondary" /></button>
@@ -203,7 +203,7 @@ const CategoriesPanel: React.FC = () => {
               );
             })}
             {visible.length === 0 && (
-              <tr><td colSpan={7} className="text-center py-8 text-gray-400">Sin categorías {showDeleted ? 'en papelera' : 'activas'}.</td></tr>
+              <tr><td colSpan={7} className="text-center py-8 text-ink-tertiary">Sin categorías {showDeleted ? 'en papelera' : 'activas'}.</td></tr>
             )}
           </tbody>
         </table>
@@ -251,7 +251,7 @@ const MenuPanel: React.FC = () => {
               <input value={m.label} onChange={e => cms.updateMenuItem(m.id, { label: e.target.value })}
                 className="font-bold text-gray-900 bg-transparent border-b border-transparent hover:border-gray-200 focus:border-brand-orange focus:outline-none w-full" />
               <input value={m.to} onChange={e => cms.updateMenuItem(m.id, { to: e.target.value })}
-                className="text-xs text-gray-400 font-mono bg-transparent border-b border-transparent hover:border-gray-200 focus:border-brand-orange focus:outline-none w-full mt-0.5" />
+                className="text-xs text-ink-tertiary font-mono bg-transparent border-b border-transparent hover:border-gray-200 focus:border-brand-orange focus:outline-none w-full mt-0.5" />
             </div>
             <button onClick={() => cms.toggleMenuItem(m.id)} className={`text-[10px] px-2 py-1 rounded font-bold ${m.isVisible ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
               {m.isVisible ? '👁 Visible' : '🚫 Oculto'}
@@ -286,7 +286,7 @@ const ModulesPanel: React.FC = () => {
       <div className="card-white overflow-hidden">
         {sorted.map((m, i, arr) => (
           <div key={m.id} className="flex items-center gap-3 px-4 py-3 border-b border-gray-50">
-            <span className="text-xs font-bold text-gray-400 w-6">#{i + 1}</span>
+            <span className="text-xs font-bold text-ink-tertiary w-6">#{i + 1}</span>
             <div className="flex flex-col">
               <button disabled={i === 0} onClick={() => { cms.moveModuleUp(m.id); persistModules(addToast); }} className="disabled:opacity-30"><ChevronUp className="w-4 h-4 text-gray-500" /></button>
               <button disabled={i === arr.length - 1} onClick={() => { cms.moveModuleDown(m.id); persistModules(addToast); }} className="disabled:opacity-30"><ChevronDown className="w-4 h-4 text-gray-500" /></button>
@@ -294,7 +294,7 @@ const ModulesPanel: React.FC = () => {
             <div className="flex-1">
               <input value={m.title} onChange={e => cms.updateModuleTitle(m.id, e.target.value)} onBlur={() => persistModules(addToast)}
                 className="font-bold text-gray-900 bg-transparent border-b border-transparent hover:border-gray-200 focus:border-brand-orange focus:outline-none w-full" />
-              <p className="text-[10px] text-gray-400 font-mono">type: {m.type}</p>
+              <p className="text-[10px] text-ink-tertiary font-mono">type: {m.type}</p>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
               <input type="checkbox" checked={m.enabled} onChange={() => { cms.toggleModule(m.id); persistModules(addToast); }} className="sr-only peer" />
@@ -391,9 +391,9 @@ const MediaPanel: React.FC = () => {
         <div onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); handleFiles(e.dataTransfer.files); }}
           onClick={() => fileRef.current?.click()}
           className="border-2 border-dashed border-gray-300 hover:border-brand-orange bg-gray-50 hover:bg-pink-50 transition-all rounded-2xl p-8 text-center cursor-pointer">
-          <Upload className="w-8 h-8 mx-auto text-gray-400 mb-2" />
+          <Upload className="w-8 h-8 mx-auto text-ink-tertiary mb-2" />
           <p className="font-bold text-gray-700">Arrastra archivos aquí o haz click para subir</p>
-          <p className="text-xs text-gray-400 mt-1">Imágenes y vídeos · destino: <span className="font-bold text-brand-orange">{folder}</span></p>
+          <p className="text-xs text-ink-tertiary mt-1">Imágenes y vídeos · destino: <span className="font-bold text-brand-orange">{folder}</span></p>
         </div>
         <input ref={fileRef} type="file" multiple accept="image/*,video/*" className="hidden" onChange={e => handleFiles(e.target.files)} />
 
@@ -417,7 +417,7 @@ const MediaPanel: React.FC = () => {
             </div>
             <div className="p-2">
               <p className="text-[10px] font-bold text-gray-700 truncate">{m.name}</p>
-              <p className="text-[9px] text-gray-400">{m.type} · {m.size ? `${(m.size / 1024).toFixed(0)} KB` : '—'}</p>
+              <p className="text-[9px] text-ink-tertiary">{m.type} · {m.size ? `${(m.size / 1024).toFixed(0)} KB` : '—'}</p>
             </div>
             <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
               <button onClick={() => { navigator.clipboard.writeText(m.url); addToast({ message: 'URL copiada', type: 'success' }); }}
@@ -427,7 +427,7 @@ const MediaPanel: React.FC = () => {
           </div>
         ))}
         {items.length === 0 && (
-          <div className="col-span-full text-center py-12 text-gray-400">
+          <div className="col-span-full text-center py-12 text-ink-tertiary">
             <ImageIcon className="w-10 h-10 mx-auto opacity-30 mb-2" />
             <p className="text-sm">Carpeta vacía. Sube archivos arriba.</p>
           </div>
@@ -450,14 +450,14 @@ const HistoryPanel: React.FC = () => {
       </div>
       <div className="card-white overflow-hidden">
         {cms.history.length === 0 && (
-          <p className="text-center py-12 text-gray-400 text-sm">Aún no hay snapshots. Cada edición crea uno automáticamente.</p>
+          <p className="text-center py-12 text-ink-tertiary text-sm">Aún no hay snapshots. Cada edición crea uno automáticamente.</p>
         )}
         {cms.history.map(h => (
           <div key={h.id} className="flex items-center gap-3 px-4 py-3 border-b border-gray-50">
             <span className="text-[10px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded uppercase font-bold w-20 text-center">{h.slice}</span>
             <div className="flex-1">
               <p className="font-bold text-sm text-gray-900">{h.description}</p>
-              <p className="text-xs text-gray-400">{new Date(h.timestamp).toLocaleString('es-ES')}</p>
+              <p className="text-xs text-ink-tertiary">{new Date(h.timestamp).toLocaleString('es-ES')}</p>
             </div>
             <button onClick={() => { cms.rollback(h.id); addToast({ message: `Restaurado: ${h.description}`, type: 'success' }); }}
               className="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">

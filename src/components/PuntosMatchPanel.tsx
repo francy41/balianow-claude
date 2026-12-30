@@ -134,7 +134,7 @@ export default function PuntosMatchPanel({ venueId, venueName }: Props) {
 
   if (cargando) {
     return (
-      <div className="flex items-center justify-center py-10 text-gray-400">
+      <div className="flex items-center justify-center py-10 text-ink-tertiary">
         <Loader2 className="w-5 h-5 animate-spin mr-2" /> Cargando tus puntos…
       </div>
     );

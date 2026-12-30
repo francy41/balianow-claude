@@ -68,7 +68,7 @@ const StripeForm: React.FC<{
         )}
       </button>
 
-      <p className="text-center text-[10px] text-gray-400 flex items-center justify-center gap-1">
+      <p className="text-center text-[10px] text-ink-tertiary flex items-center justify-center gap-1">
         <Lock className="w-3 h-3" /> Pago cifrado con TLS · Procesado por Stripe
       </p>
     </form>

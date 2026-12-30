@@ -93,7 +93,7 @@ const CambiarContrasenaPanel: React.FC = () => {
                   disabled={guardando}
                 />
                 <button type="button" onClick={() => setVerActual(v => !v)}
-                  className="absolute right-3 bottom-3 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 bottom-3 text-ink-tertiary hover:text-gray-600"
                   aria-label={verActual ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
                   {verActual ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -112,7 +112,7 @@ const CambiarContrasenaPanel: React.FC = () => {
                 disabled={guardando}
               />
               <button type="button" onClick={() => setVerNueva(v => !v)}
-                className="absolute right-3 bottom-3 text-gray-400 hover:text-gray-600"
+                className="absolute right-3 bottom-3 text-ink-tertiary hover:text-gray-600"
                 aria-label={verNueva ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
                 {verNueva ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -123,7 +123,7 @@ const CambiarContrasenaPanel: React.FC = () => {
                 {requisitos(nueva).map(r => (
                   <div key={r.texto} className="flex items-center gap-1.5">
                     <div className={`w-3 h-3 rounded-full flex-shrink-0 transition-colors ${r.ok ? 'bg-green-500' : 'bg-gray-200'}`} />
-                    <span className={`text-[10px] ${r.ok ? 'text-green-600' : 'text-gray-400'}`}>{r.texto}</span>
+                    <span className={`text-[10px] ${r.ok ? 'text-green-600' : 'text-ink-tertiary'}`}>{r.texto}</span>
                   </div>
                 ))}
               </div>

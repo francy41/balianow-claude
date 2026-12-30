@@ -76,7 +76,7 @@ export default function PantallaLocalPage() {
       <div className="min-h-screen bg-gray-950 flex items-center justify-center p-8">
         <div className="text-center max-w-lg">
           <p className="font-display font-black text-3xl text-white mb-3">Pantalla no disponible</p>
-          <p className="text-gray-400 text-lg">{error}</p>
+          <p className="text-ink-tertiary text-lg">{error}</p>
           <p className="text-gray-600 text-sm mt-6">
             Solo el local y su personal pueden abrir esta pantalla.
           </p>
@@ -101,13 +101,13 @@ export default function PantallaLocalPage() {
           <p className="font-display font-black text-4xl tracking-tight">
             Baila<span className="text-brand-orange">Now</span>
           </p>
-          {nombreLocal && <p className="text-gray-400 text-xl mt-1">{nombreLocal}</p>}
+          {nombreLocal && <p className="text-ink-tertiary text-xl mt-1">{nombreLocal}</p>}
         </div>
         <div className="text-right">
           <p className="font-display font-black text-6xl text-brand-orange leading-none">
             {totalNoche}
           </p>
-          <p className="text-gray-400 text-lg uppercase tracking-widest">
+          <p className="text-ink-tertiary text-lg uppercase tracking-widest">
             {totalNoche === 1 ? 'match esta noche' : 'matches esta noche'}
           </p>
         </div>
@@ -147,7 +147,7 @@ export default function PantallaLocalPage() {
                       {t.nombre_a} &amp; {t.nombre_b}
                     </p>
                   )}
-                  <p className="text-gray-400 text-2xl mt-3">Un aplauso 👏</p>
+                  <p className="text-ink-tertiary text-2xl mt-3">Un aplauso 👏</p>
                 </div>
               </div>
             ))}

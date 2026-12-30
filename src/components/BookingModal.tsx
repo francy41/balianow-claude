@@ -129,7 +129,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} className="input-field" placeholder="Hora, ubicación, requisitos especiales..." />
           </div>
 
-          {helperText && <p className="text-xs text-gray-400">{helperText}</p>}
+          {helperText && <p className="text-xs text-ink-tertiary">{helperText}</p>}
 
           {/* Forma de reserva: pago completo, seña o cuotas */}
           <div>
@@ -208,7 +208,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <span className="font-mono text-gray-700">
                   {defaultPM.type === 'card' ? `•••• ${defaultPM.last4}` : defaultPM.account}
                 </span>
-                <span className="text-xs text-gray-400 ml-auto">Default</span>
+                <span className="text-xs text-ink-tertiary ml-auto">Default</span>
               </div>
             ) : (
               <p className="text-xs text-yellow-700">⚠ No tienes método de pago. Se te pedirá al confirmar.</p>

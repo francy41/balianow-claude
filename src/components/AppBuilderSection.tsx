@@ -208,7 +208,7 @@ const AppBuilderSection: React.FC<Props> = ({ addToast }) => {
 
       {sections.map(section => (
         <div key={section}>
-          <h3 className="text-xs font-black uppercase tracking-widest text-gray-400 mb-2">{section}</h3>
+          <h3 className="text-xs font-black uppercase tracking-widest text-ink-tertiary mb-2">{section}</h3>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {modules.filter(m => m.section === section).map(m => (
               <div key={m.id} className={`relative rounded-2xl overflow-hidden h-36 shadow-sm border border-gray-100 dark:border-gray-800 ${!m.published ? 'opacity-60' : ''}`}>
@@ -235,7 +235,7 @@ const AppBuilderSection: React.FC<Props> = ({ addToast }) => {
       ))}
 
       {modules.length === 0 && (
-        <p className="text-gray-400 text-sm">No hay módulos todavía. Crea el primero con “Nuevo módulo”.</p>
+        <p className="text-ink-tertiary text-sm">No hay módulos todavía. Crea el primero con “Nuevo módulo”.</p>
       )}
 
       {/* ── Editor modal ── */}

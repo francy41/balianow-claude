@@ -62,7 +62,7 @@ const AuthCallbackPage: React.FC = () => {
         <div className="text-center max-w-sm">
           <div className="text-5xl mb-4">⚠️</div>
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Enlace inválido o expirado</h2>
-          <p className="text-gray-400 text-sm mb-6">{error}</p>
+          <p className="text-ink-tertiary text-sm mb-6">{error}</p>
           <button
             onClick={() => navigate('/auth')}
             className="bg-brand-orange text-white font-bold px-6 py-3 rounded-xl text-sm"
@@ -85,7 +85,7 @@ const AuthCallbackPage: React.FC = () => {
           </div>
         </div>
         <p className="text-gray-500 dark:text-gray-400 font-semibold text-sm">Verificando tu cuenta…</p>
-        <p className="text-gray-400 dark:text-gray-600 text-xs mt-1">Un momento, por favor</p>
+        <p className="text-ink-tertiary dark:text-gray-600 text-xs mt-1">Un momento, por favor</p>
       </div>
     </div>
   );

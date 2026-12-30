@@ -180,7 +180,7 @@ const TVCreatorPage: React.FC = () => {
                   <div className="h-2 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
                     <div className="h-full bg-fuchsia-500 transition-[width] duration-200" style={{ width: `${subiendo}%` }} />
                   </div>
-                  <p className="text-[11px] text-gray-400 mt-2">No cierres esta página hasta que termine.</p>
+                  <p className="text-[11px] text-ink-tertiary mt-2">No cierres esta página hasta que termine.</p>
                 </div>
               )}
               <input className="input-field" placeholder="…o pega la URL de un vídeo externo (mp4, YouTube)" value={lessonForm.video_url} onChange={e => setLessonForm({ ...lessonForm, video_url: e.target.value })} />
@@ -198,7 +198,7 @@ const TVCreatorPage: React.FC = () => {
 
           {/* Lista de clases */}
           {lessons.length === 0 ? (
-            <p className="text-gray-400 text-sm text-center py-6">Aún no hay clases en este título.</p>
+            <p className="text-ink-tertiary text-sm text-center py-6">Aún no hay clases en este título.</p>
           ) : (
             <div className="space-y-2">
               {lessons.map((l, i) => (
@@ -206,7 +206,7 @@ const TVCreatorPage: React.FC = () => {
                   <span className="w-7 h-7 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-sm font-bold text-gray-600 dark:text-gray-300">{i + 1}</span>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{l.name}</p>
-                    <p className="text-[11px] text-gray-400">{l.access} {l.video_url ? '· vídeo ✔️' : '· sin vídeo'}{l.duration_seconds ? ` · ${Math.round(l.duration_seconds / 60)} min` : ''}</p>
+                    <p className="text-[11px] text-ink-tertiary">{l.access} {l.video_url ? '· vídeo ✔️' : '· sin vídeo'}{l.duration_seconds ? ` · ${Math.round(l.duration_seconds / 60)} min` : ''}</p>
                   </div>
                   <button onClick={() => deleteLesson(l.id)} className="text-gray-300 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
                 </div>
@@ -255,7 +255,7 @@ const TVCreatorPage: React.FC = () => {
           <div className="text-center py-16">
             <Film className="w-10 h-10 mx-auto text-gray-300 mb-2" />
             <p className="text-gray-900 dark:text-white font-bold">Aún no has creado ningún título</p>
-            <p className="text-gray-400 text-sm mt-1">Crea tu primer curso o clase para BailaNow TV.</p>
+            <p className="text-ink-tertiary text-sm mt-1">Crea tu primer curso o clase para BailaNow TV.</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -266,12 +266,12 @@ const TVCreatorPage: React.FC = () => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-gray-900 dark:text-white truncate">{t.title}</p>
-                  <p className="text-[11px] text-gray-400 capitalize">{t.type} · {t.style} · {t.access}
-                    <span className={`ml-2 font-bold ${t.status === 'published' ? 'text-emerald-600' : 'text-gray-400'}`}>{t.status === 'published' ? '● Publicado' : '○ Borrador'}</span>
+                  <p className="text-[11px] text-ink-tertiary capitalize">{t.type} · {t.style} · {t.access}
+                    <span className={`ml-2 font-bold ${t.status === 'published' ? 'text-emerald-600' : 'text-ink-tertiary'}`}>{t.status === 'published' ? '● Publicado' : '○ Borrador'}</span>
                   </p>
                 </div>
                 <button onClick={() => openLessons(t)} className="btn-outline text-xs">Clases</button>
-                <button onClick={() => togglePublish(t)} className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200" title={t.status === 'published' ? 'Despublicar' : 'Publicar'}>
+                <button onClick={() => togglePublish(t)} className="text-ink-tertiary hover:text-gray-700 dark:hover:text-gray-200" title={t.status === 'published' ? 'Despublicar' : 'Publicar'}>
                   {t.status === 'published' ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                 </button>
               </div>

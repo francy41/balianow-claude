@@ -51,7 +51,7 @@ const MembershipsAdminSection: React.FC = () => {
           <div key={p.id} className="rounded-2xl p-5 bg-white dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
             <p className="text-gray-500 text-xs font-bold uppercase">{p.emoji} {p.name}</p>
             <p className="font-display font-black text-2xl mt-1 text-gray-900 dark:text-white">{byPlan[p.id]?.count || 0}</p>
-            <p className="text-gray-400 text-xs">{eur(byPlan[p.id]?.mrr || 0)}/mes</p>
+            <p className="text-ink-tertiary text-xs">{eur(byPlan[p.id]?.mrr || 0)}/mes</p>
           </div>
         ))}
       </div>
@@ -60,12 +60,12 @@ const MembershipsAdminSection: React.FC = () => {
         <Users className="w-4 h-4" /> Miembros invitados en planes Pareja/Familiar · {activeMembers} activos de {members.length}
       </div>
       {members.length === 0 ? (
-        <p className="text-gray-400 text-sm">Aún no hay miembros invitados.</p>
+        <p className="text-ink-tertiary text-sm">Aún no hay miembros invitados.</p>
       ) : (
         <div className="rounded-2xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700 overflow-hidden">
           {members.map(m => (
             <div key={m.id} className="flex items-center justify-between p-3 bg-white dark:bg-gray-800/40">
-              <span className="text-sm text-gray-700 dark:text-gray-200">{m.email} <span className="text-gray-400 text-xs">· plan {planById(m.plan)?.name || m.plan}</span></span>
+              <span className="text-sm text-gray-700 dark:text-gray-200">{m.email} <span className="text-ink-tertiary text-xs">· plan {planById(m.plan)?.name || m.plan}</span></span>
               <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${m.status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>{m.status === 'active' ? 'ACTIVO' : 'PENDIENTE'}</span>
             </div>
           ))}

@@ -98,7 +98,7 @@ const ResetPasswordPage: React.FC = () => {
       <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center p-6">
         <div className="text-center">
           <div className="text-4xl animate-pulse mb-4">🔐</div>
-          <p className="text-gray-400 text-sm">Verificando enlace…</p>
+          <p className="text-ink-tertiary text-sm">Verificando enlace…</p>
         </div>
       </div>
     );
@@ -110,7 +110,7 @@ const ResetPasswordPage: React.FC = () => {
         <div className="text-center max-w-sm">
           <div className="text-5xl mb-4">🔗</div>
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Enlace inválido o expirado</h2>
-          <p className="text-gray-400 text-sm mb-6">
+          <p className="text-ink-tertiary text-sm mb-6">
             Este enlace de recuperación ya no es válido. Solicita uno nuevo desde la página de inicio de sesión.
           </p>
           <button onClick={() => navigate('/auth')}
@@ -143,13 +143,13 @@ const ResetPasswordPage: React.FC = () => {
                 <CheckCircle className="w-7 h-7 text-green-500" />
               </div>
               <h3 className="font-black text-gray-900 dark:text-white text-lg mb-2">¡Contraseña actualizada!</h3>
-              <p className="text-gray-400 text-sm">Redirigiendo a tu cuenta…</p>
+              <p className="text-ink-tertiary text-sm">Redirigiendo a tu cuenta…</p>
             </div>
           ) : (
             <div className="space-y-4">
               <div>
                 <h2 className="font-black text-gray-900 dark:text-white text-lg mb-1">Crea una nueva contraseña</h2>
-                <p className="text-gray-400 text-sm">Elige una contraseña segura para tu cuenta de BailaNow.</p>
+                <p className="text-ink-tertiary text-sm">Elige una contraseña segura para tu cuenta de BailaNow.</p>
               </div>
 
               <div className="relative">
@@ -157,7 +157,7 @@ const ResetPasswordPage: React.FC = () => {
                   placeholder="Mínimo 8 caracteres" value={password}
                   onChange={e => setPassword(e.target.value)} icon={<Lock className="w-4 h-4" />} />
                 <button onClick={() => setShowPass(!showPass)}
-                  className="absolute right-3 bottom-3 text-gray-400 hover:text-gray-600">
+                  className="absolute right-3 bottom-3 text-ink-tertiary hover:text-gray-600">
                   {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
@@ -172,7 +172,7 @@ const ResetPasswordPage: React.FC = () => {
                   ].map(r => (
                     <div key={r.label} className="flex items-center gap-1.5">
                       <div className={`w-3 h-3 rounded-full flex-shrink-0 transition-colors ${r.ok ? 'bg-green-500' : 'bg-gray-200'}`} />
-                      <span className={`text-[10px] ${r.ok ? 'text-green-600' : 'text-gray-400'}`}>{r.label}</span>
+                      <span className={`text-[10px] ${r.ok ? 'text-green-600' : 'text-ink-tertiary'}`}>{r.label}</span>
                     </div>
                   ))}
                 </div>
@@ -183,7 +183,7 @@ const ResetPasswordPage: React.FC = () => {
                   placeholder="Repite tu nueva contraseña" value={confirm}
                   onChange={e => setConfirm(e.target.value)} icon={<Lock className="w-4 h-4" />} />
                 <button onClick={() => setShowConfirm(!showConfirm)}
-                  className="absolute right-3 bottom-3 text-gray-400 hover:text-gray-600">
+                  className="absolute right-3 bottom-3 text-ink-tertiary hover:text-gray-600">
                   {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>

@@ -80,9 +80,9 @@ const RadioWidgetModal: React.FC<Props> = ({ open, onClose }) => {
         </div>
 
         {loading ? (
-          <div className="py-10 text-center text-gray-400"><Loader2 className="w-7 h-7 mx-auto mb-2 animate-spin" /><p className="text-sm">Cargando emisoras…</p></div>
+          <div className="py-10 text-center text-ink-tertiary"><Loader2 className="w-7 h-7 mx-auto mb-2 animate-spin" /><p className="text-sm">Cargando emisoras…</p></div>
         ) : stations.length === 0 ? (
-          <div className="py-10 text-center text-gray-400">
+          <div className="py-10 text-center text-ink-tertiary">
             <RadioIcon className="w-8 h-8 mx-auto mb-2 opacity-40" />
             <p className="text-sm">Aún no hay emisoras publicadas.</p>
           </div>
@@ -110,7 +110,7 @@ const RadioWidgetModal: React.FC<Props> = ({ open, onClose }) => {
                   </div>
                   <div className="p-2">
                     <p className="font-black text-gray-900 dark:text-white text-xs truncate">{s.name}</p>
-                    <p className="text-gray-400 text-[10px] truncate">{s.genre}</p>
+                    <p className="text-ink-tertiary text-[10px] truncate">{s.genre}</p>
                   </div>
                 </button>
               );

@@ -120,7 +120,7 @@ const MarketplacePage: React.FC = () => {
             <div key={step.icon} className="bg-white rounded-xl p-3 text-center border border-gray-100 shadow-card">
               <span className="text-2xl">{step.icon}</span>
               <p className="text-gray-900 font-semibold text-xs mt-1">{step.title}</p>
-              <p className="text-gray-400 text-[10px] mt-0.5">{step.desc}</p>
+              <p className="text-ink-tertiary text-[10px] mt-0.5">{step.desc}</p>
             </div>
           ))}
         </div>
@@ -132,7 +132,7 @@ const MarketplacePage: React.FC = () => {
             <FilterFacet label="Categoría" icon={<span>🎬</span>} options={CATEGORIES} selected={selectedCat} onChange={setSelectedCat} collapsible limit={8} />
             <PriceRange min={0} max={priceMax} value={priceRange[1] === 0 ? [0, priceMax] : priceRange} onChange={setPriceRange} currency="€" step={10} />
             <div>
-              <span className="text-gray-400 text-xs font-semibold uppercase tracking-wide">Ordenar por</span>
+              <span className="text-ink-tertiary text-xs font-semibold uppercase tracking-wide">Ordenar por</span>
               <div className="flex gap-2 flex-wrap mt-2">
                 {[
                   { id: 'rating',     label: '⭐ Mejor valorados' },
@@ -159,16 +159,16 @@ const MarketplacePage: React.FC = () => {
 
         <div className="mt-6">
           {loading ? (
-            <div className="py-16 text-center text-gray-400"><Loader2 className="w-8 h-8 mx-auto mb-2 animate-spin" /><p>Cargando servicios…</p></div>
+            <div className="py-16 text-center text-ink-tertiary"><Loader2 className="w-8 h-8 mx-auto mb-2 animate-spin" /><p>Cargando servicios…</p></div>
           ) : services.length === 0 ? (
-            <div className="card-white p-10 text-center text-gray-400">
+            <div className="card-white p-10 text-center text-ink-tertiary">
               <ShoppingBag className="w-10 h-10 mx-auto mb-2 opacity-40" />
               <p className="font-semibold text-gray-600 mb-1">Aún no hay servicios publicados</p>
               <p className="text-sm">Los artistas pueden ofrecer sus servicios desde su perfil. ¡Pronto habrá ofertas aquí!</p>
             </div>
           ) : (
             <>
-              <p className="text-gray-400 text-sm mb-4">{filtered.length} servicios disponibles</p>
+              <p className="text-ink-tertiary text-sm mb-4">{filtered.length} servicios disponibles</p>
               {filtered.length === 0 ? (
                 <EmptyState icon="💼" title="No hay servicios" description="Prueba con otros filtros"
                   action={<button onClick={() => { setSearch(''); setSelectedCat(['Todos']); }} className="btn-outline text-sm">Limpiar filtros</button>} />

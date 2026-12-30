@@ -63,7 +63,7 @@ const TicketSalesTab: React.FC<{ performerId: string }> = ({ performerId }) => {
 
       <h3 className="font-bold text-gray-900 dark:text-white mb-2">Ventas por evento</h3>
       {events.length === 0 ? (
-        <p className="text-gray-400 text-sm py-8 text-center">Aún no tienes eventos. Crea uno para empezar a vender entradas.</p>
+        <p className="text-ink-tertiary text-sm py-8 text-center">Aún no tienes eventos. Crea uno para empezar a vender entradas.</p>
       ) : (
         <div className="rounded-2xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700 overflow-hidden">
           {events.map(e => {
@@ -72,18 +72,18 @@ const TicketSalesTab: React.FC<{ performerId: string }> = ({ performerId }) => {
               <div key={e.id} className="flex items-center justify-between p-3.5 bg-white dark:bg-gray-800/40 gap-3">
                 <div className="min-w-0">
                   <p className="font-bold text-gray-900 dark:text-white text-sm truncate">{e.title}</p>
-                  {e.date && <p className="text-gray-400 text-xs">{new Date(e.date).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })}</p>}
+                  {e.date && <p className="text-ink-tertiary text-xs">{new Date(e.date).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' })}</p>}
                 </div>
                 <div className="text-right flex-shrink-0">
                   <p className="font-black text-emerald-600">{eur(s.revenue)}</p>
-                  <p className="text-gray-400 text-xs">{s.sold} {s.sold === 1 ? 'entrada' : 'entradas'}</p>
+                  <p className="text-ink-tertiary text-xs">{s.sold} {s.sold === 1 ? 'entrada' : 'entradas'}</p>
                 </div>
               </div>
             );
           })}
         </div>
       )}
-      <p className="text-gray-400 text-xs mt-4">💡 Tus ingresos por entradas se acumulan en tus ganancias. Retíralos desde la pestaña <b>Cobrar</b>.</p>
+      <p className="text-ink-tertiary text-xs mt-4">💡 Tus ingresos por entradas se acumulan en tus ganancias. Retíralos desde la pestaña <b>Cobrar</b>.</p>
     </div>
   );
 };

@@ -218,7 +218,7 @@ const AdminLocationModal: React.FC<Props> = ({ open, mode, onClose, onSaved }) =
               <h2 className="font-black text-gray-900 dark:text-white">
                 Añadir nuevo {mode === 'venue' ? 'local' : 'evento'}
               </h2>
-              <p className="text-xs text-gray-400">Busca dirección o clickea en el mapa para fijar la ubicación</p>
+              <p className="text-xs text-ink-tertiary">Busca dirección o clickea en el mapa para fijar la ubicación</p>
             </div>
           </div>
           <button onClick={onClose} className="w-9 h-9 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
@@ -234,7 +234,7 @@ const AdminLocationModal: React.FC<Props> = ({ open, mode, onClose, onSaved }) =
             {/* Search */}
             <div className="absolute top-3 left-3 right-3 z-[500]">
               <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg flex items-center gap-1 p-1">
-                <Search className="w-4 h-4 text-gray-400 ml-2" />
+                <Search className="w-4 h-4 text-ink-tertiary ml-2" />
                 <input
                   value={search}
                   onChange={e => setSearch(e.target.value)}
@@ -364,7 +364,7 @@ const AdminLocationModal: React.FC<Props> = ({ open, mode, onClose, onSaved }) =
                 <label className="mt-1 w-full border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl py-3 flex flex-col items-center justify-center cursor-pointer hover:border-pink-500 transition-colors">
                   {uploading
                     ? <Loader2 className="w-5 h-5 animate-spin text-pink-500" />
-                    : <><Upload className="w-5 h-5 text-gray-400 mb-1" /><span className="text-xs text-gray-500">Subir imagen</span></>
+                    : <><Upload className="w-5 h-5 text-ink-tertiary mb-1" /><span className="text-xs text-gray-500">Subir imagen</span></>
                   }
                   <input type="file" accept="image/*" className="hidden"
                     onChange={e => { const f = e.target.files?.[0]; if (f) handleUpload(f); }} />

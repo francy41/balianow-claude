@@ -80,7 +80,7 @@ const SubscriptionsPage: React.FC = () => {
           <h1 className="font-display font-black text-4xl sm:text-5xl text-gray-900 mb-4">
             Crece en el<br /><span className="text-brand-orange">ecosistema latino</span>
           </h1>
-          <p className="text-gray-400 text-lg max-w-xl mx-auto">
+          <p className="text-ink-tertiary text-lg max-w-xl mx-auto">
             Visibilidad premium, flyers, vídeos y campañas. Únete a los artistas y venues que ya destacan.
           </p>
 
@@ -118,12 +118,12 @@ const SubscriptionsPage: React.FC = () => {
                 <div className={`w-full h-1.5 rounded-full bg-gradient-to-r ${plan.color} mb-4`} />
 
                 <h3 className="font-display font-black text-xl text-gray-900">{plan.name}</h3>
-                <p className="text-gray-400 text-xs mt-0.5 mb-4">{plan.description}</p>
+                <p className="text-ink-tertiary text-xs mt-0.5 mb-4">{plan.description}</p>
 
                 <div className="mb-6">
                   <div className="flex items-end gap-1">
                     <span className="text-4xl font-black text-gray-900">€{displayPrice}</span>
-                    <span className="text-gray-400 text-sm mb-1.5">/mes</span>
+                    <span className="text-ink-tertiary text-sm mb-1.5">/mes</span>
                   </div>
                   {period === 'year' && (
                     <p className="text-emerald-600 text-xs mt-1">€{yearPrice}/año — Ahorras €{plan.price * 12 - yearPrice}</p>
@@ -144,13 +144,13 @@ const SubscriptionsPage: React.FC = () => {
                     {plan.flyers > 0 && (
                       <div className="bg-gray-50 rounded-xl px-3 py-2 text-center flex-1 border border-gray-100">
                         <p className="text-gray-900 font-bold text-sm">{plan.flyers === -1 ? '∞' : plan.flyers}</p>
-                        <p className="text-gray-400 text-[10px]">Flyers</p>
+                        <p className="text-ink-tertiary text-[10px]">Flyers</p>
                       </div>
                     )}
                     {plan.videos > 0 && (
                       <div className="bg-gray-50 rounded-xl px-3 py-2 text-center flex-1 border border-gray-100">
                         <p className="text-gray-900 font-bold text-sm">{plan.videos === -1 ? '∞' : plan.videos}</p>
-                        <p className="text-gray-400 text-[10px]">Vídeos</p>
+                        <p className="text-ink-tertiary text-[10px]">Vídeos</p>
                       </div>
                     )}
                   </div>
@@ -172,7 +172,7 @@ const SubscriptionsPage: React.FC = () => {
         </div>
 
         <div className="mt-10 text-center">
-          <p className="text-gray-400 text-sm">
+          <p className="text-ink-tertiary text-sm">
             ✅ Sin permanencia · 🔒 Pago seguro · 💳 Cancela cuando quieras · 📧 Soporte prioritario
           </p>
         </div>
@@ -188,7 +188,7 @@ const SubscriptionsPage: React.FC = () => {
             ].map(faq => (
               <div key={faq.q} className="bg-white rounded-2xl p-4 border border-gray-100 shadow-card">
                 <p className="text-gray-900 font-semibold text-sm">{faq.q}</p>
-                <p className="text-gray-400 text-sm mt-2">{faq.a}</p>
+                <p className="text-ink-tertiary text-sm mt-2">{faq.a}</p>
               </div>
             ))}
           </div>

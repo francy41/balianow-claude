@@ -142,7 +142,7 @@ const CreatorModulesPage: React.FC = () => {
           </div>
         </div>
 
-        <p className="text-center text-gray-400 text-xs mt-6">Pago único y seguro con Stripe · sin cuotas mensuales</p>
+        <p className="text-center text-ink-tertiary text-xs mt-6">Pago único y seguro con Stripe · sin cuotas mensuales</p>
       </div>
     </div>
   );

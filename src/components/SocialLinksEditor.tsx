@@ -109,7 +109,7 @@ const SocialLinksEditor: React.FC<Props> = ({ socials, onChange }) => {
                 {p.icon}
               </div>
               <div className="flex-1 min-w-0">
-                <label className="block text-[9px] uppercase font-black text-gray-400 tracking-wider px-1 pt-1">
+                <label className="block text-[9px] uppercase font-black text-ink-tertiary tracking-wider px-1 pt-1">
                   {p.label}
                 </label>
                 <input
@@ -130,7 +130,7 @@ const SocialLinksEditor: React.FC<Props> = ({ socials, onChange }) => {
                   )}
                   {url && (
                     <a href={url} target="_blank" rel="noopener noreferrer"
-                      className="p-1 rounded-lg text-gray-400 hover:text-pink-500 hover:bg-pink-50 dark:hover:bg-pink-900/20" title="Abrir en nueva pestaña">
+                      className="p-1 rounded-lg text-ink-tertiary hover:text-pink-500 hover:bg-pink-50 dark:hover:bg-pink-900/20" title="Abrir en nueva pestaña">
                       <ExternalLink className="w-4 h-4" />
                     </a>
                   )}
@@ -147,7 +147,7 @@ const SocialLinksEditor: React.FC<Props> = ({ socials, onChange }) => {
       {/* Preview de iconos activos */}
       {Object.values(current).filter(v => v).length > 0 && (
         <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-3">
-          <p className="text-[10px] uppercase font-black text-gray-400 tracking-wider mb-2">Vista previa</p>
+          <p className="text-[10px] uppercase font-black text-ink-tertiary tracking-wider mb-2">Vista previa</p>
           <div className="flex flex-wrap gap-2">
             {PLATFORMS.map(p => {
               const v = (current as any)[p.key];

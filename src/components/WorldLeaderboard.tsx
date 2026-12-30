@@ -107,7 +107,7 @@ const WorldLeaderboard: React.FC<{ variant?: 'full' | 'widget' }> = ({ variant =
                   <span className="text-xl">{countryFlag(r.country_code)}</span>
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-sm text-gray-900 dark:text-white truncate">{r.name}</p>
-                    <p className="text-[10px] text-gray-400">{r.country_name} · {t('df.level')} {r.level}</p>
+                    <p className="text-[10px] text-ink-tertiary">{r.country_name} · {t('df.level')} {r.level}</p>
                   </div>
                   <span className="font-black text-sm text-pink-600">{r.total_points.toLocaleString()}</span>
                 </div>
@@ -161,7 +161,7 @@ const WorldLeaderboard: React.FC<{ variant?: 'full' | 'widget' }> = ({ variant =
             const isMe = user?.id === r.uid;
             return (
               <div key={r.uid} className={`flex items-center gap-3 p-3 ${isMe ? 'bg-pink-50 dark:bg-pink-900/20' : ''}`}>
-                <span className={`text-base font-black w-10 text-center ${r.world_rank <= 3 ? 'text-xl' : 'text-gray-400'}`}>{medal(r.world_rank)}</span>
+                <span className={`text-base font-black w-10 text-center ${r.world_rank <= 3 ? 'text-xl' : 'text-ink-tertiary'}`}>{medal(r.world_rank)}</span>
                 <span className="text-2xl">{countryFlag(r.country_code)}</span>
                 {r.avatar
                   ? <img src={r.avatar} className="w-9 h-9 rounded-full object-cover" alt="" />
@@ -171,11 +171,11 @@ const WorldLeaderboard: React.FC<{ variant?: 'full' | 'widget' }> = ({ variant =
                     {r.name}
                     {isMe && <span className="text-[9px] bg-pink-500 text-white px-1.5 py-0.5 rounded-full">{t('df.you')}</span>}
                   </p>
-                  <p className="text-[11px] text-gray-400">{r.country_name}{r.best_genre ? ` · ${r.best_genre}` : ''}</p>
+                  <p className="text-[11px] text-ink-tertiary">{r.country_name}{r.best_genre ? ` · ${r.best_genre}` : ''}</p>
                 </div>
                 <div className="text-right">
                   <p className="font-black text-sm text-pink-600">{r.total_points.toLocaleString()}</p>
-                  <p className="text-[10px] text-gray-400">{t('df.level')} {r.level}</p>
+                  <p className="text-[10px] text-ink-tertiary">{t('df.level')} {r.level}</p>
                 </div>
               </div>
             );
@@ -185,11 +185,11 @@ const WorldLeaderboard: React.FC<{ variant?: 'full' | 'widget' }> = ({ variant =
         <div className="card-white rounded-2xl overflow-hidden divide-y divide-gray-100 dark:divide-gray-800">
           {countries.map(c => (
             <div key={c.country_code} className="flex items-center gap-3 p-3">
-              <span className={`font-black w-10 text-center ${c.country_position <= 3 ? 'text-xl' : 'text-gray-400'}`}>{medal(c.country_position)}</span>
+              <span className={`font-black w-10 text-center ${c.country_position <= 3 ? 'text-xl' : 'text-ink-tertiary'}`}>{medal(c.country_position)}</span>
               <span className="text-2xl">{countryFlag(c.country_code)}</span>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-sm text-gray-900 dark:text-white">{c.country_name}</p>
-                <p className="text-[11px] text-gray-400">{c.players} {t('df.players')}</p>
+                <p className="text-[11px] text-ink-tertiary">{c.players} {t('df.players')}</p>
               </div>
               <p className="font-black text-sm text-pink-600">{Number(c.country_points).toLocaleString()}</p>
             </div>

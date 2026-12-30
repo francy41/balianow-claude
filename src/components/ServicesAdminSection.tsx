@@ -186,29 +186,29 @@ const ServicesAdminSection: React.FC<Props> = ({ addToast }) => {
               </div>
             </div>
             <p className="font-black text-gray-900 dark:text-white text-sm">{s.name}</p>
-            <p className="text-gray-400 text-xs mt-1 line-clamp-2">{s.description}</p>
+            <p className="text-ink-tertiary text-xs mt-1 line-clamp-2">{s.description}</p>
             <p className="text-brand-orange font-black mt-2">€{Number(s.price).toFixed(2)}</p>
           </div>
         ))}
       </div>
-      {services.length === 0 && <p className="text-gray-400 text-sm">No hay servicios todavía. Crea el primero.</p>}
+      {services.length === 0 && <p className="text-ink-tertiary text-sm">No hay servicios todavía. Crea el primero.</p>}
 
       {/* Pedidos y solicitudes (incluye mensajes de Soporte, price=0) */}
       <div>
-        <h3 className="font-black text-lg text-gray-900 dark:text-white flex items-center gap-2 mb-3"><Inbox className="w-5 h-5 text-brand-orange" /> Pedidos y solicitudes <span className="text-sm text-gray-400 font-semibold">({orders.length})</span></h3>
+        <h3 className="font-black text-lg text-gray-900 dark:text-white flex items-center gap-2 mb-3"><Inbox className="w-5 h-5 text-brand-orange" /> Pedidos y solicitudes <span className="text-sm text-ink-tertiary font-semibold">({orders.length})</span></h3>
         {orders.length === 0 ? (
-          <p className="text-gray-400 text-sm">Aún no hay pedidos.</p>
+          <p className="text-ink-tertiary text-sm">Aún no hay pedidos.</p>
         ) : (
           <div className="space-y-2">
             {orders.map(o => (
               <div key={o.id} className="card-white rounded-xl p-3.5 flex items-start gap-3 flex-wrap">
                 <div className="min-w-0 flex-1">
                   <p className="font-bold text-gray-900 dark:text-white text-sm">
-                    {o.service_name} <span className="text-gray-400 font-normal">· {profiles[o.buyer_id] || 'Usuario'}</span>
+                    {o.service_name} <span className="text-ink-tertiary font-normal">· {profiles[o.buyer_id] || 'Usuario'}</span>
                   </p>
                   {o.request_description && <p className="text-gray-500 text-xs mt-1 line-clamp-2">{o.request_description}</p>}
                   {o.reference_link && <a href={o.reference_link} target="_blank" rel="noreferrer" className="text-[11px] text-blue-500 hover:underline block mt-0.5">{o.reference_link}</a>}
-                  <p className="text-[10px] text-gray-400 mt-1">{new Date(o.created_at).toLocaleString('es-ES')}{o.price > 0 ? ` · €${Number(o.price).toFixed(2)} (${o.payment_status})` : ''}</p>
+                  <p className="text-[10px] text-ink-tertiary mt-1">{new Date(o.created_at).toLocaleString('es-ES')}{o.price > 0 ? ` · €${Number(o.price).toFixed(2)} (${o.payment_status})` : ''}</p>
                 </div>
                 <select value={o.status} onChange={e => setOrderStatus(o.id, e.target.value)}
                   className="text-xs font-bold border border-gray-200 dark:border-gray-700 rounded-lg px-2 py-1.5 bg-transparent flex-shrink-0">
@@ -256,7 +256,7 @@ const ServicesAdminSection: React.FC<Props> = ({ addToast }) => {
 
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-1 flex items-center gap-1"><ImageIcon className="w-3.5 h-3.5" /> Imágenes de muestra</label>
-                <p className="text-[11px] text-gray-400 mb-2">Ejemplos que verá el comprador antes de pedir el servicio.</p>
+                <p className="text-[11px] text-ink-tertiary mb-2">Ejemplos que verá el comprador antes de pedir el servicio.</p>
                 <div className="flex flex-wrap gap-2 mb-2">
                   {(editing.sample_images || []).map(url => (
                     <div key={url} className="relative w-16 h-16 rounded-lg overflow-hidden group">
@@ -266,7 +266,7 @@ const ServicesAdminSection: React.FC<Props> = ({ addToast }) => {
                       </button>
                     </div>
                   ))}
-                  <label className="w-16 h-16 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 flex items-center justify-center cursor-pointer text-gray-400 hover:border-pink-300">
+                  <label className="w-16 h-16 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 flex items-center justify-center cursor-pointer text-ink-tertiary hover:border-pink-300">
                     {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                     <input type="file" accept="image/*" className="hidden" onChange={e => e.target.files?.[0] && addSampleImage(e.target.files[0])} />
                   </label>
@@ -275,7 +275,7 @@ const ServicesAdminSection: React.FC<Props> = ({ addToast }) => {
 
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wide text-gray-500 mb-1 flex items-center gap-1"><Video className="w-3.5 h-3.5" /> Vídeo de muestra</label>
-                <p className="text-[11px] text-gray-400 mb-2">Sube un vídeo o pega un enlace (YouTube u otro) para que lo vean en movimiento.</p>
+                <p className="text-[11px] text-ink-tertiary mb-2">Sube un vídeo o pega un enlace (YouTube u otro) para que lo vean en movimiento.</p>
                 {editing.sample_video_url ? (
                   <div className="relative w-full max-w-[220px] rounded-xl overflow-hidden mb-2 bg-black/5">
                     {getYouTubeId(editing.sample_video_url) ? (
@@ -295,7 +295,7 @@ const ServicesAdminSection: React.FC<Props> = ({ addToast }) => {
                     <input type="file" accept="video/*" className="hidden" onChange={e => e.target.files?.[0] && addSampleVideo(e.target.files[0])} />
                   </label>
                   <div className="flex-1 flex items-center gap-1.5 border border-gray-200 dark:border-gray-700 rounded-lg px-2.5">
-                    <Link2 className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
+                    <Link2 className="w-3.5 h-3.5 text-ink-tertiary flex-shrink-0" />
                     <input value={editing.sample_video_url || ''} onChange={e => setEditing({ ...editing, sample_video_url: e.target.value || null })}
                       placeholder="o pega un enlace…" className="w-full text-xs py-2 bg-transparent outline-none" />
                   </div>

@@ -139,7 +139,7 @@ const ChoreographyPage: React.FC = () => {
       {loading ? (
         <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-pink-500" /></div>
       ) : productions.length === 0 ? (
-        <div className="text-center py-20 text-gray-400">
+        <div className="text-center py-20 text-ink-tertiary">
           <Sparkles className="w-14 h-14 mx-auto mb-3 opacity-40" />
           <p className="font-bold text-lg">Aún no tienes producciones</p>
           <p className="text-sm mb-5">Crea tu primera coreografía y empieza a diseñar.</p>
@@ -157,7 +157,7 @@ const ChoreographyPage: React.FC = () => {
               </button>
               <div className="p-3">
                 <h3 className="font-black text-gray-900 dark:text-white truncate">{p.name}</h3>
-                <div className="flex items-center gap-2 text-xs text-gray-400 mt-1">
+                <div className="flex items-center gap-2 text-xs text-ink-tertiary mt-1">
                   <Calendar className="w-3 h-3" />
                   {p.event_date || 'Sin fecha'}
                   <span className="ml-auto">{p.data?.dancers?.length || 0} 💃</span>
@@ -167,10 +167,10 @@ const ChoreographyPage: React.FC = () => {
                     Abrir editor
                   </button>
                   <button onClick={() => togglePublic(p)} title={p.is_public ? 'Público' : 'Privado'}
-                    className={`p-2 rounded-xl ${p.is_public ? 'bg-green-500/10 text-green-500' : 'bg-gray-100 dark:bg-white/5 text-gray-400'}`}>
+                    className={`p-2 rounded-xl ${p.is_public ? 'bg-green-500/10 text-green-500' : 'bg-gray-100 dark:bg-white/5 text-ink-tertiary'}`}>
                     {p.is_public ? <Globe className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
                   </button>
-                  <button onClick={() => removeProduction(p.id)} className="p-2 rounded-xl bg-gray-100 dark:bg-white/5 text-gray-400 hover:text-red-500">
+                  <button onClick={() => removeProduction(p.id)} className="p-2 rounded-xl bg-gray-100 dark:bg-white/5 text-ink-tertiary hover:text-red-500">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>

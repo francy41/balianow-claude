@@ -68,14 +68,14 @@ const BuyServicesTab: React.FC = () => {
       </div>
 
       {services.length === 0 ? (
-        <p className="text-gray-400 text-sm">Aún no hay servicios publicados.</p>
+        <p className="text-ink-tertiary text-sm">Aún no hay servicios publicados.</p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {services.map(s => (
             <div key={s.id} className="card-white rounded-2xl p-5 flex flex-col">
               <span className="w-11 h-11 rounded-xl bg-pink-50 dark:bg-pink-500/10 grid place-items-center text-2xl mb-3">{s.icon}</span>
               <p className="font-black text-gray-900 dark:text-white">{s.name}</p>
-              <p className="text-gray-400 text-xs mt-1 flex-1">{s.description}</p>
+              <p className="text-ink-tertiary text-xs mt-1 flex-1">{s.description}</p>
               {(s.sample_images.length > 0 || s.sample_video_url) && (
                 <div className="flex gap-1.5 mt-3">
                   {s.sample_video_url && (
@@ -291,7 +291,7 @@ const BuyModal: React.FC<{ service: Service; userId: string; onClose: () => void
                       <button onClick={() => setReferenceImages(imgs => imgs.filter(u => u !== url))} className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity"><X className="w-3.5 h-3.5" /></button>
                     </div>
                   ))}
-                  <label className="w-14 h-14 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 flex items-center justify-center cursor-pointer text-gray-400 hover:border-pink-300">
+                  <label className="w-14 h-14 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 flex items-center justify-center cursor-pointer text-ink-tertiary hover:border-pink-300">
                     {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                     <input type="file" accept="image/*" className="hidden" onChange={e => e.target.files?.[0] && addReferenceImage(e.target.files[0])} />
                   </label>

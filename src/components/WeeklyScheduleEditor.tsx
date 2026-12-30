@@ -59,7 +59,7 @@ const WeeklyScheduleEditor: React.FC<Props> = ({
     <div className="space-y-4">
       <div>
         <h3 className="font-bold text-gray-900 mb-1">{label}</h3>
-        <p className="text-xs text-gray-400 mb-4">{description}</p>
+        <p className="text-xs text-ink-tertiary mb-4">{description}</p>
         <div className="space-y-2">
           {WEEK_DAYS_FULL.map(d => {
             const on = isOn(d);

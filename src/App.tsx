@@ -107,7 +107,7 @@ class ErrorBoundary extends React.Component<
           <div className="text-center max-w-md">
             <div className="text-6xl mb-4">⚠️</div>
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Algo salió mal</h2>
-            <p className="text-gray-400 mb-6">Ha ocurrido un error inesperado. Ya estamos al tanto. Vuelve al inicio e inténtalo de nuevo.</p>
+            <p className="text-ink-tertiary mb-6">Ha ocurrido un error inesperado. Ya estamos al tanto. Vuelve al inicio e inténtalo de nuevo.</p>
             <button
               onClick={() => { this.setState({ hasError: false, error: null }); window.location.href = '/'; }}
               className="bg-brand-orange text-white font-bold px-6 py-3 rounded-xl"

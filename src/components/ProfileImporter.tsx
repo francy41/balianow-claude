@@ -325,7 +325,7 @@ const ProfileImporter: React.FC = () => {
           {/* URL + analizar */}
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Link2 className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Link2 className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-tertiary" />
               <input
                 value={url} onChange={e => setUrl(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && !analyzing && analyze()}
@@ -339,7 +339,7 @@ const ProfileImporter: React.FC = () => {
               {analyzing ? 'Analizando…' : 'Analizar con IA'}
             </button>
           </div>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-ink-tertiary">
             Funciona con páginas de eventos (goandance, festivales…), locales/academias y perfiles de artistas. La IA lee la página y rellena los campos.
           </p>
 
@@ -351,7 +351,7 @@ const ProfileImporter: React.FC = () => {
                   {TYPE_META[result.type].icon} Detectado: {TYPE_META[result.type].label}
                 </span>
                 {typeof result.confidence === 'number' && (
-                  <span className="text-xs text-gray-400">confianza {result.confidence}%</span>
+                  <span className="text-xs text-ink-tertiary">confianza {result.confidence}%</span>
                 )}
                 {/* Cambiar tipo manualmente */}
                 <div className="ml-auto flex gap-1">
@@ -402,7 +402,7 @@ const ProfileImporter: React.FC = () => {
               <label className="block text-xs font-bold uppercase text-gray-500 mb-2">Vista previa (5 primeras)</label>
               <div className="card-white p-3 max-h-[460px] overflow-y-auto text-xs">
                 {preview.length === 0
-                  ? <div className="text-gray-400">Pega datos para ver el preview...</div>
+                  ? <div className="text-ink-tertiary">Pega datos para ver el preview...</div>
                   : <pre className="whitespace-pre-wrap break-words">{JSON.stringify(preview, null, 2)}</pre>}
               </div>
             </div>

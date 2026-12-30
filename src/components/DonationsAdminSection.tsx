@@ -50,16 +50,16 @@ const DonationsAdminSection: React.FC = () => {
 
       <h3 className="font-bold text-gray-900 dark:text-white mb-2">Últimas donaciones</h3>
       {rows.length === 0 ? (
-        <div className="py-14 text-center text-gray-400"><Heart className="w-10 h-10 mx-auto mb-2 opacity-40" /><p className="text-sm">Aún no hay donaciones registradas.</p></div>
+        <div className="py-14 text-center text-ink-tertiary"><Heart className="w-10 h-10 mx-auto mb-2 opacity-40" /><p className="text-sm">Aún no hay donaciones registradas.</p></div>
       ) : (
         <div className="rounded-2xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700 overflow-hidden">
           {rows.map(d => (
             <div key={d.id} className="flex items-center justify-between p-3.5 bg-white dark:bg-gray-800/40">
               <div className="min-w-0">
-                <p className="font-bold text-gray-900 dark:text-white">{eur(d.amount)} <span className="text-gray-400 font-normal text-sm">· {d.email || 'anónimo'}</span></p>
+                <p className="font-bold text-gray-900 dark:text-white">{eur(d.amount)} <span className="text-ink-tertiary font-normal text-sm">· {d.email || 'anónimo'}</span></p>
                 {d.message && <p className="text-gray-500 text-xs italic truncate">"{d.message}"</p>}
               </div>
-              <span className="text-gray-400 text-xs flex-shrink-0">{new Date(d.created_at).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+              <span className="text-ink-tertiary text-xs flex-shrink-0">{new Date(d.created_at).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
             </div>
           ))}
         </div>

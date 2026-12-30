@@ -164,7 +164,7 @@ const PartnerAdminSection: React.FC<{ addToast: (t: any) => void }> = ({ addToas
               <div key={a.id} className="rounded-2xl border border-gray-200 dark:border-gray-700 p-4 bg-white dark:bg-gray-800/50">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="font-bold text-gray-900 dark:text-white">{a.name || '—'} <span className="text-gray-400 font-normal text-sm">· {a.email}</span></p>
+                    <p className="font-bold text-gray-900 dark:text-white">{a.name || '—'} <span className="text-ink-tertiary font-normal text-sm">· {a.email}</span></p>
                     <p className="text-sm text-gray-500 flex items-center gap-1.5 mt-0.5"><MapPin className="w-3.5 h-3.5" /> {a.city} {a.phone && `· ${a.phone}`}</p>
                     <div className="flex flex-wrap gap-1.5 mt-2 text-xs">
                       <span className={`px-2 py-0.5 rounded-full ${a.is_content_creator ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>{a.is_content_creator ? '✔ Creador de contenido' : 'No creador'}</span>
@@ -236,7 +236,7 @@ const PartnerAdminSection: React.FC<{ addToast: (t: any) => void }> = ({ addToas
               return (
                 <div key={w.id} className="rounded-2xl border border-gray-200 dark:border-gray-700 p-4 bg-white dark:bg-gray-800/50 flex items-center justify-between gap-3">
                   <div>
-                    <p className="font-bold text-gray-900 dark:text-white">{eur(w.amount)} <span className="text-gray-400 font-normal text-sm">· {p?.display_name || w.partner_id.slice(0, 8)}</span></p>
+                    <p className="font-bold text-gray-900 dark:text-white">{eur(w.amount)} <span className="text-ink-tertiary font-normal text-sm">· {p?.display_name || w.partner_id.slice(0, 8)}</span></p>
                     <p className="text-sm text-gray-500">{w.method} · {new Date(w.requested_at).toLocaleDateString('es')}</p>
                   </div>
                   <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -324,7 +324,7 @@ const PartnerCard: React.FC<{ p: PartnerRow; earned: number; onSave: (p: Partner
           <div>
             <label className="text-xs font-bold text-gray-500">Enlace (slug)</label>
             <div className="mt-1 flex items-center rounded-lg border border-gray-200 dark:border-gray-600 overflow-hidden">
-              <span className="pl-2.5 pr-1 text-gray-400 text-xs whitespace-nowrap">/partner/</span>
+              <span className="pl-2.5 pr-1 text-ink-tertiary text-xs whitespace-nowrap">/partner/</span>
               <input value={slug} onChange={e => setSlug(e.target.value)} placeholder="madridbachata" className="flex-1 bg-transparent px-1 py-2 text-sm outline-none" />
             </div>
           </div>
@@ -364,7 +364,7 @@ const PolicyEditor: React.FC<{ policy: PolicyRow | null; onSave: (patch: Partial
       <label className="text-xs font-bold text-gray-500">{label}</label>
       <div className="flex items-center mt-1">
         <input value={value} onChange={e => set(e.target.value)} type="number" className="w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-transparent px-3 py-2 text-sm" />
-        <span className="ml-2 text-gray-400">%</span>
+        <span className="ml-2 text-ink-tertiary">%</span>
       </div>
     </div>
   );
@@ -453,7 +453,7 @@ const ResourcesAdmin: React.FC<{ resources: ResourceRow[]; reload: () => Promise
               </div>
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <button onClick={() => toggle(r)} className="text-xs font-bold bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg px-2.5 py-1.5">{r.active ? 'Ocultar' : 'Mostrar'}</button>
-                <button onClick={() => del(r)} className="p-1.5 text-gray-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+                <button onClick={() => del(r)} className="p-1.5 text-ink-tertiary hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
               </div>
             </div>
           ))}
@@ -464,7 +464,7 @@ const ResourcesAdmin: React.FC<{ resources: ResourceRow[]; reload: () => Promise
 };
 
 const Empty: React.FC<{ text: string }> = ({ text }) => (
-  <div className="py-16 text-center text-gray-400">
+  <div className="py-16 text-center text-ink-tertiary">
     <Globe className="w-10 h-10 mx-auto mb-2 opacity-40" />
     <p className="text-sm">{text}</p>
   </div>

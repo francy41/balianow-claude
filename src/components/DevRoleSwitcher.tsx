@@ -182,7 +182,7 @@ const DevRoleSwitcher: React.FC = () => {
           <div className="p-2 overflow-y-auto flex-1" style={{ scrollbarWidth: 'thin' }}>
             {CATEGORIES.map(cat => (
               <div key={cat.id} className="mb-2 last:mb-0">
-                <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-2 pt-2 pb-1">{cat.label}</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-ink-tertiary px-2 pt-2 pb-1">{cat.label}</p>
                 {PROFILES.filter(p => p.category === cat.id).map(p => {
                   const isCurrent = user?.email === p.user.email;
                   return (
@@ -210,7 +210,7 @@ const DevRoleSwitcher: React.FC = () => {
               </div>
             ))}
           </div>
-          <div className="border-t border-gray-100 dark:border-gray-700 p-2.5 bg-gray-50 dark:bg-gray-800 text-[10px] text-gray-400 text-center flex-shrink-0">
+          <div className="border-t border-gray-100 dark:border-gray-700 p-2.5 bg-gray-50 dark:bg-gray-800 text-[10px] text-ink-tertiary text-center flex-shrink-0">
             Solo visible para Superadmin
           </div>
         </div>

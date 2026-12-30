@@ -167,22 +167,22 @@ const AffiliatePage: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-white rounded-2xl p-4 shadow-lg border border-gray-100">
             <DollarSign className="w-5 h-5 text-emerald-500 mb-1" />
-            <p className="text-[10px] text-gray-400 uppercase font-bold">Total ganado</p>
+            <p className="text-[10px] text-ink-tertiary uppercase font-bold">Total ganado</p>
             <p className="text-2xl font-black text-gray-900">€{stats.totalEarnings}</p>
           </div>
           <div className="bg-white rounded-2xl p-4 shadow-lg border border-gray-100">
             <Wallet className="w-5 h-5 text-yellow-500 mb-1" />
-            <p className="text-[10px] text-gray-400 uppercase font-bold">Pendiente pago</p>
+            <p className="text-[10px] text-ink-tertiary uppercase font-bold">Pendiente pago</p>
             <p className="text-2xl font-black text-gray-900">€{stats.pendingPayout}</p>
           </div>
           <div className="bg-white rounded-2xl p-4 shadow-lg border border-gray-100">
             <Users className="w-5 h-5 text-brand-secondary mb-1" />
-            <p className="text-[10px] text-gray-400 uppercase font-bold">Referidos</p>
+            <p className="text-[10px] text-ink-tertiary uppercase font-bold">Referidos</p>
             <p className="text-2xl font-black text-gray-900">{stats.totalReferrals}</p>
           </div>
           <div className="bg-white rounded-2xl p-4 shadow-lg border border-gray-100">
             <TrendingUp className="w-5 h-5 text-brand mb-1" />
-            <p className="text-[10px] text-gray-400 uppercase font-bold">Conversion</p>
+            <p className="text-[10px] text-ink-tertiary uppercase font-bold">Conversion</p>
             <p className="text-2xl font-black text-gray-900">{stats.conversionRate}%</p>
           </div>
         </div>
@@ -226,7 +226,7 @@ const AffiliatePage: React.FC = () => {
                       }`}>
                       <div className="text-2xl mb-1">{tier.icon}</div>
                       <p className={`text-xs font-black ${isActive ? 'text-brand' : 'text-gray-500'}`}>{tier.name}</p>
-                      <p className="text-[10px] text-gray-400 mt-0.5">{tier.rate}% comision</p>
+                      <p className="text-[10px] text-ink-tertiary mt-0.5">{tier.rate}% comision</p>
                       <p className="text-[9px] text-gray-300 mt-0.5">{tier.min}+ referidos</p>
                     </div>
                   );
@@ -260,7 +260,7 @@ const AffiliatePage: React.FC = () => {
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
               <h3 className="font-bold text-sm text-gray-900 mb-3">Actividad Reciente</h3>
               {referrals.length === 0 ? (
-                <p className="text-gray-400 text-sm py-4 text-center">Aún no tienes referidos. Comparte tu link para empezar a ganar.</p>
+                <p className="text-ink-tertiary text-sm py-4 text-center">Aún no tienes referidos. Comparte tu link para empezar a ganar.</p>
               ) : (
               <div className="space-y-2">
                 {referrals.slice(0, 4).map(r => (
@@ -270,7 +270,7 @@ const AffiliatePage: React.FC = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-gray-900">{r.referred_name || 'Referido'}</p>
-                      <p className="text-[10px] text-gray-400">{r.source || '—'} · {r.created_at ? new Date(r.created_at).toLocaleDateString() : ''}</p>
+                      <p className="text-[10px] text-ink-tertiary">{r.source || '—'} · {r.created_at ? new Date(r.created_at).toLocaleDateString() : ''}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-sm font-bold text-emerald-600">+€{(Number(r.commission) || 0).toFixed(2)}</p>
@@ -292,7 +292,7 @@ const AffiliatePage: React.FC = () => {
               <h3 className="font-bold text-sm text-gray-900">Historial de Referidos ({referrals.length})</h3>
             </div>
             {referrals.length === 0 ? (
-              <div className="p-10 text-center text-gray-400">
+              <div className="p-10 text-center text-ink-tertiary">
                 <Users className="w-10 h-10 mx-auto mb-2 opacity-40" />
                 <p className="text-sm">Todavía no hay referidos registrados. Cuando alguien compre con tu link, aparecerá aquí.</p>
               </div>
@@ -305,7 +305,7 @@ const AffiliatePage: React.FC = () => {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-sm text-gray-900">{r.referred_name || 'Referido'}</p>
-                    <p className="text-xs text-gray-400">{r.source || '—'}</p>
+                    <p className="text-xs text-ink-tertiary">{r.source || '—'}</p>
                     <p className="text-[10px] text-gray-300">{r.created_at ? new Date(r.created_at).toLocaleDateString() : ''}</p>
                   </div>
                   <div className="text-right flex-shrink-0">
@@ -337,7 +337,7 @@ const AffiliatePage: React.FC = () => {
                       <span className="text-3xl">{m.type === 'video' ? '🎬' : '🖼️'}</span>
                     </div>
                     <p className="font-semibold text-xs text-gray-900">{m.name}</p>
-                    <p className="text-[10px] text-gray-400 mt-0.5">{m.size} · {m.type}</p>
+                    <p className="text-[10px] text-ink-tertiary mt-0.5">{m.size} · {m.type}</p>
                     <button className="mt-2 w-full bg-pink-50 hover:bg-pink-100 text-brand text-xs font-bold py-1.5 rounded-lg transition-colors">
                       Descargar
                     </button>
@@ -350,9 +350,9 @@ const AffiliatePage: React.FC = () => {
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 text-center">
               <QrCode className="w-8 h-8 text-brand mx-auto mb-2" />
               <h3 className="font-bold text-sm text-gray-900 mb-1">Tu Codigo QR</h3>
-              <p className="text-gray-400 text-xs mb-4">Imprime o comparte este QR con tu link de afiliado</p>
+              <p className="text-ink-tertiary text-xs mb-4">Imprime o comparte este QR con tu link de afiliado</p>
               <div className="w-40 h-40 bg-gray-100 rounded-xl mx-auto flex items-center justify-center border-2 border-dashed border-gray-300">
-                <QrCode className="w-20 h-20 text-gray-400" />
+                <QrCode className="w-20 h-20 text-ink-tertiary" />
               </div>
               <button className="mt-4 bg-brand hover:bg-brand-orange-dark text-white text-xs font-bold px-6 py-2 rounded-full transition-all">
                 Descargar QR
@@ -370,7 +370,7 @@ const AffiliatePage: React.FC = () => {
                   Disponible: €{stats.pendingPayout}
                 </span>
               </div>
-              <p className="text-gray-400 text-xs mb-4">Minimo de retiro: 50. Pago via transferencia bancaria o PayPal.</p>
+              <p className="text-ink-tertiary text-xs mb-4">Minimo de retiro: 50. Pago via transferencia bancaria o PayPal.</p>
               <div className="grid grid-cols-2 gap-3">
                 <button className="bg-brand hover:bg-brand-orange-dark text-white font-bold text-sm py-3 rounded-xl transition-all flex items-center justify-center gap-2">
                   <Wallet className="w-4 h-4" /> Solicitar Pago
@@ -383,7 +383,7 @@ const AffiliatePage: React.FC = () => {
 
             <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
               <h3 className="font-bold text-sm text-gray-900 mb-3">Historial de Pagos</h3>
-              <p className="text-gray-400 text-sm py-4 text-center">Todavía no has recibido pagos. Aparecerán aquí una vez procesados tus retiros.</p>
+              <p className="text-ink-tertiary text-sm py-4 text-center">Todavía no has recibido pagos. Aparecerán aquí una vez procesados tus retiros.</p>
             </div>
           </div>
         )}

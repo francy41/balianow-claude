@@ -252,7 +252,7 @@ const MapPage: React.FC = () => {
       <div className="absolute top-0 left-0 right-0 z-[1000] px-3 pt-3 pb-2 space-y-2 pointer-events-none">
         <div className="pointer-events-auto">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-tertiary" />
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
@@ -260,7 +260,7 @@ const MapPage: React.FC = () => {
               className="w-full bg-white dark:bg-gray-900 rounded-2xl pl-9 pr-4 py-2.5 text-sm text-gray-800 dark:text-white placeholder-gray-400 shadow-xl border border-gray-100 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-pink-500"
             />
             {search && (
-              <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+              <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-tertiary">
                 <X className="w-4 h-4" />
               </button>
             )}
@@ -369,7 +369,7 @@ const MapPage: React.FC = () => {
       {/* ── COUNTER ── */}
       <div className="absolute bottom-32 left-4 z-[1000] bg-white dark:bg-gray-900 rounded-2xl shadow-xl px-3 py-2 border border-gray-100 dark:border-gray-700">
         <p className="text-xs font-bold text-gray-900 dark:text-white">{filteredItems.length} resultados</p>
-        <p className="text-[10px] text-gray-400">en el mapa</p>
+        <p className="text-[10px] text-ink-tertiary">en el mapa</p>
       </div>
 
       {/* ── SELECTED CARD ── */}

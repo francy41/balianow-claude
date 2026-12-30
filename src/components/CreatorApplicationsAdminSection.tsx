@@ -51,7 +51,7 @@ const CreatorApplicationsAdminSection: React.FC<{ addToast: (t: any) => void }> 
       </div>
 
       {list.length === 0 ? (
-        <div className="py-16 text-center text-gray-400"><p className="text-sm">No hay solicitudes {filter === 'pending' ? 'pendientes' : ''}.</p></div>
+        <div className="py-16 text-center text-ink-tertiary"><p className="text-sm">No hay solicitudes {filter === 'pending' ? 'pendientes' : ''}.</p></div>
       ) : (
         <div className="space-y-3">
           {list.map(a => (

@@ -99,7 +99,7 @@ const PaymentMethodsPanel: React.FC<Props> = ({
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h2 className="font-display font-black text-xl text-gray-900">{title}</h2>
-          <p className="text-gray-400 text-sm">{subtitle}</p>
+          <p className="text-ink-tertiary text-sm">{subtitle}</p>
         </div>
         <Button variant="orange" icon={<Plus className="w-4 h-4" />} onClick={() => setShowForm(v => !v)}>
           {showForm ? 'Cancelar' : 'Añadir método'}
@@ -169,10 +169,10 @@ const PaymentMethodsPanel: React.FC<Props> = ({
 
       <div className="space-y-3">
         {mine.length === 0 && !showForm && (
-          <div className="card-white p-10 text-center text-gray-400">
+          <div className="card-white p-10 text-center text-ink-tertiary">
             <CreditCard className="w-10 h-10 mx-auto mb-2 opacity-30" />
             <p className="text-sm">Aún no tienes métodos de pago.</p>
-            <p className="text-xs text-gray-400 mt-1">Añade uno para poder reservar y contratar servicios.</p>
+            <p className="text-xs text-ink-tertiary mt-1">Añade uno para poder reservar y contratar servicios.</p>
           </div>
         )}
         {mine.map(m => (
@@ -193,7 +193,7 @@ const PaymentMethodsPanel: React.FC<Props> = ({
                 </p>
                 {m.isDefault && <span className="text-[10px] bg-brand-orange text-white px-2 py-0.5 rounded-full font-bold uppercase">Default</span>}
               </div>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-ink-tertiary">
                 {m.holderName}
                 {m.type === 'card' && m.expMonth && m.expYear && ` · Vence ${String(m.expMonth).padStart(2, '0')}/${m.expYear}`}
               </p>

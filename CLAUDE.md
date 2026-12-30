@@ -2685,8 +2685,32 @@ punto de separarse.
 
 ## Identidad visual
 - **Colores reales** (`src/index.css`, editables en vivo desde SuperAdmin → Diseño Web):
-  `--brand` **#E5127D** rosa · `--brand-secondary` **#C026D3** fucsia ·
-  `--brand-dark` **#831843**. El `brand-orange` **#F97316** que decía aquí es un
+  `--brand` **#D91177** rosa · `--brand-secondary` **#C026D3** fucsia ·
+  `--brand-dark` **#831843**.
+- **El rosa cambió el 30/12/2026 de #E5127D a #D91177, y NO es un cambio de
+  marca**: mismo tono (329,6°) y misma saturación (85,4%), solo 1,5 puntos
+  menos de luz — 12 unidades de rojo y 6 de azul, indistinguibles a simple
+  vista. El motivo es medible: **#E5127D daba 4,455:1 contra blanco y 4,43:1
+  contra `#f9fafb`, con el mínimo AA en 4,5.** Fallaba por centésimas en
+  **todos** los botones rosas con texto blanco y en todo el rosa usado como
+  texto. #D91177 da 4,89:1 con blanco encima y 4,68:1 como texto sobre
+  `#f9fafb`.
+  - **El fondo de referencia es `#f9fafb`, no blanco puro.** Es la superficie
+    clara más oscura del sistema y por tanto el caso peor; medir contra blanco
+    da un número optimista y fue el error de mi primer cálculo.
+  - **`--accent` va aparte y por tema.** Es el rosa cuando hace de TEXTO (menú
+    activo, enlaces). En claro vale #D91177; en **oscuro sube a #EF3895**,
+    porque sobre fondo oscuro el rosa tiene que ir al revés: más claro, no más
+    oscuro. El de marca daba ahí 3,69:1. Un comentario del CSS afirmaba que
+    era «el mismo en ambos modos» y que «ya tiene contraste suficiente»: las
+    dos cosas eran falsas.
+  - **Para rellenos con texto blanco encima, usar `--brand`, no `--accent`.**
+    En oscuro accent es claro y el blanco encima se queda en 3,70:1.
+  - Si se vuelve a tocar, **recalcular**, no elegir a ojo.
+- **Las plantillas de `send-email`, el icono y el splash conservan #E5127D.**
+  La diferencia con #D91177 no se percibe y realinearlos obligaría a
+  regenerar los gráficos y pasar otra revisión de Play. Si algún día se
+  regeneran, igualarlos. El `brand-orange` **#F97316** que decía aquí es un
   **alias heredado** que en `tailwind.config.js` ya resuelve al rosa: usarlo de
   verdad pintaría la marca de un color que la app no tiene.
 - Fuente display: **Montserrat** (`font-display font-black`); cuerpo, Inter.

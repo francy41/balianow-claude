@@ -105,7 +105,7 @@ const MembershipPlansPage: React.FC = () => {
                     {members.map(m => (
                       <div key={m.id} className="flex items-center justify-between bg-gray-50 dark:bg-gray-700/40 rounded-lg px-3 py-2">
                         <span className="text-sm text-gray-700 dark:text-gray-200">{m.email} <span className={`text-[10px] font-bold ml-1 ${m.status === 'active' ? 'text-emerald-600' : 'text-amber-600'}`}>{m.status === 'active' ? 'ACTIVO' : 'PENDIENTE'}</span></span>
-                        <button onClick={() => removeMember(m.id)} className="text-gray-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+                        <button onClick={() => removeMember(m.id)} className="text-ink-tertiary hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
                       </div>
                     ))}
                   </div>
@@ -150,7 +150,7 @@ const MembershipPlansPage: React.FC = () => {
           <div className="max-w-2xl mx-auto rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden bg-white dark:bg-gray-800/50">
             <div className="grid grid-cols-[1fr_70px_70px] text-sm">
               <div className="px-4 py-3 font-bold text-gray-500 bg-gray-50 dark:bg-gray-800">Beneficio</div>
-              <div className="px-2 py-3 font-bold text-center text-gray-400 bg-gray-50 dark:bg-gray-800">Gratis</div>
+              <div className="px-2 py-3 font-bold text-center text-ink-tertiary bg-gray-50 dark:bg-gray-800">Gratis</div>
               <div className="px-2 py-3 font-black text-center text-white bg-brand-orange">Premium</div>
               {[
                 ['🎬 Todo el catálogo de vídeos', false],
@@ -168,10 +168,10 @@ const MembershipPlansPage: React.FC = () => {
               ))}
             </div>
           </div>
-          <p className="text-center text-gray-400 text-xs mt-3">💡 Los <b>bailes en grupo por cámara</b> (practicar juntos en directo) solo están en los planes <b>Pareja</b> y <b>Familiar</b>.</p>
+          <p className="text-center text-ink-tertiary text-xs mt-3">💡 Los <b>bailes en grupo por cámara</b> (practicar juntos en directo) solo están en los planes <b>Pareja</b> y <b>Familiar</b>.</p>
         </div>
 
-        <p className="text-center text-gray-400 text-xs mt-6">Pago seguro con Stripe · cancela cuando quieras</p>
+        <p className="text-center text-ink-tertiary text-xs mt-6">Pago seguro con Stripe · cancela cuando quieras</p>
       </div>
     </div>
   );

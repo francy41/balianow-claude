@@ -20,7 +20,7 @@ const PayPalButtonsInner: React.FC<{
 
   if (isPending) {
     return (
-      <div className="flex items-center justify-center py-4 gap-2 text-gray-400">
+      <div className="flex items-center justify-center py-4 gap-2 text-ink-tertiary">
         <div className="w-4 h-4 border-2 border-gray-200 border-t-blue-400 rounded-full animate-spin" />
         <span className="text-sm">Cargando PayPal...</span>
       </div>
@@ -71,7 +71,7 @@ const PayPalButtonsInner: React.FC<{
         onCancel={() => setErrorMsg('Pago cancelado')}
       />
 
-      <p className="text-center text-[10px] text-gray-400 mt-2">
+      <p className="text-center text-[10px] text-ink-tertiary mt-2">
         Pago procesado por PayPal · Protección al comprador incluida
       </p>
     </>

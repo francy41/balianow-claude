@@ -147,14 +147,14 @@ const DirectThread: React.FC<{
   return (
     <>
       <div className="bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 p-4 flex items-center gap-3 shadow-sm">
-        <button onClick={onBack} className="sm:hidden text-gray-400 hover:text-gray-600 p-1">←</button>
+        <button onClick={onBack} className="sm:hidden text-ink-tertiary hover:text-gray-600 p-1">←</button>
         <Avatar src={otro?.avatar || ''} name={otro?.nombre || 'Match'} size="md" />
         <div className="flex-1 min-w-0">
           <p className="text-gray-900 dark:text-white font-semibold truncate">{otro?.nombre}</p>
-          <p className="text-gray-400 text-xs">Match · Chat interno</p>
+          <p className="text-ink-tertiary text-xs">Match · Chat interno</p>
         </div>
         <div className="relative">
-          <button onClick={() => setMenu(m => !m)} className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg">
+          <button onClick={() => setMenu(m => !m)} className="p-1.5 text-ink-tertiary hover:text-gray-600 rounded-lg">
             <MoreVertical className="w-5 h-5" />
           </button>
           {menu && (
@@ -177,7 +177,7 @@ const DirectThread: React.FC<{
           <div className="text-center py-10">
             <p className="text-4xl mb-2">💞</p>
             <p className="font-bold text-gray-900 dark:text-white text-sm">Habéis hecho match</p>
-            <p className="text-gray-400 text-xs mt-1 max-w-xs mx-auto">
+            <p className="text-ink-tertiary text-xs mt-1 max-w-xs mx-auto">
               Escribe el primer mensaje. Quedad para bailar donde queráis.
             </p>
           </div>
@@ -230,11 +230,11 @@ const DirectThread: React.FC<{
               <h3 className="font-display font-black text-lg text-gray-900 dark:text-white">
                 Reportar a {otro?.nombre}
               </h3>
-              <button onClick={() => setReportando(false)} className="text-gray-400 hover:text-gray-600">
+              <button onClick={() => setReportando(false)} className="text-ink-tertiary hover:text-gray-600">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <p className="text-gray-400 text-xs mt-1">
+            <p className="text-ink-tertiary text-xs mt-1">
               Solo lo verá el equipo de BailaNow. La persona reportada no recibe aviso.
             </p>
             <div className="mt-3 space-y-1.5">

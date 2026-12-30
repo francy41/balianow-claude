@@ -201,7 +201,7 @@ const ParejasPage: React.FC = () => {
                 </div>
                 {current.bio && <p className="text-sm text-gray-600 dark:text-gray-300 p-4">{current.bio}</p>}
                 <div className="flex items-center justify-center gap-6 p-4">
-                  <button onClick={pass} className="w-14 h-14 rounded-full bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-400 hover:border-gray-400 active:scale-95 transition-all">
+                  <button onClick={pass} className="w-14 h-14 rounded-full bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 flex items-center justify-center text-ink-tertiary hover:border-gray-400 active:scale-95 transition-all">
                     <X className="w-7 h-7" />
                   </button>
                   <button onClick={like} className="w-16 h-16 rounded-full bg-brand-orange flex items-center justify-center text-white shadow-lg shadow-brand/30 active:scale-95 transition-all">
@@ -213,7 +213,7 @@ const ParejasPage: React.FC = () => {
               <div className="text-center py-16">
                 <Sparkles className="w-10 h-10 mx-auto text-pink-400 mb-2" />
                 <p className="text-gray-900 dark:text-white font-bold">No hay más perfiles por ahora</p>
-                <p className="text-gray-400 text-sm mt-1">Vuelve pronto: cada día se suman más bailarines.</p>
+                <p className="text-ink-tertiary text-sm mt-1">Vuelve pronto: cada día se suman más bailarines.</p>
               </div>
             )}
           </>
@@ -237,7 +237,7 @@ const ParejasPage: React.FC = () => {
             <button onClick={() => { setMatchPopup(null); navigate(`/chat?con=${matchPopup.user_id}`); }} className="w-full bg-brand-orange text-white font-bold rounded-xl py-3 text-sm flex items-center justify-center gap-2">
               <MessageCircle className="w-4 h-4" /> Enviar mensaje
             </button>
-            <button onClick={() => setMatchPopup(null)} className="w-full text-gray-400 text-xs mt-2">Seguir buscando</button>
+            <button onClick={() => setMatchPopup(null)} className="w-full text-ink-tertiary text-xs mt-2">Seguir buscando</button>
           </div>
         </div>
       )}

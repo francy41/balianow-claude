@@ -94,7 +94,7 @@ const ExplorePage: React.FC = () => {
 
         <div className="mt-6 space-y-8">
           {loading && (
-            <div className="text-center py-8 text-gray-400">
+            <div className="text-center py-8 text-ink-tertiary">
               <Loader2 className="w-6 h-6 mx-auto mb-2 animate-spin" />
               <p className="text-sm">Buscando…</p>
             </div>
@@ -110,7 +110,7 @@ const ExplorePage: React.FC = () => {
                     className="flex-shrink-0 w-40 card-white rounded-2xl p-4 text-center hover:shadow-card-hover hover:scale-[1.02] transition-all">
                     <Avatar src={a.avatar} name={a.name} size="lg" isLive={a.isLive} className="mx-auto mb-2" />
                     <p className="text-gray-900 font-semibold text-sm truncate">{a.name}</p>
-                    <p className="text-gray-400 text-xs capitalize">{a.type}</p>
+                    <p className="text-ink-tertiary text-xs capitalize">{a.type}</p>
                     <StarRating rating={a.rating} className="mt-1 justify-center" />
                     {a.isLive && <Badge variant="live" className="mt-1">LIVE</Badge>}
                   </button>
@@ -130,7 +130,7 @@ const ExplorePage: React.FC = () => {
                     <img src={e.cover} alt={e.title} className="w-20 h-16 object-cover rounded-lg flex-shrink-0 bg-gray-100" />
                     <div className="flex-1 min-w-0">
                       <p className="text-gray-900 font-semibold text-sm">{e.title}</p>
-                      <p className="text-gray-400 text-xs flex items-center gap-1 mt-0.5">
+                      <p className="text-ink-tertiary text-xs flex items-center gap-1 mt-0.5">
                         <MapPin className="w-3 h-3" />{e.city}{e.date && ` · ${new Date(e.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}`}
                       </p>
                       <div className="flex gap-1 mt-1">
@@ -157,7 +157,7 @@ const ExplorePage: React.FC = () => {
                     <img src={v.cover} alt={v.name} className="w-full h-32 object-cover bg-gray-100" />
                     <div className="p-3">
                       <p className="text-gray-900 font-semibold text-sm">{v.name}</p>
-                      <p className="text-gray-400 text-xs flex items-center gap-1 mt-0.5">
+                      <p className="text-ink-tertiary text-xs flex items-center gap-1 mt-0.5">
                         <MapPin className="w-3 h-3" />{v.city}
                       </p>
                       <StarRating rating={v.rating} count={v.reviews} className="mt-1" />
@@ -179,7 +179,7 @@ const ExplorePage: React.FC = () => {
                     <img src={s.cover} alt={s.title} className="w-full h-36 object-cover bg-gray-100" />
                     <div className="p-4">
                       <p className="text-gray-900 font-semibold text-sm">{s.title}</p>
-                      <p className="text-gray-400 text-xs mt-0.5">{s.category}</p>
+                      <p className="text-ink-tertiary text-xs mt-0.5">{s.category}</p>
                       <div className="flex items-center justify-between mt-2">
                         <StarRating rating={s.rating} count={s.orders} />
                         <span className="text-brand-orange font-bold">€{s.price}</span>
@@ -199,7 +199,7 @@ const ExplorePage: React.FC = () => {
           {!loading && search.trim().length < 2 && (
             <div className="text-center py-8">
               <p className="text-4xl mb-3">🎵</p>
-              <p className="text-gray-400">Escribe algo para buscar artistas, eventos, venues o servicios</p>
+              <p className="text-ink-tertiary">Escribe algo para buscar artistas, eventos, venues o servicios</p>
             </div>
           )}
         </div>

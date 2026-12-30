@@ -505,7 +505,7 @@ const ArtistProfilePage: React.FC = () => {
           </button>
 
           {/* Internal-chat-only notice */}
-          <div className="hidden lg:flex ml-auto items-center gap-1.5 text-[10px] text-gray-400 bg-gray-50 px-2 py-1 rounded-lg">
+          <div className="hidden lg:flex ml-auto items-center gap-1.5 text-[10px] text-ink-tertiary bg-gray-50 px-2 py-1 rounded-lg">
             <Lock className="w-3 h-3" /> Comunicación 100% por chat interno
           </div>
         </div>
@@ -550,10 +550,10 @@ const ArtistProfilePage: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {(artist as any).classPackages.map((p: any) => (
                     <button key={p.id} onClick={() => { if (!guardSale()) return; setClassBookingOpen(true); }} className="text-left p-4 rounded-xl border border-gray-100 hover:border-pink-300 hover:shadow-sm transition-all">
-                      <p className="text-[10px] font-black uppercase text-gray-400">{p.capacity === 1 ? 'Privada' : p.capacity === 2 ? 'Dúo' : `Grupo ${p.capacity}`}</p>
+                      <p className="text-[10px] font-black uppercase text-ink-tertiary">{p.capacity === 1 ? 'Privada' : p.capacity === 2 ? 'Dúo' : `Grupo ${p.capacity}`}</p>
                       <p className="font-bold text-gray-900 dark:text-white text-sm mt-0.5">{p.name}</p>
                       <p className="text-pink-600 font-black text-lg mt-1">€{p.price}</p>
-                      <p className="text-[11px] text-gray-400">{p.duration_minutes}min · hasta {p.capacity} pers.</p>
+                      <p className="text-[11px] text-ink-tertiary">{p.duration_minutes}min · hasta {p.capacity} pers.</p>
                     </button>
                   ))}
                 </div>
@@ -576,7 +576,7 @@ const ArtistProfilePage: React.FC = () => {
             <div className="flex items-center justify-between text-sm">
               <span className="font-bold text-gray-900 dark:text-white">{selectedMedia.title}</span>
               {selectedMedia.views !== undefined && (
-                <span className="text-gray-400 flex items-center gap-1"><Eye className="w-4 h-4" /> {selectedMedia.views.toLocaleString()}</span>
+                <span className="text-ink-tertiary flex items-center gap-1"><Eye className="w-4 h-4" /> {selectedMedia.views.toLocaleString()}</span>
               )}
             </div>
           </div>
@@ -740,7 +740,7 @@ const HighlightsBar: React.FC<{ artist: Artist }> = ({ artist }) => {
           <span className="w-11 h-11 rounded-xl bg-gray-50 flex items-center justify-center flex-shrink-0">{it.icon}</span>
           <div className="min-w-0">
             <p className="font-display font-black text-gray-900 dark:text-white text-lg leading-none">{it.value}</p>
-            <p className="text-gray-400 text-[11px] truncate mt-0.5">{it.sub}</p>
+            <p className="text-ink-tertiary text-[11px] truncate mt-0.5">{it.sub}</p>
           </div>
         </div>
       ))}
@@ -813,13 +813,13 @@ const ServiceCards: React.FC<{ artist: Artist }> = ({ artist }) => {
                 </div>
                 <div className="min-w-0">
                   <p className="font-bold text-gray-900 dark:text-white text-xs truncate">{e.title}</p>
-                  <p className="text-gray-400 text-[10px] truncate flex items-center gap-1"><MapPin className="w-3 h-3" />{e.venueName || e.city}</p>
+                  <p className="text-ink-tertiary text-[10px] truncate flex items-center gap-1"><MapPin className="w-3 h-3" />{e.venueName || e.city}</p>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center text-gray-400 text-xs gap-1 py-6"><Calendar className="w-6 h-6" /> Sin eventos próximos</div>
+          <div className="flex-1 flex flex-col items-center justify-center text-ink-tertiary text-xs gap-1 py-6"><Calendar className="w-6 h-6" /> Sin eventos próximos</div>
         )}
       </div>
 
@@ -834,14 +834,14 @@ const ServiceCards: React.FC<{ artist: Artist }> = ({ artist }) => {
                 {c.image && <img src={c.image} alt={c.name} className="w-11 h-11 rounded-lg object-cover flex-shrink-0" loading="lazy" />}
                 <div className="min-w-0 flex-1">
                   <p className="font-bold text-gray-900 dark:text-white text-xs truncate">{c.name}</p>
-                  <p className="text-gray-400 text-[10px]">{c.duration_minutes ? `${c.duration_minutes} min` : 'Curso'}{c.capacity ? ` · hasta ${c.capacity} pers.` : ''}</p>
+                  <p className="text-ink-tertiary text-[10px]">{c.duration_minutes ? `${c.duration_minutes} min` : 'Curso'}{c.capacity ? ` · hasta ${c.capacity} pers.` : ''}</p>
                 </div>
                 {c.price != null && <span className="flex-shrink-0 text-pink-600 font-black text-sm">€{c.price}</span>}
               </div>
             ))}
           </div>
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center text-gray-400 text-xs gap-1 py-6"><Award className="w-6 h-6" /> Sin cursos publicados</div>
+          <div className="flex-1 flex flex-col items-center justify-center text-ink-tertiary text-xs gap-1 py-6"><Award className="w-6 h-6" /> Sin cursos publicados</div>
         )}
       </div>
       )}
@@ -864,7 +864,7 @@ const LocationCard: React.FC<{ artist: Artist }> = ({ artist }) => {
       </div>
       <div className="p-4 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Ubicación</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-ink-tertiary">Ubicación</p>
           <p className="font-bold text-gray-900 dark:text-white text-sm flex items-start gap-1">
             <MapPin className="w-4 h-4 text-pink-500 flex-shrink-0 mt-0.5" />
             <span className="break-words">{address || 'España'}</span>
@@ -971,7 +971,7 @@ const SocialLinksCard: React.FC<{ artist: Artist }> = ({ artist }) => {
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-display font-bold text-gray-900 dark:text-white">🌐 Redes sociales</h3>
         {totalFollowers > 0 && (
-          <span className="text-[10px] text-gray-400">Total <span className="font-black text-brand-orange">{formatFollowers(totalFollowers)}</span></span>
+          <span className="text-[10px] text-ink-tertiary">Total <span className="font-black text-brand-orange">{formatFollowers(totalFollowers)}</span></span>
         )}
       </div>
       <div className="grid grid-cols-3 gap-2">
@@ -1062,7 +1062,7 @@ const LiveTab: React.FC<{ artist: Artist; currentStream: any; onChat: () => void
           <Radio className="w-8 h-8 text-gray-300" />
         </div>
         <p className="text-gray-700 font-bold text-lg mb-1">No está en directo ahora mismo</p>
-        <p className="text-gray-400 text-sm mb-4">Sigue a {artist.name} para recibir notificaciones cuando emita</p>
+        <p className="text-ink-tertiary text-sm mb-4">Sigue a {artist.name} para recibir notificaciones cuando emita</p>
         <button onClick={onChat} className="btn-outline text-sm py-2 px-4">
           <MessageSquare className="w-4 h-4" /> Solicitar stream privado
         </button>
@@ -1088,7 +1088,7 @@ const ScheduledStreamsList: React.FC<{ artist: Artist }> = ({ artist }) => {
             <img src={s.thumbnail} alt={s.title} className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
             <div className="flex-1 min-w-0">
               <p className="font-bold text-gray-900 dark:text-white text-sm">{s.title}</p>
-              <p className="text-gray-400 text-xs">
+              <p className="text-ink-tertiary text-xs">
                 {new Date(s.date).toLocaleDateString('es-ES', { day: '2-digit', month: 'long' })} · {s.time}
               </p>
               <span className="text-[10px] font-bold uppercase bg-pink-50 text-brand-orange px-1.5 py-0.5 rounded mt-1 inline-block">{s.category}</span>
@@ -1116,7 +1116,7 @@ const GalleryTab: React.FC<{ artist: Artist; onSelect: (m: MediaItem) => void }>
   } as MediaItem));
   return (
     <>
-      {gallery.length === 0 && <p className="text-xs text-gray-400 mb-3">Ejemplos — aún no hay fotos publicadas.</p>}
+      {gallery.length === 0 && <p className="text-xs text-ink-tertiary mb-3">Ejemplos — aún no hay fotos publicadas.</p>}
       <div className="columns-2 sm:columns-3 gap-3">
         {items.map(m => (
           <button key={m.id} onClick={() => onSelect(m)}
@@ -1164,16 +1164,16 @@ const OffersTab: React.FC<{ artist: Artist; onBook: (p: OfferPackage) => void; o
                   ⭐ Más popular
                 </span>
               )}
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-ink-tertiary mb-1">
                 {pkg.tier === 'basic' ? 'BÁSICO' : pkg.tier === 'standard' ? 'ESTÁNDAR' : 'PREMIUM'}
               </p>
               <h3 className="font-display font-black text-gray-900 dark:text-white text-lg leading-tight mb-1">{pkg.name}</h3>
               <p className="text-gray-500 text-xs mb-4">{pkg.description}</p>
               <div className="flex items-end gap-1 mb-1">
                 <span className="text-4xl font-black text-brand-orange">€{pkg.price}</span>
-                <span className="text-gray-400 text-xs mb-1">EUR</span>
+                <span className="text-ink-tertiary text-xs mb-1">EUR</span>
               </div>
-              <p className="text-gray-400 text-xs flex items-center gap-1 mb-4">
+              <p className="text-ink-tertiary text-xs flex items-center gap-1 mb-4">
                 <Clock className="w-3 h-3" /> Entrega en {pkg.deliveryDays} día{pkg.deliveryDays > 1 ? 's' : ''}
               </p>
               <ul className="space-y-2 text-xs mb-5">
@@ -1228,7 +1228,7 @@ const ReviewsTab: React.FC<{ artist: Artist }> = ({ artist }) => {
             <Star key={i} className={`w-5 h-5 ${i <= Math.round(artist.rating) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-200'}`} />
           ))}
         </div>
-        <p className="text-gray-400 text-sm">{artist.reviews} reseñas en total</p>
+        <p className="text-ink-tertiary text-sm">{artist.reviews} reseñas en total</p>
         <div className="mt-4 space-y-2">
           {breakdown.map(b => (
             <div key={b.stars} className="flex items-center gap-2">
@@ -1237,7 +1237,7 @@ const ReviewsTab: React.FC<{ artist: Artist }> = ({ artist }) => {
               <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
                 <div className="h-full bg-yellow-400" style={{ width: `${total ? (b.count / total) * 100 : 0}%` }} />
               </div>
-              <span className="text-[10px] text-gray-400 w-8 text-right">{b.count}</span>
+              <span className="text-[10px] text-ink-tertiary w-8 text-right">{b.count}</span>
             </div>
           ))}
         </div>
@@ -1251,7 +1251,7 @@ const ReviewsTab: React.FC<{ artist: Artist }> = ({ artist }) => {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between flex-wrap gap-1">
                   <p className="font-bold text-gray-900 dark:text-white text-sm">{r.user}</p>
-                  <p className="text-gray-400 text-xs">{new Date(r.date).toLocaleDateString('es-ES')}</p>
+                  <p className="text-ink-tertiary text-xs">{new Date(r.date).toLocaleDateString('es-ES')}</p>
                 </div>
                 <div className="flex items-center gap-0.5 mt-0.5">
                   {[1,2,3,4,5].map(i => (
@@ -1259,7 +1259,7 @@ const ReviewsTab: React.FC<{ artist: Artist }> = ({ artist }) => {
                   ))}
                 </div>
                 <p className="text-gray-600 text-sm mt-2">{r.text}</p>
-                <button className="text-gray-400 hover:text-brand-orange text-xs font-semibold mt-2">
+                <button className="text-ink-tertiary hover:text-brand-orange text-xs font-semibold mt-2">
                   👍 Útil ({r.helpful})
                 </button>
               </div>
@@ -1306,8 +1306,8 @@ const AvailabilityTab: React.FC<{ artist: Artist; onChat: () => void }> = ({ art
                 className={`flex items-center justify-between px-4 py-3 rounded-xl border transition-all ${available ? 'border-orange-200 bg-orange-50 cursor-pointer hover:bg-orange-100' : 'border-gray-100 bg-gray-50 opacity-40'}`}
                 onClick={() => available && onChat()}
               >
-                <span className={`text-sm font-bold ${available ? 'text-gray-900' : 'text-gray-400'}`}>
-                  <span className="inline-block w-6 text-gray-400 text-xs">{WEEK_SHORT[day]}</span>
+                <span className={`text-sm font-bold ${available ? 'text-gray-900' : 'text-ink-tertiary'}`}>
+                  <span className="inline-block w-6 text-ink-tertiary text-xs">{WEEK_SHORT[day]}</span>
                   {day}
                 </span>
                 {available ? (

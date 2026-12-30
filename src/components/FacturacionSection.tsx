@@ -232,7 +232,7 @@ export default function FacturacionSection({ addToast }: { addToast?: AddToast }
       )}
 
       <div className="relative print:hidden">
-        <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <Search className="w-4 h-4 text-ink-tertiary absolute left-3 top-1/2 -translate-y-1/2" />
         <input
           value={busqueda}
           onChange={e => setBusqueda(e.target.value)}

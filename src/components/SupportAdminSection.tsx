@@ -123,7 +123,7 @@ const SupportAdminSection: React.FC<{ addToast: (o: { message: string; type: 'er
           ) : threads.length === 0 ? (
             <div className="p-8 text-center">
               <MessageSquare className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-              <p className="text-gray-400 text-sm">Sin mensajes de soporte</p>
+              <p className="text-ink-tertiary text-sm">Sin mensajes de soporte</p>
             </div>
           ) : (
             <div className="divide-y divide-gray-50 max-h-[480px] overflow-y-auto">
@@ -134,7 +134,7 @@ const SupportAdminSection: React.FC<{ addToast: (o: { message: string; type: 'er
                     <span className="font-bold text-sm text-gray-900 truncate">{t.name}</span>
                     {t.unread > 0 && <span className="bg-red-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full flex-shrink-0">{t.unread}</span>}
                   </div>
-                  <p className="text-[11px] text-gray-400 truncate">{t.email}</p>
+                  <p className="text-[11px] text-ink-tertiary truncate">{t.email}</p>
                   <p className="text-xs text-gray-500 truncate mt-0.5">{t.last}</p>
                 </button>
               ))}
@@ -146,13 +146,13 @@ const SupportAdminSection: React.FC<{ addToast: (o: { message: string; type: 'er
         <div className="card-white rounded-2xl overflow-hidden lg:col-span-2 flex flex-col">
           {!active ? (
             <div className="flex-1 flex items-center justify-center text-center p-8">
-              <p className="text-gray-400 text-sm">Selecciona un usuario para ver y responder sus mensajes</p>
+              <p className="text-ink-tertiary text-sm">Selecciona un usuario para ver y responder sus mensajes</p>
             </div>
           ) : (
             <>
               <div className="p-3 border-b border-gray-100">
                 <p className="font-bold text-gray-900 text-sm">{active.name}</p>
-                <p className="text-[11px] text-gray-400">{active.email}</p>
+                <p className="text-[11px] text-ink-tertiary">{active.email}</p>
               </div>
               <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50 max-h-[360px]">
                 {active.messages.map(m => {
@@ -166,7 +166,7 @@ const SupportAdminSection: React.FC<{ addToast: (o: { message: string; type: 'er
                       )}
                       <div className={`max-w-xs px-4 py-2.5 shadow-sm ${fromAdmin ? 'bg-brand-orange text-white rounded-2xl rounded-br-sm' : 'bg-white text-gray-700 rounded-2xl rounded-bl-sm'}`}>
                         <p className="text-sm whitespace-pre-wrap">{m.text}</p>
-                        <p className={`text-[9px] mt-1 ${fromAdmin ? 'text-white/60' : 'text-gray-400'}`}>{new Date(m.created_at).toLocaleString('es-ES')}</p>
+                        <p className={`text-[9px] mt-1 ${fromAdmin ? 'text-white/60' : 'text-ink-tertiary'}`}>{new Date(m.created_at).toLocaleString('es-ES')}</p>
                       </div>
                     </div>
                   );

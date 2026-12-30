@@ -235,7 +235,7 @@ const AdminPage: React.FC = () => {
         <div className="text-center px-6">
           <Lock className="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-gray-800 mb-2">Acceso restringido</h2>
-          <p className="text-gray-400 mb-6">Solo administradores pueden acceder a este panel.</p>
+          <p className="text-ink-tertiary mb-6">Solo administradores pueden acceder a este panel.</p>
           <Button variant="orange" onClick={() => navigate('/auth')}>Iniciar Sesión</Button>
         </div>
       </div>
@@ -268,7 +268,7 @@ const AdminPage: React.FC = () => {
             </div>
             <div>
               <p className="font-bold text-gray-900 text-sm">Super Admin</p>
-              <p className="text-gray-400 text-xs">{user?.name}</p>
+              <p className="text-ink-tertiary text-xs">{user?.name}</p>
             </div>
           </div>
         </div>
@@ -280,7 +280,7 @@ const AdminPage: React.FC = () => {
                   ? 'bg-brand-orange text-white shadow-orange'
                   : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
               }`}>
-              <span className={active === sec.id ? 'text-white' : 'text-gray-400'}>{sec.icon}</span>
+              <span className={active === sec.id ? 'text-white' : 'text-ink-tertiary'}>{sec.icon}</span>
               <span className="flex-1 truncate">{sec.label}</span>
               {(() => {
                 const dynBadge =
@@ -383,7 +383,7 @@ const PageHeader: React.FC<{ title: string; subtitle?: string; action?: React.Re
   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-6">
     <div>
       <h1 className="font-display font-black text-xl sm:text-2xl text-gray-900">{title}</h1>
-      {subtitle && <p className="text-gray-400 text-sm mt-1">{subtitle}</p>}
+      {subtitle && <p className="text-ink-tertiary text-sm mt-1">{subtitle}</p>}
     </div>
     {action}
   </div>
@@ -393,7 +393,7 @@ const StatCard: React.FC<typeof STATS[0]> = ({ label, value, change, up, icon, c
   <div className="card-white p-5 flex items-center gap-4">
     <div className={`w-12 h-12 ${color} rounded-xl flex items-center justify-center flex-shrink-0`}>{icon}</div>
     <div className="flex-1">
-      <p className="text-gray-400 text-xs font-medium">{label}</p>
+      <p className="text-ink-tertiary text-xs font-medium">{label}</p>
       <p className="font-black text-2xl text-gray-900 mt-0.5">{value}</p>
     </div>
     {change ? (
@@ -421,7 +421,7 @@ const AdminTable: React.FC<{ headers: string[]; rows: React.ReactNode[][]; }> = 
           {row.map((cell, j) => (
             <div key={j} className="flex items-start gap-2 text-sm">
               {j < headers.length - 1 && (
-                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 w-20 flex-shrink-0 mt-1">{headers[j]}</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-ink-tertiary w-20 flex-shrink-0 mt-1">{headers[j]}</span>
               )}
               <div className={`flex-1 min-w-0 ${j === headers.length - 1 ? 'pt-1' : ''}`}>{cell}</div>
             </div>
@@ -495,14 +495,14 @@ const OverviewSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
       <div className="card-white p-5">
         <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2"><Clock className="w-4 h-4 text-brand-orange" /> Actividad Reciente</h3>
         {recent.length === 0 ? (
-          <p className="text-gray-400 text-sm">Sin actividad reciente.</p>
+          <p className="text-ink-tertiary text-sm">Sin actividad reciente.</p>
         ) : (
           <div className="space-y-3">
             {recent.map((item, i) => (
               <div key={i} className="flex items-center gap-3">
                 <div className={`w-2 h-2 ${item.color} rounded-full flex-shrink-0`} />
                 <p className="text-gray-700 text-sm flex-1">{item.text}</p>
-                <span className="text-gray-400 text-xs flex-shrink-0">{item.time}</span>
+                <span className="text-ink-tertiary text-xs flex-shrink-0">{item.time}</span>
               </div>
             ))}
           </div>
@@ -670,7 +670,7 @@ const CategoriasSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
             <div className="flex items-center gap-2 p-2 bg-gray-50 rounded-lg">
               <div className="w-10 h-10 rounded-full bg-pink-50 border border-pink-200 flex items-center justify-center text-xl">{editData.icon}</div>
               <span className="text-xs font-bold text-gray-700">{editData.name}</span>
-              <span className="text-[10px] text-gray-400 font-mono ml-auto">{editData.route}</span>
+              <span className="text-[10px] text-ink-tertiary font-mono ml-auto">{editData.route}</span>
             </div>
             <div className="flex gap-2">
               <button onClick={saveEdit} className="flex-1 bg-brand-orange text-white font-bold text-sm rounded-lg py-2">Guardar</button>
@@ -690,14 +690,14 @@ const CategoriasSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
                 }}
                 className="w-12 h-10 text-center text-sm font-bold border border-pink-200 rounded-lg bg-pink-50 text-pink-700 focus:ring-2 focus:ring-pink-400 focus:outline-none"
               />
-              <span className="text-[8px] text-gray-400 mt-0.5 uppercase font-bold">pos</span>
+              <span className="text-[8px] text-ink-tertiary mt-0.5 uppercase font-bold">pos</span>
             </div>
             {/* Icon preview */}
             <div className="w-10 h-10 rounded-full bg-pink-50 border border-pink-100 flex items-center justify-center text-xl flex-shrink-0">{cat.icon}</div>
             {/* Info */}
             <div className="flex-1 min-w-0">
               <p className="font-bold text-sm text-gray-900">{cat.name}</p>
-              <p className="text-[11px] text-gray-400 font-mono truncate">{cat.route}</p>
+              <p className="text-[11px] text-ink-tertiary font-mono truncate">{cat.route}</p>
             </div>
             {/* Status badge */}
             <button onClick={() => toggleActive(cat.id)}
@@ -749,7 +749,7 @@ const CategoriasSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
 
       {/* Live preview strip */}
       <div className="card-white p-4 mb-5">
-        <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-3">Vista previa — así se ve en el home</p>
+        <p className="text-xs font-bold text-ink-tertiary uppercase tracking-wide mb-3">Vista previa — así se ve en el home</p>
         <div className="flex flex-wrap gap-2">
           {homeCategories.filter(c => c.active).sort((a, b) => {
             const sOrder = { main: 0, mercado: 1, comunidad: 2 };
@@ -773,7 +773,7 @@ const CategoriasSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
             {profileModules.filter(m => m.enabled).length}/{profileModules.length} activos
           </span>
         </div>
-        <p className="text-[11px] text-gray-400 mb-3">
+        <p className="text-[11px] text-ink-tertiary mb-3">
           Activa u oculta estas secciones en TODOS los perfiles de la plataforma. El cambio es global e inmediato.
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -787,7 +787,7 @@ const CategoriasSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
               <span className="text-lg flex-shrink-0">{m.icon}</span>
               <span className="flex-1 min-w-0">
                 <span className="block text-xs font-bold text-gray-800 truncate">{m.label}</span>
-                <span className={`block text-[10px] font-bold ${m.enabled ? 'text-green-600' : 'text-gray-400'}`}>
+                <span className={`block text-[10px] font-bold ${m.enabled ? 'text-green-600' : 'text-ink-tertiary'}`}>
                   {m.enabled ? '✓ Visible' : '○ Oculto'}
                 </span>
               </span>
@@ -838,7 +838,7 @@ const CategoriasSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
                 <div className="w-10 h-10 rounded-full bg-pink-50 border border-pink-200 flex items-center justify-center text-xl">{newCat.icon}</div>
                 <div>
                   <p className="font-bold text-sm text-gray-900">{newCat.name}</p>
-                  <p className="text-[11px] text-gray-400 font-mono">{newCat.route}</p>
+                  <p className="text-[11px] text-ink-tertiary font-mono">{newCat.route}</p>
                 </div>
                 <span className="ml-auto text-[10px] bg-pink-100 text-brand px-2 py-0.5 rounded-full font-bold capitalize">{newCat.section}</span>
               </div>
@@ -868,13 +868,13 @@ const CategoriasSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
                 </div>
                 <div>
                   <h3 className="font-bold text-gray-900 text-sm">{SECTION_LABELS[section]}</h3>
-                  <p className="text-[11px] text-gray-400">{activeInSection} activas · {sectionCats.length - activeInSection} ocultas</p>
+                  <p className="text-[11px] text-ink-tertiary">{activeInSection} activas · {sectionCats.length - activeInSection} ocultas</p>
                 </div>
               </div>
             </div>
             <div className="p-3 space-y-2">
               {sectionCats.length === 0 ? (
-                <p className="text-center text-gray-400 text-sm py-4">Sin categorías en esta sección</p>
+                <p className="text-center text-ink-tertiary text-sm py-4">Sin categorías en esta sección</p>
               ) : (
                 sectionCats.filter(c => !c.parent_id).map(parent => {
                   const children = getChildren(parent.id);
@@ -913,7 +913,7 @@ const CategoriasSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
                           </div>
                         ) : (
                           <button onClick={() => setSubDraft({ parentId: parent.id, name: '', icon: '🏷️', route: '' })}
-                            className="text-[11px] font-bold text-gray-400 hover:text-brand flex items-center gap-1">
+                            className="text-[11px] font-bold text-ink-tertiary hover:text-brand flex items-center gap-1">
                             <Plus className="w-3 h-3" /> Añadir subcategoría
                           </button>
                         )}
@@ -1057,7 +1057,7 @@ const RadioHostsPanel: React.FC<{ addToast: Function }> = ({ addToast }) => {
         <h2 className="font-black text-2xl text-gray-900">Locutores</h2>
         {!missingTable && <Button variant="orange" icon={<Plus className="w-4 h-4" />} onClick={openNew}>Añadir locutor</Button>}
       </div>
-      <p className="text-gray-400 text-sm mb-5">
+      <p className="text-ink-tertiary text-sm mb-5">
         Alimentan la sección «Locutores en vivo» de la página /radio.{' '}
         {!missingTable && (loading ? 'Cargando…' : `${hosts.length} dados de alta · ${liveNow} en vivo ahora.`)}
         {' '}La sección pública solo aparece si hay alguien dado de alta.
@@ -1114,9 +1114,9 @@ const RadioHostsPanel: React.FC<{ addToast: Function }> = ({ addToast }) => {
           )}
 
           {loading ? (
-            <div className="text-center py-10 text-gray-400">Cargando locutores…</div>
+            <div className="text-center py-10 text-ink-tertiary">Cargando locutores…</div>
           ) : hosts.length === 0 ? (
-            <div className="text-center py-10 text-gray-400">Todavía no hay locutores. Añade el primero.</div>
+            <div className="text-center py-10 text-ink-tertiary">Todavía no hay locutores. Añade el primero.</div>
           ) : (
             <AdminTable
               headers={['Locutor', 'Horario', 'En vivo', 'Visible', 'Acciones']}
@@ -1127,18 +1127,18 @@ const RadioHostsPanel: React.FC<{ addToast: Function }> = ({ addToast }) => {
                     : <div className="w-9 h-9 rounded-lg bg-pink-100 flex items-center justify-center text-brand text-xs font-bold">{(h.name || '?')[0]}</div>}
                   <span>
                     <span className="block font-semibold text-sm">{h.name}</span>
-                    {h.tagline && <span className="block text-[11px] text-gray-400">{h.tagline}</span>}
+                    {h.tagline && <span className="block text-[11px] text-ink-tertiary">{h.tagline}</span>}
                   </span>
                 </div>,
                 <span className="text-xs text-gray-500">{h.schedule || '—'}</span>,
                 h.is_live ? <Badge variant="live">🔴 En vivo</Badge> : <Badge variant="gray">No</Badge>,
                 h.active ? <Badge variant="gray">Sí</Badge> : <Badge variant="gray">Oculto</Badge>,
                 <div className="flex gap-1">
-                  <button onClick={() => openEdit(h)} className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400" title="Editar"><Edit className="w-4 h-4" /></button>
+                  <button onClick={() => openEdit(h)} className="p-1.5 hover:bg-gray-100 rounded-lg text-ink-tertiary" title="Editar"><Edit className="w-4 h-4" /></button>
                   <button onClick={() => toggleLive(h)} className={`p-1.5 rounded-lg ${h.is_live ? 'hover:bg-red-50 text-red-400' : 'hover:bg-green-50 text-green-500'}`} title={h.is_live ? 'Quitar de en vivo' : 'Poner en vivo'}>
                     {h.is_live ? <XCircle className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
                   </button>
-                  <button onClick={() => toggleActive(h)} className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400" title={h.active ? 'Ocultar de la web' : 'Mostrar en la web'}><Eye className="w-4 h-4" /></button>
+                  <button onClick={() => toggleActive(h)} className="p-1.5 hover:bg-gray-100 rounded-lg text-ink-tertiary" title={h.active ? 'Ocultar de la web' : 'Mostrar en la web'}><Eye className="w-4 h-4" /></button>
                   <button onClick={() => remove(h)} className="p-1.5 hover:bg-red-50 rounded-lg text-red-300 hover:text-red-500" title="Eliminar"><Trash2 className="w-4 h-4" /></button>
                 </div>,
               ])}
@@ -1222,9 +1222,9 @@ const RadioSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div className="card-white p-4 text-center"><p className="text-3xl font-black text-brand-orange">{liveCount}</p><p className="text-gray-400 text-sm">Activas</p></div>
-        <div className="card-white p-4 text-center"><p className="text-3xl font-black text-gray-900">{stations.length}</p><p className="text-gray-400 text-sm">Total emisoras</p></div>
-        <div className="card-white p-4 text-center"><p className="text-3xl font-black text-gray-900">24/7</p><p className="text-gray-400 text-sm">Uptime</p></div>
+        <div className="card-white p-4 text-center"><p className="text-3xl font-black text-brand-orange">{liveCount}</p><p className="text-ink-tertiary text-sm">Activas</p></div>
+        <div className="card-white p-4 text-center"><p className="text-3xl font-black text-gray-900">{stations.length}</p><p className="text-ink-tertiary text-sm">Total emisoras</p></div>
+        <div className="card-white p-4 text-center"><p className="text-3xl font-black text-gray-900">24/7</p><p className="text-ink-tertiary text-sm">Uptime</p></div>
       </div>
 
       {/* Inline form */}
@@ -1249,7 +1249,7 @@ const RadioSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
             ))}
           </div>
           {form.stream_url && (
-            <p className="mt-2 text-[11px] text-gray-400">
+            <p className="mt-2 text-[11px] text-ink-tertiary">
               Formatos soportados: HLS (.m3u8), Icecast/Shoutcast (MP3/AAC), Zeno.fm, Radio.co, etc.
             </p>
           )}
@@ -1261,9 +1261,9 @@ const RadioSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
       )}
 
       {loading ? (
-        <div className="text-center py-12 text-gray-400">Cargando emisoras…</div>
+        <div className="text-center py-12 text-ink-tertiary">Cargando emisoras…</div>
       ) : stations.length === 0 ? (
-        <div className="text-center py-12 text-gray-400">No hay emisoras. Añade la primera.</div>
+        <div className="text-center py-12 text-ink-tertiary">No hay emisoras. Añade la primera.</div>
       ) : (
         <AdminTable
           headers={['Emisora', 'Género', 'Bitrate', 'Stream URL', 'Estado', 'Acciones']}
@@ -1275,14 +1275,14 @@ const RadioSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
             <span className="text-xs text-gray-500">{s.genre}</span>,
             <span className="text-xs font-mono text-gray-500">{s.bitrate}</span>,
             <div className="max-w-[220px]">
-              <p className="text-xs font-mono text-gray-400 truncate" title={s.stream_url}>{s.stream_url}</p>
+              <p className="text-xs font-mono text-ink-tertiary truncate" title={s.stream_url}>{s.stream_url}</p>
               <a href={s.stream_url} target="_blank" rel="noopener noreferrer" className="text-[10px] text-brand hover:underline">Probar enlace ↗</a>
             </div>,
             s.status === 'active'
               ? <Badge variant="live">🔴 Activa</Badge>
               : <Badge variant="gray">Offline</Badge>,
             <div className="flex gap-1">
-              <button onClick={() => openEdit(s)} className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400" title="Editar"><Edit className="w-4 h-4" /></button>
+              <button onClick={() => openEdit(s)} className="p-1.5 hover:bg-gray-100 rounded-lg text-ink-tertiary" title="Editar"><Edit className="w-4 h-4" /></button>
               <button onClick={() => toggleStatus(s)} className={`p-1.5 rounded-lg ${s.status === 'active' ? 'hover:bg-red-50 text-red-400' : 'hover:bg-green-50 text-green-500'}`} title={s.status === 'active' ? 'Poner offline' : 'Activar'}>
                 {s.status === 'active' ? <XCircle className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
               </button>
@@ -1374,12 +1374,12 @@ const UsuariosSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
         </div>
       </div>
       {loading ? (
-        <div className="text-center py-12 text-gray-400">
+        <div className="text-center py-12 text-ink-tertiary">
           <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-2" />
           Cargando usuarios desde Supabase...
         </div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-12 text-gray-400">
+        <div className="text-center py-12 text-ink-tertiary">
           <Users className="w-12 h-12 mx-auto mb-2 opacity-30" />
           <p>No hay usuarios que coincidan</p>
         </div>
@@ -1402,11 +1402,11 @@ const UsuariosSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
               {u.status === 'active' ? 'Activo' : u.status === 'pending' ? 'Pendiente' : 'Baneado'}
             </Badge>,
             <span className="text-gray-500 text-sm">{u.city}</span>,
-            <span className="text-gray-400 text-sm">{u.joined}</span>,
+            <span className="text-ink-tertiary text-sm">{u.joined}</span>,
             <div className="flex gap-1">
-              <button onClick={() => navigate(`/p/${u.id}`)} title="Ver perfil público" className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400"><Eye className="w-4 h-4" /></button>
-              <button onClick={() => openEdit({ entity: 'user', title: u.name, item: u, fields: FIELDS_USER, onSaved: () => loadUsers() } as any)} title="Editar" className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400"><Edit className="w-4 h-4" /></button>
-              <button onClick={() => handleBan(u)} title={u.status === 'banned' ? 'Desbloquear' : 'Banear'} className={`p-1.5 rounded-lg ${u.status === 'banned' ? 'hover:bg-green-50 text-green-500' : 'hover:bg-red-50 text-gray-400 hover:text-red-500'}`}><XCircle className="w-4 h-4" /></button>
+              <button onClick={() => navigate(`/p/${u.id}`)} title="Ver perfil público" className="p-1.5 hover:bg-gray-100 rounded-lg text-ink-tertiary"><Eye className="w-4 h-4" /></button>
+              <button onClick={() => openEdit({ entity: 'user', title: u.name, item: u, fields: FIELDS_USER, onSaved: () => loadUsers() } as any)} title="Editar" className="p-1.5 hover:bg-gray-100 rounded-lg text-ink-tertiary"><Edit className="w-4 h-4" /></button>
+              <button onClick={() => handleBan(u)} title={u.status === 'banned' ? 'Desbloquear' : 'Banear'} className={`p-1.5 rounded-lg ${u.status === 'banned' ? 'hover:bg-green-50 text-green-500' : 'hover:bg-red-50 text-ink-tertiary hover:text-red-500'}`}><XCircle className="w-4 h-4" /></button>
             </div>
           ])}
         />
@@ -1456,11 +1456,11 @@ const TVAdminSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
     } />
     <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
       {[{ label: 'Títulos totales', val: titles.length }, { label: 'Publicados', val: published }, { label: 'Borradores', val: drafts }].map(s => (
-        <div key={s.label} className="card-white p-4 text-center"><p className="text-3xl font-black text-brand-orange">{s.val}</p><p className="text-gray-400 text-sm mt-1">{s.label}</p></div>
+        <div key={s.label} className="card-white p-4 text-center"><p className="text-3xl font-black text-brand-orange">{s.val}</p><p className="text-ink-tertiary text-sm mt-1">{s.label}</p></div>
       ))}
     </div>
-    {loading ? <div className="py-12 text-center text-gray-400">Cargando…</div> : titles.length === 0 ? (
-      <div className="card-white p-10 text-center text-gray-400"><Tv className="w-10 h-10 mx-auto mb-2 opacity-40" /><p>No hay títulos. Usa "Añadir contenido" para crear el primero en el Estudio.</p></div>
+    {loading ? <div className="py-12 text-center text-ink-tertiary">Cargando…</div> : titles.length === 0 ? (
+      <div className="card-white p-10 text-center text-ink-tertiary"><Tv className="w-10 h-10 mx-auto mb-2 opacity-40" /><p>No hay títulos. Usa "Añadir contenido" para crear el primero en el Estudio.</p></div>
     ) : (
       <AdminTable
         headers={['Título', 'Tipo', 'Estilo', 'Acceso', 'Estado', 'Acciones']}
@@ -1471,8 +1471,8 @@ const TVAdminSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
           <Badge variant={t.access === 'premium' ? 'orange' : 'gray'} className="capitalize">{t.access || 'basico'}</Badge>,
           <Badge variant={t.status === 'published' ? 'green' : 'gray'}>{t.status === 'published' ? '● Publicado' : '○ Borrador'}</Badge>,
           <div className="flex gap-1">
-            <button onClick={() => togglePublish(t)} title={t.status === 'published' ? 'Despublicar' : 'Publicar'} className="p-1.5 hover:bg-pink-50 rounded-lg text-gray-400 hover:text-brand">{t.status === 'published' ? <Eye className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}</button>
-            <button onClick={() => navigate('/tv/estudio')} title="Editar clases en el Estudio" className="p-1.5 hover:bg-pink-50 rounded-lg text-gray-400 hover:text-brand"><Film className="w-4 h-4" /></button>
+            <button onClick={() => togglePublish(t)} title={t.status === 'published' ? 'Despublicar' : 'Publicar'} className="p-1.5 hover:bg-pink-50 rounded-lg text-ink-tertiary hover:text-brand">{t.status === 'published' ? <Eye className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}</button>
+            <button onClick={() => navigate('/tv/estudio')} title="Editar clases en el Estudio" className="p-1.5 hover:bg-pink-50 rounded-lg text-ink-tertiary hover:text-brand"><Film className="w-4 h-4" /></button>
             <button onClick={() => remove(t)} className="p-1.5 hover:bg-red-50 rounded-lg text-red-400"><Trash2 className="w-4 h-4" /></button>
           </div>
         ])}
@@ -1512,11 +1512,11 @@ const RutasAdminSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
     } />
     <div className="grid grid-cols-2 gap-2 sm:gap-4 mb-6">
       {[{ label: 'Rutas totales', val: rutas.length }, { label: 'Ciudades', val: cities }].map(s => (
-        <div key={s.label} className="card-white p-4 text-center"><p className="text-3xl font-black text-brand-orange">{s.val}</p><p className="text-gray-400 text-sm mt-1">{s.label}</p></div>
+        <div key={s.label} className="card-white p-4 text-center"><p className="text-3xl font-black text-brand-orange">{s.val}</p><p className="text-ink-tertiary text-sm mt-1">{s.label}</p></div>
       ))}
     </div>
-    {loading ? <div className="py-12 text-center text-gray-400">Cargando…</div> : rutas.length === 0 ? (
-      <div className="card-white p-10 text-center text-gray-400"><MapPin className="w-10 h-10 mx-auto mb-2 opacity-40" /><p>Aún no hay rutas creadas por los usuarios.</p></div>
+    {loading ? <div className="py-12 text-center text-ink-tertiary">Cargando…</div> : rutas.length === 0 ? (
+      <div className="card-white p-10 text-center text-ink-tertiary"><MapPin className="w-10 h-10 mx-auto mb-2 opacity-40" /><p>Aún no hay rutas creadas por los usuarios.</p></div>
     ) : (
       <AdminTable
         headers={['Título', 'Ciudad', 'Creador', 'Paradas', 'Fecha', 'Acciones']}
@@ -1525,7 +1525,7 @@ const RutasAdminSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
           <span>{r.city || '—'}</span>,
           <span>{r.creator_name || '—'}</span>,
           <Badge variant="gray">{Array.isArray(r.stops) ? r.stops.length : 0}</Badge>,
-          <span className="text-gray-400 text-xs">{r.date || '—'}</span>,
+          <span className="text-ink-tertiary text-xs">{r.date || '—'}</span>,
           <button onClick={() => remove(r)} className="p-1.5 hover:bg-red-50 rounded-lg text-red-400"><Trash2 className="w-4 h-4" /></button>,
         ])}
       />
@@ -1569,11 +1569,11 @@ const ParejasAdminSection: React.FC<{ addToast: Function }> = ({ addToast }) => 
     } />
     <div className="grid grid-cols-2 gap-2 sm:gap-4 mb-6">
       {[{ label: 'Perfiles totales', val: profiles.length }, { label: 'Activos', val: active }].map(s => (
-        <div key={s.label} className="card-white p-4 text-center"><p className="text-3xl font-black text-brand-orange">{s.val}</p><p className="text-gray-400 text-sm mt-1">{s.label}</p></div>
+        <div key={s.label} className="card-white p-4 text-center"><p className="text-3xl font-black text-brand-orange">{s.val}</p><p className="text-ink-tertiary text-sm mt-1">{s.label}</p></div>
       ))}
     </div>
-    {loading ? <div className="py-12 text-center text-gray-400">Cargando…</div> : profiles.length === 0 ? (
-      <div className="card-white p-10 text-center text-gray-400"><Heart className="w-10 h-10 mx-auto mb-2 opacity-40" /><p>Aún no hay perfiles de baile creados.</p></div>
+    {loading ? <div className="py-12 text-center text-ink-tertiary">Cargando…</div> : profiles.length === 0 ? (
+      <div className="card-white p-10 text-center text-ink-tertiary"><Heart className="w-10 h-10 mx-auto mb-2 opacity-40" /><p>Aún no hay perfiles de baile creados.</p></div>
     ) : (
       <AdminTable
         headers={['Nombre', 'Ciudad', 'Nivel', 'Estilos', 'Estado', 'Acciones']}
@@ -1581,10 +1581,10 @@ const ParejasAdminSection: React.FC<{ addToast: Function }> = ({ addToast }) => 
           <span className="font-semibold">{p.name || '—'}</span>,
           <span>{p.city || '—'}</span>,
           <Badge variant="gray">{p.level || '—'}</Badge>,
-          <span className="text-xs text-gray-400">{Array.isArray(p.styles) ? p.styles.join(', ') : '—'}</span>,
+          <span className="text-xs text-ink-tertiary">{Array.isArray(p.styles) ? p.styles.join(', ') : '—'}</span>,
           <Badge variant={p.active ? 'green' : 'gray'}>{p.active ? 'Activo' : 'Oculto'}</Badge>,
           <div className="flex gap-1">
-            <button onClick={() => toggleActive(p)} title={p.active ? 'Ocultar' : 'Activar'} className="p-1.5 hover:bg-pink-50 rounded-lg text-gray-400 hover:text-brand">{p.active ? <Eye className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}</button>
+            <button onClick={() => toggleActive(p)} title={p.active ? 'Ocultar' : 'Activar'} className="p-1.5 hover:bg-pink-50 rounded-lg text-ink-tertiary hover:text-brand">{p.active ? <Eye className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}</button>
             <button onClick={() => remove(p)} className="p-1.5 hover:bg-red-50 rounded-lg text-red-400"><Trash2 className="w-4 h-4" /></button>
           </div>
         ])}
@@ -1648,11 +1648,11 @@ const LiveSessionsAdminSection: React.FC<{ addToast: Function }> = ({ addToast }
     } />
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-4 mb-6">
       {[{ label: 'Total sesiones', val: sessions.length }, { label: 'En directo ahora', val: live }, { label: 'Programadas', val: scheduled }].map(s => (
-        <div key={s.label} className="card-white p-4 text-center"><p className="text-3xl font-black text-brand-orange">{s.val}</p><p className="text-gray-400 text-sm mt-1">{s.label}</p></div>
+        <div key={s.label} className="card-white p-4 text-center"><p className="text-3xl font-black text-brand-orange">{s.val}</p><p className="text-ink-tertiary text-sm mt-1">{s.label}</p></div>
       ))}
     </div>
-    {loading ? <div className="py-12 text-center text-gray-400">Cargando…</div> : sessions.length === 0 ? (
-      <div className="card-white p-10 text-center text-gray-400"><Wifi className="w-10 h-10 mx-auto mb-2 opacity-40" /><p>Aún no hay sesiones en directo creadas por los usuarios.</p></div>
+    {loading ? <div className="py-12 text-center text-ink-tertiary">Cargando…</div> : sessions.length === 0 ? (
+      <div className="card-white p-10 text-center text-ink-tertiary"><Wifi className="w-10 h-10 mx-auto mb-2 opacity-40" /><p>Aún no hay sesiones en directo creadas por los usuarios.</p></div>
     ) : (
       <AdminTable
         headers={['Título', 'Anfitrión', 'Ciudad', 'Categoría', 'Estado', 'Espectadores', 'Acciones']}
@@ -1665,7 +1665,7 @@ const LiveSessionsAdminSection: React.FC<{ addToast: Function }> = ({ addToast }
           <span>{s.viewers_count ?? 0}</span>,
           <div className="flex gap-1">
             {(s.status === 'live' || s.status === 'scheduled') && (
-              <button onClick={() => endSession(s)} title="Finalizar sesión" className="p-1.5 hover:bg-red-50 rounded-lg text-gray-400 hover:text-red-500"><XCircle className="w-4 h-4" /></button>
+              <button onClick={() => endSession(s)} title="Finalizar sesión" className="p-1.5 hover:bg-red-50 rounded-lg text-ink-tertiary hover:text-red-500"><XCircle className="w-4 h-4" /></button>
             )}
             <button onClick={() => remove(s)} title="Eliminar" className="p-1.5 hover:bg-red-50 rounded-lg text-red-400"><Trash2 className="w-4 h-4" /></button>
           </div>,
@@ -1703,17 +1703,17 @@ const RetosAdminSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
       <Button variant="dark" icon={<Eye className="w-4 h-4" />} onClick={() => navigate('/retos')}>Ver módulo</Button>
     } />
     <div className="grid grid-cols-1 gap-2 sm:gap-4 mb-6">
-      <div className="card-white p-4 text-center"><p className="text-3xl font-black text-brand-orange">{retos.length}</p><p className="text-gray-400 text-sm mt-1">Retos totales</p></div>
+      <div className="card-white p-4 text-center"><p className="text-3xl font-black text-brand-orange">{retos.length}</p><p className="text-ink-tertiary text-sm mt-1">Retos totales</p></div>
     </div>
-    {loading ? <div className="py-12 text-center text-gray-400">Cargando…</div> : retos.length === 0 ? (
-      <div className="card-white p-10 text-center text-gray-400"><Trophy className="w-10 h-10 mx-auto mb-2 opacity-40" /><p>Aún no hay retos lanzados.</p></div>
+    {loading ? <div className="py-12 text-center text-ink-tertiary">Cargando…</div> : retos.length === 0 ? (
+      <div className="card-white p-10 text-center text-ink-tertiary"><Trophy className="w-10 h-10 mx-auto mb-2 opacity-40" /><p>Aún no hay retos lanzados.</p></div>
     ) : (
       <AdminTable
         headers={['Título', 'Estilo', 'Termina', 'Acciones']}
         rows={retos.map(r => [
           <span className="font-semibold">{r.title}</span>,
           <span className="capitalize">{r.style || '—'}</span>,
-          <span className="text-gray-400 text-xs">{r.ends || '—'}</span>,
+          <span className="text-ink-tertiary text-xs">{r.ends || '—'}</span>,
           <button onClick={() => remove(r)} className="p-1.5 hover:bg-red-50 rounded-lg text-red-400"><Trash2 className="w-4 h-4" /></button>,
         ])}
       />
@@ -1767,16 +1767,16 @@ const LocalidadesSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
     </React.Suspense>
     <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
       {[{ label: 'Localidades activas', val: active }, { label: 'Ciudades', val: cities }, { label: 'Pendientes aprobación', val: pending }].map(s => (
-        <div key={s.label} className="card-white p-4 text-center"><p className="text-3xl font-black text-brand-orange">{s.val}</p><p className="text-gray-400 text-sm mt-1">{s.label}</p></div>
+        <div key={s.label} className="card-white p-4 text-center"><p className="text-3xl font-black text-brand-orange">{s.val}</p><p className="text-ink-tertiary text-sm mt-1">{s.label}</p></div>
       ))}
     </div>
-    {loading ? <div className="py-12 text-center text-gray-400">Cargando…</div> : venues.length === 0 ? (
-      <div className="card-white p-10 text-center text-gray-400"><MapPin className="w-10 h-10 mx-auto mb-2 opacity-40" /><p>No hay venues. Usa "Nueva localidad" para añadir el primero.</p></div>
+    {loading ? <div className="py-12 text-center text-ink-tertiary">Cargando…</div> : venues.length === 0 ? (
+      <div className="card-white p-10 text-center text-ink-tertiary"><MapPin className="w-10 h-10 mx-auto mb-2 opacity-40" /><p>No hay venues. Usa "Nueva localidad" para añadir el primero.</p></div>
     ) : (
       <>
       <AdminDupeToolbar query={q} setQuery={setQ} onlyDupes={onlyDupes} setOnlyDupes={setOnlyDupes} dupeCount={dupeCount} shown={filtered.length} total={venues.length} />
       {filtered.length === 0 ? (
-        <div className="card-white p-8 text-center text-gray-400">Sin resultados{onlyDupes ? ' — no hay duplicados' : ''}.</div>
+        <div className="card-white p-8 text-center text-ink-tertiary">Sin resultados{onlyDupes ? ' — no hay duplicados' : ''}.</div>
       ) : (
       <AdminTable
         headers={['Nombre', 'Ciudad', 'Tipo', 'Estado', 'Suscripción', 'Acciones']}
@@ -1787,7 +1787,7 @@ const LocalidadesSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
           <Badge variant={v.is_open ? 'green' : 'gray'}>{v.is_open ? '🟢 Abierto' : 'Cerrado'}</Badge>,
           v.is_premium ? <Badge variant="orange">Premium</Badge> : <Badge variant="gray">Básico</Badge>,
           <div className="flex gap-1">
-            <button onClick={() => navigate(`/venues/${v.id}?edit=1`)} title="Editar en la página del local" className="p-1.5 hover:bg-pink-50 rounded-lg text-gray-400 hover:text-brand"><Edit className="w-4 h-4" /></button>
+            <button onClick={() => navigate(`/venues/${v.id}?edit=1`)} title="Editar en la página del local" className="p-1.5 hover:bg-pink-50 rounded-lg text-ink-tertiary hover:text-brand"><Edit className="w-4 h-4" /></button>
             <button onClick={async () => {
               if (!confirm(`¿Eliminar el local "${fixText(v.name)}"?`)) return;
               // Soft delete. .select() devuelve las filas afectadas: si es 0, RLS lo bloqueó
@@ -1854,8 +1854,8 @@ const SuscripcionesSection: React.FC<{ addToast: Function }> = ({ addToast }) =>
     } />
     <div className="card-white p-4 mb-6 flex items-center gap-3">
       <div className="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center text-xl">💶</div>
-      <div><p className="text-gray-400 text-xs">Ingreso recurrente mensual (MRR)</p><p className="font-black text-2xl text-gray-900">€{mrr.toLocaleString('es-ES')}</p></div>
-      <div className="ml-auto text-right"><p className="text-gray-400 text-xs">Activas</p><p className="font-black text-2xl text-green-600">{subs.filter(s => s.status === 'active').length}</p></div>
+      <div><p className="text-ink-tertiary text-xs">Ingreso recurrente mensual (MRR)</p><p className="font-black text-2xl text-gray-900">€{mrr.toLocaleString('es-ES')}</p></div>
+      <div className="ml-auto text-right"><p className="text-ink-tertiary text-xs">Activas</p><p className="font-black text-2xl text-green-600">{subs.filter(s => s.status === 'active').length}</p></div>
     </div>
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
       {SUBSCRIPTION_PLANS.map(plan => (
@@ -1864,16 +1864,16 @@ const SuscripcionesSection: React.FC<{ addToast: Function }> = ({ addToast }) =>
             <Crown className="w-5 h-5 text-white" />
           </div>
           <p className="font-display font-black text-gray-900">{plan.name}</p>
-          <p className="text-brand-orange font-black text-2xl mt-1">€{plan.price}<span className="text-sm text-gray-400 font-normal">/mes</span></p>
-          <p className="text-gray-400 text-xs mt-1">{activeByPlan(plan.id)} activos</p>
+          <p className="text-brand-orange font-black text-2xl mt-1">€{plan.price}<span className="text-sm text-ink-tertiary font-normal">/mes</span></p>
+          <p className="text-ink-tertiary text-xs mt-1">{activeByPlan(plan.id)} activos</p>
         </div>
       ))}
     </div>
     <h3 className="font-bold text-gray-900 mb-3">Suscriptores</h3>
     {loading ? (
-      <div className="py-12 text-center text-gray-400">Cargando…</div>
+      <div className="py-12 text-center text-ink-tertiary">Cargando…</div>
     ) : subs.length === 0 ? (
-      <div className="card-white p-10 text-center text-gray-400">
+      <div className="card-white p-10 text-center text-ink-tertiary">
         <Crown className="w-10 h-10 mx-auto mb-2 opacity-40" />
         <p>Aún no hay suscriptores. Aparecerán aquí cuando los usuarios contraten un plan.</p>
       </div>
@@ -1961,12 +1961,12 @@ const ArtistasSection: React.FC<{ addToast: Function; navigate: Function }> = ({
           <Button variant="orange" icon={<Plus className="w-4 h-4" />} onClick={() => openEdit({ entity: 'artist', title: 'Nuevo artista', item: { id: `art-new-${Date.now()}`, name: '', type: 'singer', city: '', country: 'España' }, fields: FIELDS_ARTIST, onSaved: () => load() } as any)}>Añadir artista</Button>
         </div>
       } />
-      {loading ? <div className="text-center py-12 text-gray-400"><RefreshCw className="w-6 h-6 animate-spin mx-auto" /></div>
-       : items.length === 0 ? <div className="text-center py-12 text-gray-400">No hay artistas en la BD aún</div>
+      {loading ? <div className="text-center py-12 text-ink-tertiary"><RefreshCw className="w-6 h-6 animate-spin mx-auto" /></div>
+       : items.length === 0 ? <div className="text-center py-12 text-ink-tertiary">No hay artistas en la BD aún</div>
        : (
         <>
         <AdminDupeToolbar query={q} setQuery={setQ} onlyDupes={onlyDupes} setOnlyDupes={setOnlyDupes} dupeCount={dupeCount} shown={filtered.length} total={items.length} placeholder="Buscar artista o ciudad…" />
-        {filtered.length === 0 ? <div className="card-white p-8 text-center text-gray-400">Sin resultados{onlyDupes ? ' — no hay duplicados' : ''}.</div> : (
+        {filtered.length === 0 ? <div className="card-white p-8 text-center text-ink-tertiary">Sin resultados{onlyDupes ? ' — no hay duplicados' : ''}.</div> : (
         <AdminTable
           headers={['Artista', 'Tipo', 'Ciudad', 'Rating', 'Fuente', 'Acciones']}
           rows={filtered.map(a => [
@@ -1984,8 +1984,8 @@ const ArtistasSection: React.FC<{ addToast: Function; navigate: Function }> = ({
             <div className="flex items-center gap-1"><span className="text-brand-orange">⭐</span><span className="font-semibold">{a.rating || '—'}</span></div>,
             <Badge variant={a.source === 'profile' ? 'blue' : 'orange'}>{a.source === 'profile' ? 'Usuario' : 'Artista'}</Badge>,
             <div className="flex gap-1">
-              <button onClick={() => navigate(a.source === 'profile' ? `/p/${a.id}` : `/artistas/${a.id}`)} className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400"><Eye className="w-4 h-4" /></button>
-              <button onClick={() => navigate(a.source === 'profile' ? `/p/${a.id}?edit=1` : `/artistas/${a.id}?edit=1`)} title="Editar en el perfil real" className="p-1.5 hover:bg-pink-50 rounded-lg text-gray-400 hover:text-brand"><Edit className="w-4 h-4" /></button>
+              <button onClick={() => navigate(a.source === 'profile' ? `/p/${a.id}` : `/artistas/${a.id}`)} className="p-1.5 hover:bg-gray-100 rounded-lg text-ink-tertiary"><Eye className="w-4 h-4" /></button>
+              <button onClick={() => navigate(a.source === 'profile' ? `/p/${a.id}?edit=1` : `/artistas/${a.id}?edit=1`)} title="Editar en el perfil real" className="p-1.5 hover:bg-pink-50 rounded-lg text-ink-tertiary hover:text-brand"><Edit className="w-4 h-4" /></button>
               <button onClick={() => handleDelete(a)} className="p-1.5 hover:bg-red-50 rounded-lg text-red-400"><Trash2 className="w-4 h-4" /></button>
             </div>
           ])}
@@ -2098,7 +2098,7 @@ const AnaliticasSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
       />
 
       {loading ? (
-        <div className="text-center py-12 text-gray-400"><RefreshCw className="w-6 h-6 animate-spin mx-auto" /></div>
+        <div className="text-center py-12 text-ink-tertiary"><RefreshCw className="w-6 h-6 animate-spin mx-auto" /></div>
       ) : tableMissing ? (
         <div className="card-white p-6 max-w-2xl">
           <h3 className="font-display font-black text-lg mb-2">Activa las analíticas (1 paso)</h3>
@@ -2133,7 +2133,7 @@ const AnaliticasSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
                 <div key={i} className="flex-1 flex flex-col items-center justify-end gap-2">
                   <span className="text-[11px] font-semibold text-gray-600">{d.count}</span>
                   <div className="w-full rounded-t-lg bg-gradient-to-t from-brand-orange to-pink-400" style={{ height: `${(d.count / maxDay) * 100}%`, minHeight: d.count ? 4 : 0 }} />
-                  <span className="text-[10px] text-gray-400 capitalize">{d.label}</span>
+                  <span className="text-[10px] text-ink-tertiary capitalize">{d.label}</span>
                 </div>
               ))}
             </div>
@@ -2143,7 +2143,7 @@ const AnaliticasSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
           <div className="card-white p-5">
             <h3 className="font-display font-black mb-4">Páginas más visitadas (7 días)</h3>
             {topPaths.length === 0 ? (
-              <p className="text-sm text-gray-400">Aún no hay visitas registradas. En cuanto entre gente, aparecerán aquí.</p>
+              <p className="text-sm text-ink-tertiary">Aún no hay visitas registradas. En cuanto entre gente, aparecerán aquí.</p>
             ) : (
               <div className="space-y-2">
                 {topPaths.map(([path, count]) => (
@@ -2235,12 +2235,12 @@ const BailarinasSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
           <Button variant="orange" icon={<Plus className="w-4 h-4" />} onClick={() => openEdit({ entity: 'artist', title: 'Nuevo bailarín/a', item: { id: `art-new-${Date.now()}`, name: '', type: 'dancer', city: '', country: 'España' }, fields: FIELDS_ARTIST, onSaved: () => load() } as any)}>Añadir bailarín/a</Button>
         </div>
       } />
-      {loading ? <div className="text-center py-12 text-gray-400"><RefreshCw className="w-6 h-6 animate-spin mx-auto" /></div>
-       : items.length === 0 ? <div className="text-center py-12 text-gray-400">No hay bailarines/instructores en la BD aún</div>
+      {loading ? <div className="text-center py-12 text-ink-tertiary"><RefreshCw className="w-6 h-6 animate-spin mx-auto" /></div>
+       : items.length === 0 ? <div className="text-center py-12 text-ink-tertiary">No hay bailarines/instructores en la BD aún</div>
        : (
         <>
         <AdminDupeToolbar query={q} setQuery={setQ} onlyDupes={onlyDupes} setOnlyDupes={setOnlyDupes} dupeCount={dupeCount} shown={filtered.length} total={items.length} placeholder="Buscar bailarín/a o ciudad…" />
-        {filtered.length === 0 ? <div className="card-white p-8 text-center text-gray-400">Sin resultados{onlyDupes ? ' — no hay duplicados' : ''}.</div> : (
+        {filtered.length === 0 ? <div className="card-white p-8 text-center text-ink-tertiary">Sin resultados{onlyDupes ? ' — no hay duplicados' : ''}.</div> : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {filtered.map(a => (
             <div key={`${a.source}-${a.id}`} className="card-white p-4 text-center hover:shadow-card-hover transition-shadow">
@@ -2248,7 +2248,7 @@ const BailarinasSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
                 ? <img src={a.avatar} alt={a.name} className="w-16 h-16 rounded-full mx-auto mb-3 ring-2 ring-brand-orange/30 object-cover" />
                 : <div className="w-16 h-16 rounded-full mx-auto mb-3 bg-brand-orange flex items-center justify-center text-white text-xl font-bold">{(a.name || '?')[0]?.toUpperCase()}</div>}
               <p className="font-bold text-gray-900 text-sm">{a.name}</p>
-              <p className="text-gray-400 text-xs capitalize mt-0.5">{a.type} · {a.city || '—'}</p>
+              <p className="text-ink-tertiary text-xs capitalize mt-0.5">{a.type} · {a.city || '—'}</p>
               {a.rating > 0 && <div className="flex items-center justify-center gap-1 mt-1"><span className="text-brand-orange text-xs">⭐</span><span className="text-xs font-semibold">{a.rating}</span></div>}
               <div className="flex gap-1 mt-3">
                 <button onClick={() => {
@@ -2291,8 +2291,8 @@ const EventosSection: React.FC<{ addToast: Function; navigate: Function }> = ({ 
         <Button variant="orange" icon={<Plus className="w-4 h-4" />} onClick={() => setShowCreate(true)}>Crear evento</Button>
       </div>
     } />
-    {loading ? <div className="py-12 text-center text-gray-400">Cargando…</div> : events.length === 0 ? (
-      <div className="card-white p-10 text-center text-gray-400"><Calendar className="w-10 h-10 mx-auto mb-2 opacity-40" /><p>No hay eventos. Pulsa <b>“Crear evento”</b> arriba para añadir el primero.</p></div>
+    {loading ? <div className="py-12 text-center text-ink-tertiary">Cargando…</div> : events.length === 0 ? (
+      <div className="card-white p-10 text-center text-ink-tertiary"><Calendar className="w-10 h-10 mx-auto mb-2 opacity-40" /><p>No hay eventos. Pulsa <b>“Crear evento”</b> arriba para añadir el primero.</p></div>
     ) : (
       <AdminTable
         headers={['Evento', 'Ciudad', 'Fecha', 'Precio', 'Capacidad', 'Estado', 'Acciones']}
@@ -2308,12 +2308,12 @@ const EventosSection: React.FC<{ addToast: Function; navigate: Function }> = ({ 
             {e.capacity ? <>
               <div className="flex items-center gap-1 text-sm"><span>{e.attending || 0}/{e.capacity}</span></div>
               <div className="h-1 bg-gray-100 rounded-full mt-1 w-20"><div className="h-full bg-brand-orange rounded-full" style={{ width: `${Math.min(((e.attending || 0) / e.capacity) * 100, 100)}%` }} /></div>
-            </> : <span className="text-gray-400 text-sm">—</span>}
+            </> : <span className="text-ink-tertiary text-sm">—</span>}
           </div>,
           <Badge variant={e.is_featured ? 'orange' : 'green'}>{e.is_featured ? 'Destacado' : 'Activo'}</Badge>,
           <div className="flex gap-1">
-            <button onClick={() => navigate(`/eventos/${e.id}`)} className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400"><Eye className="w-4 h-4" /></button>
-            <button onClick={() => navigate(`/eventos/${e.id}?edit=1`)} title="Editar en la página del evento" className="p-1.5 hover:bg-pink-50 rounded-lg text-gray-400 hover:text-brand"><Edit className="w-4 h-4" /></button>
+            <button onClick={() => navigate(`/eventos/${e.id}`)} className="p-1.5 hover:bg-gray-100 rounded-lg text-ink-tertiary"><Eye className="w-4 h-4" /></button>
+            <button onClick={() => navigate(`/eventos/${e.id}?edit=1`)} title="Editar en la página del evento" className="p-1.5 hover:bg-pink-50 rounded-lg text-ink-tertiary hover:text-brand"><Edit className="w-4 h-4" /></button>
             <button onClick={async () => {
               if (!confirm(`¿Eliminar el evento "${e.title}"?`)) return;
               const { error } = await supabase.from('events').delete().eq('id', e.id);
@@ -2391,15 +2391,15 @@ const MercadoSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
         {stats.map(s => (
           <div key={s.l} className="card-white p-4">
             <div className={`w-10 h-10 ${s.c} rounded-xl flex items-center justify-center text-xl mb-2`}>{s.i}</div>
-            <p className="text-gray-400 text-xs">{s.l}</p>
+            <p className="text-ink-tertiary text-xs">{s.l}</p>
             <p className="font-black text-xl text-gray-900">{s.v}</p>
           </div>
         ))}
       </div>
       {loading ? (
-        <div className="py-12 text-center text-gray-400">Cargando…</div>
+        <div className="py-12 text-center text-ink-tertiary">Cargando…</div>
       ) : rows.length === 0 ? (
-        <div className="card-white p-10 text-center text-gray-400">
+        <div className="card-white p-10 text-center text-ink-tertiary">
           <DollarSign className="w-10 h-10 mx-auto mb-2 opacity-40" />
           <p>No hay operaciones en escrow todavía. Aparecerán cuando se realicen pagos con depósito en garantía.</p>
         </div>
@@ -2459,9 +2459,9 @@ const CursosSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
       </Button>
     } />
     {loading ? (
-      <div className="py-12 text-center text-gray-400">Cargando…</div>
+      <div className="py-12 text-center text-ink-tertiary">Cargando…</div>
     ) : courses.length === 0 ? (
-      <div className="card-white p-10 text-center text-gray-400">
+      <div className="card-white p-10 text-center text-ink-tertiary">
         <BookOpen className="w-10 h-10 mx-auto mb-2 opacity-40" />
         <p>No hay cursos todavía. Crea el primero con "Nuevo curso".</p>
       </div>
@@ -2474,11 +2474,11 @@ const CursosSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
             <span className="font-black text-brand-orange text-lg">€{course.price ?? 0}</span>
           </div>
           <h3 className="font-bold text-gray-900 text-sm line-clamp-2 mb-1">{course.title}</h3>
-          <p className="text-gray-400 text-xs mb-3">por {course.instructor || '—'}{course.level ? ` · ${course.level}` : ''}</p>
+          <p className="text-ink-tertiary text-xs mb-3">por {course.instructor || '—'}{course.level ? ` · ${course.level}` : ''}</p>
           <div className="flex items-center justify-between">
             <span className="text-gray-500 text-xs">{course.category || 'Sin categoría'}</span>
             <div className="flex gap-1">
-              <button onClick={() => openEdit({ entity: 'course', title: course.title, item: course, fields: FIELDS_COURSE, onSaved: load })} className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400"><Edit className="w-4 h-4" /></button>
+              <button onClick={() => openEdit({ entity: 'course', title: course.title, item: course, fields: FIELDS_COURSE, onSaved: load })} className="p-1.5 hover:bg-gray-100 rounded-lg text-ink-tertiary"><Edit className="w-4 h-4" /></button>
               <button onClick={() => del(course)} className="p-1.5 hover:bg-red-50 rounded-lg text-red-400"><Trash2 className="w-4 h-4" /></button>
             </div>
           </div>
@@ -2508,7 +2508,7 @@ const GlobalCommissionCard: React.FC<{ addToast: Function }> = ({ addToast }) =>
     <div className="card-white p-5 mb-6 border-2 border-brand-orange/30">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs text-gray-400 font-semibold uppercase">Comisión global de plataforma (BD)</p>
+          <p className="text-xs text-ink-tertiary font-semibold uppercase">Comisión global de plataforma (BD)</p>
           <h3 className="font-black text-gray-900 text-lg">Lo que gana el superadmin</h3>
           <p className="text-xs text-gray-500 mt-1">Se aplica a TODAS las reservas de clases y paquetes nuevos. El instructor recibe el resto.</p>
         </div>
@@ -2526,9 +2526,9 @@ const GlobalCommissionCard: React.FC<{ addToast: Function }> = ({ addToast }) =>
         </div>
       </div>
       <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-        <div className="bg-gray-50 rounded-xl p-3"><p className="text-[10px] text-gray-400 uppercase font-bold">Ejemplo €100</p><p className="font-black text-gray-900">Plataforma €{pct.toFixed(0)}</p></div>
-        <div className="bg-gray-50 rounded-xl p-3"><p className="text-[10px] text-gray-400 uppercase font-bold">Instructor recibe</p><p className="font-black text-green-600">€{(100 - pct).toFixed(0)}</p></div>
-        <div className="bg-gray-50 rounded-xl p-3"><p className="text-[10px] text-gray-400 uppercase font-bold">Por defecto</p><p className="font-black text-gray-900">15%</p></div>
+        <div className="bg-gray-50 rounded-xl p-3"><p className="text-[10px] text-ink-tertiary uppercase font-bold">Ejemplo €100</p><p className="font-black text-gray-900">Plataforma €{pct.toFixed(0)}</p></div>
+        <div className="bg-gray-50 rounded-xl p-3"><p className="text-[10px] text-ink-tertiary uppercase font-bold">Instructor recibe</p><p className="font-black text-green-600">€{(100 - pct).toFixed(0)}</p></div>
+        <div className="bg-gray-50 rounded-xl p-3"><p className="text-[10px] text-ink-tertiary uppercase font-bold">Por defecto</p><p className="font-black text-gray-900">15%</p></div>
       </div>
     </div>
   );
@@ -2549,7 +2549,7 @@ const SaleFeesCard: React.FC<{ addToast: Function }> = ({ addToast }) => {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h3 className="font-black text-gray-900 flex items-center gap-2">💶 Ganancia fija por venta</h3>
-          <p className="text-xs text-gray-400 mt-0.5">Importe fijo que gana la plataforma en cada reserva y cada entrada vendida (se suma al %).</p>
+          <p className="text-xs text-ink-tertiary mt-0.5">Importe fijo que gana la plataforma en cada reserva y cada entrada vendida (se suma al %).</p>
         </div>
         <button onClick={save} disabled={saving} className="btn-orange text-sm px-4 py-2">{saving ? 'Guardando…' : 'Guardar'}</button>
       </div>
@@ -2631,7 +2631,7 @@ const ComisionesSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
         <div className="card-white p-5">
-          <p className="text-xs text-gray-400 font-semibold uppercase">Comisión default</p>
+          <p className="text-xs text-ink-tertiary font-semibold uppercase">Comisión default</p>
           <div className="flex items-center gap-2 mt-2">
             <input type="number" step="0.5" min="0" max="100"
               value={(commissions.default * 100).toFixed(1)}
@@ -2639,11 +2639,11 @@ const ComisionesSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
               className="input-field text-3xl font-black text-brand-orange w-32" />
             <span className="text-3xl font-black text-brand-orange">%</span>
           </div>
-          <p className="text-xs text-gray-400 mt-2">Tasa aplicada si no hay override por categoría</p>
+          <p className="text-xs text-ink-tertiary mt-2">Tasa aplicada si no hay override por categoría</p>
         </div>
 
         <div className="card-white p-5">
-          <p className="text-xs text-gray-400 font-semibold uppercase">Descuento sellers premium</p>
+          <p className="text-xs text-ink-tertiary font-semibold uppercase">Descuento sellers premium</p>
           <div className="flex items-center gap-2 mt-2">
             <input type="number" step="0.5" min="0" max="100"
               value={(commissions.premiumDiscount * 100).toFixed(1)}
@@ -2651,17 +2651,17 @@ const ComisionesSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
               className="input-field text-3xl font-black text-brand-secondary w-32" />
             <span className="text-3xl font-black text-brand-secondary">%</span>
           </div>
-          <p className="text-xs text-gray-400 mt-2">
+          <p className="text-xs text-ink-tertiary mt-2">
             Sellers 👑 PRO pagan {((commissions.default - commissions.premiumDiscount) * 100).toFixed(1)}% en lugar de {(commissions.default * 100).toFixed(1)}%
           </p>
         </div>
 
         <div className="card-white p-5">
-          <p className="text-xs text-gray-400 font-semibold uppercase">Vista rápida</p>
+          <p className="text-xs text-ink-tertiary font-semibold uppercase">Vista rápida</p>
           <div className="mt-2 space-y-1.5 text-sm">
             <div className="flex justify-between"><span className="text-gray-600">Default:</span><span className="font-black text-brand-orange">{(commissions.default * 100).toFixed(1)}%</span></div>
             <div className="flex justify-between"><span className="text-gray-600">Premium:</span><span className="font-black text-brand-secondary">{((commissions.default - commissions.premiumDiscount) * 100).toFixed(1)}%</span></div>
-            <div className="flex justify-between text-xs text-gray-400 pt-1 border-t border-gray-100"><span>Diferencia</span><span>-{(commissions.premiumDiscount * 100).toFixed(1)} pp</span></div>
+            <div className="flex justify-between text-xs text-ink-tertiary pt-1 border-t border-gray-100"><span>Diferencia</span><span>-{(commissions.premiumDiscount * 100).toFixed(1)} pp</span></div>
           </div>
         </div>
       </div>
@@ -2669,7 +2669,7 @@ const ComisionesSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
       <div className="card-white overflow-hidden">
         <div className="p-5 border-b border-gray-100">
           <h3 className="font-bold text-gray-900">Comisión por tipo de transacción</h3>
-          <p className="text-xs text-gray-400 mt-0.5">Override que se aplica antes que el valor default</p>
+          <p className="text-xs text-ink-tertiary mt-0.5">Override que se aplica antes que el valor default</p>
         </div>
         <div className="divide-y divide-gray-50">
           {sources.map(s => {
@@ -2680,7 +2680,7 @@ const ComisionesSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
                 <span className="text-2xl">{s.icon}</span>
                 <div className="flex-1">
                   <p className="font-bold text-gray-900 text-sm">{s.label}</p>
-                  <p className="text-xs text-gray-400">{s.desc}</p>
+                  <p className="text-xs text-ink-tertiary">{s.desc}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <input type="number" step="0.5" min="0" max="100"
@@ -2690,7 +2690,7 @@ const ComisionesSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
                   <span className="font-bold text-gray-700">%</span>
                   <div className="ml-3 text-right hidden sm:block">
                     <p className="text-[10px] text-brand-secondary font-bold">Premium {(premiumRate * 100).toFixed(1)}%</p>
-                    <p className="text-[10px] text-gray-400">€100 → recibe €{(100 - 100 * rate).toFixed(0)}</p>
+                    <p className="text-[10px] text-ink-tertiary">€100 → recibe €{(100 - 100 * rate).toFixed(0)}</p>
                   </div>
                 </div>
               </div>
@@ -2782,17 +2782,17 @@ const AfiliadosSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
-        <div className="card-white p-4"><p className="text-xs text-gray-400 font-semibold uppercase">Afiliados</p><p className="font-black text-2xl text-gray-900 mt-1">{totalAffiliates}</p></div>
-        <div className="card-white p-4"><p className="text-xs text-gray-400 font-semibold uppercase">Activos</p><p className="font-black text-2xl text-green-600 mt-1">{activeCount}</p></div>
-        <div className="card-white p-4"><p className="text-xs text-gray-400 font-semibold uppercase">Pendientes</p><p className="font-black text-2xl text-yellow-600 mt-1">{pendingCount}</p></div>
-        <div className="card-white p-4"><p className="text-xs text-gray-400 font-semibold uppercase">Comisión generada</p><p className="font-black text-2xl text-brand-orange mt-1">€{totalEarnings.toLocaleString('es-ES')}</p></div>
-        <div className="card-white p-4"><p className="text-xs text-gray-400 font-semibold uppercase">Por pagar</p><p className="font-black text-2xl text-brand-secondary mt-1">€{totalPending.toLocaleString('es-ES')}</p></div>
+        <div className="card-white p-4"><p className="text-xs text-ink-tertiary font-semibold uppercase">Afiliados</p><p className="font-black text-2xl text-gray-900 mt-1">{totalAffiliates}</p></div>
+        <div className="card-white p-4"><p className="text-xs text-ink-tertiary font-semibold uppercase">Activos</p><p className="font-black text-2xl text-green-600 mt-1">{activeCount}</p></div>
+        <div className="card-white p-4"><p className="text-xs text-ink-tertiary font-semibold uppercase">Pendientes</p><p className="font-black text-2xl text-yellow-600 mt-1">{pendingCount}</p></div>
+        <div className="card-white p-4"><p className="text-xs text-ink-tertiary font-semibold uppercase">Comisión generada</p><p className="font-black text-2xl text-brand-orange mt-1">€{totalEarnings.toLocaleString('es-ES')}</p></div>
+        <div className="card-white p-4"><p className="text-xs text-ink-tertiary font-semibold uppercase">Por pagar</p><p className="font-black text-2xl text-brand-secondary mt-1">€{totalPending.toLocaleString('es-ES')}</p></div>
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-gray-400">Cargando…</div>
+        <div className="py-12 text-center text-ink-tertiary">Cargando…</div>
       ) : items.length === 0 ? (
-        <div className="card-white p-10 text-center text-gray-400">
+        <div className="card-white p-10 text-center text-ink-tertiary">
           <Share2 className="w-10 h-10 mx-auto mb-2 opacity-40" />
           <p>Aún no hay afiliados. Crea uno con "Añadir afiliado" o aparecerán aquí cuando los usuarios soliciten unirse al programa.</p>
         </div>
@@ -2815,7 +2815,7 @@ const AfiliadosSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
               <div className="flex gap-1">
                 {a.status !== 'active' && <button onClick={() => setStatus(a, 'active')} className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-lg font-semibold hover:bg-green-200" title="Aprobar/Activar">Aprobar</button>}
                 {a.status === 'active' && <button onClick={() => setStatus(a, 'suspended')} className="text-xs px-2 py-1 bg-red-50 text-red-600 rounded-lg font-semibold hover:bg-red-100" title="Suspender">Suspender</button>}
-                <button onClick={() => openEdit({ entity: 'affiliate', title: a.code, item: a, fields: FIELDS_AFFILIATE, onSaved: load })} className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400" title="Editar"><Edit className="w-4 h-4" /></button>
+                <button onClick={() => openEdit({ entity: 'affiliate', title: a.code, item: a, fields: FIELDS_AFFILIATE, onSaved: load })} className="p-1.5 hover:bg-gray-100 rounded-lg text-ink-tertiary" title="Editar"><Edit className="w-4 h-4" /></button>
                 <button onClick={() => remove(a)} className="p-1.5 hover:bg-red-50 rounded-lg text-red-400" title="Eliminar"><Trash2 className="w-4 h-4" /></button>
               </div>,
             ];
@@ -2896,16 +2896,16 @@ const PromocionateSection: React.FC<{ addToast: Function }> = ({ addToast }) => 
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="card-white p-4"><p className="text-xs text-gray-400 font-semibold uppercase">Servicios</p><p className="font-black text-2xl text-gray-900 mt-1">{items.length}</p></div>
-        <div className="card-white p-4"><p className="text-xs text-gray-400 font-semibold uppercase">Visibles</p><p className="font-black text-2xl text-green-600 mt-1">{approved}</p></div>
-        <div className="card-white p-4"><p className="text-xs text-gray-400 font-semibold uppercase">Pendientes</p><p className="font-black text-2xl text-yellow-600 mt-1">{pending}</p></div>
-        <div className="card-white p-4"><p className="text-xs text-gray-400 font-semibold uppercase">Pedidos totales</p><p className="font-black text-2xl text-brand-orange mt-1">{totalOrders.toLocaleString('es-ES')}</p></div>
+        <div className="card-white p-4"><p className="text-xs text-ink-tertiary font-semibold uppercase">Servicios</p><p className="font-black text-2xl text-gray-900 mt-1">{items.length}</p></div>
+        <div className="card-white p-4"><p className="text-xs text-ink-tertiary font-semibold uppercase">Visibles</p><p className="font-black text-2xl text-green-600 mt-1">{approved}</p></div>
+        <div className="card-white p-4"><p className="text-xs text-ink-tertiary font-semibold uppercase">Pendientes</p><p className="font-black text-2xl text-yellow-600 mt-1">{pending}</p></div>
+        <div className="card-white p-4"><p className="text-xs text-ink-tertiary font-semibold uppercase">Pedidos totales</p><p className="font-black text-2xl text-brand-orange mt-1">{totalOrders.toLocaleString('es-ES')}</p></div>
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-gray-400">Cargando…</div>
+        <div className="py-12 text-center text-ink-tertiary">Cargando…</div>
       ) : items.length === 0 ? (
-        <div className="card-white p-10 text-center text-gray-400">
+        <div className="card-white p-10 text-center text-ink-tertiary">
           <TrendingUp className="w-10 h-10 mx-auto mb-2 opacity-40" />
           <p>Aún no hay servicios de promoción. Crea uno con "Añadir servicio".</p>
         </div>
@@ -2924,7 +2924,7 @@ const PromocionateSection: React.FC<{ addToast: Function }> = ({ addToast }) => 
             <div className="flex gap-1">
               {s.admin_status !== 'approved' && <button onClick={() => setStatus(s, 'approved')} className="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-lg font-semibold hover:bg-green-200" title="Aprobar">Aprobar</button>}
               {s.admin_status === 'approved' && <button onClick={() => setStatus(s, 'hidden')} className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-lg font-semibold hover:bg-gray-200" title="Ocultar">Ocultar</button>}
-              <button onClick={() => openEdit({ entity: 'promo', title: s.title, item: s, fields: FIELDS_PROMO, onSaved: load })} className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400" title="Editar"><Edit className="w-4 h-4" /></button>
+              <button onClick={() => openEdit({ entity: 'promo', title: s.title, item: s, fields: FIELDS_PROMO, onSaved: load })} className="p-1.5 hover:bg-gray-100 rounded-lg text-ink-tertiary" title="Editar"><Edit className="w-4 h-4" /></button>
               <button onClick={() => remove(s)} className="p-1.5 hover:bg-red-50 rounded-lg text-red-400" title="Eliminar"><Trash2 className="w-4 h-4" /></button>
             </div>,
           ])}
@@ -2980,9 +2980,9 @@ const CreatorsSection: React.FC = () => {
         />
       </div>
       {loading ? (
-        <div className="py-12 text-center text-gray-400"><RefreshCw className="w-6 h-6 animate-spin mx-auto" /></div>
+        <div className="py-12 text-center text-ink-tertiary"><RefreshCw className="w-6 h-6 animate-spin mx-auto" /></div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-12 text-gray-400">
+        <div className="text-center py-12 text-ink-tertiary">
           <Users className="w-10 h-10 mx-auto mb-2 opacity-40" />
           <p>{filter ? 'Sin resultados para esa búsqueda.' : 'No hay creators registrados todavía.'}</p>
         </div>
@@ -2996,7 +2996,7 @@ const CreatorsSection: React.FC = () => {
                   <Avatar src={p.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.full_name || 'C')}&background=EC4899&color=fff`} name={p.full_name || 'C'} size="md" />
                   <div className="flex-1">
                     <h4 className="font-bold text-gray-900">{p.full_name || p.email || 'Sin nombre'}</h4>
-                    <p className="text-xs text-gray-400">{p.role}{p.city ? ` · ${p.city}` : ''}</p>
+                    <p className="text-xs text-ink-tertiary">{p.role}{p.city ? ` · ${p.city}` : ''}</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs">
@@ -3073,9 +3073,9 @@ const RetirosSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
     <div>
       <PageHeader title="Retiros pendientes" subtitle={`${pending.length} solicitud(es) por aprobar`} />
       {loading ? (
-        <div className="py-12 text-center text-gray-400"><RefreshCw className="w-6 h-6 animate-spin mx-auto" /></div>
+        <div className="py-12 text-center text-ink-tertiary"><RefreshCw className="w-6 h-6 animate-spin mx-auto" /></div>
       ) : withdrawals.length === 0 ? (
-        <div className="card-white p-12 text-center text-gray-400">
+        <div className="card-white p-12 text-center text-ink-tertiary">
           <DollarSign className="w-10 h-10 mx-auto mb-2 opacity-40" />
           <p className="font-semibold">Sin solicitudes de retiro todavía</p>
           <p className="text-sm mt-1">Aparecerán aquí cuando los creators soliciten retirar fondos.</p>
@@ -3126,7 +3126,7 @@ const RetirosSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
                         </button>
                       </div>
                     ) : (
-                      <span className="text-gray-400 text-xs">—</span>
+                      <span className="text-ink-tertiary text-xs">—</span>
                     )}
                   </td>
                 </tr>
@@ -3202,7 +3202,7 @@ const FinanzasSection: React.FC = () => {
     { label: 'Reembolsos', value: String(escrows.filter(e => e.status === 'refunded').length), sub: 'Histórico', color: 'text-red-600' },
   ];
 
-  if (loading) return <div className="py-12 text-center text-gray-400"><RefreshCw className="w-6 h-6 animate-spin mx-auto" /></div>;
+  if (loading) return <div className="py-12 text-center text-ink-tertiary"><RefreshCw className="w-6 h-6 animate-spin mx-auto" /></div>;
 
   return (
     <div>
@@ -3210,9 +3210,9 @@ const FinanzasSection: React.FC = () => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {stats.map(s => (
           <div key={s.label} className="card-white p-5">
-            <p className="text-gray-400 text-xs font-medium">{s.label}</p>
+            <p className="text-ink-tertiary text-xs font-medium">{s.label}</p>
             <p className={`font-black text-2xl ${s.color} mt-1`}>{s.value}</p>
-            <p className="text-gray-400 text-xs mt-1">{s.sub}</p>
+            <p className="text-ink-tertiary text-xs mt-1">{s.sub}</p>
           </div>
         ))}
       </div>
@@ -3220,7 +3220,7 @@ const FinanzasSection: React.FC = () => {
         <div className="card-white p-5">
           <h3 className="font-bold text-gray-900 mb-4">GMV mensual (últimos 6 meses)</h3>
           {escrows.length === 0 ? (
-            <p className="text-gray-400 text-sm text-center py-8">Sin transacciones registradas todavía.</p>
+            <p className="text-ink-tertiary text-sm text-center py-8">Sin transacciones registradas todavía.</p>
           ) : (
             <>
               <div className="flex items-end gap-2 h-40 mb-2">
@@ -3231,7 +3231,7 @@ const FinanzasSection: React.FC = () => {
                         style={{ height: `${(m.gross / maxGross) * 100}%`, minHeight: m.gross > 0 ? 4 : 0 }} />
                     </div>
                     <span className="text-[10px] text-gray-500 font-bold uppercase">{m.label}</span>
-                    <span className="text-[10px] text-gray-400">€{Math.round(m.gross)}</span>
+                    <span className="text-[10px] text-ink-tertiary">€{Math.round(m.gross)}</span>
                   </div>
                 ))}
               </div>
@@ -3245,14 +3245,14 @@ const FinanzasSection: React.FC = () => {
         <div className="card-white p-5">
           <h3 className="font-bold text-gray-900 mb-4">Top creators por facturación</h3>
           {topCreators.length === 0 ? (
-            <p className="text-sm text-gray-400">Sin pagos liberados aún.</p>
+            <p className="text-sm text-ink-tertiary">Sin pagos liberados aún.</p>
           ) : topCreators.map((c, i) => {
             const pct = (c.gross / topCreators[0].gross) * 100;
             return (
               <div key={c.name} className="mb-3">
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-gray-700"><span className="font-black text-brand-orange mr-2">#{i + 1}</span>{c.name}</span>
-                  <span className="font-bold">€{c.gross.toFixed(0)} <span className="text-gray-400 text-xs font-normal">({c.tx} tx)</span></span>
+                  <span className="font-bold">€{c.gross.toFixed(0)} <span className="text-ink-tertiary text-xs font-normal">({c.tx} tx)</span></span>
                 </div>
                 <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                   <div className="h-full bg-brand-orange rounded-full" style={{ width: `${pct}%` }} />
@@ -3266,10 +3266,10 @@ const FinanzasSection: React.FC = () => {
       <div className="card-white mt-6 overflow-hidden">
         <div className="p-5 border-b border-gray-100">
           <h3 className="font-bold text-gray-900">Últimas transacciones</h3>
-          <p className="text-xs text-gray-400">Escrows registrados en la plataforma</p>
+          <p className="text-xs text-ink-tertiary">Escrows registrados en la plataforma</p>
         </div>
         {escrows.length === 0 ? (
-          <div className="p-10 text-center text-gray-400">
+          <div className="p-10 text-center text-ink-tertiary">
             <DollarSign className="w-10 h-10 mx-auto mb-2 opacity-40" />
             <p>Sin transacciones todavía. Aparecerán cuando se realicen pagos.</p>
           </div>
@@ -3353,7 +3353,7 @@ const HeroSliderEditor: React.FC<{ addToast: Function }> = ({ addToast }) => {
   return (
     <div className="mt-6 border-t border-gray-100 pt-5">
       <h4 className="font-bold text-gray-900 mb-3 flex items-center gap-2">🖼️ Slider Hero (Banner Principal)</h4>
-      <p className="text-gray-400 text-xs mb-4">Banners del slider principal. Tamaño recomendado: 1200×400px. El texto "alt" se usa como subtitulo del slide.</p>
+      <p className="text-ink-tertiary text-xs mb-4">Banners del slider principal. Tamaño recomendado: 1200×400px. El texto "alt" se usa como subtitulo del slide.</p>
       <div className="space-y-3">
         {images.map((img, idx) => (
           <div key={img.id} className="bg-gray-50 rounded-xl p-3 border border-gray-200">
@@ -3373,7 +3373,7 @@ const HeroSliderEditor: React.FC<{ addToast: Function }> = ({ addToast }) => {
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-[10px] text-gray-400 mt-1.5 ml-[108px]">Slide {idx + 1} de {images.length}</p>
+            <p className="text-[10px] text-ink-tertiary mt-1.5 ml-[108px]">Slide {idx + 1} de {images.length}</p>
           </div>
         ))}
       </div>
@@ -3524,7 +3524,7 @@ const HeroBannerEditor: React.FC<{ addToast: Function }> = ({ addToast }) => {
         <div className="flex items-center justify-between mb-3">
           <div>
             <h3 className="font-bold text-gray-900 flex items-center gap-2">🖼️ Slider Banner Principal</h3>
-            <p className="text-xs text-gray-400 mt-0.5">Imagenes del slider hero. Recomendado: 1400x500px. Se muestran en la portada.</p>
+            <p className="text-xs text-ink-tertiary mt-0.5">Imagenes del slider hero. Recomendado: 1400x500px. Se muestran en la portada.</p>
           </div>
           <span className="text-xs bg-pink-50 text-brand px-2 py-1 rounded-full font-bold">{slides.length} slides</span>
         </div>
@@ -3547,16 +3547,16 @@ const HeroBannerEditor: React.FC<{ addToast: Function }> = ({ addToast }) => {
                 </div>
                 <div className="flex flex-col gap-1 flex-shrink-0">
                   <button onClick={() => moveSlide(idx, -1)} disabled={idx === 0}
-                    className="text-gray-400 hover:text-gray-600 disabled:opacity-30 text-xs p-1">▲</button>
+                    className="text-ink-tertiary hover:text-gray-600 disabled:opacity-30 text-xs p-1">▲</button>
                   <button onClick={() => moveSlide(idx, 1)} disabled={idx === slides.length - 1}
-                    className="text-gray-400 hover:text-gray-600 disabled:opacity-30 text-xs p-1">▼</button>
+                    className="text-ink-tertiary hover:text-gray-600 disabled:opacity-30 text-xs p-1">▼</button>
                   <button onClick={() => removeSlide(slide.id)}
                     className="text-red-400 hover:text-red-600 p-1">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
-              <p className="text-[10px] text-gray-400 mt-1.5">Slide {idx + 1} de {slides.length}</p>
+              <p className="text-[10px] text-ink-tertiary mt-1.5">Slide {idx + 1} de {slides.length}</p>
             </div>
           ))}
         </div>
@@ -3575,7 +3575,7 @@ const HeroBannerEditor: React.FC<{ addToast: Function }> = ({ addToast }) => {
                   addMode === m.id ? 'border-brand-orange bg-pink-50' : 'border-gray-200 hover:border-pink-300'
                 }`}>
                 <p className="text-xs font-bold">{m.label}</p>
-                <p className="text-[9px] text-gray-400">{m.desc}</p>
+                <p className="text-[9px] text-ink-tertiary">{m.desc}</p>
               </button>
             ))}
           </div>
@@ -3620,7 +3620,7 @@ const HeroBannerEditor: React.FC<{ addToast: Function }> = ({ addToast }) => {
         <div className="flex items-center justify-between mb-3">
           <div>
             <h3 className="font-bold text-gray-900 flex items-center gap-2">🎬 Video Overlay (Desktop)</h3>
-            <p className="text-xs text-gray-400 mt-0.5">Video que aparece al pasar el mouse sobre el banner en desktop</p>
+            <p className="text-xs text-ink-tertiary mt-0.5">Video que aparece al pasar el mouse sobre el banner en desktop</p>
           </div>
         </div>
 
@@ -3645,7 +3645,7 @@ const HeroBannerEditor: React.FC<{ addToast: Function }> = ({ addToast }) => {
             <button onClick={() => fileRef.current?.click()}
               className="w-full border-2 border-dashed border-gray-200 hover:border-brand-orange rounded-xl p-4 text-center transition-all">
               <p className="text-sm font-semibold text-gray-700">📁 Subir video (.mp4, .webm)</p>
-              <p className="text-xs text-gray-400 mt-1">Max. 20 MB</p>
+              <p className="text-xs text-ink-tertiary mt-1">Max. 20 MB</p>
             </button>
             <input ref={fileRef} type="file" accept="video/*" className="hidden" onChange={handleVideoFile} />
           </div>
@@ -3742,7 +3742,7 @@ const ClaveMapaCard: React.FC = () => {
         placeholder="Pega aquí la clave que te manden por correo"
         className="w-full text-xs border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-brand-orange"
       />
-      <p className="text-[10px] text-gray-400 mt-2">
+      <p className="text-[10px] text-ink-tertiary mt-2">
         Al guardar, el mapa se limpia en la siguiente carga de la web; no hace falta desplegar.
         En el panel de CARTO, restringe la clave a <code>bailanow.com</code>,{' '}
         <code>www.bailanow.com</code> y <code>localhost</code>: va dentro del navegador, así que
@@ -3870,7 +3870,7 @@ const DisenoSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="card-white p-6">
           <h3 className="font-bold text-gray-900 mb-4">Colores de la marca</h3>
-          <p className="text-xs text-gray-400 mb-4">Se aplican al momento (verás el cambio en la app sin recargar) y quedan en vivo para todos los visitantes al pulsar "Guardar cambios". No cubre absolutamente todos los colores del sitio — algunos matices puntuales siguen fijos en el código.</p>
+          <p className="text-xs text-ink-tertiary mb-4">Se aplican al momento (verás el cambio en la app sin recargar) y quedan en vivo para todos los visitantes al pulsar "Guardar cambios". No cubre absolutamente todos los colores del sitio — algunos matices puntuales siguen fijos en el código.</p>
           <div className="space-y-4">
             {[
               { label: 'Color principal', key: 'brand' as const, hint: 'Botones, badges, iconos — el rosa de marca' },
@@ -3882,13 +3882,13 @@ const DisenoSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
                   className="w-12 h-10 rounded-lg border border-gray-200 cursor-pointer p-0.5" />
                 <div className="flex-1">
                   <p className="text-sm font-medium text-gray-700">{c.label}</p>
-                  <p className="text-xs text-gray-400">{c.hint}</p>
-                  <p className="text-xs text-gray-400 font-mono">{colors[c.key]}</p>
+                  <p className="text-xs text-ink-tertiary">{c.hint}</p>
+                  <p className="text-xs text-ink-tertiary font-mono">{colors[c.key]}</p>
                 </div>
               </div>
             ))}
             <button onClick={() => { setColors(DEFAULT_BRAND_COLORS); applyBrandColors(DEFAULT_BRAND_COLORS); }}
-              className="text-xs font-bold text-gray-400 hover:text-brand underline">Restablecer al rosa de marca original</button>
+              className="text-xs font-bold text-ink-tertiary hover:text-brand underline">Restablecer al rosa de marca original</button>
           </div>
         </div>
         <div className="card-white p-6">
@@ -3909,7 +3909,7 @@ const DisenoSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
                   <span style={{ color: '#111113' }}>Baila</span>
                   <span style={{ color: colors.brand }}>Now</span>
                 </p>
-                <p className="text-gray-400 text-xs mt-1">Sin logo personalizado</p>
+                <p className="text-ink-tertiary text-xs mt-1">Sin logo personalizado</p>
               </>
             )}
           </div>
@@ -3926,7 +3926,7 @@ const DisenoSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
               className="flex-1 text-xs border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-brand-orange" />
             <Button variant="orange" onClick={handleLogoUrl} className="text-xs px-3">Guardar URL</Button>
           </div>
-          <p className="text-[10px] text-gray-400 mt-2">💡 Los archivos locales se convierten a base64 y se guardan permanentemente</p>
+          <p className="text-[10px] text-ink-tertiary mt-2">💡 Los archivos locales se convierten a base64 y se guardan permanentemente</p>
         </div>
         <div className="card-white p-6">
           <SeoTextsCard />
@@ -3994,7 +3994,7 @@ const ConfiguracionSection: React.FC<{ addToast: Function }> = ({ addToast }) =>
           {saving ? 'Guardando…' : 'Guardar'}
         </Button>
       } />
-      {loading ? <div className="py-10 text-center text-gray-400">Cargando…</div> : (
+      {loading ? <div className="py-10 text-center text-ink-tertiary">Cargando…</div> : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {groups.map(g => (
             <div key={g} className="card-white p-5">
@@ -4138,26 +4138,26 @@ const RolesSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
       <PageHeader title="Roles y Permisos" subtitle="Gestiona los roles de acceso a la plataforma" />
 
       {loading ? (
-        <div className="text-center py-12"><div className="animate-spin w-8 h-8 border-4 border-brand-orange border-t-transparent rounded-full mx-auto" /><p className="text-gray-400 mt-3">Cargando usuarios de Supabase...</p></div>
+        <div className="text-center py-12"><div className="animate-spin w-8 h-8 border-4 border-brand-orange border-t-transparent rounded-full mx-auto" /><p className="text-ink-tertiary mt-3">Cargando usuarios de Supabase...</p></div>
       ) : (
         <>
           {/* Summary cards */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mb-6">
             <div className="card-white p-4 text-center">
               <p className="text-3xl font-black text-gray-900">{profiles.length}</p>
-              <p className="text-gray-400 text-xs mt-1">Total usuarios</p>
+              <p className="text-ink-tertiary text-xs mt-1">Total usuarios</p>
             </div>
             <div className="card-white p-4 text-center">
               <p className="text-3xl font-black text-green-600">{profiles.filter(p => p.verified).length}</p>
-              <p className="text-gray-400 text-xs mt-1">Verificados</p>
+              <p className="text-ink-tertiary text-xs mt-1">Verificados</p>
             </div>
             <div className="card-white p-4 text-center">
               <p className="text-3xl font-black text-blue-600">{profiles.filter(p => p.whatsapp).length}</p>
-              <p className="text-gray-400 text-xs mt-1">Con WhatsApp</p>
+              <p className="text-ink-tertiary text-xs mt-1">Con WhatsApp</p>
             </div>
             <div className="card-white p-4 text-center">
               <p className="text-3xl font-black text-brand-secondary">{profiles.filter(p => p.email).length}</p>
-              <p className="text-gray-400 text-xs mt-1">Con email</p>
+              <p className="text-ink-tertiary text-xs mt-1">Con email</p>
             </div>
           </div>
 
@@ -4170,7 +4170,7 @@ const RolesSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
                 <div key={rc.role} className={`card-white p-5 transition-all ${isExpanded ? 'ring-2 ring-brand-orange col-span-full' : ''}`}>
                   <div className="flex items-center justify-between mb-3">
                     <span className={`px-3 py-1 rounded-full text-sm font-bold ${rc.color}`}>{rc.label}</span>
-                    <span className="text-gray-400 text-sm font-semibold">{users.length} usuarios</span>
+                    <span className="text-ink-tertiary text-sm font-semibold">{users.length} usuarios</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5 mb-3">
                     {rc.perms.map(p => <span key={p} className="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-lg">{p}</span>)}
@@ -4196,7 +4196,7 @@ const RolesSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
                       </div>
 
                       {filteredUsers.length === 0 ? (
-                        <p className="text-gray-400 text-sm text-center py-4">No hay usuarios con este rol</p>
+                        <p className="text-ink-tertiary text-sm text-center py-4">No hay usuarios con este rol</p>
                       ) : (
                         <div className="space-y-2 max-h-96 overflow-y-auto">
                           {filteredUsers.map(user => (
@@ -4224,21 +4224,21 @@ const RolesSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
                                     </a>
                                   )}
                                 </div>
-                                {user.location && <p className="text-[10px] text-gray-400 mt-0.5">📍 {user.location}</p>}
+                                {user.location && <p className="text-[10px] text-ink-tertiary mt-0.5">📍 {user.location}</p>}
                               </div>
                               <div className="flex gap-1 flex-shrink-0">
-                                <button onClick={() => navigate(`/artistas/${user.id}`)} className="p-1.5 rounded-lg hover:bg-blue-100 text-gray-400 hover:text-blue-500 transition-colors" title="Ver perfil público">
+                                <button onClick={() => navigate(`/artistas/${user.id}`)} className="p-1.5 rounded-lg hover:bg-blue-100 text-ink-tertiary hover:text-blue-500 transition-colors" title="Ver perfil público">
                                   <Eye className="w-3.5 h-3.5" />
                                 </button>
-                                <button onClick={() => startEdit(user)} className="p-1.5 rounded-lg hover:bg-pink-100 text-gray-400 hover:text-brand-orange transition-colors" title="Editar (admin)">
+                                <button onClick={() => startEdit(user)} className="p-1.5 rounded-lg hover:bg-pink-100 text-ink-tertiary hover:text-brand-orange transition-colors" title="Editar (admin)">
                                   <Edit className="w-3.5 h-3.5" />
                                 </button>
-                                <button onClick={() => deleteUser(user)} className="p-1.5 rounded-lg hover:bg-red-100 text-gray-400 hover:text-red-500 transition-colors" title="Eliminar">
+                                <button onClick={() => deleteUser(user)} className="p-1.5 rounded-lg hover:bg-red-100 text-ink-tertiary hover:text-red-500 transition-colors" title="Eliminar">
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
                                 {user.whatsapp && (
                                   <a href={`https://wa.me/${user.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer"
-                                    className="p-1.5 rounded-lg hover:bg-green-100 text-gray-400 hover:text-green-600 transition-colors" title="WhatsApp">
+                                    className="p-1.5 rounded-lg hover:bg-green-100 text-ink-tertiary hover:text-green-600 transition-colors" title="WhatsApp">
                                     <ArrowUpRight className="w-3.5 h-3.5" />
                                   </a>
                                 )}
@@ -4330,13 +4330,13 @@ const DisputasSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
       } />
       <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
         {[{ l: 'Abiertas', v: counts.open, c: 'text-red-600' }, { l: 'En revisión', v: counts.reviewing, c: 'text-yellow-600' }, { l: 'Resueltas', v: counts.resolved, c: 'text-green-600' }].map(s => (
-          <div key={s.l} className="card-white p-4 text-center"><p className={`text-3xl font-black ${s.c}`}>{s.v}</p><p className="text-gray-400 text-sm">{s.l}</p></div>
+          <div key={s.l} className="card-white p-4 text-center"><p className={`text-3xl font-black ${s.c}`}>{s.v}</p><p className="text-ink-tertiary text-sm">{s.l}</p></div>
         ))}
       </div>
       {loading ? (
-        <div className="py-12 text-center text-gray-400">Cargando…</div>
+        <div className="py-12 text-center text-ink-tertiary">Cargando…</div>
       ) : disputes.length === 0 ? (
-        <div className="card-white p-10 text-center text-gray-400">
+        <div className="card-white p-10 text-center text-ink-tertiary">
           <Shield className="w-10 h-10 mx-auto mb-2 opacity-40" />
           <p>No hay disputas. 🎉 Cuando un usuario abra una, aparecerá aquí.</p>
         </div>
@@ -4348,13 +4348,13 @@ const DisputasSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
             <div key={d.id} className="card-white p-4 flex flex-col sm:flex-row sm:items-center gap-3">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="font-mono text-xs text-gray-400">{String(d.id).slice(0, 8)}</span>
+                  <span className="font-mono text-xs text-ink-tertiary">{String(d.id).slice(0, 8)}</span>
                   <Badge variant={d.status === 'open' ? 'red' : d.status === 'reviewing' ? 'orange' : 'green'}>
                     {d.status === 'open' ? 'Abierta' : d.status === 'reviewing' ? 'Revisando' : 'Resuelta'}
                   </Badge>
                 </div>
                 <p className="font-semibold text-gray-900 text-sm">{d.reason || 'Sin motivo'}</p>
-                {d.description && <p className="text-gray-400 text-xs mt-0.5 line-clamp-2">{d.description}</p>}
+                {d.description && <p className="text-ink-tertiary text-xs mt-0.5 line-clamp-2">{d.description}</p>}
               </div>
               <div className="flex gap-2 flex-shrink-0">
                 {!resolved && (
@@ -4427,7 +4427,7 @@ const SeguridadSection: React.FC = () => {
     <div>
       <PageHeader title="Seguridad" subtitle="Monitoreo de seguridad y accesos de la plataforma" />
       {loading ? (
-        <div className="py-12 text-center text-gray-400"><RefreshCw className="w-6 h-6 animate-spin mx-auto" /></div>
+        <div className="py-12 text-center text-ink-tertiary"><RefreshCw className="w-6 h-6 animate-spin mx-auto" /></div>
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -4439,7 +4439,7 @@ const SeguridadSection: React.FC = () => {
             ].map(s => (
               <div key={s.label} className="card-white p-4 flex items-center gap-3">
                 <div className={`w-10 h-10 ${s.color} rounded-xl flex items-center justify-center flex-shrink-0`}>{s.icon}</div>
-                <div><p className="font-black text-xl text-gray-900">{s.val}</p><p className="text-gray-400 text-xs">{s.label}</p></div>
+                <div><p className="font-black text-xl text-gray-900">{s.val}</p><p className="text-ink-tertiary text-xs">{s.label}</p></div>
               </div>
             ))}
           </div>
@@ -4448,11 +4448,11 @@ const SeguridadSection: React.FC = () => {
               <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2"><AlertTriangle className="w-4 h-4 text-red-500" /> Actividad reciente</h3>
               <div className="space-y-3">
                 {activity.length === 0 ? (
-                  <p className="text-gray-400 text-sm text-center py-4">Sin alertas pendientes. Todo en orden.</p>
+                  <p className="text-ink-tertiary text-sm text-center py-4">Sin alertas pendientes. Todo en orden.</p>
                 ) : activity.map((a, i) => (
                   <div key={i} className={`flex gap-3 p-3 rounded-xl ${a.level === 'high' ? 'bg-red-50' : a.level === 'medium' ? 'bg-yellow-50' : 'bg-gray-50'}`}>
                     <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${a.level === 'high' ? 'bg-red-500' : a.level === 'medium' ? 'bg-yellow-500' : 'bg-gray-400'}`} />
-                    <div><p className="text-gray-800 text-sm">{a.msg}</p><p className="text-gray-400 text-xs">{a.time}</p></div>
+                    <div><p className="text-gray-800 text-sm">{a.msg}</p><p className="text-ink-tertiary text-xs">{a.time}</p></div>
                   </div>
                 ))}
               </div>
@@ -4513,13 +4513,13 @@ const ResenasSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
         <button onClick={load} className="btn-orange flex items-center gap-2 text-sm"><RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Actualizar</button>
       } />
       <div className="grid grid-cols-2 gap-2 sm:gap-4 mb-6">
-        <div className="card-white p-4 text-center"><p className="text-3xl font-black text-gray-900">{reviews.length}</p><p className="text-gray-400 text-sm">Total reseñas</p></div>
-        <div className="card-white p-4 text-center"><p className="text-3xl font-black text-brand-orange">★ {avg}</p><p className="text-gray-400 text-sm">Media</p></div>
+        <div className="card-white p-4 text-center"><p className="text-3xl font-black text-gray-900">{reviews.length}</p><p className="text-ink-tertiary text-sm">Total reseñas</p></div>
+        <div className="card-white p-4 text-center"><p className="text-3xl font-black text-brand-orange">★ {avg}</p><p className="text-ink-tertiary text-sm">Media</p></div>
       </div>
       {loading ? (
-        <div className="py-12 text-center text-gray-400">Cargando…</div>
+        <div className="py-12 text-center text-ink-tertiary">Cargando…</div>
       ) : reviews.length === 0 ? (
-        <div className="card-white p-10 text-center text-gray-400">
+        <div className="card-white p-10 text-center text-ink-tertiary">
           <Star className="w-10 h-10 mx-auto mb-2 opacity-40" />
           <p>Aún no hay reseñas. Aparecerán aquí cuando los usuarios valoren.</p>
         </div>
@@ -4531,8 +4531,8 @@ const ResenasSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
               <div className="flex-1">
                 <div className="flex items-center gap-2 flex-wrap mb-1">
                   <div className="flex">{[1,2,3,4,5].map(s => <span key={s} className={`text-xs ${s <= (r.rating || 0) ? 'text-brand-orange' : 'text-gray-200'}`}>★</span>)}</div>
-                  {r.target_type && <span className="text-gray-400 text-xs">{r.target_type}</span>}
-                  <span className="text-gray-400 text-xs ml-auto">{r.created_at ? new Date(r.created_at).toLocaleDateString() : ''}</span>
+                  {r.target_type && <span className="text-ink-tertiary text-xs">{r.target_type}</span>}
+                  <span className="text-ink-tertiary text-xs ml-auto">{r.created_at ? new Date(r.created_at).toLocaleDateString() : ''}</span>
                 </div>
                 <p className="text-gray-600 text-sm">{r.comment || '(sin comentario)'}</p>
               </div>
@@ -4920,7 +4920,7 @@ const PatrocinadoresSection: React.FC<{ addToast: Function }> = ({ addToast }) =
       {/* List */}
       <div className="space-y-3">
         {sponsors.length === 0 && (
-          <div className="text-center py-16 text-gray-400">
+          <div className="text-center py-16 text-ink-tertiary">
             <div className="text-5xl mb-3">🏆</div>
             <p className="font-bold">Aún no hay patrocinadores</p>
             <p className="text-sm">Pulsa "Nuevo Patrocinador" para añadir el primero</p>
@@ -4947,7 +4947,7 @@ const PatrocinadoresSection: React.FC<{ addToast: Function }> = ({ addToast }) =
                 }
               </div>
               <p className="text-gray-500 text-xs mt-0.5 truncate">{sp.tagline}</p>
-              <div className="flex items-center gap-3 mt-1 text-[10px] text-gray-400">
+              <div className="flex items-center gap-3 mt-1 text-[10px] text-ink-tertiary">
                 {sp.city && <span>📍 {sp.city}</span>}
                 <span>🔗 {sp.link}</span>
                 <span className="capitalize">Tipo: {sp.type}</span>
@@ -4956,7 +4956,7 @@ const PatrocinadoresSection: React.FC<{ addToast: Function }> = ({ addToast }) =
             {/* Actions */}
             <div className="flex items-center gap-2 flex-shrink-0">
               <button onClick={() => toggleActive(sp.id)} title={sp.active ? 'Desactivar' : 'Activar'}
-                className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${sp.active ? 'bg-green-100 text-green-600 hover:bg-green-200' : 'bg-gray-100 text-gray-400 hover:bg-gray-200'}`}>
+                className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${sp.active ? 'bg-green-100 text-green-600 hover:bg-green-200' : 'bg-gray-100 text-ink-tertiary hover:bg-gray-200'}`}>
                 {sp.active ? <CheckCircle className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
               <button onClick={() => openEdit(sp)} className="w-8 h-8 rounded-xl bg-blue-50 text-blue-500 hover:bg-blue-100 flex items-center justify-center transition-all">
@@ -5080,7 +5080,7 @@ const AdministradoresSection: React.FC<{ addToast: Function; isSuperAdmin: boole
         <Shield className="w-6 h-6 text-brand-orange" />
         <div>
           <h2 className="font-display font-black text-xl text-gray-900">Administradores</h2>
-          <p className="text-gray-400 text-sm">Gestiona el equipo de administración de BailaNow</p>
+          <p className="text-ink-tertiary text-sm">Gestiona el equipo de administración de BailaNow</p>
         </div>
       </div>
 
@@ -5116,7 +5116,7 @@ const AdministradoresSection: React.FC<{ addToast: Function; isSuperAdmin: boole
               {sending ? 'Enviando...' : 'Invitar por correo'}
             </button>
           </div>
-          <p className="text-gray-400 text-xs mt-2">
+          <p className="text-ink-tertiary text-xs mt-2">
             Se enviará un email con un enlace seguro válido por 48 horas.
           </p>
         </div>
@@ -5126,12 +5126,12 @@ const AdministradoresSection: React.FC<{ addToast: Function; isSuperAdmin: boole
       <div className="card-white rounded-2xl p-6 border border-gray-100 shadow-card">
         <h3 className="font-bold text-gray-900 mb-4">Equipo actual ({admins.length})</h3>
         {loading ? (
-          <div className="text-center py-8 text-gray-400">
+          <div className="text-center py-8 text-ink-tertiary">
             <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2" />
             Cargando administradores...
           </div>
         ) : admins.length === 0 ? (
-          <p className="text-gray-400 text-sm text-center py-4">No se encontraron administradores en la base de datos.</p>
+          <p className="text-ink-tertiary text-sm text-center py-4">No se encontraron administradores en la base de datos.</p>
         ) : (
           <div className="space-y-3">
             {admins.map(admin => (
@@ -5143,7 +5143,7 @@ const AdministradoresSection: React.FC<{ addToast: Function; isSuperAdmin: boole
                 />
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-gray-900 text-sm truncate">{admin.name}</p>
-                  <p className="text-gray-400 text-xs truncate">{admin.email}</p>
+                  <p className="text-ink-tertiary text-xs truncate">{admin.email}</p>
                 </div>
                 <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${roleBadge(admin.role)}`}>
                   {admin.role === 'superadmin' ? '👑 Superadmin' : '🛡️ Admin'}
@@ -5151,7 +5151,7 @@ const AdministradoresSection: React.FC<{ addToast: Function; isSuperAdmin: boole
                 {isSuperAdmin && (
                   <button
                     onClick={() => handleRemoveAdmin(admin.id, admin.name)}
-                    className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                    className="p-1.5 text-ink-tertiary hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
                     title="Quitar permisos"
                   >
                     <XCircle className="w-4 h-4" />
@@ -5167,7 +5167,7 @@ const AdministradoresSection: React.FC<{ addToast: Function; isSuperAdmin: boole
       <div className="card-white rounded-2xl p-6 border border-gray-100 shadow-card">
         <h3 className="font-bold text-gray-900 mb-4">Invitaciones pendientes</h3>
         {invitations.filter(i => !i.used_at && new Date(i.expires_at) > new Date()).length === 0 ? (
-          <p className="text-gray-400 text-sm text-center py-4">No hay invitaciones pendientes.</p>
+          <p className="text-ink-tertiary text-sm text-center py-4">No hay invitaciones pendientes.</p>
         ) : (
           <div className="space-y-2">
             {invitations
@@ -5177,14 +5177,14 @@ const AdministradoresSection: React.FC<{ addToast: Function; isSuperAdmin: boole
                   <Bell className="w-5 h-5 text-yellow-500 flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900 truncate">{inv.email}</p>
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-ink-tertiary">
                       Expira: {new Date(inv.expires_at).toLocaleString('es-ES')} · Rol: <strong>{inv.role}</strong>
                     </p>
                   </div>
                   {isSuperAdmin && (
                     <button
                       onClick={() => handleRevokeInvite(inv.id)}
-                      className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                      className="p-1.5 text-ink-tertiary hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
                       title="Revocar invitación"
                     >
                       <XCircle className="w-4 h-4" />
@@ -5198,13 +5198,13 @@ const AdministradoresSection: React.FC<{ addToast: Function; isSuperAdmin: boole
         {/* Used invitations */}
         {invitations.filter(i => i.used_at).length > 0 && (
           <div className="mt-4">
-            <h4 className="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-2">Aceptadas</h4>
+            <h4 className="text-xs text-ink-tertiary font-semibold uppercase tracking-wide mb-2">Aceptadas</h4>
             <div className="space-y-1.5">
               {invitations.filter(i => i.used_at).map(inv => (
                 <div key={inv.id} className="flex items-center gap-2 px-3 py-2 bg-emerald-50 rounded-lg border border-emerald-100 text-xs">
                   <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
                   <span className="text-gray-600">{inv.email}</span>
-                  <span className="ml-auto text-gray-400">Aceptada {new Date(inv.used_at!).toLocaleDateString('es-ES')}</span>
+                  <span className="ml-auto text-ink-tertiary">Aceptada {new Date(inv.used_at!).toLocaleDateString('es-ES')}</span>
                 </div>
               ))}
             </div>
@@ -5271,7 +5271,7 @@ const IntegracionesSection: React.FC<{ addToast: Function }> = ({ addToast }) =>
     }
   };
 
-  if (loading) return <div className="p-8 text-center text-gray-400"><RefreshCw className="w-6 h-6 animate-spin mx-auto" /></div>;
+  if (loading) return <div className="p-8 text-center text-ink-tertiary"><RefreshCw className="w-6 h-6 animate-spin mx-auto" /></div>;
 
   return (
     <div className="space-y-6 max-w-3xl">
@@ -5525,7 +5525,7 @@ const ReclamacionesSection: React.FC<{ addToast: Function; onCountChange?: (n: n
           <h2 className="font-black text-2xl text-gray-900 flex items-center gap-2">
             <Flag className="w-6 h-6 text-brand" /> Reclamaciones de perfil
           </h2>
-          <p className="text-gray-400 text-sm mt-1">Usuarios que solicitan ser reconocidos como dueños de un perfil</p>
+          <p className="text-ink-tertiary text-sm mt-1">Usuarios que solicitan ser reconocidos como dueños de un perfil</p>
         </div>
         <button onClick={load} disabled={loading} className="flex items-center gap-2 text-sm text-gray-500 border border-gray-200 px-3 py-2 rounded-xl hover:bg-gray-50">
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Actualizar
@@ -5534,7 +5534,7 @@ const ReclamacionesSection: React.FC<{ addToast: Function; onCountChange?: (n: n
 
       {/* Pendientes */}
       <div>
-        <h3 className="font-black text-sm uppercase tracking-widest text-gray-400 mb-3 flex items-center gap-2">
+        <h3 className="font-black text-sm uppercase tracking-widest text-ink-tertiary mb-3 flex items-center gap-2">
           <Clock className="w-4 h-4 text-amber-500" /> Pendientes ({pending.length})
         </h3>
         {loading ? (
@@ -5558,7 +5558,7 @@ const ReclamacionesSection: React.FC<{ addToast: Function; onCountChange?: (n: n
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="font-black text-gray-900">{name}</p>
-                      <span className="text-xs text-gray-400">{email}</span>
+                      <span className="text-xs text-ink-tertiary">{email}</span>
                     </div>
                     <p className="text-sm text-gray-600 mt-0.5">
                       Solicita el {c.target_table === 'artists' ? 'artista' : c.target_table === 'events' ? 'evento' : c.target_table === 'venues' ? 'local' : 'servicio'}:
@@ -5567,7 +5567,7 @@ const ReclamacionesSection: React.FC<{ addToast: Function; onCountChange?: (n: n
                       </a>
                     </p>
                     {c.message && <p className="text-sm text-gray-500 mt-1 italic">"{c.message}"</p>}
-                    <p className="text-xs text-gray-400 mt-1">{new Date(c.created_at).toLocaleString('es-ES')}</p>
+                    <p className="text-xs text-ink-tertiary mt-1">{new Date(c.created_at).toLocaleString('es-ES')}</p>
                   </div>
                   <div className="flex gap-2 flex-shrink-0">
                     <button
@@ -5596,17 +5596,17 @@ const ReclamacionesSection: React.FC<{ addToast: Function; onCountChange?: (n: n
       {/* Resueltas */}
       {resolved.length > 0 && (
         <div>
-          <h3 className="font-black text-sm uppercase tracking-widest text-gray-400 mb-3">Historial ({resolved.length})</h3>
+          <h3 className="font-black text-sm uppercase tracking-widest text-ink-tertiary mb-3">Historial ({resolved.length})</h3>
           <div className="space-y-2">
             {resolved.slice(0, 20).map(c => (
               <div key={c.id} className={`flex items-center gap-3 rounded-xl p-3 border text-sm ${c.status === 'approved' ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100'}`}>
                 <div className={`w-2 h-2 rounded-full flex-shrink-0 ${c.status === 'approved' ? 'bg-green-500' : 'bg-red-400'}`} />
                 <span className="font-semibold text-gray-700">{c.claimant?.full_name || c.claimant_id.slice(0,8)}</span>
-                <span className="text-gray-400">→ {c.target_table}/{c.target_id.slice(0,8)}</span>
+                <span className="text-ink-tertiary">→ {c.target_table}/{c.target_id.slice(0,8)}</span>
                 <span className={`ml-auto text-xs font-black px-2 py-0.5 rounded-full ${c.status === 'approved' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}`}>
                   {c.status === 'approved' ? 'Aprobada' : 'Rechazada'}
                 </span>
-                <span className="text-xs text-gray-400 flex-shrink-0">{new Date(c.reviewed_at || c.created_at).toLocaleDateString('es-ES')}</span>
+                <span className="text-xs text-ink-tertiary flex-shrink-0">{new Date(c.reviewed_at || c.created_at).toLocaleDateString('es-ES')}</span>
               </div>
             ))}
           </div>
@@ -5761,7 +5761,7 @@ const PlanificadorSection: React.FC<{ addToast: Function }> = ({ addToast }) => 
       <div className="flex items-center justify-between">
         <div>
           <h2 className="font-display font-black text-2xl text-gray-900">📅 Planificador de Contenido</h2>
-          <p className="text-gray-400 text-sm mt-1">Programa publicaciones en Instagram, TikTok, YouTube y Facebook vía GHL</p>
+          <p className="text-ink-tertiary text-sm mt-1">Programa publicaciones en Instagram, TikTok, YouTube y Facebook vía GHL</p>
         </div>
         <button onClick={() => setShowConfig(c => !c)}
           className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 text-sm text-gray-600 hover:bg-gray-50">
@@ -5856,7 +5856,7 @@ const PlanificadorSection: React.FC<{ addToast: Function }> = ({ addToast }) => 
             placeholder="Escribe el caption o usa un template de arriba..."
             className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-300 resize-none"
           />
-          <p className="text-xs text-gray-400 mt-1 text-right">{caption.length} caracteres</p>
+          <p className="text-xs text-ink-tertiary mt-1 text-right">{caption.length} caracteres</p>
         </div>
 
         {/* Platforms */}
@@ -5914,7 +5914,7 @@ const PlanificadorSection: React.FC<{ addToast: Function }> = ({ addToast }) => 
                 <span className={`w-2 h-2 rounded-full flex-shrink-0 ${post.status === 'scheduled' ? 'bg-blue-500' : post.status === 'published' ? 'bg-green-500' : post.status === 'failed' ? 'bg-red-500' : 'bg-yellow-500'}`} />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-gray-800 truncate">{post.caption?.slice(0, 80) || post.media_urls?.[0] || '(sin texto)'}</p>
-                  <p className="text-xs text-gray-400 flex items-center gap-2 mt-0.5">
+                  <p className="text-xs text-ink-tertiary flex items-center gap-2 mt-0.5">
                     <span>{post.platforms?.join(', ')}</span>
                     <span>·</span>
                     <span>{post.schedule_date ? new Date(post.schedule_date).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : 'Sin fecha'}</span>
@@ -5969,7 +5969,7 @@ const HomeModuleHeroEditor: React.FC<{
     <div className="bg-white border border-gray-200 rounded-2xl p-4 space-y-3">
       <div>
         <h3 className="font-black text-base text-gray-900">{title}</h3>
-        <p className="text-gray-400 text-xs mt-0.5">{hint}</p>
+        <p className="text-ink-tertiary text-xs mt-0.5">{hint}</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <div className="w-40 h-24 rounded-lg bg-gray-900 overflow-hidden flex-shrink-0 grid place-items-center">
@@ -6041,7 +6041,7 @@ const HomeFeaturedSection: React.FC<{ addToast: Function }> = ({ addToast }) => 
     <div className="space-y-6">
       <div>
         <h2 className="font-black text-2xl text-gray-900 flex items-center gap-2"><Tv className="w-6 h-6 text-brand" /> Home · BailaNow TV</h2>
-        <p className="text-gray-400 text-sm mt-1">Edita las <b>4 tarjetas de BailaNow TV</b> del home (título, subtítulo, imagen, etiqueta y enlace). Los bloques de <b>Eventos</b> y <b>Artistas</b> del home se llenan solos con lo que tengas en sus secciones del admin.</p>
+        <p className="text-ink-tertiary text-sm mt-1">Edita las <b>4 tarjetas de BailaNow TV</b> del home (título, subtítulo, imagen, etiqueta y enlace). Los bloques de <b>Eventos</b> y <b>Artistas</b> del home se llenan solos con lo que tengas en sus secciones del admin.</p>
       </div>
       {/* Ilustraciones de los dos módulos "En directo" del home */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

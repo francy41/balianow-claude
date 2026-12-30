@@ -21,11 +21,11 @@
   --hairline: 0 0 0;           /* usado con /8 de opacidad → rgba(0,0,0,.08) */
 
   /* Acento: rosa de marca reservado para la acción principal por pantalla */
-  --accent: 229 18 125;        /* #E5127D */
+  --accent: 217 17 119;        /* #D91177 — igual que --brand en claro */
   --accent-warm: 255 140 66;   /* #FF8C42 — ya en uso de facto en la app, formalizado aquí */
 
   /* Marca — editable en vivo desde SuperAdmin → Diseño Web (site_config.brand_colors) */
-  --brand: 229 18 125;           /* #E5127D — color sólido principal (botones, badges, iconos) */
+  --brand: 217 17 119;           /* #D91177 — color sólido principal (botones, badges, iconos). Ver nota de contraste en CLAUDE.md */
   --brand-secondary: 192 38 211; /* #C026D3 — segundo punto de los degradados de 2 colores */
   --brand-dark: 131 24 67;       /* #831843 — magenta oscuro (tarjetas unificadas) */
 
@@ -45,11 +45,11 @@
 
   --hairline: 255 255 255;     /* rgba(255,255,255,.08) */
 
-  --accent: 229 18 125;        /* #E5127D — mismo en ambos modos, ya tiene contraste suficiente */
+  --accent: 239 56 149;        /* #EF3895 — en oscuro el rosa sube de luz, no baja: el de marca daba 3,69:1 sobre #1a1a2e. El comentario anterior decia "ya tiene contraste suficiente" y era falso. */
   --accent-warm: 255 140 66;   /* #FF8C42 */
 
   /* Marca — mismos valores que en claro, ya tienen contraste suficiente en ambos modos */
-  --brand: 229 18 125;
+  --brand: 217 17 119;
   --brand-secondary: 192 38 211;
   --brand-dark: 131 24 67;
 
@@ -350,7 +350,7 @@ body {
     @apply bg-brand-orange text-white font-bold rounded-xl px-5 py-2.5 shadow-md shadow-pink-500/30 transition-all duration-150 hover:bg-brand-orange-dark hover:shadow-lg hover:shadow-pink-500/40 hover:-translate-y-0.5 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed select-none;
   }
   .btn-outline {
-    @apply border-2 border-pink-500 text-pink-500 font-bold rounded-lg px-5 py-2.5 transition-all duration-150 hover:bg-pink-500 hover:text-white active:scale-95 select-none;
+    @apply border-2 border-accent text-accent font-bold rounded-lg px-5 py-2.5 transition-all duration-150 hover:bg-brand hover:text-white active:scale-95 select-none;
   }
   .btn-dark {
     @apply bg-gray-800 text-white font-bold rounded-lg px-5 py-2.5 transition-all duration-150 hover:bg-gray-900 active:scale-95 select-none;
@@ -408,7 +408,7 @@ body {
 
   /* ── TABLE ── */
   .admin-table { @apply w-full text-sm; }
-  .admin-table th { @apply text-left text-xs font-bold text-gray-400 uppercase tracking-wide py-3 px-4 border-b border-gray-100; }
+  .admin-table th { @apply text-left text-xs font-bold text-ink-tertiary uppercase tracking-wide py-3 px-4 border-b border-gray-100; }
   .admin-table td { @apply py-3 px-4 border-b border-gray-50 text-gray-700; }
   .admin-table tr:hover td { @apply bg-gray-50; }
 
@@ -448,7 +448,7 @@ body {
 
   /* ── DARK MODE OVERRIDES ── */
   html.dark .btn-ghost {
-    @apply text-gray-400 hover:bg-gray-800 hover:text-gray-200;
+    @apply text-ink-tertiary hover:bg-gray-800 hover:text-gray-200;
   }
   html.dark .input-field {
     @apply bg-gray-800 border-gray-700 text-gray-100 placeholder-gray-500 focus:border-pink-500;

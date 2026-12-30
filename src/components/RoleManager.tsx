@@ -50,7 +50,7 @@ const RoleManager: React.FC = () => {
     <div className="card-white rounded-2xl p-4">
       <div className="mb-3">
         <h3 className="font-black text-gray-900 dark:text-white text-sm">Mis roles</h3>
-        <p className="text-xs text-gray-400 mt-0.5">Puedes tener varios roles en la misma cuenta. El resaltado es el que ven los demás en tu perfil.</p>
+        <p className="text-xs text-ink-tertiary mt-0.5">Puedes tener varios roles en la misma cuenta. El resaltado es el que ven los demás en tu perfil.</p>
       </div>
       <div className="flex flex-wrap gap-2">
         {myRoles.map(r => (

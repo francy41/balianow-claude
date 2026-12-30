@@ -32,7 +32,7 @@ export const FilterFacet: React.FC<{
   return (
     <div>
       <div className="flex items-center gap-2 mb-2">
-        <span className="text-gray-400 text-xs font-semibold uppercase tracking-wide flex items-center gap-1.5">
+        <span className="text-ink-tertiary text-xs font-semibold uppercase tracking-wide flex items-center gap-1.5">
           {icon}{label}
         </span>
         {activeCount > 0 && (
@@ -85,7 +85,7 @@ export const ActiveFilterBar: React.FC<{
   <div className={`flex items-center gap-2 flex-wrap ${chips.length > 0 ? 'p-2.5 rounded-2xl bg-gradient-to-r from-pink-50 to-orange-50 border border-pink-100' : 'py-1'}`}>
     <span className="text-sm font-black bg-gradient-to-r from-brand-orange to-pink-500 bg-clip-text text-transparent">
       {count}
-      <span className="text-gray-400 font-normal"> / {total} {noun}</span>
+      <span className="text-ink-tertiary font-normal"> / {total} {noun}</span>
     </span>
     {chips.length > 0 && <span className="w-px h-4 bg-pink-200 mx-1" />}
     {chips.map((c, i) => (
@@ -101,7 +101,7 @@ export const ActiveFilterBar: React.FC<{
     {chips.length > 0 && onClearAll && (
       <button
         onClick={onClearAll}
-        className="text-xs font-semibold text-gray-400 hover:text-red-500 transition ml-1"
+        className="text-xs font-semibold text-ink-tertiary hover:text-red-500 transition ml-1"
       >
         Limpiar todo
       </button>
@@ -168,7 +168,7 @@ export const FilterPanel: React.FC<{
               </span>
             )}
           </div>
-          <button onClick={() => setOpen(false)} aria-label="Cerrar" className="p-2 rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition">
+          <button onClick={() => setOpen(false)} aria-label="Cerrar" className="p-2 rounded-full text-ink-tertiary hover:bg-gray-100 hover:text-gray-700 transition">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -216,7 +216,7 @@ export const PriceRange: React.FC<{
   return (
     <div>
       <div className="flex items-center justify-between mb-3">
-        <span className="text-gray-400 text-xs font-semibold uppercase tracking-wide">Precio</span>
+        <span className="text-ink-tertiary text-xs font-semibold uppercase tracking-wide">Precio</span>
         <span className="text-sm font-bold text-gray-900">{lo}{currency} – {hi}{currency}{hi >= max ? '+' : ''}</span>
       </div>
       <div className="relative h-5">

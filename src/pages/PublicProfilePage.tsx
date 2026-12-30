@@ -143,7 +143,7 @@ const PublicProfilePage: React.FC = () => {
       <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-gray-400">Cargando perfil...</p>
+          <p className="text-ink-tertiary">Cargando perfil...</p>
         </div>
       </div>
     );
@@ -155,7 +155,7 @@ const PublicProfilePage: React.FC = () => {
         <div className="text-center max-w-sm">
           <div className="text-6xl mb-4">👤</div>
           <h2 className="text-2xl font-black text-gray-900 dark:text-white mb-2">Perfil no encontrado</h2>
-          <p className="text-gray-400 mb-6">{error || 'Este perfil no existe o fue eliminado'}</p>
+          <p className="text-ink-tertiary mb-6">{error || 'Este perfil no existe o fue eliminado'}</p>
           <Link to="/" className="bg-brand-orange text-white font-bold px-6 py-3 rounded-xl inline-block">
             Volver a BailaNow
           </Link>
@@ -296,7 +296,7 @@ const PublicProfilePage: React.FC = () => {
         {/* Redes sociales — botones grandes para compartir */}
         {socials.length > 0 && (
           <div className="bg-white dark:bg-gray-900 rounded-3xl p-5 shadow-md border border-gray-100 dark:border-gray-800 mb-4">
-            <p className="text-xs font-black uppercase tracking-widest text-gray-400 mb-3">Sígueme en redes</p>
+            <p className="text-xs font-black uppercase tracking-widest text-ink-tertiary mb-3">Sígueme en redes</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {socials.map(s => {
                 const url = safeSocialUrl(s.key, s.url) || s.url;
@@ -322,7 +322,7 @@ const PublicProfilePage: React.FC = () => {
         )}
 
         {/* Footer BailaNow */}
-        <div className="text-center pt-6 pb-12 text-xs text-gray-400">
+        <div className="text-center pt-6 pb-12 text-xs text-ink-tertiary">
           <p>Perfil creado en <Link to="/" className="text-brand font-bold">BailaNow.com</Link></p>
           <p className="mt-1">¿Eres bailarín, DJ o profesor? <Link to="/auth?tab=register" className="text-brand font-bold underline">Crea tu perfil gratis</Link></p>
         </div>

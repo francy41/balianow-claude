@@ -92,7 +92,7 @@ const VenueMap: React.FC<{
             onClick={() => s.status !== 'sold-out' && onSelect(s.id)}
             className={`flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg border transition-all ${
               selected === s.id ? 'border-brand-orange bg-pink-50 text-brand-orange font-bold' :
-              s.status === 'sold-out' ? 'border-gray-200 bg-gray-50 text-gray-400' :
+              s.status === 'sold-out' ? 'border-gray-200 bg-gray-50 text-ink-tertiary' :
               'border-gray-200 bg-white text-gray-600 hover:border-brand-orange'
             }`}>
             <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: s.color }} />
@@ -129,7 +129,7 @@ const SectionCard: React.FC<{
           <span className="text-2xl">{SECTION_ICONS[section.type] || '🎫'}</span>
           <div>
             <h4 className="font-bold text-gray-900 text-sm">{section.name}</h4>
-            <span className="text-[10px] text-gray-400 uppercase tracking-wider">{SECTION_LABELS[section.type] || section.type}</span>
+            <span className="text-[10px] text-ink-tertiary uppercase tracking-wider">{SECTION_LABELS[section.type] || section.type}</span>
           </div>
         </div>
         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusCfg.color}`}>
@@ -140,13 +140,13 @@ const SectionCard: React.FC<{
       {/* Price */}
       <div className="flex items-baseline gap-1 mb-3">
         <span className="text-2xl font-black text-brand-orange">€{section.price}</span>
-        <span className="text-gray-400 text-xs">/persona</span>
+        <span className="text-ink-tertiary text-xs">/persona</span>
       </div>
 
       {/* Availability bar */}
       <div className="mb-3">
         <div className="flex justify-between text-xs mb-1">
-          <span className="text-gray-400">{section.available} libres</span>
+          <span className="text-ink-tertiary">{section.available} libres</span>
           <span className={`font-bold ${pctSold > 80 ? 'text-red-500' : 'text-gray-600'}`}>{pctSold}% vendido</span>
         </div>
         <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
@@ -171,7 +171,7 @@ const SectionCard: React.FC<{
       </div>
 
       {/* Access level */}
-      <div className="flex items-center gap-1.5 text-[10px] text-gray-400 bg-gray-50 px-2 py-1 rounded-lg">
+      <div className="flex items-center gap-1.5 text-[10px] text-ink-tertiary bg-gray-50 px-2 py-1 rounded-lg">
         <Shield className="w-3 h-3" />
         Acceso: {section.accessLevel}
       </div>
@@ -218,7 +218,7 @@ export const VenueSectionsSelector: React.FC<{
                 <span className="text-xl">{SECTION_ICONS[selectedSection.type] || '🎫'}</span>
                 <div>
                   <p className="font-bold text-gray-900 text-sm">{selectedSection.name}</p>
-                  <p className="text-gray-400 text-xs">{selectedSection.accessLevel}</p>
+                  <p className="text-ink-tertiary text-xs">{selectedSection.accessLevel}</p>
                 </div>
               </div>
             </div>
@@ -239,7 +239,7 @@ export const VenueSectionsSelector: React.FC<{
             {/* Total + Buy */}
             <div className="flex items-center gap-3">
               <div className="text-right">
-                <p className="text-xs text-gray-400">Total</p>
+                <p className="text-xs text-ink-tertiary">Total</p>
                 <p className="font-black text-xl text-brand-orange">€{selectedSection.price * quantity}</p>
               </div>
               <Button variant="orange" onClick={() => onSelectSection(selectedSection, quantity)}>
@@ -249,7 +249,7 @@ export const VenueSectionsSelector: React.FC<{
           </div>
 
           {/* Hold timer notice */}
-          <p className="text-[10px] text-gray-400 mt-2 flex items-center gap-1">
+          <p className="text-[10px] text-ink-tertiary mt-2 flex items-center gap-1">
             <Clock className="w-3 h-3" /> Reserva temporal: 10 minutos para completar la compra
           </p>
         </div>

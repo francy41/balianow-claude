@@ -88,10 +88,10 @@ const DanceChoreoAdmin: React.FC = () => {
               </div>
               <div className="p-3">
                 <p className="font-black text-sm truncate">{c.name}</p>
-                <p className="text-[10px] text-gray-400">{c.age_range} · ⭐{c.rating}</p>
+                <p className="text-[10px] text-ink-tertiary">{c.age_range} · ⭐{c.rating}</p>
                 <div className="flex gap-1 mt-2">
                   <button onClick={() => setEditing(c)} className="flex-1 text-xs py-1 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">Editar</button>
-                  <button onClick={() => toggleActive(c)} className={`text-xs px-2 py-1 rounded-lg ${c.active ? 'text-green-600' : 'text-gray-400'}`}>{c.active ? '✓' : '○'}</button>
+                  <button onClick={() => toggleActive(c)} className={`text-xs px-2 py-1 rounded-lg ${c.active ? 'text-green-600' : 'text-ink-tertiary'}`}>{c.active ? '✓' : '○'}</button>
                   <button onClick={() => handleDelete(c)} className="text-xs px-2 py-1 rounded-lg text-red-400 hover:bg-red-50"><Trash2 className="w-3.5 h-3.5" /></button>
                 </div>
                 <button onClick={() => setLessonsFor(c)} className="w-full mt-1 text-xs py-1.5 rounded-lg bg-fuchsia-50 text-brand-secondary font-bold hover:bg-fuchsia-100 flex items-center justify-center gap-1">
@@ -191,7 +191,7 @@ const ChoreoEditModal: React.FC<{ choreo: Choreo; onClose: () => void; onSaved: 
               <label className="text-[10px] font-bold text-gray-500 uppercase block mb-1">🎬 Vídeo (pista)</label>
               <div className="relative aspect-square rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800 mb-1">
                 {form.video_url ? <video src={form.video_url} className="w-full h-full object-cover" muted loop autoPlay playsInline />
-                  : <div className="w-full h-full flex items-center justify-center text-gray-400"><Video className="w-8 h-8" /></div>}
+                  : <div className="w-full h-full flex items-center justify-center text-ink-tertiary"><Video className="w-8 h-8" /></div>}
               </div>
               <label className="cursor-pointer block text-center text-xs bg-fuchsia-50 text-brand-secondary font-bold py-1.5 rounded-lg hover:bg-fuchsia-100">
                 {uploadingVid ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : <><Upload className="w-3 h-3 inline mr-1" />Subir</>}
@@ -207,7 +207,7 @@ const ChoreoEditModal: React.FC<{ choreo: Choreo; onClose: () => void; onSaved: 
               value={form.video_url || ''} onChange={e => set('video_url', e.target.value)}
               placeholder="https://www.youtube.com/watch?v=... o https://.../baile.mp4"
               className="input-field text-xs font-mono" />
-            <p className="text-[9px] text-gray-400 mt-1">El profe bailando que el usuario sigue en la clase. YouTube se embebe automático.</p>
+            <p className="text-[9px] text-ink-tertiary mt-1">El profe bailando que el usuario sigue en la clase. YouTube se embebe automático.</p>
           </div>
 
           {/* Modelo 3D del modo avatar */}
@@ -217,7 +217,7 @@ const ChoreoEditModal: React.FC<{ choreo: Choreo; onClose: () => void; onSaved: 
               value={form.vrm_url || ''} onChange={e => set('vrm_url', e.target.value)}
               placeholder="https://.../mi-avatar.vrm"
               className="input-field text-xs font-mono" />
-            <p className="text-[9px] text-gray-400 mt-1">
+            <p className="text-[9px] text-ink-tertiary mt-1">
               Avatar 3D que imita los movimientos del alumno por la cámara. Si lo dejas vacío
               se usa el modelo por defecto del sitio. Tiene que ser un archivo <b>.vrm</b> con
               licencia propia: el de muestra que trae el código es de terceros y puede caerse.
@@ -375,7 +375,7 @@ const LessonsModal: React.FC<{ choreo: Choreo; onClose: () => void }> = ({ chore
             {loading ? (
               <div className="py-6 text-center"><Loader2 className="w-6 h-6 animate-spin text-brand mx-auto" /></div>
             ) : lessons.length === 0 ? (
-              <p className="text-sm text-gray-400 text-center py-4">Aún no hay pasos. Añade el primero abajo 👇</p>
+              <p className="text-sm text-ink-tertiary text-center py-4">Aún no hay pasos. Añade el primero abajo 👇</p>
             ) : (
               <div className="space-y-2">
                 {lessons.map(l => (
@@ -393,7 +393,7 @@ const LessonsModal: React.FC<{ choreo: Choreo; onClose: () => void }> = ({ chore
                           <span className="inline-flex items-center gap-0.5 text-[9px] bg-green-100 text-green-700 px-1 rounded font-bold"><CheckCircle2 className="w-2.5 h-2.5" /> sync</span>
                         )}
                       </p>
-                      <p className="text-[10px] text-gray-400 truncate">{l.genre}{l.sub_style ? ` · ${l.sub_style}` : ''} · {l.level}{l.count_cue ? ` · ${l.count_cue}` : ''}</p>
+                      <p className="text-[10px] text-ink-tertiary truncate">{l.genre}{l.sub_style ? ` · ${l.sub_style}` : ''} · {l.level}{l.count_cue ? ` · ${l.count_cue}` : ''}</p>
                     </div>
                     {/* Analizar y grabar el paso (extrae el ADN de pose) */}
                     {l.video_url && !/youtube|youtu\.be/.test(l.video_url) && (

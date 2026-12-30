@@ -171,7 +171,7 @@ const CreateRutaModal: React.FC<{ onClose: () => void; onCreated: () => void }> 
       <div className="bg-white dark:bg-gray-900 rounded-t-3xl sm:rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 pt-5 pb-3">
           <h2 className="font-black text-lg text-gray-900 dark:text-white flex items-center gap-2"><RouteIcon className="w-5 h-5 text-brand" /> Crear ruta</h2>
-          <button onClick={onClose} className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-400"><X className="w-4 h-4" /></button>
+          <button onClick={onClose} className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-ink-tertiary"><X className="w-4 h-4" /></button>
         </div>
         <div className="px-5 pb-5 space-y-3">
           <input className="input-field" placeholder="Título (ej: Ruta de bachata por Madrid)" value={title} onChange={e => setTitle(e.target.value)} />
@@ -185,7 +185,7 @@ const CreateRutaModal: React.FC<{ onClose: () => void; onCreated: () => void }> 
               <input className="input-field" type="date" value={endDate} onChange={e => setEndDate(e.target.value)} min={date || undefined} />
             </div>
           </div>
-          <p className="text-[10px] text-gray-400 -mt-2 flex items-center gap-1"><Lock className="w-3 h-3" /> Fecha de fin: el plan se cierra y deja de mostrarse automáticamente ese día.</p>
+          <p className="text-[10px] text-ink-tertiary -mt-2 flex items-center gap-1"><Lock className="w-3 h-3" /> Fecha de fin: el plan se cierra y deja de mostrarse automáticamente ese día.</p>
           <textarea className="input-field" rows={2} placeholder="Descripción (opcional)" value={description} onChange={e => setDescription(e.target.value)} />
 
           {/* Paradas: local verificado de la plataforma, o zona libre */}
@@ -201,7 +201,7 @@ const CreateRutaModal: React.FC<{ onClose: () => void; onCreated: () => void }> 
                         {s.name}
                         {s.venue_id && <CheckCircle2 className="w-3 h-3 text-emerald-500 flex-shrink-0" />}
                       </p>
-                      <p className="text-[10px] text-gray-400 truncate">{s.address}</p>
+                      <p className="text-[10px] text-ink-tertiary truncate">{s.address}</p>
                     </div>
                     <button onClick={() => setStops(st => st.filter((_, j) => j !== i))} className="text-gray-300 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
                   </div>
@@ -224,11 +224,11 @@ const CreateRutaModal: React.FC<{ onClose: () => void; onCreated: () => void }> 
             {stopMode === 'venue' ? (
               <div className="space-y-2">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-ink-tertiary absolute left-3 top-1/2 -translate-y-1/2" />
                   <input className="input-field pl-8" placeholder="Buscar local por nombre…" value={venueQuery} onChange={e => setVenueQuery(e.target.value)} />
                 </div>
                 {searchingVenues ? (
-                  <div className="py-3 text-center"><Loader2 className="w-4 h-4 animate-spin text-gray-400 mx-auto" /></div>
+                  <div className="py-3 text-center"><Loader2 className="w-4 h-4 animate-spin text-ink-tertiary mx-auto" /></div>
                 ) : venueResults.length > 0 ? (
                   <div className="space-y-1">
                     {venueResults.map(v => (
@@ -237,15 +237,15 @@ const CreateRutaModal: React.FC<{ onClose: () => void; onCreated: () => void }> 
                         <Building2 className="w-3.5 h-3.5 text-brand flex-shrink-0" />
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-gray-900 dark:text-white truncate">{v.name}</p>
-                          <p className="text-[10px] text-gray-400 truncate">{v.city}</p>
+                          <p className="text-[10px] text-ink-tertiary truncate">{v.city}</p>
                         </div>
                       </button>
                     ))}
                   </div>
                 ) : venueQuery.trim().length >= 2 ? (
-                  <p className="text-[11px] text-gray-400 text-center py-1">Sin resultados para "{venueQuery}"</p>
+                  <p className="text-[11px] text-ink-tertiary text-center py-1">Sin resultados para "{venueQuery}"</p>
                 ) : null}
-                <button type="button" onClick={goToSupport} className="w-full flex items-center justify-center gap-1.5 text-[11px] text-gray-400 hover:text-brand py-1.5">
+                <button type="button" onClick={goToSupport} className="w-full flex items-center justify-center gap-1.5 text-[11px] text-ink-tertiary hover:text-brand py-1.5">
                   <LifeBuoy className="w-3 h-3" /> ¿No encuentras tu local? Contacta con soporte para añadirlo
                 </button>
               </div>
@@ -479,7 +479,7 @@ const RutasPage: React.FC = () => {
           <div className="py-20 text-center">
             <RouteIcon className="w-10 h-10 mx-auto text-gray-300 mb-2" />
             <p className="text-gray-900 dark:text-white font-bold">Aún no hay rutas</p>
-            <p className="text-gray-400 text-sm mt-1">Sé el primero: crea el plan de esta noche y que el grupo se una.</p>
+            <p className="text-ink-tertiary text-sm mt-1">Sé el primero: crea el plan de esta noche y que el grupo se una.</p>
             <button onClick={() => (isAuthenticated ? setCreating(true) : navigate('/auth'))} className="mt-4 bg-brand-orange text-white font-bold rounded-xl px-5 py-2.5 text-sm">Crear la primera ruta</button>
           </div>
         ) : (
@@ -544,7 +544,7 @@ const RutasPage: React.FC = () => {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h2 className="font-display font-black text-lg text-gray-900 dark:text-white">{selected.title}</h2>
-                      <p className="text-xs text-gray-400 flex items-center gap-2 mt-0.5 flex-wrap">
+                      <p className="text-xs text-ink-tertiary flex items-center gap-2 mt-0.5 flex-wrap">
                         <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {selected.city}</span>
                         {selected.date && <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {selected.date}</span>}
                         {selected.time && <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {selected.time}</span>}
@@ -588,7 +588,7 @@ const RutasPage: React.FC = () => {
                       <div key={i} className="flex items-center gap-2 text-sm">
                         <span className="w-5 h-5 rounded-full bg-brand-orange text-white text-[10px] font-black flex items-center justify-center flex-shrink-0">{i + 1}</span>
                         <span className="font-bold text-gray-900 dark:text-white">{s.name}</span>
-                        {s.address && <span className="text-gray-400 text-xs truncate">· {s.address}</span>}
+                        {s.address && <span className="text-ink-tertiary text-xs truncate">· {s.address}</span>}
                       </div>
                     ))}
                   </div>
@@ -598,7 +598,7 @@ const RutasPage: React.FC = () => {
                     <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2 flex items-center gap-1"><MessageCircle className="w-3.5 h-3.5" /> Chat del grupo</p>
                     <div className="space-y-2 max-h-48 overflow-y-auto mb-2">
                       {comments.length === 0 ? (
-                        <p className="text-xs text-gray-400">Aún no hay mensajes. Coordina la hora y el punto de encuentro con el grupo. 🙂</p>
+                        <p className="text-xs text-ink-tertiary">Aún no hay mensajes. Coordina la hora y el punto de encuentro con el grupo. 🙂</p>
                       ) : comments.map(c => (
                         <div key={c.id} className="flex items-start gap-2">
                           <button onClick={() => navigate(`/artistas/${c.user_id}`)} className="flex-shrink-0">

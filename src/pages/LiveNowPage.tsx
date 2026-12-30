@@ -147,7 +147,7 @@ const LiveNowPage: React.FC = () => {
           <div className="card-white rounded-2xl p-12 mb-8 text-center border-2 border-dashed border-gray-200">
             <Radio className="w-12 h-12 text-gray-300 mx-auto mb-3" />
             <p className="text-gray-700 font-bold text-lg">Ahora mismo no hay nadie en directo</p>
-            <p className="text-gray-400 text-sm mt-1">Vuelve más tarde o revisa los streams programados abajo.</p>
+            <p className="text-ink-tertiary text-sm mt-1">Vuelve más tarde o revisa los streams programados abajo.</p>
             {canGoLive && (
               <button onClick={handleGoLive} className="mt-4 btn-orange px-6 py-2.5 inline-flex items-center gap-2"><Video className="w-4 h-4" /> Sé el primero en emitir</button>
             )}
@@ -227,10 +227,10 @@ const LiveNowPage: React.FC = () => {
                 <MessageCircle className="w-4 h-4 text-brand-orange" />
                 <h3 className="font-bold text-gray-900 text-sm">Chat en vivo</h3>
               </div>
-              <span className="text-[10px] font-bold uppercase text-gray-400 bg-gray-50 px-2 py-0.5 rounded">{viewers.toLocaleString()} viendo</span>
+              <span className="text-[10px] font-bold uppercase text-ink-tertiary bg-gray-50 px-2 py-0.5 rounded">{viewers.toLocaleString()} viendo</span>
             </div>
             <div className="flex-1 overflow-y-auto p-3 flex items-center justify-center bg-gray-50/50">
-              <div className="text-center text-gray-400">
+              <div className="text-center text-ink-tertiary">
                 <MessageCircle className="w-8 h-8 mx-auto mb-2 opacity-40" />
                 <p className="text-xs">Sé el primero en saludar en el directo.</p>
               </div>
@@ -292,10 +292,10 @@ const LiveNowPage: React.FC = () => {
                 <Avatar src={stream.artistAvatar} name={stream.artistName} size="sm" />
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-gray-900 text-sm leading-tight line-clamp-2">{stream.title}</p>
-                  <p className="text-gray-400 text-xs mt-0.5">{stream.artistName}</p>
+                  <p className="text-ink-tertiary text-xs mt-0.5">{stream.artistName}</p>
                   <div className="flex items-center gap-2 mt-1.5">
                     <span className="text-[10px] font-bold uppercase tracking-wide bg-pink-50 text-brand-orange px-1.5 py-0.5 rounded">{stream.genre}</span>
-                    <span className="text-[10px] text-gray-400">📍 {stream.city}</span>
+                    <span className="text-[10px] text-ink-tertiary">📍 {stream.city}</span>
                   </div>
                 </div>
               </div>
@@ -306,7 +306,7 @@ const LiveNowPage: React.FC = () => {
             <div className="col-span-full bg-white rounded-2xl p-10 text-center border-2 border-dashed border-gray-200">
               <Radio className="w-10 h-10 text-gray-300 mx-auto mb-3" />
               <p className="text-gray-500 font-semibold">Sin streams activos en esta categoría</p>
-              <p className="text-gray-400 text-sm mt-1">Vuelve más tarde o revisa los streams programados.</p>
+              <p className="text-ink-tertiary text-sm mt-1">Vuelve más tarde o revisa los streams programados.</p>
             </div>
           )}
         </div>
@@ -317,13 +317,13 @@ const LiveNowPage: React.FC = () => {
             <h2 className="font-display font-black text-lg text-gray-900 uppercase tracking-wide flex items-center gap-2">
               <Calendar className="w-5 h-5 text-brand-orange" /> Próximos Streams
             </h2>
-            <p className="text-gray-400 text-sm">Activa el recordatorio para no perdértelos.</p>
+            <p className="text-ink-tertiary text-sm">Activa el recordatorio para no perdértelos.</p>
           </div>
           {scheduled.length === 0 ? (
             <div className="card-white rounded-2xl p-8 text-center border-2 border-dashed border-gray-200">
               <Calendar className="w-10 h-10 text-gray-300 mx-auto mb-2" />
               <p className="text-gray-500 font-semibold">No hay streams programados todavía</p>
-              <p className="text-gray-400 text-sm mt-1">Cuando un artista agende un directo, aparecerá aquí.</p>
+              <p className="text-ink-tertiary text-sm mt-1">Cuando un artista agende un directo, aparecerá aquí.</p>
             </div>
           ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -340,7 +340,7 @@ const LiveNowPage: React.FC = () => {
                   </div>
                   <div className="p-3 flex-1 flex flex-col">
                     <p className="font-bold text-gray-900 text-sm line-clamp-2 mb-1">{s.title}</p>
-                    <p className="text-gray-400 text-xs mb-2">{s.artistName}</p>
+                    <p className="text-ink-tertiary text-xs mb-2">{s.artistName}</p>
                     <button onClick={() => addToast({ message: '🔔 Recordatorio activado', type: 'success' })}
                       className="mt-auto flex items-center justify-center gap-1.5 bg-pink-50 text-brand-orange font-bold text-xs py-2 rounded-lg hover:bg-pink-100 transition-colors">
                       <Bell className="w-3.5 h-3.5" /> Recordar

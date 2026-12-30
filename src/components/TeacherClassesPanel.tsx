@@ -177,7 +177,7 @@ const TeacherClassesPanel: React.FC = () => {
     return (
       <div className="text-center py-12">
         <Loader2 className="w-8 h-8 text-brand animate-spin mx-auto" />
-        <p className="text-sm text-gray-400 mt-2">Cargando tu panel…</p>
+        <p className="text-sm text-ink-tertiary mt-2">Cargando tu panel…</p>
       </div>
     );
   }
@@ -230,7 +230,7 @@ const TeacherClassesPanel: React.FC = () => {
           </div>
 
           {offerings.length === 0 ? (
-            <div className="card-white p-10 text-center text-gray-400">
+            <div className="card-white p-10 text-center text-ink-tertiary">
               <BookOpen className="w-12 h-12 mx-auto mb-2 opacity-30" />
               <p className="text-sm mb-1 font-bold text-gray-700">Aún no tienes clases creadas</p>
               <p className="text-xs mb-4">Crea tu primera clase para que los estudiantes puedan reservar</p>
@@ -301,7 +301,7 @@ const TeacherClassesPanel: React.FC = () => {
             <Users className="w-4 h-4 text-brand" /> Reservas recibidas
           </h3>
           {bookings.length === 0 ? (
-            <div className="card-white p-10 text-center text-gray-400">
+            <div className="card-white p-10 text-center text-ink-tertiary">
               <Users className="w-12 h-12 mx-auto mb-2 opacity-30" />
               <p className="text-sm">Todavía no tienes reservas.</p>
               <p className="text-xs mt-1">Aparecerán aquí cuando un estudiante reserve una de tus clases.</p>
@@ -321,7 +321,7 @@ const TeacherClassesPanel: React.FC = () => {
                       <p className="font-bold text-sm text-gray-900 truncate">{b.student_name || 'Estudiante'}</p>
                       <p className="text-xs text-gray-500 truncate">{b.offering_title || 'Clase'}</p>
                       {startsAt && (
-                        <p className="text-[10px] text-gray-400 mt-0.5">
+                        <p className="text-[10px] text-ink-tertiary mt-0.5">
                           📅 {startsAt.toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}
                         </p>
                       )}
@@ -487,7 +487,7 @@ const OfferingEditor: React.FC<{
                 {uploading ? <Loader2 className="w-5 h-5 animate-spin text-brand mx-auto" /> : (
                   <>
                     <p className="text-xs font-bold text-brand">📷 Subir imagen</p>
-                    <p className="text-[10px] text-gray-400 mt-0.5">JPG, PNG, WebP — max 10MB</p>
+                    <p className="text-[10px] text-ink-tertiary mt-0.5">JPG, PNG, WebP — max 10MB</p>
                   </>
                 )}
                 <input type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) handleCover(f); }} />
@@ -608,7 +608,7 @@ const SlotEditor: React.FC<{
           <div>
             <p className="text-xs font-black uppercase text-gray-500 tracking-wider mb-2">Próximos {upcoming.length} horarios</p>
             {upcoming.length === 0 ? (
-              <p className="text-center text-gray-400 text-xs py-6">Aún no has añadido horarios futuros</p>
+              <p className="text-center text-ink-tertiary text-xs py-6">Aún no has añadido horarios futuros</p>
             ) : (
               <div className="space-y-1 max-h-72 overflow-y-auto">
                 {upcoming.map(s => {
@@ -618,7 +618,7 @@ const SlotEditor: React.FC<{
                     <div key={s.id} className={`flex items-center gap-2 p-2 rounded-xl text-xs ${
                       isBooked ? 'bg-green-50 dark:bg-green-900/20' : 'bg-gray-50 dark:bg-gray-800'
                     }`}>
-                      <CalIcon className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
+                      <CalIcon className="w-3.5 h-3.5 text-ink-tertiary flex-shrink-0" />
                       <span className="font-bold flex-1 text-gray-700 dark:text-gray-300">
                         {d.toLocaleDateString('es-ES', { weekday: 'short', day: '2-digit', month: 'short' })}
                         {' • '}
@@ -661,7 +661,7 @@ const SlotsTab: React.FC<{ offerings: Offering[]; slots: Slot[]; onReload: () =>
         <CalIcon className="w-4 h-4 text-brand" /> Mi calendario
       </h3>
       {upcoming.length === 0 ? (
-        <div className="card-white p-10 text-center text-gray-400">
+        <div className="card-white p-10 text-center text-ink-tertiary">
           <CalIcon className="w-12 h-12 mx-auto mb-2 opacity-30" />
           <p className="text-sm">No tienes horarios futuros</p>
           <p className="text-xs mt-1">Crea una clase y añade horarios desde el botón "Horarios"</p>

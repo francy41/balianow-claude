@@ -117,7 +117,7 @@ const BusinessPricingPage: React.FC = () => {
                   <p className="text-[11px] font-bold text-fuchsia-600 dark:text-fuchsia-400">{plan.tagline}</p>
                   <div className="mt-3 flex items-end justify-center gap-0.5">
                     <span className="font-display font-black text-4xl text-gray-900 dark:text-white">€{plan.price}</span>
-                    <span className="text-xs mb-1.5 text-gray-400">{plan.period}</span>
+                    <span className="text-xs mb-1.5 text-ink-tertiary">{plan.period}</span>
                   </div>
                 </div>
                 <ul className="space-y-2 flex-1 mb-5">
@@ -143,7 +143,7 @@ const BusinessPricingPage: React.FC = () => {
               </div>
             ))}
           </div>
-          <p className="text-center text-gray-400 text-[11px] mt-5">
+          <p className="text-center text-ink-tertiary text-[11px] mt-5">
             💬 Activamos tu campaña en menos de 24h tras confirmar el pago por chat.
           </p>
         </section>
@@ -163,9 +163,9 @@ const BusinessPricingPage: React.FC = () => {
               </div>
               <div className="text-center flex-shrink-0">
                 <div className="flex items-end justify-center gap-1">
-                  <span className="text-xs text-gray-400 mb-1">desde</span>
+                  <span className="text-xs text-ink-tertiary mb-1">desde</span>
                   <span className="font-display font-black text-5xl text-gray-900 dark:text-white">€{AD_BOOST.price}</span>
-                  <span className="text-xs text-gray-400 mb-1.5">{AD_BOOST.period}</span>
+                  <span className="text-xs text-ink-tertiary mb-1.5">{AD_BOOST.period}</span>
                 </div>
                 <button
                   onClick={destacarAnuncio}
@@ -236,7 +236,7 @@ const BusinessPricingPage: React.FC = () => {
           <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-fuchsia-500/20 rounded-full blur-3xl" />
           <div className="relative">
             <h3 className="font-display font-black text-xl sm:text-2xl text-white mb-2">¿Listo para empezar?</h3>
-            <p className="text-gray-400 text-sm mb-5 max-w-md mx-auto">
+            <p className="text-white/80 text-sm mb-5 max-w-md mx-auto">
               Da de alta tu negocio gratis y elige un plan cuando quieras desbloquear reservas, ventas y más.
             </p>
             <button onClick={activarGratis} className="bg-brand-orange text-white font-bold rounded-xl px-6 py-3 hover:opacity-90 transition-all inline-flex items-center gap-2">

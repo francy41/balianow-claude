@@ -52,7 +52,7 @@ const ImageInput: React.FC<{
       <div className="flex items-start gap-3">
         {value
           ? <img src={value} alt={label} className="w-20 h-20 rounded-xl object-cover border border-gray-200 flex-shrink-0" />
-          : <div className="w-20 h-20 rounded-xl bg-gray-100 flex items-center justify-center text-gray-400 flex-shrink-0"><Upload className="w-5 h-5" /></div>}
+          : <div className="w-20 h-20 rounded-xl bg-gray-100 flex items-center justify-center text-ink-tertiary flex-shrink-0"><Upload className="w-5 h-5" /></div>}
         <div className="flex-1 space-y-2">
           <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-pink-50 text-brand-secondary text-sm font-semibold hover:bg-pink-100">
             {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
@@ -296,7 +296,7 @@ const EntityAdminPanel: React.FC<Props> = ({ kind, id, onSaved, ownerUserId }) =
             className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-300"
           />
         )}
-        {f.helper && <p className="text-[10px] text-gray-400 mt-1">{f.helper}</p>}
+        {f.helper && <p className="text-[10px] text-ink-tertiary mt-1">{f.helper}</p>}
       </div>
     );
   };
@@ -340,7 +340,7 @@ const EntityAdminPanel: React.FC<Props> = ({ kind, id, onSaved, ownerUserId }) =
                   <button
                     key={t.id}
                     onClick={() => setActiveTab(t.id)}
-                    className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold border-b-2 transition-all -mb-px ${activeTab === t.id ? 'border-brand-secondary text-fuchsia-700' : 'border-transparent text-gray-400 hover:text-gray-700'}`}>
+                    className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold border-b-2 transition-all -mb-px ${activeTab === t.id ? 'border-brand-secondary text-fuchsia-700' : 'border-transparent text-ink-tertiary hover:text-gray-700'}`}>
                     {t.icon}{t.label}
                   </button>
                 ))}

@@ -225,7 +225,7 @@ const InvitacionesAdminSection: React.FC<Props> = ({ addToast }) => {
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-tertiary" />
           <input value={busqueda} onChange={e => setBusqueda(e.target.value)}
             placeholder="Buscar por nombre o ciudad…"
             className="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-2 text-sm" />
@@ -251,7 +251,7 @@ const InvitacionesAdminSection: React.FC<Props> = ({ addToast }) => {
       )}
 
       {cargando ? (
-        <div className="text-center py-12"><Loader2 className="w-8 h-8 text-gray-400 animate-spin mx-auto" /></div>
+        <div className="text-center py-12"><Loader2 className="w-8 h-8 text-ink-tertiary animate-spin mx-auto" /></div>
       ) : visibles.length === 0 ? (
         <p className="text-center text-gray-500 py-10 text-sm">Nada con este filtro.</p>
       ) : (
@@ -287,7 +287,7 @@ const InvitacionesAdminSection: React.FC<Props> = ({ addToast }) => {
                 ) : (
                   <div className="flex items-center gap-2 flex-wrap">
                     <div className="relative">
-                      <Mail className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                      <Mail className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-tertiary" />
                       <input value={b.email}
                         onChange={e => setBorradores(s => ({ ...s, [k]: { ...b, email: e.target.value } }))}
                         placeholder="email de contacto"
@@ -295,7 +295,7 @@ const InvitacionesAdminSection: React.FC<Props> = ({ addToast }) => {
                     </div>
                     {f.target_type === 'artist' && (
                       <div className="relative">
-                        <Instagram className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                        <Instagram className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-tertiary" />
                         <input value={b.instagram}
                           onChange={e => setBorradores(s => ({ ...s, [k]: { ...b, instagram: e.target.value } }))}
                           placeholder="@instagram"
@@ -326,7 +326,7 @@ const InvitacionesAdminSection: React.FC<Props> = ({ addToast }) => {
             );
           })}
           {visibles.length > 200 && (
-            <p className="text-center text-xs text-gray-400 py-2">
+            <p className="text-center text-xs text-ink-tertiary py-2">
               Mostrando 200 de {visibles.length}. Afina con el buscador.
             </p>
           )}
@@ -335,7 +335,7 @@ const InvitacionesAdminSection: React.FC<Props> = ({ addToast }) => {
 
       <div className="rounded-xl bg-gray-50 border border-gray-200 p-4 text-xs text-gray-600 space-y-2">
         <p className="flex gap-2.5">
-          <Instagram className="w-4 h-4 flex-shrink-0 mt-0.5 text-gray-400" />
+          <Instagram className="w-4 h-4 flex-shrink-0 mt-0.5 text-ink-tertiary" />
           <span>
             <strong>Instagram no se puede automatizar.</strong> Su API solo deja responder a quien
             te ha escrito antes, en una ventana de 24 h. Enviar mensajes masivos con herramientas
@@ -344,7 +344,7 @@ const InvitacionesAdminSection: React.FC<Props> = ({ addToast }) => {
           </span>
         </p>
         <p className="flex gap-2.5">
-          <Send className="w-4 h-4 flex-shrink-0 mt-0.5 text-gray-400" />
+          <Send className="w-4 h-4 flex-shrink-0 mt-0.5 text-ink-tertiary" />
           <span>
             Los correos salen por Resend, que ya está configurado y con el dominio verificado.
             Van de uno en uno con una pausa de {PAUSA_MS / 1000} s: una ráfaga desde un dominio

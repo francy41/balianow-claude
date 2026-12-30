@@ -63,7 +63,7 @@ const WalletPage: React.FC = () => {
           </div>
           <div>
             <p className="text-gray-900 font-semibold text-sm">€350 en escrow</p>
-            <p className="text-gray-400 text-xs">Fondos retenidos · Festival BCN (pendiente confirmación)</p>
+            <p className="text-ink-tertiary text-xs">Fondos retenidos · Festival BCN (pendiente confirmación)</p>
           </div>
         </div>
 
@@ -91,7 +91,7 @@ const WalletPage: React.FC = () => {
                 Pagar con Stripe
               </Button>
             </div>
-            <p className="text-gray-400 text-xs text-center mt-2">Pagos seguros con Stripe · Visa · Mastercard · PayPal</p>
+            <p className="text-ink-tertiary text-xs text-center mt-2">Pagos seguros con Stripe · Visa · Mastercard · PayPal</p>
           </div>
         )}
 
@@ -115,7 +115,7 @@ const WalletPage: React.FC = () => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-gray-900 text-sm font-medium truncate">{tx.desc}</p>
-                  <p className="text-gray-400 text-xs">{tx.date}</p>
+                  <p className="text-ink-tertiary text-xs">{tx.date}</p>
                 </div>
                 <div className="text-right flex-shrink-0">
                   <p className={`font-bold ${tx.amount > 0 ? 'text-emerald-600' : 'text-gray-500'}`}>
