@@ -283,8 +283,8 @@ const ReportsAdminSection: React.FC<Props> = ({ addToast }) => {
 
       {cargando ? (
         <div className="text-center py-12">
-          <Loader2 className="w-8 h-8 text-gray-400 animate-spin mx-auto" />
-          <p className="text-gray-400 text-sm mt-2">Cargando reportes…</p>
+          <Loader2 className="w-8 h-8 text-ink-tertiary animate-spin mx-auto" />
+          <p className="text-ink-tertiary text-sm mt-2">Cargando reportes…</p>
         </div>
       ) : visibles.length === 0 ? (
         <div className="text-center py-12">
@@ -292,7 +292,7 @@ const ReportsAdminSection: React.FC<Props> = ({ addToast }) => {
           <p className="text-gray-500 font-semibold">
             {filtro === 'pendiente' ? 'No hay reportes pendientes' : 'No hay reportes con este estado'}
           </p>
-          <p className="text-gray-400 text-sm mt-1">Buena señal.</p>
+          <p className="text-ink-tertiary text-sm mt-1">Buena señal.</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -330,7 +330,7 @@ const ReportsAdminSection: React.FC<Props> = ({ addToast }) => {
                         Lo reportó <strong className="text-gray-700">{r.reporter || '(sin nombre)'}</strong>
                       </span>
                       {contexto(r.context)}
-                      <span className="text-gray-400">{new Date(r.created_at).toLocaleString('es-ES')}</span>
+                      <span className="text-ink-tertiary">{new Date(r.created_at).toLocaleString('es-ES')}</span>
                       <a href={`/u/${r.reported_id}`} target="_blank" rel="noreferrer"
                         className="flex items-center gap-1 text-brand hover:underline">
                         <ExternalLink className="w-3 h-3" /> Ver perfil
@@ -425,7 +425,7 @@ const ReportsAdminSection: React.FC<Props> = ({ addToast }) => {
       {/* ── Regla de presencia, ajustable sin tocar código ── */}
       <div className="rounded-xl border border-gray-200 bg-white p-4">
         <p className="font-black text-gray-900 text-sm flex items-center gap-2">
-          <Clock className="w-4 h-4 text-gray-400" /> Margen para seguir un local
+          <Clock className="w-4 h-4 text-ink-tertiary" /> Margen para seguir un local
         </p>
         <p className="text-xs text-gray-500 mt-1 max-w-2xl">
           Cuánto tiempo antes de marcarse tiene que seguir el local un hombre para que su
@@ -445,7 +445,7 @@ const ReportsAdminSection: React.FC<Props> = ({ addToast }) => {
 
       <div className="rounded-xl bg-gray-50 border border-gray-200 p-4 text-xs text-gray-600 space-y-2">
         <p className="flex gap-2.5">
-          <Ban className="w-4 h-4 flex-shrink-0 mt-0.5 text-gray-400" />
+          <Ban className="w-4 h-4 flex-shrink-0 mt-0.5 text-ink-tertiary" />
           <span>
             <strong>Suspender</strong> hace dos cosas a la vez: la persona desaparece de los locales,
             no puede dar likes ni escribir mensajes y sus reseñas dejan de mostrarse;{' '}
@@ -457,14 +457,14 @@ const ReportsAdminSection: React.FC<Props> = ({ addToast }) => {
           </span>
         </p>
         <p className="flex gap-2.5">
-          <Star className="w-4 h-4 flex-shrink-0 mt-0.5 text-gray-400" />
+          <Star className="w-4 h-4 flex-shrink-0 mt-0.5 text-ink-tertiary" />
           <span>
             Los reportes de <strong>reseña de baile</strong> traen un enlace "Ver la reseña": se lee
             y se retira desde aquí, sin salir del panel.
           </span>
         </p>
         <p className="flex gap-2.5">
-          <CheckCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-gray-400" />
+          <CheckCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-ink-tertiary" />
           <span>"Acción tomada" por sí solo únicamente deja constancia de la decisión.</span>
         </p>
       </div>

@@ -178,20 +178,20 @@ const VenueReservationsManager: React.FC<Props> = ({ userId, addToast }) => {
       {/* Reservas recibidas */}
       <section className="card-white rounded-2xl p-5">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-black text-gray-900 dark:text-white flex items-center gap-2"><Users className="w-5 h-5 text-brand-orange" /> Reservas recibidas <span className="text-sm text-gray-400 font-semibold">({reservations.length})</span></h3>
+          <h3 className="font-black text-gray-900 dark:text-white flex items-center gap-2"><Users className="w-5 h-5 text-brand-orange" /> Reservas recibidas <span className="text-sm text-ink-tertiary font-semibold">({reservations.length})</span></h3>
         </div>
         {reservations.length === 0 ? (
-          <p className="text-sm text-gray-400">Aún no tienes reservas. Aparecerán aquí con los datos del cliente y su código para validar.</p>
+          <p className="text-sm text-ink-tertiary">Aún no tienes reservas. Aparecerán aquí con los datos del cliente y su código para validar.</p>
         ) : (
           <div className="space-y-2">
             {reservations.map(r => (
               <div key={r.id} className="flex items-center gap-3 flex-wrap p-3 rounded-xl border border-gray-100 dark:border-gray-800">
                 <div className="min-w-0 flex-1">
                   <p className="font-bold text-gray-900 dark:text-white text-sm truncate">
-                    {r.contact_email || r.contact_whatsapp || 'Cliente'} · <span className="text-gray-400">{r.party_size} pers.</span>
+                    {r.contact_email || r.contact_whatsapp || 'Cliente'} · <span className="text-ink-tertiary">{r.party_size} pers.</span>
                     {r.table_number && <span className="ml-1 text-pink-600">· {r.table_number}</span>}
                   </p>
-                  <p className="text-[11px] text-gray-400">
+                  <p className="text-[11px] text-ink-tertiary">
                     {r.reservation_date} {r.reservation_time?.slice(0, 5) || ''} · {r.kind === 'reservado' ? 'Mesa' : 'Entrada'}
                     {r.total_amount > 0 && ` · €${Number(r.total_amount).toFixed(2)} (${r.payment_status})`}
                     {r.guest_description && ` · ${r.guest_description}`}
@@ -225,10 +225,10 @@ const VenueReservationsManager: React.FC<Props> = ({ userId, addToast }) => {
               {h.is_open ? (
                 <>
                   <input type="time" value={h.open_time} onChange={e => setHour(h.day_of_week, { open_time: e.target.value })} className="border border-gray-200 dark:border-gray-700 rounded-lg px-2 py-1 text-sm bg-transparent" />
-                  <span className="text-gray-400">–</span>
+                  <span className="text-ink-tertiary">–</span>
                   <input type="time" value={h.close_time} onChange={e => setHour(h.day_of_week, { close_time: e.target.value })} className="border border-gray-200 dark:border-gray-700 rounded-lg px-2 py-1 text-sm bg-transparent" />
                 </>
-              ) : <span className="text-sm text-gray-400">Cerrado</span>}
+              ) : <span className="text-sm text-ink-tertiary">Cerrado</span>}
               <button onClick={() => duplicateToAll(h.day_of_week)} title="Duplicar a todos los días" className="ml-auto text-xs text-pink-600 font-bold flex items-center gap-1 hover:underline"><Copy className="w-3.5 h-3.5" /> Duplicar</button>
             </div>
           ))}
@@ -244,18 +244,18 @@ const VenueReservationsManager: React.FC<Props> = ({ userId, addToast }) => {
             <button onClick={saveProducts} disabled={saving} className="btn-orange text-sm px-4 py-2">{saving ? '…' : 'Guardar'}</button>
           </div>
         </div>
-        <p className="text-xs text-gray-400 mb-3">Ej. "Botella de ron" — se podrán añadir a las reservas con su precio.</p>
+        <p className="text-xs text-ink-tertiary mb-3">Ej. "Botella de ron" — se podrán añadir a las reservas con su precio.</p>
         <div className="space-y-2">
           {products.map((p, i) => (
             <div key={p.id || i} className="flex items-center gap-2">
               <input value={p.name} onChange={e => setProduct(i, { name: e.target.value })} placeholder="Nombre del producto" className="flex-1 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-transparent" />
-              <div className="flex items-center gap-1"><span className="text-gray-400">€</span>
+              <div className="flex items-center gap-1"><span className="text-ink-tertiary">€</span>
                 <input type="number" step="0.5" min="0" value={p.price} onChange={e => setProduct(i, { price: parseFloat(e.target.value) || 0 })} className="w-20 border border-gray-200 dark:border-gray-700 rounded-lg px-2 py-2 text-sm bg-transparent" />
               </div>
               <button onClick={() => removeProduct(i)} className="w-8 h-8 rounded-lg bg-red-50 text-red-500 grid place-items-center"><Trash2 className="w-4 h-4" /></button>
             </div>
           ))}
-          {products.length === 0 && <p className="text-sm text-gray-400">Sin productos. Añade el primero.</p>}
+          {products.length === 0 && <p className="text-sm text-ink-tertiary">Sin productos. Añade el primero.</p>}
         </div>
       </section>
 

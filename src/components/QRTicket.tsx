@@ -19,7 +19,7 @@ export const QRCodeCanvas: React.FC<{ token: string; size?: number }> = ({ token
   }, [token, size]);
 
   if (error) return (
-    <div style={{ width: size, height: size }} className="mx-auto bg-gray-100 rounded-xl flex items-center justify-center text-gray-400 text-xs">
+    <div style={{ width: size, height: size }} className="mx-auto bg-gray-100 rounded-xl flex items-center justify-center text-ink-tertiary text-xs">
       QR no disponible
     </div>
   );
@@ -87,10 +87,10 @@ export const TicketCard: React.FC<{ ticket: Ticket }> = ({ ticket }) => {
       {/* QR Code real */}
       <div className="p-6 flex flex-col items-center">
         <QRCodeCanvas token={ticket.qrToken} size={160} />
-        <p className="text-[10px] text-gray-400 mt-2 font-mono tracking-wider">{ticket.qrToken}</p>
+        <p className="text-[10px] text-ink-tertiary mt-2 font-mono tracking-wider">{ticket.qrToken}</p>
         <button
           onClick={() => downloadTicketQR(ticket.qrToken, `entrada-${ticket.id}.png`)}
-          className="mt-2 flex items-center gap-1.5 text-xs text-gray-400 hover:text-brand-orange transition-colors"
+          className="mt-2 flex items-center gap-1.5 text-xs text-ink-tertiary hover:text-brand-orange transition-colors"
         >
           <Download className="w-3.5 h-3.5" /> Descargar QR
         </button>
@@ -99,19 +99,19 @@ export const TicketCard: React.FC<{ ticket: Ticket }> = ({ ticket }) => {
       {/* Details */}
       <div className="px-6 pb-4 space-y-2">
         <div className="flex justify-between text-sm">
-          <span className="text-gray-400">Sección</span>
+          <span className="text-ink-tertiary">Sección</span>
           <span className="font-bold text-gray-900">{ticket.sectionName}</span>
         </div>
         <div className="flex justify-between text-sm">
-          <span className="text-gray-400">Tipo</span>
+          <span className="text-ink-tertiary">Tipo</span>
           <span className="font-bold text-gray-900 uppercase text-xs">{ticket.ticketType}</span>
         </div>
         <div className="flex justify-between text-sm">
-          <span className="text-gray-400">Cantidad</span>
+          <span className="text-ink-tertiary">Cantidad</span>
           <span className="font-bold text-gray-900">{ticket.quantity} {ticket.companions > 0 ? `(+${ticket.companions} acomp.)` : ''}</span>
         </div>
         <div className="flex justify-between text-sm">
-          <span className="text-gray-400">Total</span>
+          <span className="text-ink-tertiary">Total</span>
           <span className="font-bold text-brand-orange">€{ticket.totalPrice}</span>
         </div>
       </div>

@@ -73,7 +73,7 @@ const VideoAdsAdminSection: React.FC<{ addToast: (t: any) => void }> = ({ addToa
           {f.provider === 'video'
             ? <input value={f.video_url} onChange={e => setF(s => ({ ...s, video_url: e.target.value }))} placeholder="URL del vídeo (MP4/HLS) *" className="w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-transparent px-3 py-2 text-sm" />
             : <input value={f.vast_tag_url} onChange={e => setF(s => ({ ...s, vast_tag_url: e.target.value }))} placeholder="Etiqueta VAST de Google Ad Manager (adTagUrl) *" className="w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-transparent px-3 py-2 text-sm" />}
-          {f.provider === 'vast' && <p className="text-[11px] text-gray-400 -mt-1">El tiempo de "saltar" y las métricas los gestiona Google; aquí solo defines dónde aparece.</p>}
+          {f.provider === 'vast' && <p className="text-[11px] text-ink-tertiary -mt-1">El tiempo de "saltar" y las métricas los gestiona Google; aquí solo defines dónde aparece.</p>}
           <div className="grid sm:grid-cols-2 gap-2.5">
             <input value={f.poster_url} onChange={e => setF(s => ({ ...s, poster_url: e.target.value }))} placeholder="URL imagen de portada (opcional)" className="rounded-lg border border-gray-200 dark:border-gray-600 bg-transparent px-3 py-2 text-sm" />
             <input value={f.click_url} onChange={e => setF(s => ({ ...s, click_url: e.target.value }))} placeholder="URL de destino al hacer clic" className="rounded-lg border border-gray-200 dark:border-gray-600 bg-transparent px-3 py-2 text-sm" />
@@ -95,19 +95,19 @@ const VideoAdsAdminSection: React.FC<{ addToast: (t: any) => void }> = ({ addToa
       )}
 
       {ads.length === 0 ? (
-        <div className="py-16 text-center text-gray-400"><Play className="w-10 h-10 mx-auto mb-2 opacity-40" /><p className="text-sm">Aún no hay anuncios. Crea el primero para monetizar tus categorías.</p></div>
+        <div className="py-16 text-center text-ink-tertiary"><Play className="w-10 h-10 mx-auto mb-2 opacity-40" /><p className="text-sm">Aún no hay anuncios. Crea el primero para monetizar tus categorías.</p></div>
       ) : (
         <div className="space-y-2.5">
           {ads.map(a => (
             <div key={a.id} className={`rounded-2xl border border-gray-200 dark:border-gray-700 p-4 bg-white dark:bg-gray-800/50 ${!a.active && 'opacity-60'}`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-bold text-gray-900 dark:text-white">{a.title} {a.advertiser && <span className="text-gray-400 font-normal text-sm">· {a.advertiser}</span>}</p>
+                  <p className="font-bold text-gray-900 dark:text-white">{a.title} {a.advertiser && <span className="text-ink-tertiary font-normal text-sm">· {a.advertiser}</span>}</p>
                   <div className="flex flex-wrap gap-1 mt-1">{(a.targets || []).map(t => <span key={t} className="text-[10px] font-bold bg-gray-100 dark:bg-gray-700 text-gray-500 rounded px-1.5 py-0.5">{t}</span>)}</div>
                 </div>
                 <div className="flex items-center gap-1.5 flex-shrink-0">
                   <button onClick={() => toggle(a)} className={`text-xs font-bold rounded-lg px-2.5 py-1.5 ${a.active ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 dark:bg-gray-700 text-gray-500'}`}>{a.active ? 'Activo' : 'Pausado'}</button>
-                  <button onClick={() => del(a)} className="p-1.5 text-gray-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+                  <button onClick={() => del(a)} className="p-1.5 text-ink-tertiary hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
                 </div>
               </div>
               <div className="flex items-center gap-4 mt-3 text-xs text-gray-500 dark:text-gray-400">

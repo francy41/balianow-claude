@@ -157,7 +157,7 @@ const ComunidadPage: React.FC = () => {
 
         {/* Buscador */}
         <div className="relative mb-3">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-tertiary" />
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
@@ -202,7 +202,7 @@ const ComunidadPage: React.FC = () => {
 
         {/* Lista */}
         {loading ? (
-          <div className="py-16 text-center text-gray-400">
+          <div className="py-16 text-center text-ink-tertiary">
             <Loader2 className="w-8 h-8 mx-auto mb-2 animate-spin" />
             <p>Cargando comunidad…</p>
           </div>
@@ -215,7 +215,7 @@ const ComunidadPage: React.FC = () => {
               : 'Prueba con otra búsqueda o filtro'}
             action={posts.length === 0
               ? <Button variant="orange" onClick={() => isAuthenticated ? setComposerOpen(true) : navigate('/auth')}>Publicar</Button>
-              : <button onClick={() => { setSearch(''); setTab('todas'); }} className="text-brand-orange font-semibold text-sm">Limpiar filtros</button>}
+              : <button onClick={() => { setSearch(''); setTab('todas'); }} className="text-accent font-semibold text-sm">Limpiar filtros</button>}
           />
         ) : (
           <div className="space-y-3">
@@ -246,7 +246,7 @@ const ComunidadPage: React.FC = () => {
                         <Badge variant={CATEGORY_COLORS[post.category] || 'gray'}>{CATEGORY_LABELS[post.category] || 'General'}</Badge>
                       </div>
                       <p className="text-gray-700 dark:text-gray-300 text-sm mt-1.5 leading-snug">{post.fullText}</p>
-                      <div className="flex items-center gap-3 mt-2 text-xs text-gray-400">
+                      <div className="flex items-center gap-3 mt-2 text-xs text-ink-tertiary">
                         {post.location && (
                           <span className="flex items-center gap-1 text-brand-orange font-medium">
                             <MapPin className="w-3 h-3" /> {post.location}
@@ -313,7 +313,7 @@ const ComposerModal: React.FC<{ userName: string; onClose: () => void; onPosted:
       <div className="bg-white dark:bg-gray-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-display font-black text-xl text-gray-900 dark:text-white">Nueva publicación</h3>
-          <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1 text-ink-tertiary hover:text-gray-600"><X className="w-5 h-5" /></button>
         </div>
         <textarea
           value={text}
@@ -348,7 +348,7 @@ const ComposerModal: React.FC<{ userName: string; onClose: () => void; onPosted:
           {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
           Publicar
         </button>
-        <p className="text-center text-[11px] text-gray-400 mt-2">Tu publicación se revisará antes de aparecer en la comunidad.</p>
+        <p className="text-center text-[11px] text-ink-tertiary mt-2">Tu publicación se revisará antes de aparecer en la comunidad.</p>
       </div>
     </div>
   );

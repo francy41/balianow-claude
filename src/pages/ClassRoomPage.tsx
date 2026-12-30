@@ -101,7 +101,7 @@ const ClassRoomPage: React.FC = () => {
         <div className="text-center max-w-sm">
           <AlertCircle className="w-12 h-12 text-orange-500 mx-auto mb-3" />
           <h2 className="font-black text-white text-xl mb-1">{error || 'Sin acceso'}</h2>
-          <p className="text-gray-400 text-sm mb-5">No pudimos cargar esta clase.</p>
+          <p className="text-ink-tertiary text-sm mb-5">No pudimos cargar esta clase.</p>
           <button onClick={() => navigate('/dashboard')}
             className="bg-brand-orange text-white font-bold px-5 py-2.5 rounded-xl">
             Volver al dashboard
@@ -117,12 +117,12 @@ const ClassRoomPage: React.FC = () => {
     <div className="min-h-screen bg-gray-950 flex flex-col">
       {/* Header */}
       <header className="bg-gray-900 border-b border-pink-500/20 px-3 py-2 flex items-center gap-3">
-        <button onClick={() => navigate(-1)} className="text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-white/10">
+        <button onClick={() => navigate(-1)} className="text-ink-tertiary hover:text-white p-1.5 rounded-lg hover:bg-white/10">
           <ArrowLeft className="w-4 h-4" />
         </button>
         <div className="flex-1 min-w-0">
           <h1 className="text-white font-bold text-sm truncate">{offering?.title || 'Clase en vivo'}</h1>
-          <p className="text-gray-400 text-[10px] flex items-center gap-2">
+          <p className="text-ink-tertiary text-[10px] flex items-center gap-2">
             <span className="flex items-center gap-1"><Video className="w-3 h-3 text-red-500" /> Sala: {booking.jitsi_room.slice(0, 16)}…</span>
             <span>·</span>
             <span>{isVendor ? '🎓 Profesor' : '👤 Estudiante'}</span>
@@ -159,7 +159,7 @@ const ClassRoomPage: React.FC = () => {
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">
-              <p className="text-gray-400">Preparando sala...</p>
+              <p className="text-ink-tertiary">Preparando sala...</p>
             </div>
           )}
           <a
@@ -189,7 +189,7 @@ const ClassRoomPage: React.FC = () => {
       )}
 
       {/* Footer */}
-      <footer className="bg-gray-900 border-t border-gray-800 px-4 py-2 text-[11px] text-gray-400 flex items-center justify-between">
+      <footer className="bg-gray-900 border-t border-gray-800 px-4 py-2 text-[11px] text-ink-tertiary flex items-center justify-between">
         <span>🔒 Sala privada · solo tú y {isVendor ? 'tu estudiante' : 'tu profesor'}</span>
         <button onClick={() => navigate(`/chat?with=${isVendor ? booking.student_id : booking.vendor_id}`)}
           className="text-pink-400 hover:text-pink-300 flex items-center gap-1 font-bold">

@@ -950,7 +950,7 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
           <span className="block font-display font-black text-lg text-ink-primary leading-tight">Planes de baile</span>
           <span className="block text-[13px] text-ink-tertiary leading-tight mt-0.5">Salidas en grupo para bailar</span>
         </span>
-        <span className="inline-flex items-center gap-1.5 bg-accent text-white text-[13px] font-black px-4 py-2.5 rounded-full flex-shrink-0">
+        <span className="inline-flex items-center gap-1.5 bg-brand text-white text-[13px] font-black px-4 py-2.5 rounded-full flex-shrink-0">
           Ver todos <ArrowRight className="w-4 h-4" />
         </span>
       </button>
@@ -1301,7 +1301,7 @@ const SuperSearchBar: React.FC<{ cityValue: string; onCitySelect: (city: string)
           className="flex-1 min-w-0 bg-transparent outline-none text-gray-900 placeholder-gray-400 text-sm sm:text-base font-bold"
         />
         {query && (
-          <button onClick={() => { setQuery(''); onCitySelect(''); }} className="flex-shrink-0 text-gray-400 hover:text-gray-600"><X className="w-4 h-4" /></button>
+          <button onClick={() => { setQuery(''); onCitySelect(''); }} className="flex-shrink-0 text-ink-tertiary hover:text-gray-600"><X className="w-4 h-4" /></button>
         )}
         <button onClick={useMyLocation} disabled={locating}
           className="flex-shrink-0 flex items-center gap-1.5 bg-gradient-to-br from-brand to-brand-secondary text-white text-xs sm:text-sm font-bold px-2.5 sm:px-4 py-2 rounded-xl disabled:opacity-60 shadow shadow-brand-deep/40">
@@ -2846,7 +2846,7 @@ const HomePage: React.FC = () => {
           <div className="flex items-center gap-1.5">
             <span className="font-display font-black text-sm text-gray-900 dark:text-white">Baila</span>
             <span className="font-display font-black text-sm text-brand">Now</span>
-            <span className="text-gray-400 text-xs ml-1">© 2025</span>
+            <span className="text-ink-tertiary text-xs ml-1">© 2025</span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-ink-tertiary">
             <a href="/legal/terminos" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Términos</a>

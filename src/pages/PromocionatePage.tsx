@@ -60,7 +60,7 @@ const SellerCard: React.FC<{ seller: PromoSeller; onClick: () => void }> = ({ se
         </div>
         <div className="flex items-center gap-2 mt-0.5">
           <StarRating rating={seller.rating} count={seller.reviews} />
-          <span className="text-[10px] text-gray-400">{seller.orders} ventas</span>
+          <span className="text-[10px] text-ink-tertiary">{seller.orders} ventas</span>
         </div>
       </div>
     </div>
@@ -116,7 +116,7 @@ const PromoServiceCard: React.FC<{
             <p className="text-xs font-bold text-gray-900 truncate">{service.sellerName}</p>
             <StarRating rating={service.rating} count={service.reviews} />
           </div>
-          <span className="text-[10px] text-gray-400">{service.orders} ventas</span>
+          <span className="text-[10px] text-ink-tertiary">{service.orders} ventas</span>
         </div>
 
         <h3 className="font-bold text-sm text-gray-900 mb-2 line-clamp-2 leading-snug">{service.title}</h3>
@@ -129,7 +129,7 @@ const PromoServiceCard: React.FC<{
           ))}
         </div>
 
-        <div className="flex items-center gap-3 mb-3 text-[10px] text-gray-400">
+        <div className="flex items-center gap-3 mb-3 text-[10px] text-ink-tertiary">
           <span className="flex items-center gap-1"><Users className="w-3 h-3" /> {formatFollowers(totalFollowers)}</span>
           <span className="flex items-center gap-1"><Eye className="w-3 h-3" /> {totalAccounts} cuentas</span>
           <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {service.deliveryDays}d</span>
@@ -153,13 +153,13 @@ const PromoServiceCard: React.FC<{
         </div>
 
         <div className="bg-gray-50 rounded-lg p-2 mb-3 flex items-center justify-between">
-          <span className="text-[10px] text-gray-400">Comisión plataforma ({service.platformFee}%)</span>
+          <span className="text-[10px] text-ink-tertiary">Comisión plataforma ({service.platformFee}%)</span>
           <span className="text-[10px] font-bold text-gray-500">€{(service.price * service.platformFee / 100).toFixed(2)}</span>
         </div>
 
         {service.extras.length > 0 && (
           <div className="mb-3">
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">Extras opcionales</p>
+            <p className="text-[10px] font-bold text-ink-tertiary uppercase tracking-wide mb-1">Extras opcionales</p>
             {service.extras.map((extra, i) => (
               <div key={i} className="flex items-center justify-between py-0.5 text-[11px]">
                 <span className="text-gray-600">+ {extra.label}</span>
@@ -487,22 +487,22 @@ const CheckoutModal: React.FC<{ open: boolean; onClose: () => void }> = ({ open,
             </p>
 
             <div className="bg-gray-50 rounded-xl p-4 mb-6 text-left space-y-3">
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-wide">Distribución de pagos</p>
+              <p className="text-xs font-bold text-ink-tertiary uppercase tracking-wide">Distribución de pagos</p>
               {breakdown.map(s => (
                 <div key={s.sellerId} className="flex items-center gap-3 bg-white rounded-lg p-3 border border-gray-100">
                   <img src={s.sellerAvatar} alt={s.sellerName} className="w-9 h-9 rounded-full" />
                   <div className="flex-1">
                     <p className="text-xs font-bold text-gray-900">{s.sellerName}</p>
-                    <p className="text-[10px] text-gray-400">Bruto: €{s.gross.toFixed(2)} - Comisión: €{s.commission.toFixed(2)}</p>
+                    <p className="text-[10px] text-ink-tertiary">Bruto: €{s.gross.toFixed(2)} - Comisión: €{s.commission.toFixed(2)}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-black text-green-600">€{s.net.toFixed(2)}</p>
-                    <p className="text-[9px] text-gray-400">recibe</p>
+                    <p className="text-[9px] text-ink-tertiary">recibe</p>
                   </div>
                 </div>
               ))}
               <div className="border-t border-gray-200 pt-2 flex items-center justify-between">
-                <span className="text-xs text-gray-400">Comisión total BailaNow (15%)</span>
+                <span className="text-xs text-ink-tertiary">Comisión total BailaNow (15%)</span>
                 <span className="text-sm font-bold text-brand">€{getCommission().toFixed(2)}</span>
               </div>
             </div>
@@ -518,14 +518,14 @@ const CheckoutModal: React.FC<{ open: boolean; onClose: () => void }> = ({ open,
               <h2 className="font-black text-xl text-gray-900 flex items-center gap-2">
                 <CreditCard className="w-5 h-5 text-brand" /> Checkout
               </h2>
-              <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+              <button onClick={onClose} className="text-ink-tertiary hover:text-gray-600">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Order Summary */}
             <div className="space-y-2 mb-4">
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-wide">Resumen del pedido</p>
+              <p className="text-xs font-bold text-ink-tertiary uppercase tracking-wide">Resumen del pedido</p>
               {items.map(item => {
                 const extrasTotal = item.extras.filter(e => e.selected).reduce((s, e) => s + e.price, 0);
                 return (
@@ -533,7 +533,7 @@ const CheckoutModal: React.FC<{ open: boolean; onClose: () => void }> = ({ open,
                     <img src={item.sellerAvatar} alt={item.sellerName} className="w-8 h-8 rounded-full" />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-bold text-gray-900 truncate">{item.title}</p>
-                      <p className="text-[10px] text-gray-400">{item.sellerName}</p>
+                      <p className="text-[10px] text-ink-tertiary">{item.sellerName}</p>
                       {extrasTotal > 0 && <p className="text-[10px] text-brand">+ extras: €{extrasTotal}</p>}
                     </div>
                     <span className="font-bold text-sm text-gray-900">€{(item.price + extrasTotal).toFixed(2)}</span>
@@ -544,7 +544,7 @@ const CheckoutModal: React.FC<{ open: boolean; onClose: () => void }> = ({ open,
 
             {/* Seller Breakdown */}
             <div className="mb-4">
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2">Distribución a vendedores</p>
+              <p className="text-xs font-bold text-ink-tertiary uppercase tracking-wide mb-2">Distribución a vendedores</p>
               {breakdown.map(s => (
                 <div key={s.sellerId} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
                   <div className="flex items-center gap-2">
@@ -553,7 +553,7 @@ const CheckoutModal: React.FC<{ open: boolean; onClose: () => void }> = ({ open,
                   </div>
                   <div className="text-right">
                     <span className="text-xs font-bold text-green-600">€{s.net.toFixed(2)}</span>
-                    <span className="text-[9px] text-gray-400 ml-1">(- €{s.commission.toFixed(2)} comisión)</span>
+                    <span className="text-[9px] text-ink-tertiary ml-1">(- €{s.commission.toFixed(2)} comisión)</span>
                   </div>
                 </div>
               ))}
@@ -567,7 +567,7 @@ const CheckoutModal: React.FC<{ open: boolean; onClose: () => void }> = ({ open,
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">Comisión plataforma (15%)</span>
-                <span className="text-gray-400 text-xs">incluida</span>
+                <span className="text-ink-tertiary text-xs">incluida</span>
               </div>
               <div className="border-t border-gray-200 pt-2 flex justify-between">
                 <span className="font-black text-lg text-gray-900">Total a pagar</span>
@@ -577,7 +577,7 @@ const CheckoutModal: React.FC<{ open: boolean; onClose: () => void }> = ({ open,
 
             {/* Payment method (mock) */}
             <div className="mb-5">
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2">Método de pago</p>
+              <p className="text-xs font-bold text-ink-tertiary uppercase tracking-wide mb-2">Método de pago</p>
               <div className="space-y-2">
                 {[
                   { label: 'Tarjeta de crédito/débito', icon: '💳', selected: true },
@@ -613,7 +613,7 @@ const CheckoutModal: React.FC<{ open: boolean; onClose: () => void }> = ({ open,
               )}
             </button>
 
-            <p className="text-center text-[10px] text-gray-400 mt-3 flex items-center justify-center gap-1">
+            <p className="text-center text-[10px] text-ink-tertiary mt-3 flex items-center justify-center gap-1">
               <Shield className="w-3 h-3" /> Pago seguro con escrow · Los vendedores recibirán el pago al completar el servicio
             </p>
           </div>
@@ -644,7 +644,7 @@ const SellerModal: React.FC<{ seller: PromoSeller; onClose: () => void }> = ({ s
             </div>
             <div className="flex items-center gap-3 mt-1">
               <StarRating rating={seller.rating} count={seller.reviews} size="md" />
-              <span className="text-xs text-gray-400">Desde {seller.memberSince}</span>
+              <span className="text-xs text-ink-tertiary">Desde {seller.memberSince}</span>
             </div>
           </div>
         </div>
@@ -654,15 +654,15 @@ const SellerModal: React.FC<{ seller: PromoSeller; onClose: () => void }> = ({ s
         <div className="grid grid-cols-3 gap-3 mb-4">
           <div className="bg-gray-50 rounded-xl p-3 text-center">
             <p className="font-black text-lg text-gray-900">{seller.orders}</p>
-            <p className="text-[10px] text-gray-400">Ventas</p>
+            <p className="text-[10px] text-ink-tertiary">Ventas</p>
           </div>
           <div className="bg-gray-50 rounded-xl p-3 text-center">
             <p className="font-black text-lg text-gray-900">{seller.rating}</p>
-            <p className="text-[10px] text-gray-400">Rating</p>
+            <p className="text-[10px] text-ink-tertiary">Rating</p>
           </div>
           <div className="bg-gray-50 rounded-xl p-3 text-center">
             <p className="font-black text-lg text-brand">{seller.responseTime}</p>
-            <p className="text-[10px] text-gray-400">Respuesta</p>
+            <p className="text-[10px] text-ink-tertiary">Respuesta</p>
           </div>
         </div>
 
@@ -676,12 +676,12 @@ const SellerModal: React.FC<{ seller: PromoSeller; onClose: () => void }> = ({ s
                 <span className="text-lg">{s.icon}</span>
                 <div>
                   <p className="text-xs font-bold text-gray-900">{s.platform}</p>
-                  <p className="text-[10px] text-gray-400">{s.handle}</p>
+                  <p className="text-[10px] text-ink-tertiary">{s.handle}</p>
                 </div>
               </div>
               <div className="text-right">
                 <p className="text-xs font-black text-brand">{formatFollowers(s.followers)}</p>
-                <p className="text-[10px] text-gray-400">{formatFollowers(s.monthlyReach)}/mes alcance</p>
+                <p className="text-[10px] text-ink-tertiary">{formatFollowers(s.monthlyReach)}/mes alcance</p>
               </div>
             </div>
           ))}
@@ -815,7 +815,7 @@ const AdPlansBanner: React.FC<{
                 <p className={`text-[11px] font-bold ${plan.popular ? 'text-brand-secondary' : 'text-pink-300'}`}>{plan.tagline}</p>
                 <div className="mt-2 flex items-end justify-center gap-0.5">
                   <span className={`font-display font-black text-3xl ${plan.popular ? 'text-gray-900' : 'text-white'}`}>€{plan.price}</span>
-                  <span className={`text-xs mb-1 ${plan.popular ? 'text-gray-400' : 'text-white/50'}`}>{plan.period}</span>
+                  <span className={`text-xs mb-1 ${plan.popular ? 'text-ink-tertiary' : 'text-white/50'}`}>{plan.period}</span>
                 </div>
               </div>
               <ul className="space-y-1.5 flex-1 mb-4">
@@ -1021,7 +1021,7 @@ const PromocionatePage: React.FC = () => {
             <div key={s.icon} className="card-white rounded-xl p-2.5 sm:p-4 text-center shadow-lg">
               <span className="text-xl sm:text-2xl">{s.icon}</span>
               <p className="text-gray-900 font-bold text-[10px] sm:text-xs mt-1">{s.title}</p>
-              <p className="text-gray-400 text-[8px] sm:text-[10px]">{s.desc}</p>
+              <p className="text-ink-tertiary text-[8px] sm:text-[10px]">{s.desc}</p>
             </div>
           ))}
         </div>
@@ -1045,7 +1045,7 @@ const PromocionatePage: React.FC = () => {
 
         {/* Sub-filtro por PLATAFORMA */}
         <div className="mt-3">
-          <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2 px-1">📌 Filtra por plataforma</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-ink-tertiary mb-2 px-1">📌 Filtra por plataforma</p>
           <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
             {PLATFORM_TABS.map(p => {
               const count = platformCounts[p.id] || 0;
@@ -1130,7 +1130,7 @@ const PromocionatePage: React.FC = () => {
               <Shield className="w-5 h-5 text-brand" /> Vendedores Verificados
             </h2>
           </div>
-          <p className="text-xs text-gray-400 mb-2">💡 Toca un vendedor para ver SOLO sus servicios. Cada vendedor puede tener varios.</p>
+          <p className="text-xs text-ink-tertiary mb-2">💡 Toca un vendedor para ver SOLO sus servicios. Cada vendedor puede tener varios.</p>
           <div className="flex gap-3 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none' }}>
             {sellers.map(seller => {
               const isFiltering = sellerFilter === seller.id;
@@ -1194,7 +1194,7 @@ const PromocionatePage: React.FC = () => {
           <div className="text-center py-16">
             <p className="text-5xl mb-3">{services.length === 0 ? '📢' : '🔍'}</p>
             <p className="text-gray-900 font-bold text-lg">{services.length === 0 ? 'Aún no hay servicios de promoción publicados' : 'No encontramos servicios'}</p>
-            <p className="text-gray-400 text-sm mt-1">{services.length === 0 ? 'Vuelve pronto: estamos incorporando vendedores verificados.' : 'Prueba con otra búsqueda o categoría'}</p>
+            <p className="text-ink-tertiary text-sm mt-1">{services.length === 0 ? 'Vuelve pronto: estamos incorporando vendedores verificados.' : 'Prueba con otra búsqueda o categoría'}</p>
             {services.length > 0 && <button onClick={() => { setSearch(''); setActiveTab('all'); setActivePlatform('all'); setSellerFilter(null); }} className="btn-outline text-sm mt-4">Ver todos</button>}
           </div>
         )}
@@ -1206,7 +1206,7 @@ const PromocionatePage: React.FC = () => {
           <div className="relative">
             <span className="text-4xl">🚀</span>
             <h3 className="font-display font-black text-xl sm:text-2xl text-white mt-2 mb-2">¿Quieres vender tus servicios de promoción?</h3>
-            <p className="text-gray-400 text-sm mb-4 max-w-md mx-auto">
+            <p className="text-ink-tertiary text-sm mb-4 max-w-md mx-auto">
               Si tienes cuentas con audiencia latina, únete como vendedor y empieza a ganar dinero promocionando artistas y eventos.
             </p>
             <button onClick={() => navigate('/auth')} className="btn-orange">

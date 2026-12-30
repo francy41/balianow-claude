@@ -77,7 +77,7 @@ const BusinessQRModal: React.FC<BusinessQRModalProps> = ({ open, onClose, busine
             </span>
             Tu código QR
           </h2>
-          <button onClick={onClose} className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-400 hover:text-gray-600">
+          <button onClick={onClose} className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-ink-tertiary hover:text-gray-600">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -88,7 +88,7 @@ const BusinessQRModal: React.FC<BusinessQRModalProps> = ({ open, onClose, busine
           </p>
 
           {/* Nombre del negocio */}
-          <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-1">Nombre del negocio</label>
+          <label className="block text-[11px] font-bold text-ink-tertiary uppercase tracking-wide mb-1">Nombre del negocio</label>
           <input
             value={name}
             onChange={e => setName(e.target.value)}
@@ -97,7 +97,7 @@ const BusinessQRModal: React.FC<BusinessQRModalProps> = ({ open, onClose, busine
           />
 
           {/* Destino */}
-          <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-1.5">¿A dónde lleva el QR?</label>
+          <label className="block text-[11px] font-bold text-ink-tertiary uppercase tracking-wide mb-1.5">¿A dónde lleva el QR?</label>
           <div className="grid grid-cols-4 gap-2 mb-3">
             {PRESETS.map(p => (
               <button
@@ -117,7 +117,7 @@ const BusinessQRModal: React.FC<BusinessQRModalProps> = ({ open, onClose, busine
 
           {presetId === 'custom' && (
             <div className="relative mb-3">
-              <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-tertiary" />
               <input
                 value={customUrl}
                 onChange={e => setCustomUrl(e.target.value)}
@@ -131,7 +131,7 @@ const BusinessQRModal: React.FC<BusinessQRModalProps> = ({ open, onClose, busine
           <div className="rounded-2xl bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 p-5 flex flex-col items-center mb-3">
             {name.trim() && <p className="font-black text-gray-900 dark:text-white text-sm mb-3 text-center">{name.trim()}</p>}
             <QRCodeCanvas token={targetUrl} size={190} />
-            <p className="text-[10px] text-gray-400 mt-3 font-mono break-all text-center max-w-[240px]">{targetUrl}</p>
+            <p className="text-[10px] text-ink-tertiary mt-3 font-mono break-all text-center max-w-[240px]">{targetUrl}</p>
           </div>
 
           {/* Actions */}

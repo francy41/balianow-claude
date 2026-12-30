@@ -90,7 +90,7 @@ const AcceptInvitePage: React.FC = () => {
             <Shield className="w-8 h-8 text-white" />
           </div>
           <h1 className="font-display font-black text-2xl text-gray-900">BailaNow</h1>
-          <p className="text-gray-400 text-sm">Invitación de Administrador</p>
+          <p className="text-ink-tertiary text-sm">Invitación de Administrador</p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
@@ -118,15 +118,15 @@ const AcceptInvitePage: React.FC = () => {
 
               <div className="bg-gray-50 rounded-xl p-4 mb-6 border border-gray-100 space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-gray-400">Email de invitación</span>
+                  <span className="text-ink-tertiary">Email de invitación</span>
                   <span className="text-gray-900 font-medium">{invitation.email}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-400">Rol asignado</span>
+                  <span className="text-ink-tertiary">Rol asignado</span>
                   <span className="text-brand-orange font-semibold">{roleLabel}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-400">Caduca</span>
+                  <span className="text-ink-tertiary">Caduca</span>
                   <span className="text-gray-600">{new Date(invitation.expires_at).toLocaleString('es-ES')}</span>
                 </div>
               </div>

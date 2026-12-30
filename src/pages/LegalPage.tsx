@@ -449,7 +449,7 @@ const LegalPage: React.FC = () => {
 
       {/* Content */}
       <div className="max-w-3xl mx-auto px-4 py-8">
-        <p className="text-xs text-gray-400 mb-4">
+        <p className="text-xs text-ink-tertiary mb-4">
           Última actualización: {LAST_UPDATE} · {COMPANY_FULL} · {COMPANY_EMAIL}
         </p>
 

@@ -86,7 +86,7 @@ const ClassReviewModal: React.FC<Props> = ({ open, booking, onClose, onSubmitted
             <textarea value={comment} onChange={e => setComment(e.target.value)} rows={3} maxLength={300}
               placeholder="¿Qué te gustó? ¿Recomendarías al profesor?"
               className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500 resize-none" />
-            <p className="text-[10px] text-gray-400 text-right mt-1">{comment.length}/300</p>
+            <p className="text-[10px] text-ink-tertiary text-right mt-1">{comment.length}/300</p>
           </div>
 
           <div className="flex gap-2 pt-2">

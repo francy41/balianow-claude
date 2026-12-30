@@ -75,7 +75,7 @@ const NotificationsBell: React.FC = () => {
 
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen(o => !o)} className="relative p-2 rounded-lg hover:bg-white/10 text-gray-400">
+      <button onClick={() => setOpen(o => !o)} className="relative p-2 rounded-lg hover:bg-white/10 text-ink-tertiary">
         <Bell className="w-4 h-4" />
         {unread > 0 && (
           <span className="absolute top-1 right-1 w-3.5 h-3.5 bg-red-500 rounded-full text-[8px] flex items-center justify-center font-bold text-white">
@@ -96,7 +96,7 @@ const NotificationsBell: React.FC = () => {
           </div>
           <div className="max-h-96 overflow-y-auto">
             {items.length === 0 ? (
-              <div className="px-4 py-10 text-center text-gray-400">
+              <div className="px-4 py-10 text-center text-ink-tertiary">
                 <Bell className="w-8 h-8 mx-auto mb-2 opacity-40" />
                 <p className="text-sm">No tienes notificaciones</p>
               </div>

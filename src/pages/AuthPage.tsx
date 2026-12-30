@@ -60,7 +60,7 @@ const GoogleIcon = () => (
 const OrDivider = () => (
   <div className="flex items-center gap-3 my-1">
     <div className="flex-1 h-px bg-gray-200" />
-    <span className="text-gray-400 text-xs font-semibold">o continúa con email</span>
+    <span className="text-ink-tertiary text-xs font-semibold">o continúa con email</span>
     <div className="flex-1 h-px bg-gray-200" />
   </div>
 );
@@ -327,7 +327,7 @@ const AuthPage: React.FC = () => {
           <h1 className="font-display font-black text-3xl text-gray-900 dark:text-white mt-3">
             ¡Ritmo <span className="text-brand-orange">Latino!</span>
           </h1>
-          <p className="text-gray-400 mt-1">Todo el mundo del baile en tus manos</p>
+          <p className="text-ink-tertiary mt-1">Todo el mundo del baile en tus manos</p>
         </div>
 
         {/* ── VERIFY EMAIL VIEW ── */}
@@ -339,7 +339,7 @@ const AuthPage: React.FC = () => {
             <h2 className="text-xl font-black text-gray-900 dark:text-white mb-2">Verifica tu email</h2>
             <p className="text-gray-500 text-sm mb-1">Enviamos un enlace de confirmación a:</p>
             <p className="font-bold text-gray-800 dark:text-gray-200 mb-6 break-all">{pendingEmail}</p>
-            <p className="text-gray-400 text-xs mb-6">
+            <p className="text-ink-tertiary text-xs mb-6">
               Abre el correo y pulsa el enlace para activar tu cuenta. Si no lo encuentras, revisa la carpeta de spam.
             </p>
             <button
@@ -366,7 +366,7 @@ const AuthPage: React.FC = () => {
         {/* ── FORGOT PASSWORD VIEW ── */}
         {view === 'forgot' && (
           <div className="bg-white dark:bg-gray-900 rounded-3xl p-6 shadow-card-hover border border-gray-100 dark:border-gray-800">
-            <button onClick={() => setView('login')} className="flex items-center gap-1 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 text-sm mb-5 transition-colors">
+            <button onClick={() => setView('login')} className="flex items-center gap-1 text-ink-tertiary hover:text-gray-700 dark:hover:text-gray-200 text-sm mb-5 transition-colors">
               <ArrowLeft className="w-4 h-4" /> Volver
             </button>
 
@@ -376,7 +376,7 @@ const AuthPage: React.FC = () => {
                   <CheckCircle className="w-7 h-7 text-green-500" />
                 </div>
                 <h3 className="font-black text-gray-900 dark:text-white text-lg mb-2">¡Correo enviado!</h3>
-                <p className="text-gray-400 text-sm mb-6">
+                <p className="text-ink-tertiary text-sm mb-6">
                   Si existe una cuenta con ese email, recibirás un enlace para restablecer tu contraseña.
                   Revisa también la carpeta de spam.
                 </p>
@@ -388,7 +388,7 @@ const AuthPage: React.FC = () => {
             ) : (
               <>
                 <h3 className="font-black text-gray-900 dark:text-white text-lg mb-1">Recuperar contraseña</h3>
-                <p className="text-gray-400 text-sm mb-5">Introduce tu email y te enviamos un enlace para crear una nueva contraseña.</p>
+                <p className="text-ink-tertiary text-sm mb-5">Introduce tu email y te enviamos un enlace para crear una nueva contraseña.</p>
                 <div className="space-y-4">
                   <Input label="Email" type="email" placeholder="tu@email.com"
                     value={forgotEmail} onChange={e => setForgotEmail(e.target.value)}
@@ -447,7 +447,7 @@ const AuthPage: React.FC = () => {
                     icon={<Lock className="w-4 h-4" />}
                     onKeyDown={e => e.key === 'Enter' && handleLogin()} />
                   <button onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 bottom-3 text-gray-400 hover:text-gray-600">
+                    className="absolute right-3 bottom-3 text-ink-tertiary hover:text-gray-600">
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
@@ -466,7 +466,7 @@ const AuthPage: React.FC = () => {
                 {/* Demo accounts — development only */}
                 {import.meta.env.DEV && (
                   <div className="border border-gray-100 dark:border-gray-700 rounded-2xl overflow-hidden">
-                    <p className="text-gray-400 text-xs font-semibold text-center py-2 bg-gray-50 dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700">
+                    <p className="text-ink-tertiary text-xs font-semibold text-center py-2 bg-gray-50 dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700">
                       ⚡ Demo (solo en desarrollo)
                     </p>
                     {[
@@ -481,7 +481,7 @@ const AuthPage: React.FC = () => {
                         </div>
                         <div className="text-left flex-1">
                           <p className="text-gray-800 dark:text-gray-200 text-xs font-bold">{d.label}</p>
-                          <p className="text-gray-400 text-[10px]">contraseña: demo</p>
+                          <p className="text-ink-tertiary text-[10px]">contraseña: demo</p>
                         </div>
                         <span className="text-[10px] bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 px-2 py-0.5 rounded-full font-bold">{d.role}</span>
                       </button>
@@ -515,7 +515,7 @@ const AuthPage: React.FC = () => {
                               </span>
                             )}
                           </div>
-                          <p className="text-gray-400 text-xs">{role.desc}</p>
+                          <p className="text-ink-tertiary text-xs">{role.desc}</p>
                         </div>
                         {selectedRole === role.id && <span className="text-brand-orange font-bold">✓</span>}
                       </button>
@@ -531,7 +531,7 @@ const AuthPage: React.FC = () => {
                 <div className="relative">
                   <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Ciudad</label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-tertiary pointer-events-none">
                       <MapPin className="w-4 h-4" />
                     </span>
                     <input
@@ -558,7 +558,7 @@ const AuthPage: React.FC = () => {
                           </button>
                         ))}
                       {CITIES.filter(c => c.toLowerCase().includes((citySearch || regCity).toLowerCase())).length === 0 && (
-                        <div className="px-4 py-2 text-xs text-gray-400">
+                        <div className="px-4 py-2 text-xs text-ink-tertiary">
                           Presiona Enter para usar "{citySearch || regCity}"
                         </div>
                       )}
@@ -572,7 +572,7 @@ const AuthPage: React.FC = () => {
                     value={regPassword} onChange={e => setRegPassword(e.target.value)}
                     icon={<Lock className="w-4 h-4" />} />
                   <button onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 bottom-3 text-gray-400 hover:text-gray-600">
+                    className="absolute right-3 bottom-3 text-ink-tertiary hover:text-gray-600">
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
@@ -587,7 +587,7 @@ const AuthPage: React.FC = () => {
                     ].map(r => (
                       <div key={r.label} className="flex items-center gap-1.5">
                         <div className={`w-3 h-3 rounded-full flex-shrink-0 transition-colors ${r.ok ? 'bg-green-500' : 'bg-gray-200'}`} />
-                        <span className={`text-[10px] ${r.ok ? 'text-green-600' : 'text-gray-400'}`}>{r.label}</span>
+                        <span className={`text-[10px] ${r.ok ? 'text-green-600' : 'text-ink-tertiary'}`}>{r.label}</span>
                       </div>
                     ))}
                   </div>
@@ -597,7 +597,7 @@ const AuthPage: React.FC = () => {
                   Crear Cuenta Gratis
                 </Button>
 
-                <p className="text-gray-400 dark:text-gray-500 text-xs text-center">
+                <p className="text-ink-tertiary dark:text-gray-500 text-xs text-center">
                   Al registrarte aceptas nuestros{' '}
                   <Link to="/legal/terminos" className="text-brand-orange hover:underline">Términos</Link>
                   {' '}y{' '}
@@ -610,7 +610,7 @@ const AuthPage: React.FC = () => {
 
         {/* Footer note */}
         {(view === 'login' || view === 'register') && (
-          <p className="mt-4 text-center text-gray-400 dark:text-gray-600 text-xs">
+          <p className="mt-4 text-center text-ink-tertiary dark:text-gray-600 text-xs">
             Tus datos están seguros · Nunca compartimos tu información
           </p>
         )}

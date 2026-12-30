@@ -48,7 +48,7 @@ const PagoExitosoPage: React.FC = () => {
             </p>
 
             {paymentIntentId && (
-              <p className="text-xs text-gray-400 font-mono mb-6 bg-gray-100 dark:bg-gray-800 rounded-lg px-3 py-2 inline-block">
+              <p className="text-xs text-ink-tertiary font-mono mb-6 bg-gray-100 dark:bg-gray-800 rounded-lg px-3 py-2 inline-block">
                 Ref: {paymentIntentId.slice(-12).toUpperCase()}
               </p>
             )}
@@ -67,7 +67,7 @@ const PagoExitosoPage: React.FC = () => {
               ))}
             </div>
 
-            <p className="text-sm text-gray-400 mb-4">
+            <p className="text-sm text-ink-tertiary mb-4">
               Redirigiendo a tu dashboard en <span className="font-bold text-pink-500">{countdown}s</span>...
             </p>
 

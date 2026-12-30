@@ -121,7 +121,7 @@ const ExclusiveContentTab: React.FC<{ artist: Artist }> = ({ artist }) => {
         <div className="card-white rounded-2xl p-8 text-center">
           <Sparkles className="w-8 h-8 mx-auto text-brand-orange mb-2" />
           <p className="font-bold text-gray-900">Aún no hay publicaciones exclusivas</p>
-          <p className="text-gray-400 text-sm mt-1">
+          <p className="text-ink-tertiary text-sm mt-1">
             Te avisaremos en cuanto {artist.name} publique contenido para fans.
           </p>
         </div>
@@ -163,7 +163,7 @@ const ExclusiveContentTab: React.FC<{ artist: Artist }> = ({ artist }) => {
               >
                 <Crown className="w-4 h-4" /> Hazte fan · €{FAN_PRICE.toFixed(2)}
               </button>
-              <p className="text-center text-[11px] text-gray-400 mt-3">
+              <p className="text-center text-[11px] text-ink-tertiary mt-3">
                 Pago seguro · acceso permanente al contenido exclusivo
               </p>
             </>
@@ -189,7 +189,7 @@ const ExclusiveContentTab: React.FC<{ artist: Artist }> = ({ artist }) => {
                   </button>
                 </>
               )}
-              <button onClick={() => setShowPay(false)} className="w-full text-center text-[11px] text-gray-400 mt-2 hover:text-gray-600">Cancelar</button>
+              <button onClick={() => setShowPay(false)} className="w-full text-center text-[11px] text-ink-tertiary mt-2 hover:text-gray-600">Cancelar</button>
             </div>
           )}
         </div>

@@ -274,9 +274,9 @@ const RadioPage: React.FC = () => {
 
         {/* ── OTRAS EMISORAS ── solo cuando hay más de una que elegir */}
         {loading ? (
-          <div className="py-16 text-center text-gray-400"><Loader2 className="w-8 h-8 mx-auto mb-2 animate-spin" /><p>Cargando emisoras…</p></div>
+          <div className="py-16 text-center text-ink-tertiary"><Loader2 className="w-8 h-8 mx-auto mb-2 animate-spin" /><p>Cargando emisoras…</p></div>
         ) : stations.length === 0 ? (
-          <div className="card-white p-10 mt-6 text-center text-gray-400 rounded-2xl">
+          <div className="card-white p-10 mt-6 text-center text-ink-tertiary rounded-2xl">
             <RadioIcon className="w-10 h-10 mx-auto mb-2 opacity-40" />
             <p className="font-semibold text-gray-600 dark:text-gray-300 mb-1">Aún no hay emisoras publicadas</p>
             <p className="text-sm">Muy pronto habrá radio en vivo aquí.</p>
@@ -307,7 +307,7 @@ const RadioPage: React.FC = () => {
                     </div>
                     <div className="p-3">
                       <p className="font-black text-gray-900 dark:text-white text-sm truncate">{s.name}</p>
-                      <p className="text-gray-400 text-xs truncate">{s.genre}</p>
+                      <p className="text-ink-tertiary text-xs truncate">{s.genre}</p>
                     </div>
                   </button>
                 );

@@ -60,7 +60,7 @@ const ImageInput: React.FC<{ label: string; value: string; folder: string; onCha
       <div className="flex items-start gap-3">
         {value
           ? <img src={value} alt="" className="w-16 h-16 rounded-xl object-cover border border-gray-200 flex-shrink-0" />
-          : <div className="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center text-gray-400 flex-shrink-0"><Upload className="w-5 h-5" /></div>}
+          : <div className="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center text-ink-tertiary flex-shrink-0"><Upload className="w-5 h-5" /></div>}
         <div className="flex-1 space-y-2 min-w-0">
           <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-pink-50 text-brand text-xs font-semibold hover:bg-pink-100">
             {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
@@ -281,7 +281,7 @@ const GeneralTab: React.FC<{ fields: EditField[]; form: any; setVal: (k: string,
                 onChange={e => setVal(f.key, f.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value)}
                 placeholder={f.placeholder} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300" />
             )}
-            {f.helper && <p className="text-[10px] text-gray-400 mt-1">{f.helper}</p>}
+            {f.helper && <p className="text-[10px] text-ink-tertiary mt-1">{f.helper}</p>}
           </div>
         );
       })}
@@ -306,7 +306,7 @@ const SocialLinksEditor: React.FC<{ social: Record<string, string>; onChange: (s
 ({ social, onChange }) => (
   <div className="mt-6 border-t border-gray-100 pt-4">
     <p className="text-sm font-bold text-gray-800 mb-1">🌐 Redes sociales</p>
-    <p className="text-[11px] text-gray-400 mb-3">Escribe solo el <b>usuario</b> (no la URL completa). Ej: <code>djmamboking</code></p>
+    <p className="text-[11px] text-ink-tertiary mb-3">Escribe solo el <b>usuario</b> (no la URL completa). Ej: <code>djmamboking</code></p>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       {SOCIAL_FIELDS.map(({ key, icon, label, ph }) => (
         <div key={key} className="flex items-center gap-2">
@@ -353,7 +353,7 @@ const GalleryEditor: React.FC<{ items: MediaItem[]; onChange: (v: MediaItem[]) =
       <div>
         <h3 className="font-bold text-gray-900 mb-3">Galería ({items.length})</h3>
         {items.length === 0 ? (
-          <div className="text-center py-8 bg-gray-50 rounded-2xl text-gray-400 text-sm">Sin contenido todavía</div>
+          <div className="text-center py-8 bg-gray-50 rounded-2xl text-ink-tertiary text-sm">Sin contenido todavía</div>
         ) : (
           <div className="grid grid-cols-3 gap-3">
             {items.map(m => (
@@ -406,7 +406,7 @@ const PackagesEditor: React.FC<{ items: Pkg[]; onChange: (v: Pkg[]) => void; onS
       <div>
         <h3 className="font-bold text-gray-900 mb-3">Servicios ({items.length})</h3>
         {items.length === 0 ? (
-          <div className="text-center py-8 bg-gray-50 rounded-2xl text-gray-400 text-sm">Sin servicios todavía</div>
+          <div className="text-center py-8 bg-gray-50 rounded-2xl text-ink-tertiary text-sm">Sin servicios todavía</div>
         ) : (
           <div className="space-y-2">
             {items.map(p => (
@@ -414,7 +414,7 @@ const PackagesEditor: React.FC<{ items: Pkg[]; onChange: (v: Pkg[]) => void; onS
                 <span className="text-[10px] font-black uppercase bg-pink-100 text-pink-700 px-2 py-1 rounded">{tierLabel(p.tier)}</span>
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-gray-900 text-sm truncate">{p.name}</p>
-                  <p className="text-xs text-gray-400">€{p.price} · {p.deliveryDays}d · {p.includes.length} incluidos</p>
+                  <p className="text-xs text-ink-tertiary">€{p.price} · {p.deliveryDays}d · {p.includes.length} incluidos</p>
                 </div>
                 <button onClick={() => remove(p.id)} className="text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity p-1"><Trash2 className="w-4 h-4" /></button>
               </div>
@@ -445,7 +445,7 @@ const LiveEditor: React.FC<{ form: any; setVal: (k: string, v: any) => void; onS
     <div className="flex items-center justify-between bg-gray-50 rounded-2xl p-4">
       <div>
         <p className="font-bold text-gray-900">🔴 En directo ahora</p>
-        <p className="text-xs text-gray-400">Muestra el badge "EN VIVO" en su perfil y en los listados</p>
+        <p className="text-xs text-ink-tertiary">Muestra el badge "EN VIVO" en su perfil y en los listados</p>
       </div>
       <button onClick={() => setVal('is_live', !form.is_live)}
         className={`relative w-12 h-6 rounded-full transition-colors ${form.is_live ? 'bg-red-500' : 'bg-gray-200'}`}>
@@ -461,13 +461,13 @@ const LiveEditor: React.FC<{ form: any; setVal: (k: string, v: any) => void; onS
       <input type="url" value={form.stream_url || ''} onChange={e => setVal('stream_url', e.target.value)}
         placeholder="https://stream.ejemplo.com:8000/radio"
         className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300" />
-      <p className="text-[11px] text-gray-400 mt-1">Para radios con emisión directa. Se reproduce en el player de la plataforma.</p>
+      <p className="text-[11px] text-ink-tertiary mt-1">Para radios con emisión directa. Se reproduce en el player de la plataforma.</p>
     </div>
 
     {/* Redes sociales (objeto JSONB `social`; usuario, no URL completa) */}
     <div>
       <p className="text-sm font-semibold text-gray-700 mb-1">🔗 Perfiles en redes / plataformas</p>
-      <p className="text-[11px] text-gray-400 mb-3">Escribe solo el <b>usuario</b> (no la URL). Ej: <code>djmamboking</code></p>
+      <p className="text-[11px] text-ink-tertiary mb-3">Escribe solo el <b>usuario</b> (no la URL). Ej: <code>djmamboking</code></p>
       <div className="space-y-2">
         {STREAM_PLATFORMS.map(({ key, icon, label, placeholder }) => (
           <div key={key} className="flex items-center gap-3">
@@ -477,7 +477,7 @@ const LiveEditor: React.FC<{ form: any; setVal: (k: string, v: any) => void; onS
                 placeholder={placeholder}
                 className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300" />
             </div>
-            <span className="text-xs text-gray-400 w-20 text-right">{label}</span>
+            <span className="text-xs text-ink-tertiary w-20 text-right">{label}</span>
           </div>
         ))}
       </div>
@@ -573,7 +573,7 @@ const ClassPackagesEditor: React.FC<{ items: ClassPkg[]; onChange: (v: ClassPkg[
       <div>
         <h3 className="font-bold text-gray-900 mb-3">Paquetes de clase ({items.length})</h3>
         {items.length === 0 ? (
-          <div className="text-center py-8 bg-gray-50 rounded-2xl text-gray-400 text-sm">Sin paquetes de clase todavía</div>
+          <div className="text-center py-8 bg-gray-50 rounded-2xl text-ink-tertiary text-sm">Sin paquetes de clase todavía</div>
         ) : (
           <div className="space-y-2">
             {items.map(p => (
@@ -583,7 +583,7 @@ const ClassPackagesEditor: React.FC<{ items: ClassPkg[]; onChange: (v: ClassPkg[
                   : <span className="text-[10px] font-black uppercase bg-pink-100 text-pink-700 px-2 py-1 rounded flex-shrink-0">{capLabel(p.capacity)}</span>}
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-gray-900 text-sm truncate">{p.name}</p>
-                  <p className="text-xs text-gray-400">€{p.price} · {p.duration_minutes}min · hasta {p.capacity} persona{p.capacity > 1 ? 's' : ''}</p>
+                  <p className="text-xs text-ink-tertiary">€{p.price} · {p.duration_minutes}min · hasta {p.capacity} persona{p.capacity > 1 ? 's' : ''}</p>
                 </div>
                 <button onClick={() => remove(p.id)} className="text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity p-1"><Trash2 className="w-4 h-4" /></button>
               </div>
@@ -651,7 +651,7 @@ const CoursesEditor: React.FC<{ courses: Course[]; ownerId?: string; instructor:
       <div>
         <h3 className="font-bold text-gray-900 mb-3">Cursos ({courses.length})</h3>
         {courses.length === 0 ? (
-          <div className="text-center py-8 bg-gray-50 rounded-2xl text-gray-400 text-sm">Sin cursos todavía</div>
+          <div className="text-center py-8 bg-gray-50 rounded-2xl text-ink-tertiary text-sm">Sin cursos todavía</div>
         ) : (
           <div className="space-y-2">
             {courses.map(c => (
@@ -661,7 +661,7 @@ const CoursesEditor: React.FC<{ courses: Course[]; ownerId?: string; instructor:
                   : <div className="w-12 h-12 rounded-lg bg-pink-100 flex items-center justify-center flex-shrink-0"><GraduationCap className="w-5 h-5 text-brand" /></div>}
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-gray-900 text-sm truncate">{c.title}</p>
-                  <p className="text-xs text-gray-400">€{c.price}{c.level ? ` · ${c.level}` : ''}{c.category ? ` · ${c.category}` : ''}</p>
+                  <p className="text-xs text-ink-tertiary">€{c.price}{c.level ? ` · ${c.level}` : ''}{c.category ? ` · ${c.category}` : ''}</p>
                 </div>
                 <button onClick={() => del(c.id)} className="text-gray-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity p-1"><Trash2 className="w-4 h-4" /></button>
               </div>

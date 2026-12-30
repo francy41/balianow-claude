@@ -163,7 +163,7 @@ const ClaimProfileButton: React.FC<Props> = ({ targetTable, targetId, targetName
                 <div className="bg-pink-50 border border-pink-100 rounded-2xl p-4 mb-5">
                   <p className="text-xs font-bold text-brand uppercase tracking-widest mb-1">Perfil a reclamar</p>
                   <p className="font-black text-gray-900">{targetName}</p>
-                  <p className="text-xs text-gray-400">{TABLE_LABEL[targetTable]}</p>
+                  <p className="text-xs text-ink-tertiary">{TABLE_LABEL[targetTable]}</p>
                 </div>
 
                 {/* Nombre */}
@@ -191,7 +191,7 @@ const ClaimProfileButton: React.FC<Props> = ({ targetTable, targetId, targetName
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">Teléfono <span className="text-gray-400 font-normal">(opcional)</span></label>
+                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">Teléfono <span className="text-ink-tertiary font-normal">(opcional)</span></label>
                     <input
                       type="tel"
                       value={phone}
@@ -217,7 +217,7 @@ const ClaimProfileButton: React.FC<Props> = ({ targetTable, targetId, targetName
                 {/* Evidencia */}
                 <div className="mb-4">
                   <label className="block text-xs font-semibold text-gray-600 mb-1.5">
-                    Evidencia <span className="text-gray-400 font-normal">(opcional — foto de tu DNI, factura, captura de redes, etc.)</span>
+                    Evidencia <span className="text-ink-tertiary font-normal">(opcional — foto de tu DNI, factura, captura de redes, etc.)</span>
                   </label>
                   {evidenceUrl ? (
                     <div className="relative w-20 h-20 rounded-xl overflow-hidden border border-gray-200 group">
@@ -241,7 +241,7 @@ const ClaimProfileButton: React.FC<Props> = ({ targetTable, targetId, targetName
                 {/* Mensaje opcional */}
                 <div className="mb-5">
                   <label className="block text-xs font-semibold text-gray-600 mb-1.5">
-                    Información adicional <span className="text-gray-400 font-normal">(opcional)</span>
+                    Información adicional <span className="text-ink-tertiary font-normal">(opcional)</span>
                   </label>
                   <textarea
                     value={message}
@@ -260,7 +260,7 @@ const ClaimProfileButton: React.FC<Props> = ({ targetTable, targetId, targetName
                   {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Mail className="w-5 h-5" />}
                   {submitting ? 'Enviando...' : 'Enviar solicitud'}
                 </button>
-                <p className="text-center text-[10px] text-gray-400 mt-2">
+                <p className="text-center text-[10px] text-ink-tertiary mt-2">
                   El equipo revisará en 24–48h y te enviará un correo de verificación
                 </p>
               </>

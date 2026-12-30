@@ -83,7 +83,7 @@ const PremiumBanner: React.FC<{ navigate: ReturnType<typeof useNavigate> }> = ({
           </button>
         </div>
 
-        <p className="mt-5 text-[11px] sm:text-xs text-white/40">
+        <p className="mt-5 text-xs text-white/60">
           Gratis · Sin esperar a que nadie te invite
         </p>
       </div>

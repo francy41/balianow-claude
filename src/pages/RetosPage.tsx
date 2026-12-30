@@ -43,7 +43,7 @@ const EntryModal: React.FC<{ reto: Reto; onClose: () => void; onDone: () => void
       <div className="bg-white dark:bg-gray-900 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-black text-lg text-gray-900 dark:text-white">Participar en el reto</h2>
-          <button onClick={onClose} className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-400"><X className="w-4 h-4" /></button>
+          <button onClick={onClose} className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-ink-tertiary"><X className="w-4 h-4" /></button>
         </div>
         <p className="text-xs text-gray-500 mb-3">{reto.title}</p>
         <div className="space-y-3">
@@ -85,7 +85,7 @@ const CreateRetoModal: React.FC<{ onClose: () => void; onDone: () => void }> = (
       <div className="bg-white dark:bg-gray-900 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-black text-lg text-gray-900 dark:text-white flex items-center gap-2"><Trophy className="w-5 h-5 text-amber-500" /> Crear reto</h2>
-          <button onClick={onClose} className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-400"><X className="w-4 h-4" /></button>
+          <button onClick={onClose} className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-ink-tertiary"><X className="w-4 h-4" /></button>
         </div>
         <div className="space-y-3">
           <input className="input-field" placeholder="Título (ej: Reto Bachata Sensual)" value={title} onChange={e => setTitle(e.target.value)} />
@@ -175,7 +175,7 @@ const RetosPage: React.FC = () => {
           <div className="py-20 text-center">
             <Flame className="w-10 h-10 mx-auto text-orange-400 mb-2" />
             <p className="text-gray-900 dark:text-white font-bold">Aún no hay retos activos</p>
-            <p className="text-gray-400 text-sm mt-1">Pronto lanzaremos el primer reto de baile. ¡Vuelve pronto!</p>
+            <p className="text-ink-tertiary text-sm mt-1">Pronto lanzaremos el primer reto de baile. ¡Vuelve pronto!</p>
           </div>
         ) : (
           <>
@@ -194,7 +194,7 @@ const RetosPage: React.FC = () => {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h2 className="font-display font-black text-xl text-gray-900 dark:text-white">{selected.title}</h2>
-                      <div className="flex items-center gap-3 text-xs text-gray-400 mt-1 flex-wrap">
+                      <div className="flex items-center gap-3 text-xs text-ink-tertiary mt-1 flex-wrap">
                         {selected.style && <span className="capitalize">{selected.style}</span>}
                         {selected.ends && <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> hasta {selected.ends}</span>}
                         <span>{entries.length} participantes</span>
@@ -209,7 +209,7 @@ const RetosPage: React.FC = () => {
 
                 {/* Ranking de intentos */}
                 {entries.length === 0 ? (
-                  <div className="text-center py-12"><p className="text-gray-400 text-sm">Aún nadie ha participado. ¡Sé el primero! 🔥</p></div>
+                  <div className="text-center py-12"><p className="text-ink-tertiary text-sm">Aún nadie ha participado. ¡Sé el primero! 🔥</p></div>
                 ) : (
                   <div className="space-y-4">
                     {entries.map((e, i) => (

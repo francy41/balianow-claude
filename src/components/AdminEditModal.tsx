@@ -225,7 +225,7 @@ const AdminEditModal: React.FC<Props> = ({ open, onClose, title, entity, item, f
                   <div className="flex items-start gap-3">
                     {form[f.key]
                       ? <img src={form[f.key]} alt={f.label} className="w-20 h-20 rounded-xl object-cover border border-gray-200" />
-                      : <div className="w-20 h-20 rounded-xl bg-gray-100 flex items-center justify-center text-gray-400"><Upload className="w-5 h-5" /></div>}
+                      : <div className="w-20 h-20 rounded-xl bg-gray-100 flex items-center justify-center text-ink-tertiary"><Upload className="w-5 h-5" /></div>}
                     <div className="flex-1 space-y-2">
                       <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-pink-50 text-pink-600 text-sm font-semibold hover:bg-pink-100">
                         {uploadingKey === f.key ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
@@ -275,7 +275,7 @@ const AdminEditModal: React.FC<Props> = ({ open, onClose, title, entity, item, f
                     className="input-field"
                   />
                 )}
-                {f.helper && <p className="text-[10px] text-gray-400 mt-1">{f.helper}</p>}
+                {f.helper && <p className="text-[10px] text-ink-tertiary mt-1">{f.helper}</p>}
               </div>
             ))}
           </div>

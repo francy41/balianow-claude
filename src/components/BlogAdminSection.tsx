@@ -16,7 +16,7 @@ const ESTADOS: { id: BlogArticulo['estado']; label: string; color: string }[] = 
   { id: 'aprobado',   label: 'Aprobado',   color: 'bg-indigo-100 text-indigo-700' },
   { id: 'programado', label: 'Programado', color: 'bg-amber-100 text-amber-700' },
   { id: 'publicado',  label: 'Publicado',  color: 'bg-green-100 text-green-700' },
-  { id: 'archivado',  label: 'Archivado',  color: 'bg-gray-100 text-gray-400' },
+  { id: 'archivado',  label: 'Archivado',  color: 'bg-gray-100 text-ink-tertiary' },
 ];
 
 const NUEVO: Partial<BlogArticulo> = {
@@ -95,7 +95,7 @@ export default function BlogAdminSection({ addToast }: { addToast?: AddToast }) 
         onChange={e => setEdit(v => ({ ...v, [k]: e.target.value }))}
         className="mt-1 w-full px-3 py-2 rounded-lg border border-gray-200 text-sm"
       />
-      {ayuda && <span className="text-xs text-gray-400">{ayuda}</span>}
+      {ayuda && <span className="text-xs text-ink-tertiary">{ayuda}</span>}
     </label>
   );
 
@@ -171,7 +171,7 @@ export default function BlogAdminSection({ addToast }: { addToast?: AddToast }) 
                       <button onClick={() => abrirPorSlug(a.slug)} className="font-semibold text-gray-900 hover:text-brand text-left">
                         {a.titulo}
                       </button>
-                      <p className="text-xs text-gray-400 font-mono">/blog/{a.slug}</p>
+                      <p className="text-xs text-ink-tertiary font-mono">/blog/{a.slug}</p>
                     </td>
                     <td className="p-3">
                       <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${est?.color}`}>{est?.label}</span>
@@ -249,7 +249,7 @@ export default function BlogAdminSection({ addToast }: { addToast?: AddToast }) 
                   onChange={e => setEdit(v => ({ ...v, publicado_en: e.target.value ? new Date(e.target.value).toISOString() : null }))}
                   className="mt-1 w-full px-3 py-2 rounded-lg border border-gray-200 text-sm"
                 />
-                <span className="text-xs text-gray-400">En «Programado» el artículo aparece solo al llegar esta fecha.</span>
+                <span className="text-xs text-ink-tertiary">En «Programado» el artículo aparece solo al llegar esta fecha.</span>
               </label>
 
               <label className="text-sm">
@@ -277,7 +277,7 @@ export default function BlogAdminSection({ addToast }: { addToast?: AddToast }) 
                     rows={2}
                     className="mt-1 w-full px-3 py-2 rounded-lg border border-gray-200 text-sm"
                   />
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-ink-tertiary">
                     Se usa también como descripción para Google si no pones otra. {(edit.extracto || '').length} caracteres
                     {(edit.extracto || '').length > 160 && ' · Google corta sobre los 160.'}
                   </span>
@@ -294,7 +294,7 @@ export default function BlogAdminSection({ addToast }: { addToast?: AddToast }) 
                     className="mt-1 w-full px-3 py-2 rounded-lg border border-gray-200 text-sm font-mono"
                     placeholder={'## Un subtítulo\n\nUn párrafo con **negrita** y un [enlace interno](/venues).\n\n- Punto uno\n- Punto dos'}
                   />
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-ink-tertiary">
                     {(edit.cuerpo || '').trim().split(/\s+/).filter(Boolean).length} palabras ·
                     admite ##, ###, listas, citas, negrita, cursiva, enlaces e imágenes.
                   </span>

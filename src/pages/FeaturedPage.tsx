@@ -39,7 +39,7 @@ const FeaturedPage: React.FC = () => {
       <div className="max-w-6xl mx-auto px-4">
         <button onClick={() => navigate(-1)} className="text-sm text-gray-500 hover:text-pink-500 mb-3">← Volver</button>
         <h1 className="font-display font-black text-3xl text-gray-900 dark:text-white mb-1">🔥 Lo más destacado</h1>
-        <p className="text-gray-400 text-sm mb-5">Eventos, perfiles, locales, vendedores y patrocinadores</p>
+        <p className="text-ink-tertiary text-sm mb-5">Eventos, perfiles, locales, vendedores y patrocinadores</p>
 
         {/* Filtros */}
         <div className="flex gap-2 overflow-x-auto pb-2 mb-5" style={{ scrollbarWidth: 'none' }}>
@@ -70,7 +70,7 @@ const FeaturedPage: React.FC = () => {
                   <img src={sp.logo} alt={sp.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
                 </div>
                 <p className="text-sm font-bold text-gray-900 dark:text-white leading-tight line-clamp-1 group-hover:text-pink-500 transition-colors">{sp.name}</p>
-                <p className="text-[11px] text-gray-400 leading-tight line-clamp-1">{sp.city || TYPE_LABEL[sp.type] || ''}</p>
+                <p className="text-[11px] text-ink-tertiary leading-tight line-clamp-1">{sp.city || TYPE_LABEL[sp.type] || ''}</p>
                 {sp.badge && <span className="inline-block mt-1 text-[9px] bg-pink-50 text-pink-600 px-2 py-0.5 rounded-full font-bold">{sp.badge}</span>}
               </button>
             ))}

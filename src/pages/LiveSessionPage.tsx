@@ -251,7 +251,7 @@ const LiveSessionPage: React.FC = () => {
         <button onClick={() => navigate('/live')} className="p-2 hover:bg-white/10 rounded-lg"><ArrowLeft className="w-5 h-5" /></button>
         <div className="flex-1 min-w-0">
           <div className="font-bold truncate">{session.title}</div>
-          <div className="text-xs text-gray-400 truncate">{session.host_name}</div>
+          <div className="text-xs text-ink-tertiary truncate">{session.host_name}</div>
         </div>
         <button onClick={() => setShowDonate(true)} className="bg-pink-500 hover:bg-pink-600 text-white text-sm font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
           <Heart className="w-4 h-4" /> Apoyar
@@ -274,7 +274,7 @@ const LiveSessionPage: React.FC = () => {
                 </div>
                 <p className="text-[11px] font-black uppercase tracking-widest text-pink-400 mb-1">Evento de pago · PPV</p>
                 <h2 className="font-black text-2xl mb-2">{session.title}</h2>
-                <p className="text-gray-400 text-sm mb-5">Desbloquea el acceso para ver este directo en exclusiva.</p>
+                <p className="text-ink-tertiary text-sm mb-5">Desbloquea el acceso para ver este directo en exclusiva.</p>
 
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-4 mb-4 text-left space-y-2">
                   {['Acceso completo al directo en HD', 'Chat y apoyos en vivo', 'Acceso desde cualquier dispositivo'].map(b => (
@@ -318,7 +318,7 @@ const LiveSessionPage: React.FC = () => {
                         </button>
                       </>
                     )}
-                    <button onClick={() => setShowPay(false)} className="w-full text-center text-[11px] text-gray-400 mt-2 hover:text-gray-600">Cancelar</button>
+                    <button onClick={() => setShowPay(false)} className="w-full text-center text-[11px] text-ink-tertiary mt-2 hover:text-gray-600">Cancelar</button>
                   </div>
                 )}
               </div>
@@ -344,7 +344,7 @@ const LiveSessionPage: React.FC = () => {
                     <span className="font-semibold text-sm">{d.donor_name || 'Anónimo'}</span>
                     <span className="text-pink-400 font-bold text-sm">€{d.amount.toFixed(2)}</span>
                   </div>
-                  {d.message && <div className="text-xs text-gray-400 mt-1">{d.message}</div>}
+                  {d.message && <div className="text-xs text-ink-tertiary mt-1">{d.message}</div>}
                 </li>
               ))}
             </ul>

@@ -107,7 +107,7 @@ const ProfilePage: React.FC = () => {
                       {SOCIAL_ICONS[k]}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[10px] text-gray-400 font-bold uppercase">{k}</p>
+                      <p className="text-[10px] text-ink-tertiary font-bold uppercase">{k}</p>
                       <p className="text-xs text-gray-700 truncate">{String(v)}</p>
                     </div>
                   </a>
@@ -143,9 +143,9 @@ const ProfilePage: React.FC = () => {
 
 const InfoBlock: React.FC<{ icon: React.ReactNode; label: string; value: string }> = ({ icon, label, value }) => (
   <div className="bg-gray-50 rounded-xl p-3 flex items-start gap-2">
-    <div className="text-gray-400 mt-0.5">{icon}</div>
+    <div className="text-ink-tertiary mt-0.5">{icon}</div>
     <div className="min-w-0">
-      <p className="text-[10px] uppercase font-bold text-gray-400">{label}</p>
+      <p className="text-[10px] uppercase font-bold text-ink-tertiary">{label}</p>
       <p className="text-sm text-gray-800 truncate">{value}</p>
     </div>
   </div>

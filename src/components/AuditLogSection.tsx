@@ -102,7 +102,7 @@ export default function AuditLogSection() {
 
       <div className="rounded-xl border border-gray-200 bg-white p-4 flex flex-wrap gap-2 items-center">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-tertiary absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             value={busqueda}
             onChange={e => { setPagina(0); setBusqueda(e.target.value); }}
@@ -174,7 +174,7 @@ export default function AuditLogSection() {
                   <span className={`font-mono text-xs px-2 py-0.5 rounded-md ${CRITICAS.has(a.entity) ? 'bg-brand/10 text-brand font-semibold' : 'bg-gray-100 text-gray-600'}`}>
                     {a.entity}
                   </span>
-                  {a.entity_id && <span className="font-mono text-xs text-gray-400">{a.entity_id.slice(0, 8)}…</span>}
+                  {a.entity_id && <span className="font-mono text-xs text-ink-tertiary">{a.entity_id.slice(0, 8)}…</span>}
                   <span className="ml-auto text-xs text-gray-500">
                     {new Date(a.created_at).toLocaleString('es-ES')}
                   </span>
@@ -188,7 +188,7 @@ export default function AuditLogSection() {
                       {a.actor_role}
                     </span>
                   )}
-                  {a.ip && <span className="font-mono text-gray-400">{a.ip}</span>}
+                  {a.ip && <span className="font-mono text-ink-tertiary">{a.ip}</span>}
                 </div>
 
                 {claves.length > 0 && (
@@ -197,7 +197,7 @@ export default function AuditLogSection() {
                       <div key={k} className="flex flex-wrap gap-1 items-baseline">
                         <span className="font-mono font-semibold text-gray-700">{k}</span>
                         <span className="text-red-600 line-through">{valor(a.diff![k].antes)}</span>
-                        <span className="text-gray-400">→</span>
+                        <span className="text-ink-tertiary">→</span>
                         <span className="text-green-700">{valor(a.diff![k].despues)}</span>
                       </div>
                     ))}

@@ -279,7 +279,7 @@ const BrandSelector: React.FC<{
                 <span className="text-lg">{b.emoji || '🏷️'}</span>
                 <div className="flex-1 min-w-0">
                   <p className="truncate">{b.name}</p>
-                  <p className="text-[10px] text-gray-400 font-mono truncate">{b.id}</p>
+                  <p className="text-[10px] text-ink-tertiary font-mono truncate">{b.id}</p>
                 </div>
                 {b.id === activeId && <Check className="w-4 h-4 text-pink-500 flex-shrink-0" />}
               </button>
@@ -409,7 +409,7 @@ const BrandsManager: React.FC<{ brands: Brand[]; onChange: () => void }> = ({ br
                   <span className="text-2xl">{b.emoji || '🏷️'}</span>
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-sm">{b.name}</p>
-                    <p className="text-[10px] text-gray-400">
+                    <p className="text-[10px] text-ink-tertiary">
                       Location <span className="font-mono">{b.locationId.slice(0, 12)}…</span>
                       {b.accountIds ? ` · ${b.accountIds.length} cuenta(s)` : ' · TODAS las cuentas'}
                     </p>
@@ -420,7 +420,7 @@ const BrandsManager: React.FC<{ brands: Brand[]; onChange: () => void }> = ({ br
                             {PLATFORM_EMOJI[a.platform] || '🔗'} {a.name}
                           </span>
                         ))}
-                        {accts.length > 6 && <span className="text-[10px] text-gray-400">+{accts.length - 6}</span>}
+                        {accts.length > 6 && <span className="text-[10px] text-ink-tertiary">+{accts.length - 6}</span>}
                       </div>
                     )}
                   </div>
@@ -474,7 +474,7 @@ const BrandsManager: React.FC<{ brands: Brand[]; onChange: () => void }> = ({ br
             3. Cuentas sociales (deja vacío para usar TODAS)
           </label>
           {isLoadingDraft ? (
-            <div className="text-center py-3 text-gray-400 text-xs">
+            <div className="text-center py-3 text-ink-tertiary text-xs">
               <Loader2 className="w-4 h-4 animate-spin mx-auto mb-1" /> Cargando cuentas de GHL...
             </div>
           ) : allAccountsForDraft.length === 0 ? (
@@ -493,7 +493,7 @@ const BrandsManager: React.FC<{ brands: Brand[]; onChange: () => void }> = ({ br
                     <span className="text-lg">{PLATFORM_EMOJI[a.platform] || '🔗'}</span>
                     <div className="flex-1 min-w-0">
                       <p className="font-bold truncate">{a.name}</p>
-                      <p className="text-[10px] text-gray-400 capitalize">{a.platform}</p>
+                      <p className="text-[10px] text-ink-tertiary capitalize">{a.platform}</p>
                     </div>
                     {sel && <Check className="w-4 h-4 text-pink-500 flex-shrink-0" />}
                   </button>

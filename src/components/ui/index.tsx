@@ -141,7 +141,7 @@ export const Input: React.FC<InputProps> = ({ label, error, icon, className = ''
 // ── SEARCH BAR ─────────────────────────────────────────────────────────────
 export const SearchBar: React.FC<{ placeholder?: string; value: string; onChange: (v: string) => void; onSearch?: () => void; className?: string }> = ({ placeholder = 'Buscar...', value, onChange, onSearch, className = '' }) => (
   <div className={`relative w-full ${className}`}>
-    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-tertiary" />
     <input type="search" value={value} onChange={e => onChange(e.target.value)} onKeyDown={e => e.key === 'Enter' && onSearch?.()}
       placeholder={placeholder}
       className="w-full bg-white border border-gray-200 rounded-xl pl-11 pr-4 py-3 text-gray-800 placeholder-gray-400 focus:outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20 transition-all text-sm shadow-card" />

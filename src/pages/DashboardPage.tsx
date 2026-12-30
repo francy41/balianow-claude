@@ -96,7 +96,7 @@ const DashboardPage: React.FC = () => {
         <div className="text-center px-6">
           <div className="text-6xl mb-4">👤</div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Mi Dashboard</h2>
-          <p className="text-gray-400 mb-6">Inicia sesión para ver tu panel</p>
+          <p className="text-ink-tertiary mb-6">Inicia sesión para ver tu panel</p>
           <Button variant="orange" onClick={() => navigate('/auth')}>Iniciar Sesión</Button>
         </div>
       </div>
@@ -130,7 +130,7 @@ const DashboardPage: React.FC = () => {
                   {user.isPremium && <Badge variant="orange">👑 PRO</Badge>}
                   {isPerformer && <span className="text-[10px] bg-fuchsia-100 text-brand-secondary px-2 py-0.5 rounded-full font-bold uppercase">Panel Creator</span>}
                 </div>
-                <p className="text-gray-400 capitalize">{user.role} · {user.city}{user.country ? `, ${user.country}` : ''}</p>
+                <p className="text-ink-tertiary capitalize">{user.role} · {user.city}{user.country ? `, ${user.country}` : ''}</p>
                 {user.socials && Object.values(user.socials).some(v => v) && (
                   <div className="flex gap-2 mt-2">
                     {Object.entries(user.socials).filter(([, v]) => v).map(([k, v]) => {
@@ -146,7 +146,7 @@ const DashboardPage: React.FC = () => {
                     })}
                   </div>
                 )}
-                <p className="text-[11px] text-gray-400 mt-2">
+                <p className="text-[11px] text-ink-tertiary mt-2">
                   💰 Comisión plataforma: <span className="font-bold text-brand-orange">{(PLATFORM_COMMISSION_RATE * 100).toFixed(0)}%</span> en todas las transacciones
                 </p>
               </div>
@@ -198,9 +198,9 @@ const DashboardPage: React.FC = () => {
             {tab === 'buyers'   && (
               <div>
                 <h2 className="font-display font-black text-xl text-gray-900 mb-1">👥 Compradores y Reservas</h2>
-                <p className="text-gray-400 text-sm mb-4">Gestiona los compradores de tus eventos</p>
+                <p className="text-ink-tertiary text-sm mb-4">Gestiona los compradores de tus eventos</p>
                 {myEvents.length === 0 ? (
-                  <p className="text-gray-400 text-sm py-8 text-center">Aún no tienes eventos publicados.</p>
+                  <p className="text-ink-tertiary text-sm py-8 text-center">Aún no tienes eventos publicados.</p>
                 ) : (
                   <>
                     <div className="mb-4">
@@ -217,7 +217,7 @@ const DashboardPage: React.FC = () => {
             {tab === 'scanner'  && (
               <div>
                 <h2 className="font-display font-black text-xl text-gray-900 mb-1">📷 Escanear Entradas</h2>
-                <p className="text-gray-400 text-sm mb-4">Valida tickets QR en la puerta del evento</p>
+                <p className="text-ink-tertiary text-sm mb-4">Valida tickets QR en la puerta del evento</p>
                 <QRScanner eventId={selectedEventId} />
               </div>
             )}
@@ -263,7 +263,7 @@ const EventsManagerTab: React.FC<{ performerId: string }> = ({ performerId }) =>
       <div className="flex items-center justify-between mb-4">
         <div>
           <h2 className="font-display font-black text-xl text-gray-900 mb-1">🎉 Mis Eventos</h2>
-          <p className="text-gray-400 text-sm">Crea y gestiona los eventos que organizas</p>
+          <p className="text-ink-tertiary text-sm">Crea y gestiona los eventos que organizas</p>
         </div>
         <div className="flex gap-2">
           <Button variant="ghost" size="sm" onClick={() => navigate('/eventos')}>Ver todos</Button>
@@ -279,7 +279,7 @@ const EventsManagerTab: React.FC<{ performerId: string }> = ({ performerId }) =>
         <div className="card-white rounded-2xl p-10 text-center">
           <div className="text-5xl mb-3">🎫</div>
           <p className="font-bold text-gray-700">Aún no tienes eventos</p>
-          <p className="text-gray-400 text-sm mt-1">Cuando organices un evento aparecerá aquí para que gestiones entradas y asistentes.</p>
+          <p className="text-ink-tertiary text-sm mt-1">Cuando organices un evento aparecerá aquí para que gestiones entradas y asistentes.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -293,7 +293,7 @@ const EventsManagerTab: React.FC<{ performerId: string }> = ({ performerId }) =>
                 </div>
                 <div className="p-3">
                   <p className="font-bold text-gray-900 text-sm truncate">{ev.title}</p>
-                  <p className="text-[11px] text-gray-400">{ev.city} · {ev.date ? new Date(ev.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : ''}</p>
+                  <p className="text-[11px] text-ink-tertiary">{ev.city} · {ev.date ? new Date(ev.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : ''}</p>
                   <div className="mt-2 flex items-center justify-between text-[11px]">
                     <span className="text-gray-500">{ev.attending || 0}/{ev.capacity || '∞'} asistentes</span>
                     <span className="font-bold text-brand-orange">€{ev.price || 0}</span>
@@ -390,7 +390,7 @@ const OverviewTab: React.FC<{ performerId: string; onNavigate: (t: TabId) => voi
     <div className="space-y-6">
       <div>
         <h2 className="font-display font-black text-2xl text-gray-900">Hola, {firstName} 👋</h2>
-        <p className="text-gray-400 text-sm mt-0.5">
+        <p className="text-ink-tertiary text-sm mt-0.5">
           {revenueThisMonth > 0 ? 'Tu negocio está en marcha este mes.' : 'Así está tu perfil ahora mismo.'}
         </p>
       </div>
@@ -441,7 +441,7 @@ const OverviewTab: React.FC<{ performerId: string; onNavigate: (t: TabId) => voi
         {reviews.length === 0 ? (
           <div className="text-center py-8">
             <Star className="w-8 h-8 text-gray-200 mx-auto mb-2" />
-            <p className="text-gray-400 text-sm">Aún no tienes reseñas. Aparecerán aquí cuando los clientes te valoren.</p>
+            <p className="text-ink-tertiary text-sm">Aún no tienes reseñas. Aparecerán aquí cuando los clientes te valoren.</p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -479,7 +479,7 @@ const MetricCard: React.FC<{ label: string; value: string; sub?: string; trendPc
           {trendPct >= 0 ? '+' : ''}{trendPct}% vs. mes anterior
         </p>
       ) : sub ? (
-        <p className="text-[10px] text-gray-400 mt-1">{sub}</p>
+        <p className="text-[10px] text-ink-tertiary mt-1">{sub}</p>
       ) : null}
     </Comp>
   );
@@ -497,7 +497,7 @@ const StatCard: React.FC<{ label: string; value: string; sub?: string; icon: Rea
       <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-2 ${colors[color]}`}>{icon}</div>
       <p className="text-2xl font-black text-gray-900">{value}</p>
       <p className="text-xs text-gray-500 font-semibold mt-0.5">{label}</p>
-      {sub && <p className="text-[10px] text-gray-400 mt-0.5">{sub}</p>}
+      {sub && <p className="text-[10px] text-ink-tertiary mt-0.5">{sub}</p>}
     </div>
   );
 };
@@ -534,7 +534,7 @@ const PayoutsTab: React.FC<{ performerId: string; performerName: string }> = ({ 
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h2 className="font-display font-black text-xl text-gray-900">Métodos de payout</h2>
-          <p className="text-gray-400 text-sm">Configura dónde quieres recibir tus ganancias. Necesitarás un método verificado para retirar.</p>
+          <p className="text-ink-tertiary text-sm">Configura dónde quieres recibir tus ganancias. Necesitarás un método verificado para retirar.</p>
         </div>
         <Button variant="orange" icon={<Plus className="w-4 h-4" />} onClick={() => setShowForm(v => !v)}>
           {showForm ? 'Cancelar' : 'Añadir método'}
@@ -568,7 +568,7 @@ const PayoutsTab: React.FC<{ performerId: string; performerName: string }> = ({ 
 
       <div className="space-y-3">
         {mine.length === 0 && (
-          <div className="card-white p-12 text-center text-gray-400">
+          <div className="card-white p-12 text-center text-ink-tertiary">
             <CreditCard className="w-10 h-10 mx-auto mb-2 opacity-30" />
             <p className="text-sm">Aún no tienes métodos de payout configurados.</p>
           </div>
@@ -586,7 +586,7 @@ const PayoutsTab: React.FC<{ performerId: string; performerName: string }> = ({ 
                 }
               </div>
               <p className="text-sm text-gray-500 mt-0.5">{m.holderName}</p>
-              <p className="text-xs text-gray-400 font-mono">{m.account}</p>
+              <p className="text-xs text-ink-tertiary font-mono">{m.account}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {!m.verified && (
@@ -661,7 +661,7 @@ const EarningsTab: React.FC<{ performerId: string; performerName: string }> = ({
           <div className="card-white p-5">
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-bold text-gray-900">Ingresos mensuales</h3>
-              <span className="text-xs text-gray-400">Últimos 6 meses</span>
+              <span className="text-xs text-ink-tertiary">Últimos 6 meses</span>
             </div>
             <div className="flex items-end gap-2 h-32">
               {data.map(d => (
@@ -670,7 +670,7 @@ const EarningsTab: React.FC<{ performerId: string; performerName: string }> = ({
                     <div className="w-full bg-brand-orange rounded-t-lg" style={{ height: `${(d.gross / max) * 100}%`, minHeight: d.gross > 0 ? 4 : 0 }} />
                   </div>
                   <span className="text-[10px] text-gray-500 font-bold">{d.month}</span>
-                  <span className="text-[10px] text-gray-400">€{Math.round(d.net)}</span>
+                  <span className="text-[10px] text-ink-tertiary">€{Math.round(d.net)}</span>
                 </div>
               ))}
             </div>
@@ -683,7 +683,7 @@ const EarningsTab: React.FC<{ performerId: string; performerName: string }> = ({
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
             <h3 className="font-bold text-gray-900">Retirar mis ganancias</h3>
-            <p className="text-xs text-gray-400 mt-0.5">
+            <p className="text-xs text-ink-tertiary mt-0.5">
               Solo se libera el dinero cuando el comprador confirma que el servicio fue OK.
               Disponible ahora: <span className="font-bold text-green-600">€{balance.available}</span>
             </p>
@@ -715,8 +715,8 @@ const EarningsTab: React.FC<{ performerId: string; performerName: string }> = ({
             {myWithdrawals.map(w => (
               <div key={w.id} className="px-5 py-3 flex items-center justify-between">
                 <div>
-                  <p className="font-semibold text-sm text-gray-900">€{w.amount} <span className="text-xs text-gray-400 font-normal">vía {w.method}</span></p>
-                  <p className="text-xs text-gray-400">Solicitado {new Date(w.requestedAt).toLocaleDateString('es-ES')}{w.paidAt ? ` · Pagado ${new Date(w.paidAt).toLocaleDateString('es-ES')}` : ''}</p>
+                  <p className="font-semibold text-sm text-gray-900">€{w.amount} <span className="text-xs text-ink-tertiary font-normal">vía {w.method}</span></p>
+                  <p className="text-xs text-ink-tertiary">Solicitado {new Date(w.requestedAt).toLocaleDateString('es-ES')}{w.paidAt ? ` · Pagado ${new Date(w.paidAt).toLocaleDateString('es-ES')}` : ''}</p>
                 </div>
                 <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
                   w.status === 'paid' ? 'bg-green-100 text-green-700' :
@@ -734,7 +734,7 @@ const EarningsTab: React.FC<{ performerId: string; performerName: string }> = ({
       <div className="card-white overflow-hidden">
         <div className="p-5 border-b border-gray-100 flex items-center justify-between">
           <h3 className="font-bold text-gray-900">Historial de transacciones</h3>
-          <span className="text-xs text-gray-400">{tx.length} movimientos</span>
+          <span className="text-xs text-ink-tertiary">{tx.length} movimientos</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -764,7 +764,7 @@ const EarningsTab: React.FC<{ performerId: string; performerName: string }> = ({
                 </tr>
               ))}
               {tx.length === 0 && (
-                <tr><td colSpan={8} className="text-center py-8 text-gray-400 text-sm">Aún no hay transacciones</td></tr>
+                <tr><td colSpan={8} className="text-center py-8 text-ink-tertiary text-sm">Aún no hay transacciones</td></tr>
               )}
             </tbody>
           </table>
@@ -812,7 +812,7 @@ const CoursesTab: React.FC<{ performerId: string }> = ({ performerId }) => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="font-display font-black text-xl text-gray-900">Mis cursos</h2>
-          <p className="text-gray-400 text-sm">Publica contenido formativo. La plataforma retiene 15%.</p>
+          <p className="text-ink-tertiary text-sm">Publica contenido formativo. La plataforma retiene 15%.</p>
         </div>
         <Button variant="orange" icon={<Plus className="w-4 h-4" />} onClick={() => setShowForm(v => !v)}>
           {showForm ? 'Cancelar' : 'Nuevo curso'}
@@ -859,11 +859,11 @@ const CoursesTab: React.FC<{ performerId: string }> = ({ performerId }) => {
                 <div className="flex items-center justify-between pt-2 border-t border-gray-100">
                   <div>
                     <p className="text-lg font-black text-brand-orange">€{c.price}</p>
-                    <p className="text-[10px] text-gray-400">Recibes €{split.net} (15% comisión)</p>
+                    <p className="text-[10px] text-ink-tertiary">Recibes €{split.net} (15% comisión)</p>
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-gray-700 flex items-center gap-1"><Users className="w-3 h-3" /> {c.enrolledCount}</p>
-                    <p className="text-[10px] text-gray-400">{c.level} · {c.durationMin}min</p>
+                    <p className="text-[10px] text-ink-tertiary">{c.level} · {c.durationMin}min</p>
                   </div>
                 </div>
                 <div className="flex gap-2 pt-2">
@@ -885,7 +885,7 @@ const CoursesTab: React.FC<{ performerId: string }> = ({ performerId }) => {
           );
         })}
         {myCourses.length === 0 && (
-          <div className="col-span-full text-center py-12 text-gray-400">
+          <div className="col-span-full text-center py-12 text-ink-tertiary">
             <BookOpen className="w-10 h-10 mx-auto mb-2 opacity-30" />
             <p className="text-sm">Aún no tienes cursos. Crea el primero.</p>
           </div>
@@ -924,7 +924,7 @@ const CalendarTab: React.FC<{ performerId: string }> = ({ performerId }) => {
     <div className="space-y-4">
       <div>
         <h2 className="font-display font-black text-xl text-gray-900">Calendario de disponibilidad</h2>
-        <p className="text-gray-400 text-sm">Define cuándo estás disponible para que los clientes reserven.</p>
+        <p className="text-ink-tertiary text-sm">Define cuándo estás disponible para que los clientes reserven.</p>
       </div>
 
       <div className="card-white p-5">
@@ -955,7 +955,7 @@ const CalendarTab: React.FC<{ performerId: string }> = ({ performerId }) => {
           </div>
         ))}
         {mySlots.length === 0 && (
-          <div className="card-white p-12 text-center text-gray-400">
+          <div className="card-white p-12 text-center text-ink-tertiary">
             <CalIcon className="w-10 h-10 mx-auto mb-2 opacity-30" />
             <p className="text-sm">Aún no has añadido franjas de disponibilidad.</p>
           </div>
@@ -1010,7 +1010,7 @@ const ClassesTab: React.FC<{ performerId: string }> = ({ performerId }) => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="font-display font-black text-xl text-gray-900">Clases online</h2>
-          <p className="text-gray-400 text-sm">Sesiones 1:1 con tus clientes. Comisión 15% al completarse.</p>
+          <p className="text-ink-tertiary text-sm">Sesiones 1:1 con tus clientes. Comisión 15% al completarse.</p>
         </div>
         <Button variant="orange" icon={<Plus className="w-4 h-4" />} onClick={() => setShowForm(v => !v)}>
           {showForm ? 'Cancelar' : 'Programar clase'}
@@ -1046,7 +1046,7 @@ const ClassesTab: React.FC<{ performerId: string }> = ({ performerId }) => {
                   {c.status === 'cancelled' && <span className="text-[10px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-bold uppercase">Cancelada</span>}
                 </div>
                 <p className="text-sm text-gray-500 mt-0.5">{c.clientName} · {new Date(c.scheduledAt).toLocaleString('es-ES')} · {c.durationMin}min</p>
-                <p className="text-xs text-gray-400 mt-1">Bruto €{c.price} → Neto €{split.net} (comisión €{split.commission})</p>
+                <p className="text-xs text-ink-tertiary mt-1">Bruto €{c.price} → Neto €{split.net} (comisión €{split.commission})</p>
               </div>
               <div className="flex gap-2">
                 {c.status === 'scheduled' && (
@@ -1072,7 +1072,7 @@ const ClassesTab: React.FC<{ performerId: string }> = ({ performerId }) => {
           );
         })}
         {myClasses.length === 0 && (
-          <div className="card-white p-12 text-center text-gray-400">
+          <div className="card-white p-12 text-center text-ink-tertiary">
             <Video className="w-10 h-10 mx-auto mb-2 opacity-30" />
             <p className="text-sm">Aún no has programado clases online.</p>
           </div>
@@ -1112,7 +1112,7 @@ const OffersTab: React.FC<{ performerId: string }> = ({ performerId }) => {
     <div className="space-y-4">
       <div>
         <h2 className="font-display font-black text-xl text-gray-900">Ofertas de clientes</h2>
-        <p className="text-gray-400 text-sm">Acepta, rechaza o haz contraoferta. La plataforma retiene 15% al completarse.</p>
+        <p className="text-ink-tertiary text-sm">Acepta, rechaza o haz contraoferta. La plataforma retiene 15% al completarse.</p>
       </div>
 
       <div className="space-y-3">
@@ -1128,9 +1128,9 @@ const OffersTab: React.FC<{ performerId: string }> = ({ performerId }) => {
                   {o.status === 'declined'  && <span className="text-[10px] bg-red-100 text-red-600 px-2 py-0.5 rounded-full font-bold uppercase">Rechazada</span>}
                   {o.status === 'countered' && <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold uppercase">Contraoferta €{o.counterPrice}</span>}
                 </div>
-                <p className="text-xs text-gray-400 mt-0.5">{o.clientName} · Fecha solicitada {o.date}</p>
+                <p className="text-xs text-ink-tertiary mt-0.5">{o.clientName} · Fecha solicitada {o.date}</p>
                 <p className="text-sm text-gray-600 mt-2">{o.description}</p>
-                <p className="text-2xl font-black text-brand-orange mt-2">€{o.proposedPrice} <span className="text-xs text-gray-400 font-normal">(tu neto: €{splitAmount(o.proposedPrice).net})</span></p>
+                <p className="text-2xl font-black text-brand-orange mt-2">€{o.proposedPrice} <span className="text-xs text-ink-tertiary font-normal">(tu neto: €{splitAmount(o.proposedPrice).net})</span></p>
               </div>
             </div>
             {o.status === 'pending' && (
@@ -1157,7 +1157,7 @@ const OffersTab: React.FC<{ performerId: string }> = ({ performerId }) => {
           </div>
         ))}
         {myOffers.length === 0 && (
-          <div className="card-white p-12 text-center text-gray-400">
+          <div className="card-white p-12 text-center text-ink-tertiary">
             <Briefcase className="w-10 h-10 mx-auto mb-2 opacity-30" />
             <p className="text-sm">Aún no has recibido ofertas.</p>
           </div>
@@ -1185,14 +1185,14 @@ const TicketMiniCard: React.FC<{ ticket: any }> = ({ ticket }) => {
           </div>
           <div className="flex-shrink-0 text-right">
             <span className="text-[10px] font-bold">{statusLabel}</span>
-            <p className="text-[10px] text-gray-400 mt-0.5">{expanded ? '▲ Ocultar QR' : '▼ Ver QR'}</p>
+            <p className="text-[10px] text-ink-tertiary mt-0.5">{expanded ? '▲ Ocultar QR' : '▼ Ver QR'}</p>
           </div>
         </div>
       </button>
       {expanded && (
         <div className="border-t border-dashed border-gray-200 p-4 flex flex-col items-center gap-2 bg-white">
           <QRCodeCanvas token={ticket.qr_token} size={160} />
-          <p className="text-[10px] text-gray-400 font-mono break-all text-center">{ticket.qr_token}</p>
+          <p className="text-[10px] text-ink-tertiary font-mono break-all text-center">{ticket.qr_token}</p>
           {ticket.status === 'valid' && (
             <button onClick={() => downloadTicketQR(ticket.qr_token, `entrada-${ticket.id}.png`)}
               className="text-xs text-brand-orange font-bold hover:underline flex items-center gap-1">
@@ -1369,12 +1369,12 @@ const FanDashboard: React.FC<{ userId: string; userName: string }> = ({ userId, 
           {loadingClasses && (
             <div className="card-white p-12 text-center">
               <div className="w-10 h-10 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-              <p className="text-sm text-gray-400">Cargando tus reservas…</p>
+              <p className="text-sm text-ink-tertiary">Cargando tus reservas…</p>
             </div>
           )}
 
           {!loadingClasses && classBookings.length === 0 && (
-            <div className="card-white p-12 text-center text-gray-400">
+            <div className="card-white p-12 text-center text-ink-tertiary">
               <Video className="w-12 h-12 mx-auto mb-3 opacity-30" />
               <p className="text-sm mb-1 font-bold text-gray-700">Aún no tienes clases reservadas</p>
               <p className="text-xs mb-4">Explora nuestras clases online y reserva la tuya</p>
@@ -1499,10 +1499,10 @@ const FanDashboard: React.FC<{ userId: string; userName: string }> = ({ userId, 
           {loadingTickets ? (
             <div className="card-white p-12 text-center">
               <div className="w-10 h-10 border-4 border-brand-orange border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-              <p className="text-sm text-gray-400">Cargando entradas…</p>
+              <p className="text-sm text-ink-tertiary">Cargando entradas…</p>
             </div>
           ) : myTickets.length === 0 ? (
-            <div className="card-white p-12 text-center text-gray-400">
+            <div className="card-white p-12 text-center text-ink-tertiary">
               <p className="text-4xl mb-3">🎫</p>
               <p className="font-bold text-gray-700 text-sm mb-1">No tienes entradas todavía</p>
               <p className="text-xs mb-4">Explora los eventos y compra tu entrada</p>
@@ -1525,12 +1525,12 @@ const FanDashboard: React.FC<{ userId: string; userName: string }> = ({ userId, 
       <>
       <div className="card-white p-5">
         <h2 className="font-display font-black text-xl text-gray-900 mb-1">Mis pedidos</h2>
-        <p className="text-gray-400 text-sm">Confirma que recibiste el servicio correctamente para liberar el pago al creador (escrow).</p>
+        <p className="text-ink-tertiary text-sm">Confirma que recibiste el servicio correctamente para liberar el pago al creador (escrow).</p>
       </div>
 
       <div className="space-y-3">
         {myEscrowOrders.length === 0 && (
-          <div className="card-white p-12 text-center text-gray-400">
+          <div className="card-white p-12 text-center text-ink-tertiary">
             <Briefcase className="w-10 h-10 mx-auto mb-2 opacity-30" />
             <p className="text-sm mb-3">Aún no tienes pedidos. Explora artistas y eventos.</p>
             <button onClick={() => navigate('/artistas')} className="btn-orange text-xs">Explorar artistas</button>
@@ -1549,7 +1549,7 @@ const FanDashboard: React.FC<{ userId: string; userName: string }> = ({ userId, 
               <p className="text-xs text-gray-500 mt-0.5">
                 Proveedor: <span className="font-semibold">{t.performerName || t.performerId}</span> · {new Date(t.date).toLocaleDateString('es-ES')}
               </p>
-              <p className="text-sm text-gray-400 mt-1">Tu pago: <span className="font-bold text-gray-900">€{t.gross}</span></p>
+              <p className="text-sm text-ink-tertiary mt-1">Tu pago: <span className="font-bold text-gray-900">€{t.gross}</span></p>
             </div>
             {t.status === 'pending' && (
               <div className="flex gap-2">
@@ -1570,12 +1570,12 @@ const FanDashboard: React.FC<{ userId: string; userName: string }> = ({ userId, 
       <>
       <div className="card-white p-5">
         <h2 className="font-display font-black text-xl text-gray-900 mb-1">📢 Pedidos de Promociónate</h2>
-        <p className="text-gray-400 text-sm">Historial de servicios de promoción contratados vía Promociónate.</p>
+        <p className="text-ink-tertiary text-sm">Historial de servicios de promoción contratados vía Promociónate.</p>
       </div>
 
       <div className="space-y-3">
         {orders.length === 0 && (
-          <div className="card-white p-12 text-center text-gray-400">
+          <div className="card-white p-12 text-center text-ink-tertiary">
             <span className="text-4xl block mb-3">🛒</span>
             <p className="text-sm mb-3">Aún no has contratado servicios de promoción.</p>
             <button onClick={() => navigate('/promocionate')} className="btn-orange text-xs">
@@ -1590,7 +1590,7 @@ const FanDashboard: React.FC<{ userId: string; userName: string }> = ({ userId, 
               <div>
                 <div className="flex items-center gap-2">
                   {statusBadge(order.status)}
-                  <span className="text-xs text-gray-400 font-mono">#{order.id.slice(-6).toUpperCase()}</span>
+                  <span className="text-xs text-ink-tertiary font-mono">#{order.id.slice(-6).toUpperCase()}</span>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
                   {new Date(order.createdAt).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
@@ -1599,7 +1599,7 @@ const FanDashboard: React.FC<{ userId: string; userName: string }> = ({ userId, 
               </div>
               <div className="text-right">
                 <p className="font-black text-xl text-gray-900">€{order.total.toFixed(2)}</p>
-                <p className="text-[10px] text-gray-400">{order.items.length} servicio{order.items.length > 1 ? 's' : ''}</p>
+                <p className="text-[10px] text-ink-tertiary">{order.items.length} servicio{order.items.length > 1 ? 's' : ''}</p>
               </div>
             </div>
             {/* Items */}
@@ -1609,7 +1609,7 @@ const FanDashboard: React.FC<{ userId: string; userName: string }> = ({ userId, 
                   <img src={item.sellerAvatar} alt={item.sellerName} className="w-8 h-8 rounded-full object-cover" />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold text-gray-900 truncate">{item.title}</p>
-                    <p className="text-[10px] text-gray-400">{item.sellerName}</p>
+                    <p className="text-[10px] text-ink-tertiary">{item.sellerName}</p>
                   </div>
                   <span className="text-xs font-bold text-brand">€{item.price.toFixed(2)}</span>
                 </div>
@@ -1617,7 +1617,7 @@ const FanDashboard: React.FC<{ userId: string; userName: string }> = ({ userId, 
             </div>
             {/* Seller breakdown */}
             {order.sellerBreakdown.length > 0 && (
-              <div className="text-xs text-gray-400 border-t border-gray-100 pt-2">
+              <div className="text-xs text-ink-tertiary border-t border-gray-100 pt-2">
                 <p className="font-bold text-gray-600 mb-1">Distribución:</p>
                 {order.sellerBreakdown.map(s => (
                   <div key={s.sellerId} className="flex justify-between">

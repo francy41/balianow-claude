@@ -149,7 +149,7 @@ const TvMonetizationAdminSection: React.FC<{ addToast: (t: any) => void }> = ({ 
       </div>
 
       {tab === 'solicitudes' && (
-        apps.length === 0 ? <p className="text-gray-400 text-sm py-10 text-center">Aún no hay solicitudes de monetización.</p> : (
+        apps.length === 0 ? <p className="text-ink-tertiary text-sm py-10 text-center">Aún no hay solicitudes de monetización.</p> : (
           <div className="space-y-3">
             {apps.map(a => (
               <div key={a.user_id} className="rounded-2xl border border-gray-200 dark:border-gray-700 p-4 bg-white dark:bg-gray-800/50 flex items-start justify-between gap-3">
@@ -198,7 +198,7 @@ const TvMonetizationAdminSection: React.FC<{ addToast: (t: any) => void }> = ({ 
           </div>
           <p className="text-sm text-gray-500 mb-2">Reparto por impresiones ({report?.total_impressions || 0} impresiones de creadores aprobados):</p>
           {!report || report.creators.length === 0 ? (
-            <p className="text-gray-400 text-sm">Aún no hay impresiones de creadores aprobados.</p>
+            <p className="text-ink-tertiary text-sm">Aún no hay impresiones de creadores aprobados.</p>
           ) : (
             <div className="rounded-2xl border border-gray-200 dark:border-gray-700 divide-y divide-gray-100 dark:divide-gray-700 overflow-hidden">
               {report.creators.map(c => {
@@ -207,7 +207,7 @@ const TvMonetizationAdminSection: React.FC<{ addToast: (t: any) => void }> = ({ 
                   <div key={c.creator_id} className="flex items-center justify-between p-3.5 bg-white dark:bg-gray-800/40">
                     <div>
                       <p className="font-bold text-gray-900 dark:text-white text-sm">{c.name}</p>
-                      <p className="text-gray-400 text-xs">{c.impressions} impresiones · {(share * 100).toFixed(1)}%</p>
+                      <p className="text-ink-tertiary text-xs">{c.impressions} impresiones · {(share * 100).toFixed(1)}%</p>
                     </div>
                     <span className="font-black text-emerald-600">{eur(creatorPool * share)}</span>
                   </div>
@@ -263,7 +263,7 @@ const TvMonetizationAdminSection: React.FC<{ addToast: (t: any) => void }> = ({ 
           {calculando ? (
             <div className="py-12 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-brand-orange" /></div>
           ) : !reparto ? (
-            <p className="text-gray-400 text-sm py-8 text-center">Elige un mes y pulsa Calcular.</p>
+            <p className="text-ink-tertiary text-sm py-8 text-center">Elige un mes y pulsa Calcular.</p>
           ) : (
             <>
               <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm mb-3">
@@ -278,7 +278,7 @@ const TvMonetizationAdminSection: React.FC<{ addToast: (t: any) => void }> = ({ 
               </div>
 
               {reparto.creadores.length === 0 ? (
-                <p className="text-gray-400 text-sm py-8 text-center">
+                <p className="text-ink-tertiary text-sm py-8 text-center">
                   Ningún creador aprobado tuvo minutos ni impresiones en este mes, así que no hay nada que repartir.
                 </p>
               ) : (
@@ -287,7 +287,7 @@ const TvMonetizationAdminSection: React.FC<{ addToast: (t: any) => void }> = ({ 
                     <div key={c.creator_id} className="flex items-center justify-between gap-3 p-3.5 bg-white dark:bg-gray-800/40">
                       <div className="min-w-0">
                         <p className="font-bold text-gray-900 dark:text-white text-sm truncate">{c.nombre}</p>
-                        <p className="text-gray-400 text-xs flex items-center gap-2 flex-wrap">
+                        <p className="text-ink-tertiary text-xs flex items-center gap-2 flex-wrap">
                           <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {c.minutos} min</span>
                           {c.impresiones > 0 && <span>· {c.impresiones} impresiones</span>}
                           {reparto.total_minutos > 0 && <span>· {((c.minutos / reparto.total_minutos) * 100).toFixed(1)}%</span>}

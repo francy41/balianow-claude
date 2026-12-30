@@ -49,7 +49,7 @@ const ChatPage: React.FC = () => {
         <div className="text-center px-6">
           <div className="text-6xl mb-4">💬</div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Chat Interno</h2>
-          <p className="text-gray-400 mb-6">Inicia sesión para acceder a tus mensajes</p>
+          <p className="text-ink-tertiary mb-6">Inicia sesión para acceder a tus mensajes</p>
           <button onClick={() => navigate('/auth')} className="btn-orange">Iniciar Sesión</button>
         </div>
       </div>
@@ -64,7 +64,7 @@ const ChatPage: React.FC = () => {
       <div className={`${activeConvId ? 'hidden sm:flex' : 'flex'} w-full sm:w-80 flex-col border-r border-gray-100`}>
         <div className="p-4 border-b border-gray-100">
           <h2 className="font-display font-bold text-lg text-gray-900">Mensajes</h2>
-          <p className="text-gray-400 text-xs mt-0.5 flex items-center gap-1">
+          <p className="text-ink-tertiary text-xs mt-0.5 flex items-center gap-1">
             <Lock className="w-3 h-3" /> Solo comunicación interna
           </p>
         </div>
@@ -86,7 +86,7 @@ const ChatPage: React.FC = () => {
                     <span className="text-gray-900 font-bold text-sm truncate">Soporte BailaNow</span>
                     <span className="text-[9px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full font-bold">OFICIAL</span>
                   </div>
-                  <p className="text-gray-400 text-xs truncate mt-0.5">{support.lastMessage}</p>
+                  <p className="text-ink-tertiary text-xs truncate mt-0.5">{support.lastMessage}</p>
                 </div>
               </button>
             );
@@ -98,7 +98,7 @@ const ChatPage: React.FC = () => {
             if (sinHablar.length === 0) return null;
             return (
               <div className="p-4 border-b border-gray-100 dark:border-gray-800">
-                <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-2">
+                <p className="text-[11px] font-bold text-ink-tertiary uppercase tracking-wide mb-2">
                   Nuevos matches · escribe el primero
                 </p>
                 <div className="flex gap-3 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
@@ -132,7 +132,7 @@ const ChatPage: React.FC = () => {
                     {formatDistanceToNow(new Date(c.cuando), { locale: es, addSuffix: false })}
                   </span>
                 </div>
-                <p className="text-gray-400 text-xs truncate mt-0.5">{c.ultimo}</p>
+                <p className="text-ink-tertiary text-xs truncate mt-0.5">{c.ultimo}</p>
               </div>
               {c.sin_leer > 0 && (
                 <span className="w-5 h-5 bg-brand-orange rounded-full text-white text-xs flex items-center justify-center font-bold flex-shrink-0">
@@ -145,8 +145,8 @@ const ChatPage: React.FC = () => {
           {convs.length === 0 && matches.length === 0 ? (
             <div className="p-6 text-center">
               <p className="text-4xl mb-3">💃</p>
-              <p className="text-gray-400 text-sm">Todavía no tienes matches</p>
-              <p className="text-gray-400 text-xs mt-1">
+              <p className="text-ink-tertiary text-sm">Todavía no tienes matches</p>
+              <p className="text-ink-tertiary text-xs mt-1">
                 Márcate en un local y verás a quién más estuvo allí.
               </p>
               <button onClick={() => navigate('/venues')} className="btn-orange text-xs px-4 py-2 mt-3">
@@ -168,7 +168,7 @@ const ChatPage: React.FC = () => {
                       {formatDistanceToNow(conv.lastMessageTime, { locale: es, addSuffix: false })}
                     </span>
                   </div>
-                  <p className="text-gray-400 text-xs truncate mt-0.5">{conv.lastMessage}</p>
+                  <p className="text-ink-tertiary text-xs truncate mt-0.5">{conv.lastMessage}</p>
                 </div>
                 {conv.unread > 0 && (
                   <span className="w-5 h-5 bg-brand-orange rounded-full text-white text-xs flex items-center justify-center font-bold flex-shrink-0">
@@ -195,7 +195,7 @@ const ChatPage: React.FC = () => {
             <div>
               <p className="text-6xl mb-4">💬</p>
               <h3 className="text-xl font-bold text-gray-900 mb-2">Selecciona una conversación</h3>
-              <p className="text-gray-400">Todo el contacto es interno y seguro.</p>
+              <p className="text-ink-tertiary">Todo el contacto es interno y seguro.</p>
             </div>
           </div>
         )}
@@ -249,11 +249,11 @@ const ChatWindow: React.FC<{
   return (
     <>
       <div className="bg-white border-b border-gray-100 p-4 flex items-center gap-3 shadow-sm">
-        <button onClick={onBack} className="sm:hidden text-gray-400 hover:text-gray-600 p-1">←</button>
+        <button onClick={onBack} className="sm:hidden text-ink-tertiary hover:text-gray-600 p-1">←</button>
         <Avatar src={conv.participantAvatar} name={conv.participantName} size="md" />
         <div>
           <p className="text-gray-900 font-semibold">{conv.participantName}</p>
-          <p className="text-gray-400 text-xs">Artista verificado · Chat interno</p>
+          <p className="text-ink-tertiary text-xs">Artista verificado · Chat interno</p>
         </div>
       </div>
 
@@ -276,10 +276,10 @@ const ChatWindow: React.FC<{
                       <div className="flex items-center justify-between pt-2 border-t border-gray-100">
                         <span className="text-2xl font-black text-brand-orange">€{msg.offer.price}</span>
                         {msg.offer.deliveryDays && (
-                          <span className="text-gray-400 text-xs">⏱ {msg.offer.deliveryDays} días</span>
+                          <span className="text-ink-tertiary text-xs">⏱ {msg.offer.deliveryDays} días</span>
                         )}
                       </div>
-                      <p className="text-[10px] text-gray-400 flex items-center gap-1 pt-1">
+                      <p className="text-[10px] text-ink-tertiary flex items-center gap-1 pt-1">
                         <Shield className="w-3 h-3" /> Pago en escrow · 15% comisión plataforma
                       </p>
                       {msg.offer.status === 'pending' ? (
@@ -299,7 +299,7 @@ const ChatWindow: React.FC<{
                             </button>
                           </div>
                         ) : (
-                          <p className="text-center text-gray-400 text-xs font-semibold pt-2">⏳ Esperando respuesta</p>
+                          <p className="text-center text-ink-tertiary text-xs font-semibold pt-2">⏳ Esperando respuesta</p>
                         )
                       ) : msg.offer.status === 'accepted' ? (
                         <div className="bg-green-50 border border-green-200 rounded-lg p-2 text-center">
@@ -492,13 +492,13 @@ export const SupportThread: React.FC<{
   return (
     <>
       <div className="bg-white border-b border-gray-100 p-4 flex items-center gap-3 shadow-sm">
-        <button onClick={onBack} className="sm:hidden text-gray-400 hover:text-gray-600 p-1">←</button>
+        <button onClick={onBack} className="sm:hidden text-ink-tertiary hover:text-gray-600 p-1">←</button>
         <div className="w-10 h-10 rounded-full bg-brand-orange flex items-center justify-center">
           <Shield className="w-5 h-5 text-white" />
         </div>
         <div>
           <p className="text-gray-900 font-semibold">Soporte BailaNow</p>
-          <p className="text-gray-400 text-xs">Equipo oficial · Te responderemos pronto</p>
+          <p className="text-ink-tertiary text-xs">Equipo oficial · Te responderemos pronto</p>
         </div>
       </div>
 

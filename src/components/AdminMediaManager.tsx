@@ -163,7 +163,7 @@ const AdminMediaManager: React.FC<MediaManagerProps> = ({ onSelect, selectionMod
       {showUrlForm && (
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_160px_auto_auto] gap-2 bg-gray-50 rounded-xl p-3 border border-gray-200">
           <div className="flex items-center gap-2">
-            <Link2 className="w-4 h-4 text-gray-400 flex-shrink-0" />
+            <Link2 className="w-4 h-4 text-ink-tertiary flex-shrink-0" />
             <input
               type="url"
               placeholder="https://ejemplo.com/imagen.jpg"
@@ -185,7 +185,7 @@ const AdminMediaManager: React.FC<MediaManagerProps> = ({ onSelect, selectionMod
           <button onClick={handleAddUrl} className="bg-pink-500 text-white text-xs font-semibold px-3 py-2 rounded-lg">
             Añadir
           </button>
-          <button onClick={() => setShowUrlForm(false)} className="text-gray-400 hover:text-gray-600 px-2">
+          <button onClick={() => setShowUrlForm(false)} className="text-ink-tertiary hover:text-gray-600 px-2">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -211,14 +211,14 @@ const AdminMediaManager: React.FC<MediaManagerProps> = ({ onSelect, selectionMod
                 selecciona
               </button>
             </p>
-            <p className="text-xs text-gray-400 mt-1">JPG, PNG, SVG, MP4, WebM - persistentes en la configuración</p>
+            <p className="text-xs text-ink-tertiary mt-1">JPG, PNG, SVG, MP4, WebM - persistentes en la configuración</p>
           </div>
         )}
       </div>
 
       <div className="flex items-center gap-3 flex-wrap">
         <div className="flex-1 min-w-[200px] relative">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-tertiary absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Buscar media..."
@@ -228,10 +228,10 @@ const AdminMediaManager: React.FC<MediaManagerProps> = ({ onSelect, selectionMod
           />
         </div>
         <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-0.5">
-          <button onClick={() => setViewMode('grid')} className={`p-1.5 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white shadow-sm text-pink-500' : 'text-gray-400'}`}>
+          <button onClick={() => setViewMode('grid')} className={`p-1.5 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white shadow-sm text-pink-500' : 'text-ink-tertiary'}`}>
             <Grid className="w-4 h-4" />
           </button>
-          <button onClick={() => setViewMode('list')} className={`p-1.5 rounded-md transition-all ${viewMode === 'list' ? 'bg-white shadow-sm text-pink-500' : 'text-gray-400'}`}>
+          <button onClick={() => setViewMode('list')} className={`p-1.5 rounded-md transition-all ${viewMode === 'list' ? 'bg-white shadow-sm text-pink-500' : 'text-ink-tertiary'}`}>
             <List className="w-4 h-4" />
           </button>
         </div>
@@ -284,7 +284,7 @@ const AdminMediaManager: React.FC<MediaManagerProps> = ({ onSelect, selectionMod
               </div>
               <div className="p-2">
                 <p className="text-xs font-semibold text-gray-900 truncate">{item.name}</p>
-                <p className="text-[10px] text-gray-400">{item.size || item.category}</p>
+                <p className="text-[10px] text-ink-tertiary">{item.size || item.category}</p>
               </div>
             </div>
           ))}
@@ -308,14 +308,14 @@ const AdminMediaManager: React.FC<MediaManagerProps> = ({ onSelect, selectionMod
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-gray-900 truncate">{item.name}</p>
-                <p className="text-xs text-gray-400">{item.type} • {item.category} • {item.uploadedAt}</p>
+                <p className="text-xs text-ink-tertiary">{item.type} • {item.category} • {item.uploadedAt}</p>
               </div>
               <div className="flex gap-1 flex-shrink-0">
-                <button onClick={(e) => { e.stopPropagation(); handleCopy(item.url, item.id); }} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600" title="Copiar URL">
+                <button onClick={(e) => { e.stopPropagation(); handleCopy(item.url, item.id); }} className="p-1.5 rounded-lg hover:bg-gray-100 text-ink-tertiary hover:text-gray-600" title="Copiar URL">
                   {copiedId === item.id ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
                 </button>
                 {!selectionMode && (
-                  <button onClick={(e) => { e.stopPropagation(); removeMedia(item.id); }} className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500" title="Eliminar">
+                  <button onClick={(e) => { e.stopPropagation(); removeMedia(item.id); }} className="p-1.5 rounded-lg hover:bg-red-50 text-ink-tertiary hover:text-red-500" title="Eliminar">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 )}
@@ -332,7 +332,7 @@ const AdminMediaManager: React.FC<MediaManagerProps> = ({ onSelect, selectionMod
         </div>
       )}
 
-      <p className="text-xs text-gray-400 text-center">{filtered.length} archivo(s) • Media persistente en el panel</p>
+      <p className="text-xs text-ink-tertiary text-center">{filtered.length} archivo(s) • Media persistente en el panel</p>
     </div>
   );
 };

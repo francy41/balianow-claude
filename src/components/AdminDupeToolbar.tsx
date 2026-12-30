@@ -29,7 +29,7 @@ interface Props {
 const AdminDupeToolbar: React.FC<Props> = ({ query, setQuery, onlyDupes, setOnlyDupes, dupeCount, shown, total, placeholder }) => (
   <div className="flex items-center gap-3 flex-wrap mb-4">
     <div className="relative flex-1 min-w-[200px]">
-      <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+      <Search className="w-4 h-4 text-ink-tertiary absolute left-3 top-1/2 -translate-y-1/2" />
       <input
         value={query}
         onChange={e => setQuery(e.target.value)}
@@ -50,7 +50,7 @@ const AdminDupeToolbar: React.FC<Props> = ({ query, setQuery, onlyDupes, setOnly
         <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${onlyDupes ? 'bg-white/25' : 'bg-red-100 text-red-600'}`}>{dupeCount}</span>
       )}
     </button>
-    <span className="text-xs text-gray-400">{shown} de {total}</span>
+    <span className="text-xs text-ink-tertiary">{shown} de {total}</span>
   </div>
 );
 

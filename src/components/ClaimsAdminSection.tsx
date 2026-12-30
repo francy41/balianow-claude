@@ -199,8 +199,8 @@ const ClaimsAdminSection: React.FC<Props> = ({ addToast }) => {
       {/* List */}
       {loading ? (
         <div className="text-center py-12">
-          <Loader2 className="w-8 h-8 text-gray-400 animate-spin mx-auto" />
-          <p className="text-gray-400 text-sm mt-2">Cargando solicitudes...</p>
+          <Loader2 className="w-8 h-8 text-ink-tertiary animate-spin mx-auto" />
+          <p className="text-ink-tertiary text-sm mt-2">Cargando solicitudes...</p>
         </div>
       ) : claims.length === 0 ? (
         <div className="text-center py-12">
@@ -216,7 +216,7 @@ const ClaimsAdminSection: React.FC<Props> = ({ addToast }) => {
               <div className="flex items-start justify-between gap-4 flex-wrap">
                 <div className="flex-1 min-w-[240px]">
                   <div className="flex items-center gap-2 mb-2 flex-wrap">
-                    <User className="w-4 h-4 text-gray-400" />
+                    <User className="w-4 h-4 text-ink-tertiary" />
                     <p className="font-semibold text-gray-900">{claim.claimant_name || '(sin nombre)'}</p>
                     {getStatusBadge(claim.status)}
                     {!claim.claimant_id && (
@@ -225,7 +225,7 @@ const ClaimsAdminSection: React.FC<Props> = ({ addToast }) => {
                   </div>
                   <p className="text-sm text-gray-600 mb-1">
                     Quiere reclamar: <strong>{claim.target_name}</strong> ({claim.target_table})
-                    {claim.relationship && <span className="text-gray-400"> · {RELATIONSHIP_LABEL[claim.relationship] || claim.relationship}</span>}
+                    {claim.relationship && <span className="text-ink-tertiary"> · {RELATIONSHIP_LABEL[claim.relationship] || claim.relationship}</span>}
                   </p>
                   <div className="flex items-center gap-3 text-xs text-gray-500 flex-wrap mt-1">
                     <span className="flex items-center gap-1"><Mail className="w-3 h-3" /> {claim.claimant_email}</span>
@@ -246,7 +246,7 @@ const ClaimsAdminSection: React.FC<Props> = ({ addToast }) => {
                       <HelpCircle className="w-3 h-3 inline mr-1" /> {claim.admin_note}
                     </p>
                   )}
-                  <p className="text-xs text-gray-400 mt-2">
+                  <p className="text-xs text-ink-tertiary mt-2">
                     Enviado: {new Date(claim.created_at).toLocaleString('es-ES')}
                     {claim.reviewed_at && <> · Revisado: {new Date(claim.reviewed_at).toLocaleString('es-ES')}</>}
                   </p>

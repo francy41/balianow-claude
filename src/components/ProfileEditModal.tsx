@@ -352,7 +352,7 @@ const ProfileEditModal: React.FC<Props> = ({ open, onClose }) => {
                     </button>
                   ))}
                 </div>
-                <p className="text-[11px] text-gray-400 mt-1.5">
+                <p className="text-[11px] text-ink-tertiary mt-1.5">
                   Se usa en "quién estuvo aquí": los hombres necesitan que el local confirme su
                   presencia para aparecer. No se muestra en tu perfil público.
                 </p>
@@ -367,14 +367,14 @@ const ProfileEditModal: React.FC<Props> = ({ open, onClose }) => {
                   className="input-field"
                   maxLength={500}
                 />
-                <p className="text-[10px] text-gray-400 text-right mt-1">{(form.bio || '').length}/500</p>
+                <p className="text-[10px] text-ink-tertiary text-right mt-1">{(form.bio || '').length}/500</p>
               </div>
 
               {/* Estilos de baile (chips clickeables) — vincula con filtros del proyecto */}
               <div>
                 <label className="text-xs font-bold text-gray-600 uppercase tracking-wide block mb-2">
                   🎵 Estilos de baile
-                  <span className="text-[10px] text-gray-400 ml-1 normal-case">— Aparecerás en estos filtros</span>
+                  <span className="text-[10px] text-ink-tertiary ml-1 normal-case">— Aparecerás en estos filtros</span>
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {['Bachata','Bachata Dominicana','Bachata Moderna','Bachata Sensual','Bachata Urbana','Salsa','Salsa Cubana','Salsa Colombiana (Caleña)','Cha-cha-chá','Cumbia','Reparto Cubano','Kizomba','Reggaeton','Merengue','Latin Mix','Tango','Mambo'].map(s => {
@@ -402,7 +402,7 @@ const ProfileEditModal: React.FC<Props> = ({ open, onClose }) => {
               <div>
                 <label className="text-xs font-bold text-gray-600 uppercase tracking-wide block mb-2">
                   #️⃣ Etiquetas personalizadas
-                  <span className="text-[10px] text-gray-400 ml-1 normal-case">— Separadas por coma</span>
+                  <span className="text-[10px] text-ink-tertiary ml-1 normal-case">— Separadas por coma</span>
                 </label>
                 <input
                   value={((form as any).tags || []).join(', ')}
@@ -447,7 +447,7 @@ const ProfileEditModal: React.FC<Props> = ({ open, onClose }) => {
                       {uploadingAvatar ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                       {uploadingAvatar ? 'Subiendo...' : 'Subir foto de perfil'}
                     </button>
-                    <p className="text-[10px] text-gray-400 mt-2">JPG, PNG o WEBP · cuadrada · mín 400×400px</p>
+                    <p className="text-[10px] text-ink-tertiary mt-2">JPG, PNG o WEBP · cuadrada · mín 400×400px</p>
                   </div>
                 </div>
               </div>
@@ -459,14 +459,14 @@ const ProfileEditModal: React.FC<Props> = ({ open, onClose }) => {
                     ? <div className="w-full h-full flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-brand-orange" /></div>
                     : form.coverPhoto
                       ? <img src={form.coverPhoto} className="w-full h-full object-cover" />
-                      : <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm">Sin portada</div>}
+                      : <div className="w-full h-full flex items-center justify-center text-ink-tertiary text-sm">Sin portada</div>}
                 </div>
                 <button onClick={() => coverRef.current?.click()} disabled={uploadingCover}
                   className="bg-brand-orange hover:bg-brand-orange-dark text-white text-sm font-bold px-4 py-2 rounded-lg flex items-center gap-2 disabled:opacity-60">
                   {uploadingCover ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                   {uploadingCover ? 'Subiendo...' : 'Subir portada'}
                 </button>
-                <p className="text-[10px] text-gray-400 mt-2">Recomendado 1600×500px · JPG/PNG/WEBP</p>
+                <p className="text-[10px] text-ink-tertiary mt-2">Recomendado 1600×500px · JPG/PNG/WEBP</p>
               </div>
 
               <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-800">
@@ -506,7 +506,7 @@ const ProfileEditModal: React.FC<Props> = ({ open, onClose }) => {
 const Field: React.FC<{ icon: React.ReactNode; label: string; children: React.ReactNode }> = ({ icon, label, children }) => (
   <div>
     <label className="text-xs font-bold text-gray-600 uppercase tracking-wide flex items-center gap-1.5 mb-1">
-      <span className="text-gray-400">{icon}</span> {label}
+      <span className="text-ink-tertiary">{icon}</span> {label}
     </label>
     {children}
   </div>

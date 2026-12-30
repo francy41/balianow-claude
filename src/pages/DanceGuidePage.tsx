@@ -134,7 +134,7 @@ const DanceGuidePage: React.FC = () => {
                       </div>
                       <div className="p-2.5">
                         <p className="font-bold text-sm text-gray-900 dark:text-white line-clamp-1">{e.title}</p>
-                        {e.date && <p className="text-gray-400 text-xs">{new Date(e.date).toLocaleDateString('es-ES', { weekday: 'short', day: '2-digit', month: 'short' })}</p>}
+                        {e.date && <p className="text-ink-tertiary text-xs">{new Date(e.date).toLocaleDateString('es-ES', { weekday: 'short', day: '2-digit', month: 'short' })}</p>}
                       </div>
                     </Link>
                   ))}
@@ -158,7 +158,7 @@ const DanceGuidePage: React.FC = () => {
                       </div>
                       <div className="p-2.5">
                         <p className="font-bold text-sm text-gray-900 dark:text-white line-clamp-1">{v.name}</p>
-                        {v.address && <p className="text-gray-400 text-xs line-clamp-1">{v.address}</p>}
+                        {v.address && <p className="text-ink-tertiary text-xs line-clamp-1">{v.address}</p>}
                       </div>
                     </Link>
                   ))}

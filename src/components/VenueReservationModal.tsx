@@ -182,7 +182,7 @@ const VenueReservationModal: React.FC<Props> = ({ open, onClose, venueId, venueN
             <div className="flex items-center justify-between p-5 border-b border-gray-100 dark:border-gray-800">
               <div>
                 <h3 className="font-black text-lg text-gray-900 dark:text-white">Reservar en {venueName}</h3>
-                <p className="text-xs text-gray-400">Elige tu tipo de reserva</p>
+                <p className="text-xs text-ink-tertiary">Elige tu tipo de reserva</p>
               </div>
               <button onClick={onClose} className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 grid place-items-center"><X className="w-4 h-4" /></button>
             </div>
@@ -194,7 +194,7 @@ const VenueReservationModal: React.FC<Props> = ({ open, onClose, venueId, venueN
                   <button key={k} onClick={() => setKind(k)}
                     className={`rounded-xl border-2 p-3 text-left transition-all ${kind === k ? 'border-brand-orange bg-pink-50 dark:bg-pink-500/10' : 'border-gray-200 dark:border-gray-700'}`}>
                     <p className="font-black text-gray-900 dark:text-white text-sm">{k === 'normal' ? 'Entrada' : 'Reservado / Mesa'}</p>
-                    <p className="text-[11px] text-gray-400">{k === 'normal' ? 'Acceso al local' : 'Mesa reservada con producto'}</p>
+                    <p className="text-[11px] text-ink-tertiary">{k === 'normal' ? 'Acceso al local' : 'Mesa reservada con producto'}</p>
                   </button>
                 ))}
               </div>
@@ -245,12 +245,12 @@ const VenueReservationModal: React.FC<Props> = ({ open, onClose, venueId, venueN
               {/* Total */}
               <div className="bg-gray-50 dark:bg-gray-800 rounded-2xl p-4 space-y-1.5 text-sm">
                 {productTotal > 0 && <div className="flex justify-between"><span className="text-gray-500">{product?.name} ×{productQty}</span><span className="font-bold text-gray-900 dark:text-white">€{productTotal.toFixed(2)}</span></div>}
-                <div className="flex justify-between"><span className="text-gray-400">Tarifa de servicio</span><span className="text-gray-400">€{fee.toFixed(2)}</span></div>
+                <div className="flex justify-between"><span className="text-ink-tertiary">Tarifa de servicio</span><span className="text-ink-tertiary">€{fee.toFixed(2)}</span></div>
                 <div className="border-t border-gray-200 dark:border-gray-700 pt-1.5 flex justify-between font-black"><span className="text-gray-900 dark:text-white">Total</span><span className="text-brand-orange">€{total.toFixed(2)}</span></div>
               </div>
 
               {/* Reembolso + términos */}
-              <p className="text-[11px] text-gray-400 flex items-start gap-1"><FileText className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" /> Si no asistes se reembolsa el <b className="text-gray-600 dark:text-gray-300">{refundPct}%</b>. {terms}</p>
+              <p className="text-[11px] text-ink-tertiary flex items-start gap-1"><FileText className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" /> Si no asistes se reembolsa el <b className="text-gray-600 dark:text-gray-300">{refundPct}%</b>. {terms}</p>
               {terms && (
                 <label className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
                   <input type="checkbox" checked={acceptTerms} onChange={e => setAcceptTerms(e.target.checked)} className="w-4 h-4 accent-brand-orange" /> Acepto los términos y la política de reembolso

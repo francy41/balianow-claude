@@ -213,7 +213,7 @@ const GoLiveModal: React.FC<Props> = ({ isOpen, onClose, defaultCategory = 'show
             <div className="flex items-center gap-3">
               {coverUrl
                 ? <img src={coverUrl} className="w-20 h-20 rounded-xl object-cover" alt="cover" />
-                : <div className="w-20 h-20 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center"><ImageIcon className="w-6 h-6 text-gray-400" /></div>}
+                : <div className="w-20 h-20 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center"><ImageIcon className="w-6 h-6 text-ink-tertiary" /></div>}
               <label className="cursor-pointer btn-outline text-sm">
                 {uploadingCover ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Subir imagen'}
                 <input type="file" accept="image/*" hidden onChange={handleCoverUpload} />
@@ -227,7 +227,7 @@ const GoLiveModal: React.FC<Props> = ({ isOpen, onClose, defaultCategory = 'show
             <div className="flex items-center gap-3">
               {previewUrl
                 ? <video src={previewUrl} className="w-32 h-20 rounded-xl object-cover bg-black" muted />
-                : <div className="w-32 h-20 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center"><Video className="w-6 h-6 text-gray-400" /></div>}
+                : <div className="w-32 h-20 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center"><Video className="w-6 h-6 text-ink-tertiary" /></div>}
               <label className="cursor-pointer btn-outline text-sm">
                 {uploadingPreview ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Subir clip'}
                 <input type="file" accept="video/*" hidden onChange={handlePreviewUpload} />

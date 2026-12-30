@@ -291,3 +291,43 @@ el 30/12/2026, no leyéndolo:**
 - [ ] 11 · Declaraciones restantes
 - [ ] 12 · AAB subido a prueba cerrada
 - [ ] Testers añadidos y enlace enviado → empiezan los 14 días
+
+---
+
+## Versión 1.0.1 (versionCode 3) — 30/12/2026
+
+AAB firmado construido por el workflow **Android Release**, ejecución #17, con
+`versionCode 3` y `versionName 1.0.1`. Artefacto `bailanow-android`.
+
+**Por qué esta versión y no esperar**: los arreglos son de móvil y los testers
+de Alpha están en móvil. El peor, el de los botones flotantes, se ve en cuanto
+se abre la app en un teléfono con navegación por gestos.
+
+### Pasos en Play Console
+
+1. Descargar el artefacto `bailanow-android` de la ejecución #17 (pestaña
+   Actions del repositorio) y descomprimirlo. Dentro va el `.aab`.
+2. Play Console → **Pruebas** → **Prueba cerrada** → pestaña **Alpha** →
+   **Crear nueva versión**.
+3. Subir el `.aab` (el `.apk` del zip **no** vale para Play: es el de probar a
+   mano).
+4. Pegar las notas de abajo en **Notas de la versión** (`es-ES`).
+5. **Guardar** → **Revisar versión** → **Iniciar lanzamiento en Alpha**.
+
+Los 24 testers que ya tengan instalada la versión 2 reciben esta por
+actualización automática de Play. **No reinicia los 14 días**: el reloj corre
+por persona desde que instala la primera vez, no por versión.
+
+### Notas de la versión (pegar tal cual)
+
+```
+Mejoras de uso en el móvil:
+
+• Los botones flotantes ya no tapan la barra de navegación de abajo.
+• El botón "Bailar esta noche" ya no se parte en dos líneas.
+• El buscador de la cabecera ya no se recorta cuando has iniciado sesión.
+• El aviso de cookies ya no ocupa media pantalla al entrar.
+• Los nombres del mosaico de la portada ya no se cortan a media palabra.
+• Iconos del menú lateral unificados y textos pequeños agrandados.
+• Más contraste en varias etiquetas que costaba leer.
+```

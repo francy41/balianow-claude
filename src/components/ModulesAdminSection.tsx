@@ -115,7 +115,7 @@ const ModulesAdminSection: React.FC<{ addToast: (t: any) => void }> = ({ addToas
           {overrides.map(o => (
             <div key={o.id} className="flex items-center justify-between rounded-xl border border-gray-200 dark:border-gray-700 p-3 bg-white dark:bg-gray-800/40 text-sm">
               <span className="text-gray-700 dark:text-gray-200"><b>{o.module_id}</b> · {o.scope_type === 'role' ? `rol ${o.scope_value}` : `usuario ${o.scope_value.slice(0, 8)}…`} · {o.price != null ? `${o.price}€` : 'precio catálogo'} · {o.active == null ? 'estado catálogo' : o.active ? 'activo' : 'oculto'}</span>
-              <button onClick={() => delOverride(o.id)} className="text-gray-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+              <button onClick={() => delOverride(o.id)} className="text-ink-tertiary hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
             </div>
           ))}
         </div>
@@ -130,7 +130,7 @@ const CatalogRowEditor: React.FC<{ m: CatalogRow; onSave: (m: CatalogRow, patch:
     <div className="flex items-center gap-3 rounded-xl border border-gray-200 dark:border-gray-700 p-3 bg-white dark:bg-gray-800/40">
       <span className="text-xl">{m.emoji}</span>
       <span className="flex-1 font-bold text-gray-900 dark:text-white text-sm">{m.name}{m.is_full && <span className="text-[10px] text-fuchsia-500 ml-1">PACK</span>}</span>
-      <div className="flex items-center gap-1"><input value={price} onChange={e => setPrice(e.target.value)} type="number" className="w-20 rounded-lg border border-gray-200 dark:border-gray-600 bg-transparent px-2 py-1.5 text-sm text-right" /><span className="text-gray-400 text-sm">€</span></div>
+      <div className="flex items-center gap-1"><input value={price} onChange={e => setPrice(e.target.value)} type="number" className="w-20 rounded-lg border border-gray-200 dark:border-gray-600 bg-transparent px-2 py-1.5 text-sm text-right" /><span className="text-ink-tertiary text-sm">€</span></div>
       <button onClick={() => onSave(m, { active: !m.active })} className={`text-xs font-bold rounded-lg px-2.5 py-1.5 ${m.active ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 dark:bg-gray-700 text-gray-500'}`}>{m.active ? 'Activo' : 'Oculto'}</button>
       <button onClick={() => onSave(m, { price: parseFloat(price) || 0 })} className="inline-flex items-center gap-1 text-xs font-bold bg-brand-orange text-white rounded-lg px-3 py-1.5"><Save className="w-3.5 h-3.5" /> Guardar</button>
     </div>

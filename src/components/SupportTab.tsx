@@ -58,12 +58,12 @@ const SupportTab: React.FC = () => {
         <button onClick={openChat} className="card-white rounded-2xl p-5 text-left hover:shadow-md transition-shadow">
           <span className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-500/10 grid place-items-center text-2xl mb-2">💬</span>
           <p className="font-black text-gray-900 dark:text-white">Chat en vivo</p>
-          <p className="text-gray-400 text-xs mt-1">{chatWidgetReady ? 'Habla ahora con nuestro equipo' : 'Próximamente'}</p>
+          <p className="text-ink-tertiary text-xs mt-1">{chatWidgetReady ? 'Habla ahora con nuestro equipo' : 'Próximamente'}</p>
         </button>
         <button onClick={() => setCallOpen(true)} className="card-white rounded-2xl p-5 text-left hover:shadow-md transition-shadow">
           <span className="w-11 h-11 rounded-xl bg-pink-50 dark:bg-pink-500/10 grid place-items-center text-2xl mb-2">📞</span>
           <p className="font-black text-gray-900 dark:text-white">Reservar llamada</p>
-          <p className="text-gray-400 text-xs mt-1">Agenda una llamada con soporte</p>
+          <p className="text-ink-tertiary text-xs mt-1">Agenda una llamada con soporte</p>
         </button>
       </div>
 
@@ -92,7 +92,7 @@ const SupportTab: React.FC = () => {
             <details key={i} className="card-white rounded-xl p-3.5 group">
               <summary className="font-semibold text-gray-800 dark:text-gray-200 text-sm cursor-pointer list-none flex items-center justify-between">
                 {f.q}
-                <span className="text-gray-400 group-open:rotate-180 transition-transform">⌄</span>
+                <span className="text-ink-tertiary group-open:rotate-180 transition-transform">⌄</span>
               </summary>
               <p className="text-gray-500 text-sm mt-2">{f.a}</p>
             </details>

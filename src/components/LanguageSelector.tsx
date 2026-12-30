@@ -29,7 +29,7 @@ const LanguageSelector: React.FC<{ compact?: boolean }> = ({ compact = false }) 
       >
         <span className="text-base">{current.flag}</span>
         {!compact && <span className="font-semibold text-gray-700 dark:text-gray-300 text-xs">{current.code.toUpperCase()}</span>}
-        <Globe className="w-3.5 h-3.5 text-gray-400" />
+        <Globe className="w-3.5 h-3.5 text-ink-tertiary" />
       </button>
 
       {open && (

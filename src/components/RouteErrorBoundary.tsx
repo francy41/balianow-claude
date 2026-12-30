@@ -46,7 +46,7 @@ const RouteErrorFallback: React.FC<{ error: Error | null; onReset: () => void }>
         El resto de la app sigue funcionando. Hemos avisado a nuestro equipo.
       </p>
       {error && (
-        <details className="text-[10px] text-gray-400 mt-2 mb-4 max-w-md text-left">
+        <details className="text-[10px] text-ink-tertiary mt-2 mb-4 max-w-md text-left">
           <summary className="cursor-pointer">Detalles técnicos</summary>
           <pre className="mt-1 font-mono break-all whitespace-pre-wrap">{error.message}</pre>
         </details>

@@ -64,7 +64,7 @@ const VendedoresPage: React.FC = () => {
         </div>
         {/* Search */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-tertiary" />
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
@@ -111,7 +111,7 @@ const VendedoresPage: React.FC = () => {
           {loading ? (
             <div className="py-6 text-center"><Loader2 className="w-6 h-6 mx-auto animate-spin text-pink-400" /></div>
           ) : services.length === 0 ? (
-            <p className="text-gray-400 text-sm py-4">Aún no hay servicios publicados. <button onClick={() => navigate('/marketplace')} className="text-brand font-bold underline">Ver marketplace</button></p>
+            <p className="text-ink-tertiary text-sm py-4">Aún no hay servicios publicados. <button onClick={() => navigate('/marketplace')} className="text-brand font-bold underline">Ver marketplace</button></p>
           ) : (
             <div className="flex gap-3 overflow-x-auto pb-2" style={{ scrollbarWidth: 'none' }}>
               {services.map(svc => (
@@ -139,7 +139,7 @@ const VendedoresPage: React.FC = () => {
         <h2 className="font-black text-gray-900 dark:text-white text-base mb-3">
           🎧 Todos los Vendedores
           {(selectedType !== 'Todos' || selectedCity !== 'Todas' || search) && (
-            <span className="text-sm font-normal text-gray-400 ml-2">({filtered.length} resultados)</span>
+            <span className="text-sm font-normal text-ink-tertiary ml-2">({filtered.length} resultados)</span>
           )}
         </h2>
 
@@ -149,7 +149,7 @@ const VendedoresPage: React.FC = () => {
           <div className="text-center py-16">
             <div className="text-5xl mb-3">{artists.length === 0 ? '🎧' : '🔍'}</div>
             <p className="font-bold text-gray-700 dark:text-gray-300">{artists.length === 0 ? 'Aún no hay artistas registrados' : 'Sin resultados'}</p>
-            <p className="text-gray-400 text-sm mt-1">{artists.length === 0 ? 'Los artistas aparecerán aquí cuando se registren en la plataforma.' : 'Prueba con otros filtros'}</p>
+            <p className="text-ink-tertiary text-sm mt-1">{artists.length === 0 ? 'Los artistas aparecerán aquí cuando se registren en la plataforma.' : 'Prueba con otros filtros'}</p>
             {artists.length > 0 && <button onClick={() => { setSearch(''); setSelectedType('Todos'); setSelectedCity('Todas'); }} className="mt-4 text-brand text-sm font-bold underline">Limpiar filtros</button>}
           </div>
         ) : (
@@ -168,16 +168,16 @@ const VendedoresPage: React.FC = () => {
                 </div>
                 <div className="p-3">
                   <p className="font-bold text-gray-900 dark:text-white text-xs truncate">{artist.name}</p>
-                  <p className="text-gray-400 text-[10px] capitalize">{artist.type}{artist.city ? ` · ${artist.city}` : ''}</p>
+                  <p className="text-ink-tertiary text-[10px] capitalize">{artist.type}{artist.city ? ` · ${artist.city}` : ''}</p>
                   <div className="flex items-center justify-between mt-2">
                     <div className="flex items-center gap-1">
                       <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
                       <span className="text-[10px] font-semibold text-gray-700 dark:text-gray-300">{artist.rating || '—'}</span>
-                      {artist.reviews > 0 && <span className="text-[9px] text-gray-400">({artist.reviews})</span>}
+                      {artist.reviews > 0 && <span className="text-[9px] text-ink-tertiary">({artist.reviews})</span>}
                     </div>
                     {artist.priceFrom > 0 && <span className="text-[10px] font-bold text-brand">€{artist.priceFrom}</span>}
                   </div>
-                  {artist.completedBookings > 0 && <div className="mt-2 flex items-center gap-1"><MapPin className="w-2.5 h-2.5 text-gray-400" /><span className="text-[9px] text-gray-400">{artist.completedBookings} reservas</span></div>}
+                  {artist.completedBookings > 0 && <div className="mt-2 flex items-center gap-1"><MapPin className="w-2.5 h-2.5 text-ink-tertiary" /><span className="text-[9px] text-ink-tertiary">{artist.completedBookings} reservas</span></div>}
                 </div>
               </button>
             ))}

@@ -35,7 +35,7 @@ const SuccessScreen: React.FC<{
     </div>
 
     <h2 className="font-black text-2xl text-gray-900 mb-1">¡Pago completado!</h2>
-    <p className="text-gray-400 text-sm mb-1">
+    <p className="text-ink-tertiary text-sm mb-1">
       Procesado con <span className="font-semibold text-gray-600 capitalize">{provider}</span>
     </p>
     <p className="font-black text-3xl text-transparent bg-clip-text bg-brand-orange mb-6">
@@ -44,7 +44,7 @@ const SuccessScreen: React.FC<{
 
     {/* Payout breakdown */}
     <div className="bg-gray-50 rounded-2xl p-4 mb-5 text-left">
-      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+      <p className="text-[10px] font-black text-ink-tertiary uppercase tracking-widest mb-3 flex items-center gap-1.5">
         <Sparkles className="w-3 h-3 text-pink-400" /> Distribución automática a vendedores
       </p>
       <div className="space-y-2">
@@ -56,19 +56,19 @@ const SuccessScreen: React.FC<{
             />
             <div className="flex-1 min-w-0">
               <p className="text-xs font-bold text-gray-900 truncate">{s.sellerName}</p>
-              <p className="text-[10px] text-gray-400">
+              <p className="text-[10px] text-ink-tertiary">
                 {fmtEur(s.gross)} − {fmtEur(s.commission)} comisión
               </p>
             </div>
             <div className="text-right flex-shrink-0">
               <p className="text-sm font-black text-green-600">{fmtEur(s.net)}</p>
-              <p className="text-[9px] text-gray-400">recibido ✓</p>
+              <p className="text-[9px] text-ink-tertiary">recibido ✓</p>
             </div>
           </div>
         ))}
       </div>
       <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-200">
-        <span className="text-xs text-gray-400 flex items-center gap-1">
+        <span className="text-xs text-ink-tertiary flex items-center gap-1">
           <ShieldCheck className="w-3 h-3 text-pink-400" /> Comisión BailaNow (15%)
         </span>
         <span className="text-sm font-black text-brand">
@@ -81,7 +81,7 @@ const SuccessScreen: React.FC<{
       className="w-full bg-brand-orange text-white font-black rounded-2xl py-4 text-sm hover:from-brand hover:to-fuchsia-700 transition-all shadow-lg shadow-brand/25 flex items-center justify-center gap-2">
       Ver mis pedidos <ArrowRight className="w-4 h-4" />
     </button>
-    <p className="text-[10px] text-gray-400 mt-3">Recibirás un email de confirmación en breve</p>
+    <p className="text-[10px] text-ink-tertiary mt-3">Recibirás un email de confirmación en breve</p>
   </div>
 );
 
@@ -206,7 +206,7 @@ const PaymentGateway: React.FC<{ open: boolean; onClose: () => void }> = ({ open
                 <h2 className="font-black text-xl text-gray-900 flex items-center gap-2">
                   <Lock className="w-4 h-4 text-brand" /> Checkout seguro
                 </h2>
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="text-xs text-ink-tertiary mt-0.5">
                   {items.length} servicio{items.length > 1 ? 's' : ''} · BailaNow Promociónate
                 </p>
               </div>
@@ -224,9 +224,9 @@ const PaymentGateway: React.FC<{ open: boolean; onClose: () => void }> = ({ open
                     <p className="font-black text-3xl text-gray-900 mt-0.5">{fmtEur(subtotal)}</p>
                   </div>
                   <div className="bg-white rounded-xl px-3 py-2 text-right shadow-sm border border-pink-100">
-                    <p className="text-[9px] text-gray-400 uppercase tracking-wide font-bold">Comisión BailaNow</p>
+                    <p className="text-[9px] text-ink-tertiary uppercase tracking-wide font-bold">Comisión BailaNow</p>
                     <p className="text-sm font-black text-brand">{fmtEur(commission)}</p>
-                    <p className="text-[9px] text-gray-400">15% incluida</p>
+                    <p className="text-[9px] text-ink-tertiary">15% incluida</p>
                   </div>
                 </div>
 
@@ -260,13 +260,13 @@ const PaymentGateway: React.FC<{ open: boolean; onClose: () => void }> = ({ open
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-bold text-gray-900 truncate">{s.sellerName}</p>
                           <div className="flex items-center gap-1 mt-0.5">
-                            <span className="text-[9px] text-gray-400">{fmtEur(s.gross)}</span>
+                            <span className="text-[9px] text-ink-tertiary">{fmtEur(s.gross)}</span>
                             <span className="text-[9px] text-red-400">− {fmtEur(s.commission)}</span>
                           </div>
                         </div>
                         <div className="text-right">
                           <p className="text-xs font-black text-green-600">{fmtEur(s.net)}</p>
-                          <p className="text-[9px] text-gray-400">recibe</p>
+                          <p className="text-[9px] text-ink-tertiary">recibe</p>
                         </div>
                       </div>
                     ))}
@@ -276,7 +276,7 @@ const PaymentGateway: React.FC<{ open: boolean; onClose: () => void }> = ({ open
 
               {/* ── PAYMENT METHOD SELECTOR ── */}
               <div>
-                <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-3">
+                <p className="text-xs font-black text-ink-tertiary uppercase tracking-widest mb-3">
                   Método de pago
                 </p>
                 <div className="grid grid-cols-3 gap-2.5">
@@ -318,7 +318,7 @@ const PaymentGateway: React.FC<{ open: boolean; onClose: () => void }> = ({ open
                       )}
                       <span className="text-2xl relative z-10">{pm.emoji}</span>
                       <p className="text-xs font-black text-gray-900 relative z-10">{pm.label}</p>
-                      <p className="text-[9px] text-gray-400 relative z-10">{pm.sub}</p>
+                      <p className="text-[9px] text-ink-tertiary relative z-10">{pm.sub}</p>
                       {method === pm.id && (
                         <div className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-brand rounded-full flex items-center justify-center">
                           <CheckCircle className="w-3 h-3 text-white" />
@@ -456,7 +456,7 @@ const PaymentGateway: React.FC<{ open: boolean; onClose: () => void }> = ({ open
                   { icon: <Lock className="w-3 h-3 text-blue-500" />, label: 'Escrow seguro' },
                   { icon: <ShieldCheck className="w-3 h-3 text-brand" />, label: 'GDPR' },
                 ].map(b => (
-                  <div key={b.label} className="flex items-center gap-1 text-[10px] text-gray-400">
+                  <div key={b.label} className="flex items-center gap-1 text-[10px] text-ink-tertiary">
                     {b.icon} {b.label}
                   </div>
                 ))}

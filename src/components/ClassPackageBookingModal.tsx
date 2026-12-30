@@ -168,7 +168,7 @@ const ClassPackageBookingModal: React.FC<Props> = ({ artist, onClose }) => {
               <div className="bg-gray-50 rounded-2xl p-4">
                 <p className="font-black text-gray-900">{selected?.name}</p>
                 <p className="text-xs text-gray-500">{selected?.capacity === 1 ? 'Privada' : selected?.capacity === 2 ? 'Dúo' : `Grupo (${selected?.capacity})`} · {selected?.duration_minutes}min · con {artist.name}</p>
-                {participants.length > 0 && <p className="text-xs text-gray-400 mt-1">Invitados: {participants.map(p => p.name || p.email).join(', ')}</p>}
+                {participants.length > 0 && <p className="text-xs text-ink-tertiary mt-1">Invitados: {participants.map(p => p.name || p.email).join(', ')}</p>}
               </div>
               {/* Método */}
               <div>
@@ -185,8 +185,8 @@ const ClassPackageBookingModal: React.FC<Props> = ({ artist, onClose }) => {
               {breakdown && (
                 <div className="bg-gray-50 rounded-2xl p-4 space-y-1.5">
                   <div className="flex justify-between text-sm"><span className="text-gray-500">Total a pagar</span><span className="font-black text-gray-900">€{breakdown.total.toFixed(2)}</span></div>
-                  <div className="flex justify-between text-xs"><span className="text-gray-400">Comisión plataforma ({commission}%)</span><span className="text-gray-500">€{breakdown.fee.toFixed(2)}</span></div>
-                  <div className="flex justify-between text-xs"><span className="text-gray-400">El instructor recibe</span><span className="text-green-600 font-semibold">€{breakdown.net.toFixed(2)}</span></div>
+                  <div className="flex justify-between text-xs"><span className="text-ink-tertiary">Comisión plataforma ({commission}%)</span><span className="text-gray-500">€{breakdown.fee.toFixed(2)}</span></div>
+                  <div className="flex justify-between text-xs"><span className="text-ink-tertiary">El instructor recibe</span><span className="text-green-600 font-semibold">€{breakdown.net.toFixed(2)}</span></div>
                 </div>
               )}
               {/* Pago */}
@@ -222,7 +222,7 @@ const ClassPackageBookingModal: React.FC<Props> = ({ artist, onClose }) => {
               <button onClick={onClose} className="bg-brand-orange text-white font-black px-6 py-3 rounded-2xl mx-auto flex items-center gap-2"><Video className="w-4 h-4" /> Entendido</button>
             </div>
           ) : packages.length === 0 ? (
-            <div className="text-center py-10 text-gray-400">Este instructor todavía no ofrece paquetes de clase.</div>
+            <div className="text-center py-10 text-ink-tertiary">Este instructor todavía no ofrece paquetes de clase.</div>
           ) : (
             <>
               {/* Paquetes */}
@@ -238,7 +238,7 @@ const ClassPackageBookingModal: React.FC<Props> = ({ artist, onClose }) => {
                           <div>
                             <p className="font-black text-gray-900">{p.name}</p>
                             <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5"><Users className="w-3 h-3" /> {p.capacity === 1 ? 'Privada' : p.capacity === 2 ? 'Dúo' : `Grupo (${p.capacity})`} · {p.duration_minutes}min</p>
-                            {p.description && <p className="text-xs text-gray-400 mt-1">{p.description}</p>}
+                            {p.description && <p className="text-xs text-ink-tertiary mt-1">{p.description}</p>}
                           </div>
                           <span className="font-black text-pink-600 text-xl">€{p.price}</span>
                         </div>
@@ -255,11 +255,11 @@ const ClassPackageBookingModal: React.FC<Props> = ({ artist, onClose }) => {
                     Invita a {slotsToInvite} participante{slotsToInvite > 1 ? 's' : ''} ({participants.length}/{slotsToInvite})
                   </p>
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-tertiary" />
                     <input value={query} onChange={e => onQuery(e.target.value)} placeholder="Busca por nombre o escribe un email…"
                       className="w-full pl-9 pr-20 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-pink-300" />
                     {searching
-                      ? <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-gray-400" />
+                      ? <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-ink-tertiary" />
                       : query.includes('@') && <button onClick={addEmail} className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-pink-600 bg-pink-50 px-2 py-1 rounded-lg flex items-center gap-1"><Plus className="w-3 h-3" /> Email</button>}
                   </div>
                   {results.length > 0 && (
@@ -268,7 +268,7 @@ const ClassPackageBookingModal: React.FC<Props> = ({ artist, onClose }) => {
                         <button key={r.id} onClick={() => addParticipant({ user_id: r.id, name: r.full_name || 'Usuario' })}
                           className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-pink-50 text-left">
                           <div className="w-8 h-8 rounded-full overflow-hidden bg-gray-100 flex-shrink-0">
-                            {r.avatar_url ? <img src={r.avatar_url} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs font-bold">{(r.full_name || '?')[0]}</div>}
+                            {r.avatar_url ? <img src={r.avatar_url} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-ink-tertiary text-xs font-bold">{(r.full_name || '?')[0]}</div>}
                           </div>
                           <span className="flex-1 text-sm font-semibold text-gray-800 truncate">{r.full_name || 'Usuario'}</span>
                           <Plus className="w-4 h-4 text-pink-500" />
@@ -280,7 +280,7 @@ const ClassPackageBookingModal: React.FC<Props> = ({ artist, onClose }) => {
                     <div className="mt-3 space-y-1.5">
                       {participants.map((p, i) => (
                         <div key={i} className="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
-                          <Users className="w-4 h-4 text-gray-400" />
+                          <Users className="w-4 h-4 text-ink-tertiary" />
                           <span className="flex-1 text-sm text-gray-700 truncate">{p.name || p.email}</span>
                           <button onClick={() => removeParticipant(i)} className="text-gray-300 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
                         </div>
@@ -294,8 +294,8 @@ const ClassPackageBookingModal: React.FC<Props> = ({ artist, onClose }) => {
               {breakdown && (
                 <div className="bg-gray-50 rounded-2xl p-4 space-y-1.5">
                   <div className="flex justify-between text-sm"><span className="text-gray-500">Precio del paquete</span><span className="font-bold text-gray-900">€{breakdown.total.toFixed(2)}</span></div>
-                  <div className="flex justify-between text-xs"><span className="text-gray-400">Comisión plataforma ({commission}%)</span><span className="text-gray-500">€{breakdown.fee.toFixed(2)}</span></div>
-                  <div className="flex justify-between text-xs"><span className="text-gray-400">El instructor recibe</span><span className="text-green-600 font-semibold">€{breakdown.net.toFixed(2)}</span></div>
+                  <div className="flex justify-between text-xs"><span className="text-ink-tertiary">Comisión plataforma ({commission}%)</span><span className="text-gray-500">€{breakdown.fee.toFixed(2)}</span></div>
+                  <div className="flex justify-between text-xs"><span className="text-ink-tertiary">El instructor recibe</span><span className="text-green-600 font-semibold">€{breakdown.net.toFixed(2)}</span></div>
                 </div>
               )}
             </>
@@ -306,7 +306,7 @@ const ClassPackageBookingModal: React.FC<Props> = ({ artist, onClose }) => {
         {(step === 'pick' || step === 'pay') && packages.length > 0 && (
           <div className="border-t border-gray-100 p-4 flex items-center justify-between gap-3 flex-shrink-0 bg-gray-50">
             <div>
-              <p className="text-[10px] uppercase font-bold text-gray-400">Total</p>
+              <p className="text-[10px] uppercase font-bold text-ink-tertiary">Total</p>
               <p className="font-black text-2xl text-gray-900">€{(selected?.price ?? 0).toFixed(2)}</p>
             </div>
             {step === 'pick' ? (
@@ -322,7 +322,7 @@ const ClassPackageBookingModal: React.FC<Props> = ({ artist, onClose }) => {
           </div>
         )}
         {(step === 'pick' || step === 'pay') && (
-          <div className="px-4 pb-3 flex items-center justify-center gap-2 text-[10px] text-gray-400 bg-gray-50">
+          <div className="px-4 pb-3 flex items-center justify-center gap-2 text-[10px] text-ink-tertiary bg-gray-50">
             <Shield className="w-3 h-3" /> Pago protegido · comunicación por chat interno
           </div>
         )}

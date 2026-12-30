@@ -79,7 +79,7 @@ const SplitPaymentModal: React.FC<SplitPaymentModalProps> = ({
             </span>
             Dividir el pago
           </h2>
-          <button onClick={onClose} className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-400 hover:text-gray-600">
+          <button onClick={onClose} className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-ink-tertiary hover:text-gray-600">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -90,7 +90,7 @@ const SplitPaymentModal: React.FC<SplitPaymentModalProps> = ({
           </p>
 
           {/* Concepto */}
-          <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-1">Concepto</label>
+          <label className="block text-[11px] font-bold text-ink-tertiary uppercase tracking-wide mb-1">Concepto</label>
           <input
             value={concept}
             onChange={e => setConcept(e.target.value)}
@@ -100,7 +100,7 @@ const SplitPaymentModal: React.FC<SplitPaymentModalProps> = ({
           {/* Importe + personas */}
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div>
-              <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-1">Total (€)</label>
+              <label className="block text-[11px] font-bold text-ink-tertiary uppercase tracking-wide mb-1">Total (€)</label>
               <input
                 type="number"
                 inputMode="decimal"
@@ -111,7 +111,7 @@ const SplitPaymentModal: React.FC<SplitPaymentModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-1">Personas</label>
+              <label className="block text-[11px] font-bold text-ink-tertiary uppercase tracking-wide mb-1">Personas</label>
               <div className="flex items-center gap-1 bg-gray-50 dark:bg-gray-800 rounded-xl p-1">
                 <button
                   onClick={() => setPeople(p => Math.max(1, p - 1))}

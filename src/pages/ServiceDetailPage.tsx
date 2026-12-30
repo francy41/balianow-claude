@@ -73,7 +73,7 @@ const ServiceDetailPage: React.FC = () => {
     <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center">
       <p className="text-5xl">💼</p>
       <h2 className="font-display font-black text-xl text-gray-900">Servicio no encontrado</h2>
-      <p className="text-gray-400 text-sm">Este servicio ya no existe o fue eliminado.</p>
+      <p className="text-ink-tertiary text-sm">Este servicio ya no existe o fue eliminado.</p>
       <button onClick={() => navigate('/marketplace')} className="btn-orange px-6 py-2">Ver marketplace</button>
     </div>
   );
@@ -125,7 +125,7 @@ const ServiceDetailPage: React.FC = () => {
 
               <div className="flex items-center gap-4">
                 <StarRating rating={service.rating} count={service.reviews} size="md" />
-                <span className="text-gray-400 text-sm flex items-center gap-1">
+                <span className="text-ink-tertiary text-sm flex items-center gap-1">
                   <ShoppingBag className="w-4 h-4" /> {service.orders} pedidos
                 </span>
               </div>
@@ -161,9 +161,9 @@ const ServiceDetailPage: React.FC = () => {
           <div className="space-y-4">
             <div className="card-white rounded-2xl p-5 sticky top-20 shadow-card-hover">
               <div className="mb-4">
-                <p className="text-gray-400 text-sm">Precio del servicio</p>
+                <p className="text-ink-tertiary text-sm">Precio del servicio</p>
                 <p className="text-4xl font-black text-gray-900">€{service.price}</p>
-                <div className="flex items-center gap-1 text-gray-400 text-sm mt-1">
+                <div className="flex items-center gap-1 text-ink-tertiary text-sm mt-1">
                   <Clock className="w-4 h-4" />
                   {service.deliveryDays === 1 ? 'Entrega hoy' : `Entrega en ${service.deliveryDays} días`}
                 </div>
@@ -173,12 +173,12 @@ const ServiceDetailPage: React.FC = () => {
                 <>
                   <div className="bg-gray-50 rounded-xl p-3 mb-4 space-y-2 border border-gray-100">
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-400">Precio servicio</span>
+                      <span className="text-ink-tertiary">Precio servicio</span>
                       <span className="text-gray-900">€{service.price}</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-400">Comisión plataforma</span>
-                      <span className="text-gray-400">€{platform} (15%)</span>
+                      <span className="text-ink-tertiary">Comisión plataforma</span>
+                      <span className="text-ink-tertiary">€{platform} (15%)</span>
                     </div>
                     <div className="border-t border-gray-200 pt-2 flex justify-between font-bold">
                       <span className="text-gray-900">Total</span>
@@ -204,7 +204,7 @@ const ServiceDetailPage: React.FC = () => {
                   { icon: <CheckCircle className="w-4 h-4 text-blue-500" />, text: 'Artista verificado' },
                   { icon: <Clock className="w-4 h-4 text-yellow-500" />, text: 'Respuesta en < 24h' },
                 ].map(item => (
-                  <div key={item.text} className="flex items-center gap-2 text-gray-400 text-xs">
+                  <div key={item.text} className="flex items-center gap-2 text-ink-tertiary text-xs">
                     {item.icon} {item.text}
                   </div>
                 ))}

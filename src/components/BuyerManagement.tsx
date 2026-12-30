@@ -73,7 +73,7 @@ export const BuyerTable: React.FC<{ eventId: string }> = ({ eventId }) => {
     URL.revokeObjectURL(url);
   };
 
-  if (loading) return <div className="py-12 text-center text-gray-400 text-sm">Cargando compradores…</div>;
+  if (loading) return <div className="py-12 text-center text-ink-tertiary text-sm">Cargando compradores…</div>;
 
   return (
     <div className="space-y-4">
@@ -88,7 +88,7 @@ export const BuyerTable: React.FC<{ eventId: string }> = ({ eventId }) => {
           <div key={stat.label} className="card-white rounded-xl p-3">
             <div className="flex items-center gap-2 mb-1">
               <span className="text-lg">{stat.icon}</span>
-              <span className="text-xs text-gray-400 font-medium">{stat.label}</span>
+              <span className="text-xs text-ink-tertiary font-medium">{stat.label}</span>
             </div>
             <p className={`font-black text-xl ${stat.color.split(' ')[1]}`}>{stat.value}</p>
           </div>
@@ -98,7 +98,7 @@ export const BuyerTable: React.FC<{ eventId: string }> = ({ eventId }) => {
       {/* Search + Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-tertiary" />
           <input
             type="text" placeholder="Buscar nombre, email, QR..."
             value={search} onChange={e => { setSearch(e.target.value); setPage(0); }}
@@ -143,13 +143,13 @@ export const BuyerTable: React.FC<{ eventId: string }> = ({ eventId }) => {
                   <td className="py-3 px-4">
                     <div>
                       <p className="font-semibold text-gray-900">{ticket.buyerName}</p>
-                      <p className="text-gray-400 text-xs">{ticket.buyerEmail}</p>
-                      <p className="text-gray-400 text-xs sm:hidden">{ticket.sectionName}</p>
+                      <p className="text-ink-tertiary text-xs">{ticket.buyerEmail}</p>
+                      <p className="text-ink-tertiary text-xs sm:hidden">{ticket.sectionName}</p>
                     </div>
                   </td>
                   <td className="py-3 px-4 hidden sm:table-cell">
                     <span className="text-xs font-medium text-gray-700">{ticket.sectionName}</span>
-                    <span className="block text-[10px] text-gray-400 uppercase">{ticket.ticketType}</span>
+                    <span className="block text-[10px] text-ink-tertiary uppercase">{ticket.ticketType}</span>
                   </td>
                   <td className="py-3 px-4">
                     <span className="font-bold text-gray-900">{ticket.quantity}</span>
@@ -157,7 +157,7 @@ export const BuyerTable: React.FC<{ eventId: string }> = ({ eventId }) => {
                   </td>
                   <td className="py-3 px-4 hidden md:table-cell">
                     <span className="text-xs capitalize text-gray-600">{ticket.paymentMethod}</span>
-                    <span className={`block text-[10px] font-bold ${ticket.paymentStatus === 'paid' ? 'text-emerald-600' : ticket.paymentStatus === 'refunded' ? 'text-yellow-600' : 'text-gray-400'}`}>
+                    <span className={`block text-[10px] font-bold ${ticket.paymentStatus === 'paid' ? 'text-emerald-600' : ticket.paymentStatus === 'refunded' ? 'text-yellow-600' : 'text-ink-tertiary'}`}>
                       {ticket.paymentStatus === 'paid' ? '✓ Pagado' : ticket.paymentStatus === 'refunded' ? '↩ Reembolsado' : '⏳ Pendiente'}
                     </span>
                   </td>
@@ -168,7 +168,7 @@ export const BuyerTable: React.FC<{ eventId: string }> = ({ eventId }) => {
                     <span className="text-xs text-gray-500">
                       {new Date(ticket.purchaseDate).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })}
                     </span>
-                    <span className="block text-[10px] text-gray-400">
+                    <span className="block text-[10px] text-ink-tertiary">
                       {new Date(ticket.purchaseDate).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </td>
@@ -176,7 +176,7 @@ export const BuyerTable: React.FC<{ eventId: string }> = ({ eventId }) => {
               ))}
               {paged.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-gray-400">
+                  <td colSpan={6} className="py-12 text-center text-ink-tertiary">
                     <p className="text-3xl mb-2">🎫</p>
                     <p className="font-semibold">Sin compradores</p>
                     <p className="text-xs mt-1">Los compradores aparecerán aquí</p>
@@ -190,7 +190,7 @@ export const BuyerTable: React.FC<{ eventId: string }> = ({ eventId }) => {
         {/* Pagination */}
         {totalPages > 1 && (
           <div className="flex items-center justify-between px-4 py-3 border-t border-gray-100">
-            <span className="text-xs text-gray-400">{filtered.length} registros · Página {page + 1} de {totalPages}</span>
+            <span className="text-xs text-ink-tertiary">{filtered.length} registros · Página {page + 1} de {totalPages}</span>
             <div className="flex gap-1">
               <button onClick={() => setPage(Math.max(0, page - 1))} disabled={page === 0}
                 className="p-1.5 rounded-lg hover:bg-gray-100 disabled:opacity-30 transition-colors">
@@ -423,7 +423,7 @@ export const QRScanner: React.FC<{ eventId?: string }> = ({ eventId }) => {
       {mode === 'history' && (
         <div className="space-y-2">
           {filteredHistory.length === 0 ? (
-            <div className="text-center py-12 text-gray-400">
+            <div className="text-center py-12 text-ink-tertiary">
               <p className="text-3xl mb-2">📋</p>
               <p className="font-semibold">Sin escaneos</p>
               <p className="text-xs mt-1">El historial aparecerá aquí</p>
@@ -446,11 +446,11 @@ export const QRScanner: React.FC<{ eventId?: string }> = ({ eventId }) => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-gray-900 text-sm">{scan.buyerName || 'Desconocido'}</p>
-                  <p className="text-gray-400 text-xs">{scan.sectionName} · {scan.ticketType}</p>
+                  <p className="text-ink-tertiary text-xs">{scan.sectionName} · {scan.ticketType}</p>
                 </div>
                 <div className="text-right flex-shrink-0">
                   <QRStatusBadge status={scan.status} className="text-[9px] px-1.5 py-0.5" />
-                  <p className="text-[10px] text-gray-400 mt-1">
+                  <p className="text-[10px] text-ink-tertiary mt-1">
                     {new Date(scan.scannedAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
                   </p>
                 </div>

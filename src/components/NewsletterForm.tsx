@@ -175,7 +175,7 @@ const NewsletterForm: React.FC<Props> = ({
         )}
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-tertiary" />
             <input
               type="email" value={email} onChange={e => setEmail(e.target.value)}
               placeholder="tu@email.com" required
@@ -190,7 +190,7 @@ const NewsletterForm: React.FC<Props> = ({
           </button>
         </div>
         {error && <p className="text-xs text-red-500">{error}</p>}
-        <p className="text-[10px] text-gray-400 dark:text-gray-500">
+        <p className="text-[10px] text-ink-tertiary dark:text-gray-500">
           Al suscribirte aceptas recibir emails de BailaNow. Cancela cuando quieras.
         </p>
       </form>

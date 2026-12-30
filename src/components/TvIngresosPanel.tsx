@@ -106,7 +106,7 @@ const TvIngresosPanel: React.FC = () => {
                 </div>
               );
             })}
-            <p className="text-[11px] text-gray-400 pt-1">
+            <p className="text-[11px] text-ink-tertiary pt-1">
               El importe de este mes se calcula cuando termine.
             </p>
           </div>

@@ -40,7 +40,7 @@ const BusinessToolsHub: React.FC<BusinessToolsHubProps> = ({ onNavigate, onOpenQ
         <h2 className="font-display font-black text-lg text-gray-900 dark:text-white flex items-center gap-2">
           🧰 Herramientas de tu negocio
         </h2>
-        <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Acceso directo</span>
+        <span className="text-[10px] font-black uppercase tracking-widest text-ink-tertiary">Acceso directo</span>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
@@ -57,7 +57,7 @@ const BusinessToolsHub: React.FC<BusinessToolsHubProps> = ({ onNavigate, onOpenQ
               {tool.title}
               <ArrowRight className="w-3.5 h-3.5 text-gray-300 group-hover:text-gray-500 group-hover:translate-x-0.5 transition-all" />
             </p>
-            <p className="text-[11px] text-gray-400 mt-0.5 leading-snug">{tool.desc}</p>
+            <p className="text-[11px] text-ink-tertiary mt-0.5 leading-snug">{tool.desc}</p>
           </button>
         ))}
       </div>

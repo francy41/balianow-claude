@@ -47,7 +47,7 @@ const NotFoundPage: React.FC = () => {
 
         {/* Quick links */}
         <div className="mt-10 pt-6 border-t border-gray-200 dark:border-gray-800">
-          <p className="text-xs text-gray-400 mb-3 uppercase font-bold tracking-wide">Páginas populares</p>
+          <p className="text-xs text-ink-tertiary mb-3 uppercase font-bold tracking-wide">Páginas populares</p>
           <div className="flex flex-wrap gap-2 justify-center">
             {[
               { label: '🎧 Artistas', to: '/artistas' },

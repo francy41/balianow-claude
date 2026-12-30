@@ -138,7 +138,7 @@ const NewsletterAdminPanel: React.FC = () => {
       {/* Toolbar */}
       <div className="flex gap-2 flex-wrap items-center">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-tertiary" />
           <input
             value={search} onChange={e => setSearch(e.target.value)}
             placeholder="Buscar por email o nombre..."
@@ -163,12 +163,12 @@ const NewsletterAdminPanel: React.FC = () => {
 
       {/* Lista */}
       {loading ? (
-        <div className="text-center py-12 text-gray-400">
+        <div className="text-center py-12 text-ink-tertiary">
           <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-2" />
           Cargando suscriptores...
         </div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-12 text-gray-400">
+        <div className="text-center py-12 text-ink-tertiary">
           <Mail className="w-12 h-12 mx-auto mb-2 opacity-30" />
           <p>{items.length === 0 ? 'Aún no hay suscriptores' : 'No hay suscriptores que coincidan'}</p>
         </div>
@@ -203,7 +203,7 @@ const NewsletterAdminPanel: React.FC = () => {
                         : <span className="text-[10px] bg-orange-100 text-orange-700 px-2 py-0.5 rounded inline-flex items-center gap-1 w-fit"><AlertCircle className="w-3 h-3" /> Pendiente</span>}
                     </div>
                   </td>
-                  <td className="p-3 text-gray-400 text-xs hidden md:table-cell">
+                  <td className="p-3 text-ink-tertiary text-xs hidden md:table-cell">
                     {new Date(s.created_at).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </td>
                   <td className="p-3 text-right">

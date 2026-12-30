@@ -233,7 +233,7 @@ const BulkPostComposer: React.FC<Props> = ({ isOpen, onClose }) => {
               <textarea value={text} onChange={e => setText(e.target.value)} rows={4}
                 placeholder="Escribe tu post... usa #hashtags si quieres"
                 className="input-field resize-none" />
-              <p className="text-[10px] text-gray-400 mt-1">{text.length} caracteres</p>
+              <p className="text-[10px] text-ink-tertiary mt-1">{text.length} caracteres</p>
             </div>
 
             {/* Media */}
@@ -254,7 +254,7 @@ const BulkPostComposer: React.FC<Props> = ({ isOpen, onClose }) => {
                 <label className="aspect-square rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 flex flex-col items-center justify-center cursor-pointer hover:border-pink-500 hover:bg-pink-50 dark:hover:bg-pink-900/10 transition-all">
                   {uploading
                     ? <Loader2 className="w-5 h-5 animate-spin text-pink-500" />
-                    : <><ImageIcon className="w-5 h-5 text-gray-400" /><span className="text-[10px] text-gray-500 mt-1">Subir</span></>}
+                    : <><ImageIcon className="w-5 h-5 text-ink-tertiary" /><span className="text-[10px] text-gray-500 mt-1">Subir</span></>}
                   <input type="file" multiple accept="image/*,video/*" hidden onChange={handleMediaUpload} />
                 </label>
               </div>
@@ -294,7 +294,7 @@ const BulkPostComposer: React.FC<Props> = ({ isOpen, onClose }) => {
             {/* Plataformas */}
             <div>
               <label className="text-xs font-bold text-gray-500 uppercase block mb-2">
-                Plataformas {selectedPlatforms.size === 0 && <span className="font-normal text-gray-400">· (vacío = todas las conectadas)</span>}
+                Plataformas {selectedPlatforms.size === 0 && <span className="font-normal text-ink-tertiary">· (vacío = todas las conectadas)</span>}
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {PLATFORMS.map(p => {
