@@ -32,7 +32,7 @@ const BottomNav: React.FC = () => {
     {!isHome && (
     <button
       onClick={() => window.dispatchEvent(new Event('bn:open-search'))}
-      className="lg:hidden fixed bottom-20 right-4 z-30 w-12 h-12 rounded-full bg-brand-orange text-white shadow-2xl shadow-pink-500/40 flex items-center justify-center active:scale-95"
+      className="lg:hidden fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] right-4 z-30 w-12 h-12 rounded-full bg-brand-orange text-white shadow-2xl shadow-pink-500/40 flex items-center justify-center active:scale-95"
       style={{ marginBottom: 'env(safe-area-inset-bottom, 0px)' }}
       title="Buscar"
     >

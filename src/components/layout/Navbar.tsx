@@ -166,13 +166,13 @@ const Navbar: React.FC<NavbarProps> = ({ onMenuToggle }) => {
       {/* Superbuscador (GlobalSearch) — abre el modal que busca en locales, eventos, artistas, ciudades... */}
       <button
         onClick={() => window.dispatchEvent(new Event('bn:open-search'))}
-        className="flex-1 min-w-0 max-w-2xl flex items-center gap-2.5 pl-2 pr-3 py-2 rounded-full bg-surface-elevated-2 border border-hairline/10 hover:border-accent/40 hover:shadow-elevation-2 text-ink-tertiary transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+        className="flex-shrink-0 sm:flex-1 min-w-0 max-w-2xl min-h-[44px] min-w-[44px] sm:min-w-0 flex items-center justify-center sm:justify-start gap-0 sm:gap-2.5 p-1 sm:pl-2 sm:pr-3 sm:py-2 rounded-full bg-transparent sm:bg-surface-elevated-2 border border-transparent sm:border-hairline/10 hover:border-accent/40 hover:shadow-elevation-2 text-ink-tertiary transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
         title="Buscar (Ctrl+K)"
       >
         <span className="w-8 h-8 rounded-full bg-accent flex items-center justify-center flex-shrink-0">
           <Search className="w-4 h-4 text-white" />
         </span>
-        <span className="flex-1 min-w-0 text-left leading-tight">
+        <span className="hidden sm:block flex-1 min-w-0 text-left leading-tight">
           <span className="block text-sm text-ink-primary font-semibold truncate">Buscar eventos, clases, locales, artistas…</span>
           
         </span>

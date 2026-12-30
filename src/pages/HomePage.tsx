@@ -2455,7 +2455,7 @@ const HomePage: React.FC = () => {
                   empujaba todo lo demás fuera de la primera pantalla y lo
                   primero que veía el usuario era un logotipo, no el producto. */}
               <HeroMosaico columnas={3} filas={2} onAbrir={ruta => navigate(ruta)}
-                className="md:hidden w-full mt-5 [&>button]:h-24" />
+                className="md:hidden w-full mt-5 [&>button]:h-28" />
             </div>
 
             {/* En escritorio ocupa la columna derecha, en vertical, con el

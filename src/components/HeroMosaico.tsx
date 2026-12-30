@@ -249,9 +249,14 @@ export const HeroMosaico: React.FC<{
               {et.texto}
             </span>
             <span className="absolute inset-x-1.5 bottom-1.5 text-left">
-              {/* truncate, no line-clamp: el hueco del móvil mide 96 px de alto
-                  y un nombre en dos líneas empuja la ciudad fuera de la foto. */}
-              <span className="block text-white text-[11px] sm:text-xs font-bold leading-tight truncate drop-shadow">
+              {/* Antes era `truncate` porque el hueco medía 96 px de alto y dos
+                  líneas empujaban la ciudad fuera. El resultado, visto en un
+                  móvil real: 5 de 6 nombres cortados a media palabra
+                  ("Profesor Ri…", "Orquesta T…"), que no informan de nada. Se
+                  admiten dos líneas y el hueco sube a 112 px, que es lo que
+                  cabe sin empujar la ciudad. Si se vuelve a bajar la altura,
+                  volver a `truncate` o se sale el texto. */}
+              <span className="block text-white text-[11px] sm:text-xs font-bold leading-tight line-clamp-2 drop-shadow">
                 {p.nombre}
               </span>
               {p.lugar && (
