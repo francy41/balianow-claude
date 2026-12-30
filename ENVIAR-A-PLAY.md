@@ -249,31 +249,131 @@ salen de la cuenta de quien los graba.
 
 ---
 
-## Acceso a la app (App access) — faltaba en este documento
+## Monetización: lo que se declara hoy y lo que exigirá cada paso
 
-Play pregunta si alguna parte de la app está detrás de un inicio de sesión. **Lo
-está**: verificado el 30/12/2026, `src/App.tsx` tiene **16 rutas** envueltas en
+Las cuatro vías previstas son **anuncios, suscripciones, marketplace y
+streaming**. No todas pesan igual en Play, y la diferencia la marca una regla
+concreta.
+
+**Comprobado el 30/12/2026 en la política de pagos de Play** (leída de su
+página, no de memoria): hay que usar el sistema de facturación de Google Play
+para *«funciones o servicios en la aplicación, incluyendo funcionalidades,
+contenido digital o productos»*, y **no debe usarse** cuando el pago es *«para
+comprar o alquilar productos físicos»* ni *«para contratar servicios físicos,
+como servicios de transporte, servicios de limpieza, billetes de avión,
+suscripciones a gimnasios, reparto de comida o entradas para eventos en
+directo»*.
+
+| Vía | ¿Play Billing si se vende DENTRO de la app? | Estado hoy |
+|---|---|---|
+| **Anuncios** | No aplica | Declarado **Sí**. Nada que integrar en Play |
+| **Suscripciones** (TV, premium) | **Sí, obligatorio.** Es contenido digital | **Fuera de la app.** Se compra en la web |
+| **Streaming** (BailaNow TV) | **Sí**, si se cobra por verlo dentro | Catálogo visible; el acceso lo da la suscripción web |
+| **Puntos del match** | **Sí.** La política cita las «monedas virtuales» | **Fuera de la app** |
+| **Marketplace** (clases, talleres, servicios presenciales) | **No.** Son servicios físicos, el caso que la política excluye | Fuera de la app, pero **podría entrar sin Billing** |
+| **Entradas de eventos en directo** | **No.** La política las excluye por su nombre | Igual |
+
+**Dos conclusiones prácticas:**
+
+1. **El marketplace y las entradas son la monetización que puede entrar en la
+   app sin pagar el 15%**, porque son servicios y eventos del mundo real. Es la
+   excepción que la propia política nombra. Antes de activarlo, confírmalo con
+   la política vigente: lo de arriba es lo que decía el 30/12/2026.
+2. **Suscripciones, streaming de pago y puntos no entran sin Billing.** Mientras
+   estén fuera, las dos casillas van a **No** y la ficha no puede mencionarlas.
+
+### ⚠️ Riesgo abierto: el aviso de la app nombra el dominio
+
+Cuando tocas comprar algo en la app Android sale:
+
+> *«Las compras y suscripciones se gestionan desde tu cuenta en bailanow.com. Al
+> entrar aquí con esa cuenta tendrás tu plan activo.»*
+
+No es un enlace, y eso se hizo a propósito. Pero la política dice, literal, que
+*«las aplicaciones no pueden llevar a los usuarios a un método de pago que no
+sea el sistema de facturación de Google Play»*, y prohíbe los *«flujos de
+interfaz de usuario en la aplicación … que dirijan a los usuarios desde una
+aplicación a un método de pago distinto»*. **Nombrar el dominio está en la zona
+gris de esa frase.**
+
+- **Versión segura**, si prefieres no arriesgar en la primera revisión:
+  > *«Esta función no está disponible en la aplicación.»*
+  Sin dominio y sin decir dónde. Es lo que hacen Netflix y Spotify.
+- **Versión actual**: convierte mejor, porque el usuario sabe adónde ir.
+- Las reglas cambiaron en junio de 2026 para EEUU, Reino Unido y el EEE —España
+  entra—, y **no hay cifras ni detalles fiables**: las fuentes son blogs que se
+  contradicen. No se apoya ninguna decisión en eso.
+
+**Es una línea de código.** Dime cuál quieres y la cambio.
+
+---
+
+## Acceso a la app (App access) — cuenta de demostración
+
+Play pregunta si alguna parte de la app está detrás de un inicio de sesión.
+**Lo está**: verificado el 30/12/2026, `src/App.tsx` tiene **16 rutas** dentro de
 `ProtectedRoute` — `/chat`, `/dashboard`, `/perfil`, `/wallet`, `/social`,
 `/modulos`, `/afiliados`, `/practicar/:room`, `/partner`, `/subscripciones`,
 `/clase/:bookingId`, `/pantalla/:venueId`, `/tv/estudio`, `/tv/admin`, `/admin`
 y `/admin/:section`.
 
-Así que hay que elegir **«Todas o algunas funciones están restringidas»** y dar
-al revisor un usuario y una contraseña que funcionen.
+Así que en Play Console hay que elegir **«Todas o algunas funciones están
+restringidas»** y dar credenciales que funcionen. Que el registro esté abierto
+**no exime**: Google quiere una cuenta que ya exista, no la posibilidad de
+crearse una.
 
-- **Crea una cuenta de demostración normal** desde `bailanow.com` (no la tuya de
-  superadmin: el revisor no tiene por qué ver el panel de administración, ni
-  conviene que lo vea).
-- Dale un nombre reconocible, por ejemplo `demo.play@…`, para poder suspenderla
-  después sin dudar.
-- **Que el revisor pueda llegar al chat**: el chat exige *match* mutuo, así que
-  una cuenta recién creada y sola enseña una pantalla vacía. Si quieres que vea
-  la función, haz match con ella desde otra cuenta antes de enviar.
-- **Esto no te lo puedo hacer yo**: la contraseña la tienes que teclear tú en
-  Play Console y no debe pasar por este chat.
+### Pasos exactos (los haces tú; la contraseña no pasa por el chat)
 
-Que el registro esté abierto **no te exime**: Google quiere credenciales que
-funcionen, no la posibilidad de crearse una cuenta.
+1. Abre **https://www.bailanow.com/auth** en una ventana de incógnito.
+2. Regístrate con un correo tuyo reconocible, por ejemplo
+   `demo.play+bailanow@gmail.com`. El truco del `+` funciona en Gmail y te
+   deja recibirlo en tu bandeja de siempre.
+3. Contraseña larga, guardada en tu gestor. **No la escribas en ningún chat ni
+   en ningún fichero del repositorio, que es público.**
+4. Completa el perfil con un nombre neutro, por ejemplo `Revisor Google`, y una
+   ciudad (Madrid vale). Sin foto hace falta.
+5. **Comprueba que entra**: cierra sesión y vuelve a entrar. Si el alta pide
+   confirmar el correo, confírmalo antes de seguir — los 18 usuarios actuales
+   están todos confirmados, así que lo más probable es que lo pida.
+6. **No le des rol de admin.** El revisor no tiene por qué ver el panel de
+   superadministrador, y enseñárselo solo puede traer preguntas.
+
+### Dónde se pega en Play Console
+
+**Play Console → tu app → Política y programas → Contenido de la aplicación →
+Acceso a la app** → «Todas o algunas funciones están restringidas» → **Añadir
+nuevas instrucciones**:
+
+| Campo | Qué poner |
+|---|---|
+| Nombre | `Cuenta de demostración` |
+| Nombre de usuario | el correo del paso 2 |
+| Contraseña | la del paso 3 |
+| Instrucciones | el texto de abajo |
+
+```
+Pulsa "Únete" o abre el menú lateral y entra con estas credenciales.
+El catálogo (locales, eventos, artistas, clases, mapa) es público y no
+necesita cuenta. Con la sesión iniciada se abren además el perfil, el
+muro, el panel y el chat.
+El chat solo muestra conversaciones cuando hay "match" mutuo, así que
+puede aparecer vacío: es el comportamiento correcto.
+La app no incluye compras: las suscripciones se gestionan fuera.
+```
+
+### Lo que puedo hacer yo cuando la tengas
+
+**Dime solo el correo** —nunca la contraseña— y dejo la cuenta preparada para
+que el revisor no vea pantallas vacías:
+
+- Un *match* mutuo con otra cuenta, para que **el chat tenga una conversación**
+  en vez de salir en blanco. Sin esto el revisor abre el chat y no ve nada, que
+  es la causa más tonta de un rechazo por «función no disponible».
+- Un par de publicaciones en el muro, que hoy está **a 0**.
+- La ciudad puesta para que `/cerca` y el mapa tengan algo que ordenar.
+
+Y cuando la app esté publicada, **me dices y la suspendo**, o la dejas: es una
+cuenta normal sin privilegios.
 
 ---
 
@@ -312,12 +412,12 @@ otro AAB con `versionCode` mayor y otra revisión de Play.
    > `<title>` y su propio canonical (no el de la portada, que es el fallo que
    > tenían otras cuatro páginas legales hasta el 29/12).
 8 bis. **Acceso a la app**: credenciales de la cuenta de demostración (ver arriba).
-8 ter. **¿Contiene anuncios?** Decisión tuya. Hoy `video_ads` tiene 1 fila y **0
-   activas**, así que no se sirve ninguno; pero el reproductor VAST viaja dentro
-   del APK y basta con activar una fila en la base de datos —sin publicar nada—
-   para que empiecen. Declarar **Sí** es lo seguro: la casilla se puede cambiar
-   en Play Console cuando quieras, pero tener anuncios habiéndolo negado es una
-   infracción.
+8 ter. **¿Contiene anuncios? → SÍ.** Decidido el 30/12/2026: los anuncios son
+   una de las cuatro vías de monetización previstas. Hoy `video_ads` tiene 1
+   fila y **0 activas**, pero el reproductor VAST ya viaja dentro del APK y
+   basta activar una fila en la base de datos —sin publicar una versión nueva—
+   para que empiecen a salir. Declararlo ahora evita quedarse con anuncios
+   activos y la casilla en «No», que es una infracción.
 9. Aceptar **Play App Signing** (tu clave queda como clave de subida; si la
    pierdes, Google te la resetea y no pierdes la app).
 10. Subir el AAB a **Pruebas internas** primero. Instálalo y pruébalo tú.

@@ -20,38 +20,40 @@ Dónde bailar esta noche, con quién y cómo: locales, eventos y clases con IA.
 
 ## Descripción completa (máx. 4000 caracteres)
 ```
-💃 BailaNow — todo el baile latino, en un solo sitio
+💃 BailaNow — dónde se baila, en una sola app
 
-Dónde se baila esta noche, con quién, y los pasos que te faltan. BailaNow reúne los locales, los eventos, los artistas y la gente del baile latino en una sola app.
+¿Dónde hay bachata esta noche? ¿Qué festival cae este mes? ¿Quién da clases de salsa cerca de casa? BailaNow reúne los locales, los eventos, los artistas y las clases del baile latino, ciudad por ciudad.
 
-📍 DÓNDE SE BAILA
-Discotecas, escuelas y bares latinos en más de 20 ciudades, cada uno con su ficha, su mapa y sus estilos. Filtra por salsa, bachata, kizomba, merengue, reggaetón, timba y 11 estilos más. Mira cuáles están abiertos ahora mismo y qué tienes cerca de ti.
+📍 LOCALES
+Discotecas, escuelas y bares latinos en más de 20 ciudades, cada uno con su ficha, su mapa, sus estilos y su horario. Mira de un vistazo cuáles están abiertos ahora mismo y cuáles tienes cerca de ti.
 
-🎉 AGENDA
+🔎 FILTRA POR LO QUE TÚ BAILAS
+Salsa, bachata, kizomba, merengue, reggaetón, timba y 11 estilos más. Para encontrar el sitio que pone lo tuyo, no «música latina» en general.
+
+🎉 EVENTOS
 Socials, festivales, congresos, talleres y noches de club, con su fecha, su ciudad y su local. Para enterarte antes, no al día siguiente.
 
 🎤 ARTISTAS Y BAILARINES
-Perfiles de DJs, bailarines, parejas y escuelas: sus estilos, su trabajo y cómo contactar.
+Perfiles de DJs, bailarines, parejas y escuelas: sus estilos, su trabajo y cómo ponerte en contacto.
+
+🎓 CLASES
+Clases y talleres de profesionales del baile, con quién las da, dónde y de qué estilo.
 
 🤝 CONECTA CON QUIEN BAILA
 Di que estás en un local y mira quién más está. Si os gustáis los dos, se abre el chat. Pensado para lo de siempre: bailaste toda la noche con alguien y te fuiste sin saber su nombre.
 Con reglas claras: la lista solo la ve quien también estuvo allí, la presencia caduca sola, y hay bloqueo, denuncia y moderación de verdad.
 
-🤖 APRENDE CON TU CÁMARA
-Enciende la cámara y sigue al profe. La app analiza tus movimientos y te dice al instante cuánto encajas, con un medidor de MATCH. Vidas, combos, estrellas y ranking, para que apetezca repetir.
-Bachata, salsa, reggaetón y kizomba.
+🤖 PRACTICA CON TU CÁMARA
+Enciende la cámara y sigue al profe. La app mide tus movimientos y te dice al instante cuánto encajas. Vidas, combos, estrellas y ranking, para que apetezca repetir. Bachata, salsa, reggaetón y kizomba.
 
 🎬 ESTUDIO COREOGRÁFICO
 Coloca bailarines en la pista, diseña recorridos y formaciones, graba tus propios movimientos y monta tu coreografía.
 
 📺 TV Y RADIO
-Clases y vídeos en BailaNow TV, y música latina sonando en directo en BailaNow FM.
+Vídeos y clases en BailaNow TV, y música latina sonando en directo en BailaNow FM.
 
 📸 EL MURO
 Sube tus vídeos y tus fotos de la pista, sigue a quien te inspire y comenta.
-
-🛍️ MERCADO
-Clases particulares, talleres y servicios de profesionales del baile.
 
 🔒 EN LAS CLASES, TU CÁMARA NO SALE DEL MÓVIL
 El análisis se hace en tu propio dispositivo: solo se procesan los puntos de tu esqueleto para medir el ritmo, y ese vídeo no se sube a ningún sitio.
@@ -62,35 +64,40 @@ Gratis. Empieza por tu ciudad.
 bailanow.com
 ```
 
-> **Reescrita el 30/12/2026, y el motivo no es de estilo.** La anterior no
-> nombraba ni una vez *discoteca*, *local*, *evento*, *artista*, *marketplace*,
-> *radio*, *muro* ni *comunidad* — comprobado palabra por palabra. Vendía la app
-> como una academia de baile con IA, cuando el directorio es la mayor parte de
-> lo que hay. **Y las capturas que se suben enseñan el directorio**: descripción
-> y capturas se contradecían, que es de lo que Google rechaza fichas.
+> **Versión del 30/12/2026, centrada en el directorio.** Orden deliberado:
+> locales → filtros por estilo → eventos → artistas → clases, y solo después la
+> cámara, el estudio, TV/radio y el muro. Es el peso real de la app y el que
+> enseñan las capturas. La primera versión vendía solo las clases con IA y no
+> nombraba ni una vez *discoteca*, *local*, *evento* ni *artista*.
 >
-> **Cada cifra está contada contra la base de datos el 30/12/2026**, no estimada:
-> 61 locales en **22** ciudades (de ahí «más de 20»), 43 artistas, **17** estilos
-> en `dance_styles` (nombro 6, así que «y 11 estilos más» es exacto), 7 eventos
-> futuros, 13 servicios en el mercado, 3 clases en TV y 1 emisora de radio.
+> **Cero palabras de compra.** Comprobado automáticamente: no aparece
+> *suscripción*, *premium*, *plan*, *precio*, *€*, *compra* ni *pago*. No es
+> estilo, es política: desde el 29/12/2026 la app Android no cobra por dentro, y
+> la política de pagos de Play prohíbe literalmente *«llevar a los usuarios a un
+> método de pago que no sea el sistema de facturación de Google Play»*. Una
+> ficha que invita a suscribirse cuando el pago está fuera entra justo ahí.
+> **Si algún día se venden suscripciones dentro de la app, esto se reescribe
+> a la vez que se integra Play Billing, no antes.**
 >
-> **Lo que se dejó fuera a propósito, y por qué:**
-> - **Ninguna cifra de eventos, mercado, TV ni radio.** 7 eventos futuros, 13
->   servicios, 3 clases y 1 emisora son números que hoy restan en vez de sumar, y
->   envejecen mal en una ficha que no se toca en meses.
-> - **El muro está a 0 publicaciones.** Se nombra como lo que es —un sitio donde
->   subes lo tuyo— y no como una comunidad que ya está llena, porque no lo está.
-> - **Ni una palabra de precios, planes ni suscripciones.** Desde el 29/12/2026
->   la app Android no cobra nada por dentro, y una ficha que invita a comprar
->   cuando la app manda fuera a pagar es justo lo que sanciona Play.
-> - **BailaNow TV sí se nombra**: las 3 clases usan URL externa y **no** dependen
->   de los secretos de Cloudflare que faltan (`video_uid` a 0), así que se ven hoy.
+> **Cada cifra contada contra la base de datos, no estimada** (30/12/2026): 61
+> locales en **22** ciudades (de ahí «más de 20»), 43 artistas, **17** estilos en
+> `dance_styles` — nombro 6, así que «y 11 estilos más» es exacto.
 >
-> **Si cambias esto, mira antes el apartado de privacidad del final.** Esas dos
-> frases son la versión cierta y cuesta acertarlas: en las clases el vídeo NO
-> sale del dispositivo, pero en el estudio coreográfico SÍ se sube (con sonido).
-> Declarar lo contrario en Seguridad de los Datos es motivo de retirada.
-
+> **Lo que se dejó fuera, y por qué:**
+> - **Ninguna cifra de eventos, mercado, TV ni radio**: 7 eventos futuros, 13
+>   servicios, 3 clases y 1 emisora son números que hoy restan, y envejecen mal
+>   en una ficha que no se toca en meses.
+> - **El muro está a 0 publicaciones.** Se nombra como un sitio donde subes lo
+>   tuyo, no como una comunidad que ya está llena.
+> - **BailaNow TV sí se nombra**: sus 3 clases usan URL externa y **no**
+>   dependen de los secretos de Cloudflare que faltan (`video_uid` a 0), así que
+>   se ven hoy.
+>
+> **Si tocas esto, no toques el bloque de privacidad del final sin leer
+> `ENVIAR-A-PLAY.md`.** Esas dos frases son la versión cierta y cuesta
+> acertarlas: en las clases el vídeo NO sale del dispositivo, pero en el estudio
+> coreográfico SÍ se sube, y con sonido. Decir lo contrario en Seguridad de los
+> Datos es motivo de retirada.
 
 ---
 

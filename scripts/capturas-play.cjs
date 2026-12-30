@@ -7,6 +7,16 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
+// Dos modos, un solo generador (la lección de los dos generadores de la ficha
+// que acabaron divergiendo):
+//   node scripts/capturas-play.cjs              -> sirve dist/ en local
+//   node scripts/capturas-play.cjs --produccion -> fotografía www.bailanow.com
+// El segundo es el ÚNICO que da capturas de catálogo con locales, eventos y
+// artistas de verdad: esas páginas leen Supabase y sus fotos salen de dominios
+// externos, así que sin red abierta salen vacías o con las imágenes rotas.
+const PRODUCCION = process.argv.includes('--produccion');
+const BASE_PROD = 'https://www.bailanow.com';
+
 const RAIZ = path.resolve(__dirname, '..', 'dist');
 const SALIDA = path.resolve(__dirname, '..', 'store-assets', 'capturas');
 const PUERTO = 4192;
@@ -38,6 +48,14 @@ function servidor() {
 // esta sesión la base de datos no se alcanza y la captura sale con el cargador
 // girando sobre negro. Pasó con /tv al añadirlo. Esas hay que hacerlas desde el
 // móvil, con la app conectada de verdad.
+// Sólo en modo --produccion. Necesitan datos reales, así que desde un entorno
+// sin acceso a Supabase saldrían con el cargador girando.
+const CATALOGO = [
+  { ruta: '/venues',   nombre: '7-locales',  scroll: 420, espera: 6000 },
+  { ruta: '/eventos',  nombre: '8-eventos',  scroll: 380, espera: 6000 },
+  { ruta: '/artistas', nombre: '9-artistas', scroll: 380, espera: 6000 },
+];
+
 const PANTALLAS = [
   { ruta: '/',            nombre: '1-inicio',      scroll: 0,    espera: 4500 },
   { ruta: '/',            nombre: '2-secciones',   scroll: 600,  espera: 1500 },
@@ -45,6 +63,7 @@ const PANTALLAS = [
   { ruta: '/membresias',  nombre: '4-membresias',  scroll: 0,    espera: 3500 },
   { ruta: '/membresias',  nombre: '5-planes',      scroll: 900,  espera: 1200 },
   { ruta: '/unete',       nombre: '6-unete',       scroll: 0,    espera: 3500 },
+  ...(PRODUCCION ? CATALOGO : []),
 ];
 
 (async () => {
@@ -55,8 +74,15 @@ const PANTALLAS = [
   for (const f of fs.readdirSync(SALIDA)) {
     if (f.toLowerCase().endsWith('.png')) fs.rmSync(path.join(SALIDA, f));
   }
-  const srv = servidor();
-  await new Promise(r => srv.listen(PUERTO, r));
+  let srv = null;
+  if (!PRODUCCION) {
+    srv = servidor();
+    await new Promise(r => srv.listen(PUERTO, r));
+  }
+  const base = PRODUCCION ? BASE_PROD : `http://localhost:${PUERTO}`;
+  console.log(PRODUCCION
+    ? `Modo produccion: fotografiando ${BASE_PROD} (datos y fotos reales)`
+    : 'Modo local: sirviendo dist/ (sin catalogo, requiere Supabase)');
 
   // En un entorno donde Chromium no está donde Playwright lo busca (un
   // contenedor con el navegador preinstalado en otra ruta), se le dice por
@@ -88,7 +114,13 @@ const PANTALLAS = [
   for (const p of PANTALLAS) {
     if (p.ruta !== anterior) {
       try {
-        await pagina.goto(`http://localhost:${PUERTO}${p.ruta}`, { waitUntil: 'load', timeout: 45000 });
+        await pagina.goto(`${base}${p.ruta}`, { waitUntil: 'load', timeout: 60000 });
+        // En produccion las tarjetas traen fotos de dominios externos. Sin esta
+        // espera la captura sale con los huecos a medio cargar, que es justo lo
+        // que hace que una ficha parezca rota.
+        if (PRODUCCION) {
+          await pagina.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
+        }
       } catch (e) { console.log(`  ! ${p.ruta}: ${e.message.slice(0, 70)}`); continue; }
       anterior = p.ruta;
     }
@@ -123,5 +155,5 @@ const PANTALLAS = [
   }
 
   await navegador.close();
-  srv.close();
+  if (srv) srv.close();
 })();

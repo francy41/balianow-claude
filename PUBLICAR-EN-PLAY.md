@@ -37,60 +37,141 @@ Google Play exige **API 36 (Android 16)** para apps nuevas y actualizaciones des
 No cambies estos números a mano: Capacitor sólo soporta el SDK de su versión. Para subir de
 SDK se sube de versión de Capacitor (`npx cap migrate`).
 
-## 2) Secretos de firma (una sola vez)
-La clave de firma **no está en el repositorio** y no debe volver a estarlo: este repo es
-público. Vive en los secretos de GitHub.
+## 2) La clave de firma, de principio a fin (una sola vez en la vida de la app)
 
-En GitHub → **Settings → Secrets and variables → Actions → New repository secret**:
-- [ ] `ANDROID_KEYSTORE_BASE64` → el keystore en base64
-- [ ] `ANDROID_KEYSTORE_PASSWORD` → su contraseña
-- [ ] `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`
-- [ ] `VITE_STRIPE_PUBLISHABLE_KEY`, `VITE_PAYPAL_CLIENT_ID`, `VITE_CARTO_KEY` (opcionales; si faltan, se compila igual)
+Esta es la parte que no puede hacer Claude y la única que bloquea todo lo demás.
 
-El alias de la clave es `bailanow` y está fijado en los workflows.
+### Por qué no te la genero yo
 
-### Generar el keystore (la primera vez, o si lo pierdes)
+Esa clave **es la identidad de tu app en Play para siempre**. Quien la tenga
+puede publicar actualizaciones en tu nombre. Este repositorio es **público** y
+los artefactos de una ejecución de GitHub Actions son descargables, así que la
+clave no debe nacer aquí, ni pasar por un chat, ni quedar en un registro.
+Nace en tu ordenador y de ahí no sale más que cifrada.
 
-**Hace falta `keytool`, que viene con Java.** Comprueba si lo tienes con
-`keytool -help`. Si no, instala el JDK de Temurin (gratis,
-[adoptium.net](https://adoptium.net)) y abre una terminal nueva.
+### Paso 1 — Comprobar que tienes Java
 
-**El keystore lo generas TÚ, en tu ordenador.** No lo genera Claude ni un
-workflow: es la credencial que firma tu app, y lo correcto es que no haya
-pasado por un chat, por un registro de ejecución ni por un artefacto
-descargable. El repositorio es público.
+`keytool` viene con Java. En PowerShell:
 
-#### PowerShell (Windows) — es tu caso
+```powershell
+keytool -help
+```
+
+Si dice que no se reconoce el comando, instala **Temurin JDK** desde
+https://adoptium.net, cierra PowerShell y vuelve a abrirlo.
+
+### Paso 2 — Generar el keystore
+
+Colócate en una carpeta que **no sea** la del repositorio (por ejemplo
+`Documentos\BailaNow-claves`) y ejecuta:
+
 ```powershell
 keytool -genkeypair -v `
   -keystore bailanow-upload.keystore -storetype PKCS12 `
   -alias bailanow -keyalg RSA -keysize 4096 -validity 10000 `
   -dname "CN=BailaNow, OU=BailaNow, O=BailaNow, L=Madrid, C=ES"
+```
 
-# te pide una contraseña y que la repitas: ESA es ANDROID_KEYSTORE_PASSWORD
-# (PKCS12 usa la misma para el almacén y para la clave, por eso sólo la pide una vez)
+- **El alias tiene que ser exactamente `bailanow`.** Está fijado en
+  `android-release.yml` y en `android/app/build.gradle`. Si pones otro, la firma
+  falla y el error no dirá que el alias es el problema.
+- **`-validity 10000`** son unos 27 años. Play exige que la clave caduque
+  después del 22 de octubre de 2033; con 10000 días vas sobrado.
+- **PKCS12 pide la contraseña una sola vez** porque usa la misma para el almacén
+  y para la clave. Eso es lo correcto aquí: el workflow pasa el mismo secreto a
+  `KEYSTORE_PASSWORD` y a `KEY_PASSWORD`.
 
+### Paso 3 — La contraseña
+
+- Larga y generada, no inventada de cabeza.
+- **Va a tu gestor de contraseñas**, en la misma entrada que el fichero.
+- **No la escribas** en el repositorio, en un issue, en un chat ni en un correo.
+- Si la pierdes **no hay forma de recuperarla**: el fichero es inútil sin ella.
+
+### Paso 4 — Custodia, que es donde falla la gente
+
+Haz **dos copias** del fichero `bailanow-upload.keystore`, en sitios distintos:
+
+1. Tu gestor de contraseñas, si admite adjuntos (1Password, Bitwarden sí).
+2. Un disco externo o un almacenamiento cifrado que no sea el portátil.
+
+**Nunca** en el repositorio. Ya pasó una vez: hubo un `android/keystore.enc`
+subido junto a una contraseña en claro en la documentación, y encima la
+contraseña ni siquiera descifraba el fichero.
+
+Comprueba que la copia sirve antes de fiarte de ella:
+
+```powershell
+keytool -list -v -keystore bailanow-upload.keystore -alias bailanow
+```
+
+Tiene que imprimir el certificado y sus huellas SHA-1 y SHA-256.
+
+### Paso 5 — Convertirla a base64 y ponerla en GitHub
+
+```powershell
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("bailanow-upload.keystore")) | Set-Clipboard
-# ya lo tienes en el portapapeles: pégalo en ANDROID_KEYSTORE_BASE64
 ```
 
-#### bash (Linux/macOS)
-```bash
-keytool -genkeypair -v \
-  -keystore bailanow-upload.keystore -storetype PKCS12 \
-  -alias bailanow -keyalg RSA -keysize 4096 -validity 10000 \
-  -dname "CN=BailaNow, OU=BailaNow, O=BailaNow, L=Madrid, C=ES"
+Queda en el portapapeles, en una sola línea. (En Linux sería `base64 -w0`, que
+**no existe** en PowerShell; en macOS, `base64 -i fichero | tr -d '\n'`.)
 
-base64 -w0 bailanow-upload.keystore          # Linux
-base64 -i  bailanow-upload.keystore | tr -d '\n'   # macOS (no tiene -w0)
-```
+GitHub → repositorio → **Settings → Secrets and variables → Actions → New
+repository secret**, dos veces:
 
-**Guarda el fichero `.keystore` y la contraseña** en tu gestor de contraseñas.
-**No lo metas en el repositorio**: ya pasó una vez (había un `android/keystore.enc`
-commiteado con la contraseña en claro al lado, en la documentación).
+| Nombre del secreto | Valor |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | lo que acabas de copiar, una sola línea |
+| `ANDROID_KEYSTORE_PASSWORD` | la contraseña del paso 3 |
 
-Con **Play App Signing** esto es sólo la *clave de subida*: la clave final la guarda Google.
-Si pierdes la de subida, puedes pedirle a Google que te la resetee — no pierdes la app.
+Los `VITE_*` **no hacen falta**: `src/lib/supabase.ts` trae la configuración
+pública de respaldo y la app compila y conecta sin ellos.
+
+### Paso 6 — Generar el AAB
+
+**Actions → «Android Release (AAB + APK firmados)» → Run workflow**:
+
+- `versionCode`: **1** la primera vez. Después, siempre mayor que el último
+  subido — Play rechaza un AAB con un `versionCode` repetido.
+- `versionName`: **1.0**
+
+Descarga `app-release.aab` de *Artifacts*.
+
+> **Lo que ya está probado y lo que no.** `android-release.yml` tiene **0
+> ejecuciones**: sin los secretos aborta en el primer paso. Pero su camino
+> completo sí está probado por `android-firma-prueba.yml`, que lo recorre con
+> una clave desechable creada dentro del runner y borrada al acabar: 4
+> ejecuciones, la última en verde. Quedó demostrado que `bundleRelease`
+> funciona, que `build.gradle` lee las variables de firma, que `-PversionCode` y
+> `-PversionName` llegan de verdad (salieron 99 y `0.0.0-prueba`) y que el AAB
+> sale firmado, comprobado por dos vías distintas: `unzip | grep .RSA` y
+> `jarsigner -verify`.
+>
+> **Lo único que cambia el día de publicar es de dónde sale el keystore.**
+
+### Paso 7 — Play App Signing
+
+Al subir el primer AAB, Play Console te pedirá aceptar **Play App Signing**.
+**Acéptalo.** A partir de ahí:
+
+- **Google guarda la clave de firma de la app** (la que de verdad firma lo que
+  se instala en los móviles) y la custodia él.
+- **La tuya pasa a ser la clave de SUBIDA**: solo sirve para demostrarle a Play
+  que el AAB lo mandas tú.
+- **Si pierdes la de subida, no pierdes la app**: pides a Google un
+  restablecimiento de la clave de subida y sigues publicando. Sin Play App
+  Signing, perder la clave significa **no poder actualizar nunca más** y tener
+  que publicar la app de cero, con otra ficha y sin tus usuarios.
+
+Por eso la clave que acabas de crear es importante pero **no es irremplazable**:
+la irremplazable la guarda Google.
+
+### Paso 8 — Para cada actualización
+
+Sube siempre el `versionCode`. Ejecutas el mismo workflow con el número
+siguiente, descargas el AAB y lo subes. **Recuerda que la web viaja dentro del
+APK**: un cambio fusionado a `master` está en bailanow.com al instante, pero no
+llega a la app hasta que generas un AAB nuevo y pasa otra revisión.
 
 ## 3) Generar el AAB firmado (en la nube) ✅ preparado
 - [ ] Pestaña **Actions → "Android Release (AAB + APK firmados)" → Run workflow**.
