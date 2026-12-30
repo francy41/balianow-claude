@@ -7,9 +7,27 @@ type LegalType = 'terminos' | 'privacidad' | 'cookies' | 'aviso' | 'reembolsos' 
 
 const LAST_UPDATE = 'Mayo 2026';
 const COMPANY_FULL = 'BailaNow SL';
-const COMPANY_EMAIL = 'legal@bailanow.com';
-const PRIVACY_EMAIL = 'privacidad@bailanow.com';
-const DPO_EMAIL = 'dpo@bailanow.com';
+// Las cuatro apuntan a hola@ porque es LA UNICA que existe. Comprobado contra
+// Cloudflare Email Routing el 30/12/2026: la zona tiene una sola regla activa,
+// hola@bailanow.com -> la cuenta del propietario, y la regla "catch-all" está
+// DESACTIVADA, así que todo lo demás se rechaza en el servidor.
+//
+// legal@, privacidad@ y dpo@ llevaban aquí desde mayo y REBOTABAN las tres. No
+// es cosmético: esta página le dice al usuario que escriba a privacidad@ para
+// ejercer sus derechos de acceso, rectificación y supresión. Un canal de
+// derechos RGPD que no recibe nada es un incumplimiento, y la política de
+// privacidad es además una de las cosas que revisa Google Play.
+//
+// Si algún día se quieren direcciones separadas, se crean primero en
+// Cloudflare → Email → Routing y DESPUÉS se cambian aquí, nunca al revés.
+//
+// PENDIENTE DE ASESOR, y no lo decide el código: si BailaNow está obligada a
+// tener delegado de protección de datos. Declarar uno que no existe es peor
+// que no declararlo. Mientras tanto el texto del DPO apunta a una dirección
+// que sí se lee.
+const COMPANY_EMAIL = 'hola@bailanow.com';
+const PRIVACY_EMAIL = 'hola@bailanow.com';
+const DPO_EMAIL = 'hola@bailanow.com';
 const SUPPORT_EMAIL = 'hola@bailanow.com';
 const COMPANY_ADDRESS = 'Madrid, España';
 const DOMAIN = 'bailanow.com';
@@ -112,7 +130,17 @@ const CONTENT: Record<LegalType, LegalDoc> = {
       },
       {
         heading: '2. Datos que Recopilamos',
-        body: `Datos que recogemos directamente:\n\n• Identificación: nombre, email, teléfono (opcional), foto de perfil.\n• Perfil profesional: biografía, ciudad, estilos, géneros, tarifas, redes sociales.\n• Pago: datos procesados directamente por Stripe/PayPal. NO almacenamos números de tarjeta.\n• Geolocalización (con tu consentimiento): coordenadas GPS para mostrar contenido cercano.\n• Contenido generado: posts, imágenes, vídeos, lives, mensajes de chat.\n• Comunicaciones: mensajes con otros usuarios, soporte, valoraciones.\n\nDatos recogidos automáticamente:\n\n• Datos técnicos: IP, navegador, sistema operativo, idioma, zona horaria.\n• Datos de uso: páginas visitadas, clicks, tiempo en página, errores (vía Sentry).\n• Cookies: ver Política de Cookies.`,
+        // Cámara y micrófono se añaden el 30/12/2026 y NO son un añadido de
+        // relleno: el formulario de Seguridad de Datos de Google Play declara
+        // "Grabaciones de audio: se recogen", porque MoveRecorder graba con
+        // `audio: true` y sube el fichero al bucket choreo-moves. Esta página
+        // no las mencionaba NI UNA VEZ. Google compara lo que declaras en el
+        // formulario con lo que dice tu política, y que no cuadren es motivo
+        // de rechazo. La distinción entre los dos usos es real y hay que
+        // mantenerla si se toca el código: las clases analizan en el
+        // dispositivo (DanceStage y DanceSyncCamera llaman a getUserMedia con
+        // `audio: false` y no suben nada), el estudio coreográfico sí sube.
+        body: `Datos que recogemos directamente:\n\n• Identificación: nombre, email, teléfono (opcional), foto de perfil.\n• Perfil profesional: biografía, ciudad, estilos, géneros, tarifas, redes sociales.\n• Pago: datos procesados directamente por Stripe/PayPal. NO almacenamos números de tarjeta.\n• Geolocalización (con tu consentimiento): coordenadas GPS para mostrar contenido cercano. La posición se usa en tu dispositivo para ordenar lo que ya tienes en pantalla y NO se envía a nuestros servidores. Lo que sí guardamos es la ciudad que indicas en tu perfil.\n• Cámara, en las clases y el modo práctica (con tu consentimiento): el análisis de tus movimientos se hace ENTERAMENTE en tu dispositivo. Solo se procesan los puntos de tu esqueleto para medir el ritmo. Ese vídeo no se sube ni se almacena en ningún sitio.\n• Cámara y micrófono, en el estudio coreográfico (con tu consentimiento): cuando grabas un movimiento, ese vídeo SÍ se sube con su audio y se guarda en tu cuenta, porque es la única forma de que puedas volver a verlo y usarlo en tus coreografías. Es privado: solo lo ves tú, y puedes borrarlo cuando quieras.\n• Contenido generado: posts, imágenes, vídeos, lives, mensajes de chat.\n• Comunicaciones: mensajes con otros usuarios, soporte, valoraciones.\n\nDatos recogidos automáticamente:\n\n• Datos técnicos: IP, navegador, sistema operativo, idioma, zona horaria.\n• Datos de uso: páginas visitadas, clicks, tiempo en página, errores (vía Sentry).\n• Cookies: ver Política de Cookies.`,
       },
       {
         heading: '3. Base Legal del Tratamiento (Art. 6 RGPD)',
