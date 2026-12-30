@@ -52,9 +52,17 @@ Dónde bailar esta noche, con quién y cómo: locales, eventos y clases con IA.
 
 | Campo de Play | Fichero |
 |---|---|
-| Icono de la aplicación | `store-assets/android/icon-512.png` |
-| Gráfico destacado | `store-assets/android/feature-1024x500.png` |
-| Capturas de teléfono | los 6 PNG de `store-assets/capturas/` |
+| Icono de la aplicación | `store-assets/android/icono-512.png` |
+| Gráfico destacado | `store-assets/android/cabecera-1024x500.png` |
+| Capturas de teléfono | 8 PNG de `store-assets/capturas/` — **todos menos `5-planes.png`** |
+
+> **Los nombres de los dos gráficos están en español.** Hasta el 30/12/2026 aquí
+> y en `PLAY-STORE-LISTING.md` ponía `icon-512.png` y `feature-1024x500.png`,
+> que **no existen**: buscarlos en la carpeta no habría dado nada.
+>
+> **Son 9 capturas y Play admite 8.** Este documento decía 6, de cuando aún no
+> estaban las tres de producción. Se deja fuera `5-planes.png`, que repite el
+> tema de `4-membresias.png` (lo razona `store-assets/capturas/README.md`).
 
 ---
 

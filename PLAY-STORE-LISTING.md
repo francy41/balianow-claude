@@ -177,13 +177,20 @@ especificación de Google, comprobada byte a byte** el 29/12/2026, no a ojo:
 
 | Qué | Fichero | Comprobado |
 |---|---|---|
-| Icono | `store-assets/android/icon-512.png` | 512×512, **PNG de 32 bits con alfa** (lo que Google exige), 207 KB sobre un límite de 1024 KB |
-| Gráfico destacado | `store-assets/android/feature-1024x500.png` | 1024×500, 24 bits sin alfa |
-| Capturas | `store-assets/capturas/*.png` | **6**, todas 1080×1920, 24 bits sin alfa |
+| Icono | `store-assets/android/icono-512.png` | 512×512, **PNG de 32 bits con alfa** (lo que Google exige), 210 KB sobre un límite de 1024 KB |
+| Gráfico destacado | `store-assets/android/cabecera-1024x500.png` | 1024×500, 24 bits sin alfa |
+| Capturas | `store-assets/capturas/*.png` | **9**, todas 1080×1920, 24 bits sin alfa |
+
+> **Los nombres van en español.** Hasta el 30/12/2026 esta tabla decía
+> `icon-512.png` y `feature-1024x500.png`, que **no existen en el repositorio**:
+> quien los buscara para subirlos no los habría encontrado. Lo mismo estaba mal
+> en `PLAY-PEGAR-AQUI.md`, que es justo la hoja que se tiene abierta al teclear.
 
 - El mínimo para publicar son **2 capturas**; el listón de las recomendaciones
-  editoriales de Google son **4 a 1080 px de lado corto en 9:16**. Con 6 se
-  cumplen los dos.
+  editoriales de Google son **4 a 1080 px de lado corto en 9:16**. Se cumplen
+  los dos de sobra.
+- **Play admite 8 y hay 9.** Se sube todo menos `5-planes.png`, que repite el
+  tema de `4-membresias.png`.
 - **El icono no se redondea**: la máscara la aplica Play. Uno que llegue ya
   redondeado se redondea dos veces.
 - Para añadir capturas del catálogo con locales y fotos reales:
