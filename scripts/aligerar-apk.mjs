@@ -90,6 +90,12 @@ for (const f of SOLO_WEB) {
   console.log(`[apk] fuera dist/${f}`);
 }
 
+// Se dice «dist baja», no «el APK baja», a propósito: el APK comprime, y lo
+// que se quita no comprime igual. Medido en CI: los 7,3 MB de fotos y vídeo
+// (JPEG y MP4, ya comprimidos) se descuentan casi enteros del APK, pero 2,1 MB
+// de páginas prerenderizadas —287 ficheros HTML casi idénticos— se quedan en
+// 0,69 MB una vez empaquetados. Poner aquí el total de dist como si fuera el
+// ahorro del APK sería inflar el dato.
 console.log(ahorrado
-  ? `[apk] el APK baja ${(ahorrado / 1048576).toFixed(1)} MB (se piden por red, no se pierde nada)`
+  ? `[apk] dist baja ${(ahorrado / 1048576).toFixed(1)} MB (se piden por red, no se pierde nada)`
   : '[apk] nada que quitar');
