@@ -10,8 +10,12 @@ import { Button, Input } from '../components/ui';
 import { useUIStore } from '../store/appStore';
 import { supabaseUpdatePassword } from '../hooks/useSupabaseAuth';
 import { supabase } from '../lib/supabase';
+import { REGLA_CONTRASENA } from '../lib/contrasena';
 
-const PASSWORD_RE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+// Misma regla que el panel del perfil. Vive en un solo sitio a proposito: dos
+// copias se separan en la primera edicion y una pantalla acabaria aceptando lo
+// que la otra rechaza.
+const PASSWORD_RE = REGLA_CONTRASENA;
 
 const ResetPasswordPage: React.FC = () => {
   const navigate = useNavigate();
