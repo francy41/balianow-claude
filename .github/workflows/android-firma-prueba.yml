@@ -62,7 +62,7 @@ jobs:
         run: npm run build
 
       - name: Sincronizar Capacitor
-        run: npx cap sync android
+        run: npm run sync:android
 
       # La diferencia con "Android Release": alli el keystore sale del secreto.
       # El alias DEBE ser `bailanow`, que es el que tiene cableado el workflow

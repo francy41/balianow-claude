@@ -80,7 +80,7 @@ jobs:
       # La web se empaqueta DENTRO del APK (capacitor.config.ts, modo standalone).
       # Por eso cada cambio de la web necesita un AAB nuevo: no se actualiza sola.
       - name: Capacitor sync
-        run: npx cap sync android
+        run: npm run sync:android
 
       - name: Restaurar keystore de firma
         env:

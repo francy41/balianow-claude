@@ -53,7 +53,7 @@ jobs:
           if [ -n "$SDKM" ]; then yes | "$SDKM" --licenses > /dev/null 2>&1 || true; fi
 
       - name: Sincronizar Capacitor
-        run: npx cap sync android
+        run: npm run sync:android
 
       - name: Restaurar keystore de firma
         env:

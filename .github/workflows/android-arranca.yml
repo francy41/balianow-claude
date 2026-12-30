@@ -53,7 +53,7 @@ jobs:
         run: npm run build
 
       - name: Sincronizar Capacitor
-        run: npx cap sync android
+        run: npm run sync:android
 
       - name: Construir APK de depuración
         working-directory: android
