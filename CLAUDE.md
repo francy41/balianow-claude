@@ -2499,6 +2499,111 @@ salida, y lanza el build el solo.
   **firma** gestionandola uno mismo, que no es el caso. El aviso exagerado
   estaba teniendo el efecto contrario al buscado.
 
+## Eliminar la cuenta: la mitad que faltaba estaba DENTRO de la app (30/12/2026)
+Google Play lo exige a toda app que permita registrarse, y son **dos** cosas:
+una URL pública que lo explique **y** poder iniciarlo desde la app. Faltaban las
+dos, cada una por un motivo distinto.
+
+**La página no se leía sin JavaScript.** `/legal/eliminar-cuenta` devolvía 200
+con el `<title>` correcto pero **sin el cuerpo**: todo el texto lo pintaba
+React. Google abre esa URL y comprueba que diga el nombre del paquete, los
+pasos y los plazos. Ahora el texto va escrito en el HTML del build, dentro de
+`#root`. **Se puede hacer sin riesgo porque `src/main.tsx` monta con
+`createRoot().render()` y NO con `hydrateRoot`**: React descarta lo que haya
+dentro. Con hidratación esto daría un desajuste y rompería la página — se
+comprobó antes de tocarlo. Acotado a esa ruta: las otras **76 páginas fijas
+siguen con `#root` vacío**, byte a byte igual que antes.
+
+El texto tiene **una sola fuente**, `src/seo/eliminar-cuenta.json`, que leen la
+página de React y `gen-prerender.mjs`. Dos copias se separan en la primera
+edición, que es justo lo que ya pasó con las dos listas de rutas públicas.
+
+**Un `auth.admin.deleteUser()` a secas estaba mal dos veces**, las dos
+comprobadas leyendo las claves foráneas reales, no suponiendo:
+- **Fallaría en seco** para cualquiera con un local, un evento, un servicio o
+  una reseña: hay **18 columnas con `on delete no action`**. Un botón que solo
+  funciona con cuentas vacías es peor que no tenerlo, porque falla el día que
+  se usa de verdad.
+- **Destruiría la contabilidad**: `transactions.user_id` va en **CASCADE**, y la
+  página legal promete conservar los apuntes 6 años. Las tres columnas
+  financieras (`transactions`, `withdrawals`, `subscriptions`) son nulables, así
+  que el rastro se **desata** en vez de borrarse.
+
+Criterio: **borrar** el contenido personal; **desatar** el catálogo público
+(`venues.owner_id`, `events.owner_id` a NULL — una discoteca no desaparece
+porque su dueña se vaya, la ficha queda sin reclamar) y los registros que deben
+sobrevivir; **borrar a mano** los anuncios que publicó (`services`, `courses`,
+`gigs`, `jobs`), porque su clave es `no action` y no tienen borrado suave: dejar
+un servicio sin dueño que alguien pueda intentar contratar es peor que quitarlo.
+
+**Función SQL y no Edge Function**: `auth.uid()` nativo, sin clave de servicio,
+todo en una transacción, y las sesiones mueren solas porque **`auth.sessions` va
+en CASCADE** desde `auth.users` (comprobado).
+
+### Dos fallos que solo aparecieron EJECUTÁNDOLA
+- **Supabase prohíbe el `delete` directo sobre `storage.objects`**:
+  `storage.protect_delete()` responde *"Direct deletion from storage tables is
+  not allowed. Use the Storage API instead."* Los ficheros los quita el
+  **cliente** antes de llamar. Las rutas salen de `mis_ficheros()`, que lee
+  `storage.objects.owner`: **no se adivinan**, porque `choreo-moves` usa
+  `<uid>/…` pero `uploadHelper` usa `<carpeta>/<nombre>` y una regla por prefijo
+  dejaría ficheros atrás. Si fallan, **la cuenta se borra igual** y se dice:
+  negar el borrado por un fallo de almacenamiento es negar un derecho por un
+  problema que no es de quien lo pide.
+- **El registro de auditoría bloqueaba su propia clave foránea.**
+  `audit_logs.actor_id` va con `set null`, pero el guardia de inmutabilidad
+  rechazaba **todo** UPDATE, ese incluido, así que el borrado moría con un
+  42501. Choque entre dos diseños correctos. Se abre una rendija del tamaño
+  exacto: se admite solo si `actor_id` es **lo único** que cambia y pasa a NULL.
+  **No vacía el registro**: la fila conserva `actor_email` y `actor_role`, o sea
+  la autoría; lo que se suelta es el puntero a una cuenta que ya no existe. Y el
+  cliente no puede abusar: `authenticated` solo tiene SELECT sobre esa tabla.
+
+SQL: `supabase/eliminar-mi-cuenta.sql` · Front: `src/lib/eliminarCuenta.ts`,
+`src/components/EliminarCuentaPanel.tsx` (al final de `/perfil`)
+
+## La cuenta demo no tenía contraseña: entró con Google (30/12/2026)
+`franmendezorange@gmail.com` daba «User already registered» al registrarse y
+«contraseña incorrecta» al entrar. **No había ninguna contraseña que acertar**:
+`encrypted_password` vacío y único método `google`. La documentación de Supabase
+explica también el primer mensaje — registrarse con correo cuando ya existe una
+cuenta OAuth con esa dirección devuelve una respuesta ofuscada, para que no se
+pueda sondear quién está registrado.
+
+- **El flujo de recuperación SÍ funciona en producción**, y hasta ese día estaba
+  sin probar (0 correos en todo el histórico): `recovery_sent_at` 14:23:08 y
+  `last_sign_in_at` 14:23:29.
+- **`ResetPasswordPage` no exige que el enlace sea de recuperación**: su
+  respaldo acepta **cualquier sesión abierta**, así que desde una sesión de
+  enlace mágico se puede fijar contraseña sin conocer la anterior. Ese fue el
+  camino, y funcionó (contraseña puesta a las 14:29:46).
+- **Ojo al preparar una cuenta demo sobre una cuenta real**: no se le cambió el
+  nombre («Fran Méndez Orange» es el de una persona) ni se le declaró género.
+  El script original ponía `gender = 'mujer'` para esquivar el requisito de
+  presencia verificada; aquí se cumplió el requisito de verdad, siguiendo el
+  local con 2 h de antelación, que es lo que `presencia_valida()` pide a quien
+  no declara género.
+- **Fallo latente del script de demo**: `handle_new_user` crea el perfil al dar
+  de alta, así que su `insert … on conflict do update` solo tocaba
+  `solo_verificados` y **el género de la pareja se quedaba nulo** — con lo que su
+  presencia no era válida y la lista del local salía vacía. La prueba en seco no
+  lo vio porque solo miraba `hay_match`.
+
+### Cambiar contraseña, ahora en el perfil
+Antes solo se podía por `/auth/reset`, que únicamente se alcanza por el enlace
+de un correo. **Se adapta a la cuenta**: a quien entró con Google no se le pide
+la actual, porque no la tiene, y pedírsela la dejaría encerrada. Lo decide
+`tengo_contrasena()`, no el cliente: `user.identities` no distingue el caso con
+fiabilidad después de añadir una contraseña a una cuenta OAuth.
+
+**La contraseña actual se comprueba a mano** (reautenticando) porque
+`updateUser({password})` **no la verifica**: con la sesión abierta basta. Sin
+eso, quien se encontrase un móvil desbloqueado podría quedarse con la cuenta.
+
+La regla (8 caracteres, una letra, un número) vive ya en un solo sitio,
+`src/lib/contrasena.ts`, y `ResetPasswordPage` la importa: eran dos copias a
+punto de separarse.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: ver «El AAB firmado YA EXISTE». Del lado del código **no falta
   nada** y los dos secretos de firma **ya están puestos**: el AAB firmado existe y
