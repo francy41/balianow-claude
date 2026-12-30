@@ -173,7 +173,7 @@ const FeaturedSlider: React.FC<{ navigate: ReturnType<typeof useNavigate> }> = (
               <p className="mt-1.5 text-xs font-bold text-gray-900 dark:text-white leading-tight line-clamp-1 group-hover:text-brand transition-colors">
                 {sp.name}
               </p>
-              <p className="text-[10px] text-gray-400 dark:text-gray-500 leading-tight line-clamp-1">
+              <p className="text-xs text-gray-400 dark:text-gray-500 leading-tight line-clamp-1">
                 {sp.city || FEATURED_TYPE_LABEL[sp.type] || ''}
               </p>
             </button>
@@ -213,7 +213,7 @@ const SponsorsFooterStrip: React.FC<{ navigate: ReturnType<typeof useNavigate> }
                 style={{ boxShadow: `0 2px 10px ${sp.color}35` }}>
                 <img src={sp.logo} alt={sp.name} className="w-full h-full object-cover" loading="lazy" />
               </div>
-              <span className="text-[9px] font-semibold text-gray-500 text-center leading-tight max-w-[60px] line-clamp-1 group-hover:text-brand transition-colors">
+              <span className="text-xs font-semibold text-gray-500 text-center leading-tight max-w-[60px] line-clamp-1 group-hover:text-brand transition-colors">
                 {sp.name}
               </span>
             </button>
@@ -1024,21 +1024,21 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
             <div className="flex flex-wrap gap-1 sm:gap-1.5 mt-1.5 sm:mt-2.5 pointer-events-auto">
               <div className="flex items-center gap-1 sm:gap-1.5 bg-white/15 border border-white/25 shadow-md shadow-black/10 rounded-lg px-1.5 sm:px-2.5 py-0.5 sm:py-1">
                 <span className="text-white font-extrabold text-[10px] sm:text-xs">{stats.abiertos}</span>
-                <span className="text-pink-200/70 text-[8px] sm:text-[9px]">abiertos</span>
+                <span className="text-pink-200/70 text-[8px] sm:text-xs">abiertos</span>
               </div>
               <div className="flex items-center gap-1 sm:gap-1.5 bg-white/15 border border-white/25 shadow-md shadow-black/10 rounded-lg px-1.5 sm:px-2.5 py-0.5 sm:py-1">
                 <span className="text-white font-extrabold text-[10px] sm:text-xs">{stats.pareja}</span>
-                <span className="text-pink-200/70 text-[8px] sm:text-[9px]">pareja</span>
+                <span className="text-pink-200/70 text-[8px] sm:text-xs">pareja</span>
               </div>
               <div className="flex items-center gap-1 sm:gap-1.5 bg-white/15 border border-white/25 shadow-md shadow-black/10 rounded-lg px-1.5 sm:px-2.5 py-0.5 sm:py-1">
                 <span className="text-white font-extrabold text-[10px] sm:text-xs">{stats.vivo}</span>
-                <span className="text-pink-200/70 text-[8px] sm:text-[9px]">en vivo</span>
+                <span className="text-pink-200/70 text-[8px] sm:text-xs">en vivo</span>
               </div>
               {stats.rating > 0 && (
                 <div className="hidden sm:flex items-center gap-1.5 bg-white/15 border border-white/25 shadow-md shadow-black/10 rounded-lg px-2.5 py-1">
                   <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                   <span className="text-white font-extrabold text-xs">{stats.rating.toFixed(1)}</span>
-                  <span className="text-pink-200/70 text-[9px]">valoración media</span>
+                  <span className="text-pink-200/70 text-xs">valoración media</span>
                 </div>
               )}
             </div>
@@ -1063,7 +1063,7 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
               </span>
               <div className="min-w-0">
                 <p className="text-white font-extrabold text-xs">Actividad ahora</p>
-                <p className="text-white/80 text-[10px] mt-0.5 leading-tight">{activityNow > 0 ? `${activityNow} cosas pasando cerca de ti` : 'Sé el primero en crear un plan'}</p>
+                <p className="text-white/80 text-xs mt-0.5 leading-tight">{activityNow > 0 ? `${activityNow} cosas pasando cerca de ti` : 'Sé el primero en crear un plan'}</p>
               </div>
             </div>
             <button onClick={() => navigate('/rutas')}
@@ -1076,10 +1076,10 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
         {/* Leyenda del mapa — qué representa cada color de pin (Planes/Abiertos/Eventos/En directo) */}
         {pins.length > 0 && (
           <div className="relative flex flex-wrap gap-x-2.5 gap-y-1 px-3 sm:px-5 pb-2 sm:pb-3">
-            <span className="flex items-center gap-1 text-white text-[9px] font-bold"><span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-75" /><span className="relative inline-flex w-2 h-2 rounded-full bg-gradient-to-br from-brand to-brand-secondary" /></span> Planes</span>
-            <span className="flex items-center gap-1 text-white text-[9px] font-bold"><span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" /><span className="relative inline-flex w-2 h-2 rounded-full bg-gradient-to-br from-rose-500 to-pink-700" /></span> Abiertos ahora</span>
-            <span className="flex items-center gap-1 text-white text-[9px] font-bold"><span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" /><span className="relative inline-flex w-2 h-2 rounded-full bg-gradient-to-br from-rose-500 to-fuchsia-700" /></span> Eventos</span>
-            <span className="flex items-center gap-1 text-white text-[9px] font-bold"><span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" /><span className="relative inline-flex w-2 h-2 rounded-full bg-gradient-to-br from-red-500 to-rose-700" /></span> En directo</span>
+            <span className="flex items-center gap-1 text-white text-xs font-bold"><span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-75" /><span className="relative inline-flex w-2 h-2 rounded-full bg-gradient-to-br from-brand to-brand-secondary" /></span> Planes</span>
+            <span className="flex items-center gap-1 text-white text-xs font-bold"><span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" /><span className="relative inline-flex w-2 h-2 rounded-full bg-gradient-to-br from-rose-500 to-pink-700" /></span> Abiertos ahora</span>
+            <span className="flex items-center gap-1 text-white text-xs font-bold"><span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" /><span className="relative inline-flex w-2 h-2 rounded-full bg-gradient-to-br from-rose-500 to-fuchsia-700" /></span> Eventos</span>
+            <span className="flex items-center gap-1 text-white text-xs font-bold"><span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" /><span className="relative inline-flex w-2 h-2 rounded-full bg-gradient-to-br from-red-500 to-rose-700" /></span> En directo</span>
           </div>
         )}
       </div>
@@ -1195,7 +1195,7 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
                           ) : (
                             <RouteIcon className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 text-white/25" />
                           )}
-                          <span className={`absolute top-2 left-2 ${b.cls} text-white text-[9px] font-black uppercase tracking-wide px-2 py-0.5 rounded-full`}>{b.label}</span>
+                          <span className={`absolute top-2 left-2 ${b.cls} text-white text-xs font-black uppercase tracking-wide px-2 py-0.5 rounded-full`}>{b.label}</span>
                           {d !== null && (
                             <span className="absolute bottom-2 left-2 bg-black/75 backdrop-blur-sm text-white text-[10px] font-black px-1.5 py-0.5 rounded">{fmtDist(d)}</span>
                           )}
@@ -1372,7 +1372,7 @@ const DynamicCategoriesSection: React.FC<{ navigate: any }> = ({ navigate }) => 
             transition-transform duration-200 group-hover:scale-110">
           {cat.icon}
         </span>
-        <span className="w-full text-[11px] font-extrabold leading-[1.15] text-center text-balance hyphens-auto break-words">
+        <span className="w-full text-xs font-extrabold leading-[1.15] text-center text-balance hyphens-auto break-words">
           {cat.name}
         </span>
       </button>
@@ -1448,7 +1448,7 @@ const HomeSectionWithSearch: React.FC<HomeSectionProps> = ({
             <div className="w-9 h-9 rounded-full bg-brand flex items-center justify-center shadow-lg shadow-brand/30">
               <ArrowRight className="w-4 h-4 text-white" />
             </div>
-            <span className="text-[9px] font-black uppercase tracking-widest text-brand">{actionLabel}</span>
+            <span className="text-xs font-black uppercase tracking-widest text-brand">{actionLabel}</span>
           </button>
         )}
       </div>
@@ -1534,7 +1534,7 @@ const LiveNowHomeSection: React.FC<{ navigate: any }> = ({ navigate }) => {
           <div className="w-9 h-9 rounded-full bg-red-500 flex items-center justify-center shadow-lg shadow-red-500/30">
             <ArrowRight className="w-4 h-4 text-white" />
           </div>
-          <span className="text-[9px] font-black uppercase tracking-widest text-red-500">Ver Todos</span>
+          <span className="text-xs font-black uppercase tracking-widest text-red-500">Ver Todos</span>
         </button>
       </div>
       <HScroll>
@@ -1542,11 +1542,11 @@ const LiveNowHomeSection: React.FC<{ navigate: any }> = ({ navigate }) => {
           <button key={s.id} onClick={() => navigate(`/live/session/${s.id}`)} className={`${lives.length <= 3 ? 'tile-wide' : 'tile-2'} text-left group`}>
             <div className="card-float tile-cover relative rounded-2xl overflow-hidden bg-brand-deep">
               <AppImage src={s.cover || ''} alt={s.title} fallback="portrait" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              <span className="absolute top-2 left-2 bg-red-500 text-white text-[9px] font-black px-2 py-0.5 rounded flex items-center gap-1 shadow-lg animate-pulse">
+              <span className="absolute top-2 left-2 bg-red-500 text-white text-xs font-black px-2 py-0.5 rounded flex items-center gap-1 shadow-lg animate-pulse">
                 <span className="w-1.5 h-1.5 bg-white rounded-full" /> LIVE
               </span>
               {s.viewers > 0 && (
-                <span className="absolute top-2 right-2 bg-black/60 text-white text-[9px] font-bold px-1.5 py-0.5 rounded backdrop-blur-sm">👁 {s.viewers}</span>
+                <span className="absolute top-2 right-2 bg-black/60 text-white text-xs font-bold px-1.5 py-0.5 rounded backdrop-blur-sm">👁 {s.viewers}</span>
               )}
             </div>
             <p className="mt-2 text-gray-900 dark:text-white font-black text-[13px] uppercase leading-tight truncate">{s.title}</p>
@@ -1586,7 +1586,7 @@ const FeaturedTripleRow: React.FC<{ navigate: any }> = ({ navigate }) => {
   const ColHeader = ({ title, onAll }: { title: string; onAll: () => void }) => (
     <div className="flex items-center justify-between mb-3 px-1">
       <h3 className="font-display font-black text-base text-gray-900 dark:text-white">{title}</h3>
-      <button onClick={onAll} className="text-brand hover:text-brand-orange-dark text-[11px] font-bold hover:underline">Ver todos →</button>
+      <button onClick={onAll} className="text-brand hover:text-brand-orange-dark text-xs font-bold hover:underline inline-flex items-center min-h-[44px] px-2 -mx-2">Ver todos →</button>
     </div>
   );
 
@@ -1660,7 +1660,7 @@ const MoreForYou: React.FC<{ navigate: any }> = ({ navigate }) => {
             <div className={`absolute inset-0 bg-gradient-to-br ${m.gradient}`} />
             <div className="absolute -right-8 -top-8 w-28 h-28 bg-white/10 rounded-full blur-2xl pointer-events-none" />
             {m.badge && (
-              <span className="absolute top-3 right-3 bg-white text-brand text-[9px] font-black uppercase tracking-wide px-2 py-0.5 rounded-full shadow">{m.badge}</span>
+              <span className="absolute top-3 right-3 bg-white text-brand text-xs font-black uppercase tracking-wide px-2 py-0.5 rounded-full shadow">{m.badge}</span>
             )}
             <div className="relative h-full flex flex-col justify-between p-3">
               <span className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl ${m.iconBg} text-white grid place-items-center text-lg sm:text-xl shadow-lg ring-2 ring-white/20 flex-shrink-0`}>{m.icon}</span>
@@ -1709,7 +1709,7 @@ const BailaNowTVRow: React.FC<{ navigate: any }> = ({ navigate }) => {
     <section className="mx-3 sm:mx-4 mt-8">
       <div className="flex items-center justify-between mb-3 px-1">
         <h2 className="font-display font-black text-lg text-gray-900 dark:text-white flex items-center gap-2">📺 BailaNow TV</h2>
-        <button onClick={() => navigate('/tv')} className="text-brand hover:text-brand-orange-dark text-xs font-bold hover:underline">Ver todo →</button>
+        <button onClick={() => navigate('/tv')} className="text-brand hover:text-brand-orange-dark text-xs font-bold hover:underline inline-flex items-center min-h-[44px] px-2 -mx-2">Ver todo →</button>
       </div>
       <HScroll>
         {shows.map(s => (
@@ -1720,7 +1720,7 @@ const BailaNowTVRow: React.FC<{ navigate: any }> = ({ navigate }) => {
               ) : (
                 <Video className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 text-white/25" />
               )}
-              <span className={`absolute top-2 left-2 ${s.tagColor} text-white text-[9px] font-black px-2 py-0.5 rounded-full`}>{s.tag}</span>
+              <span className={`absolute top-2 left-2 ${s.tagColor} text-white text-xs font-black px-2 py-0.5 rounded-full`}>{s.tag}</span>
               <span className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition bg-black/25">
                 <span className="w-11 h-11 rounded-full bg-white/90 grid place-items-center text-brand"><Play className="w-5 h-5" fill="currentColor" /></span>
               </span>
@@ -1938,7 +1938,7 @@ const TvPromoCard: React.FC<{ navigate: any; onOpenTv: () => void; compact?: boo
 
     {/* Cintillo de canal */}
     <div className="flex items-center justify-between gap-2">
-      <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.18em] text-white/70">
+      <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-white/70">
         <span className="relative flex w-1.5 h-1.5">
           <span className="tv-halo absolute inset-0 rounded-full bg-white/80" />
           <span className="relative w-1.5 h-1.5 rounded-full bg-white" />
@@ -1946,7 +1946,7 @@ const TvPromoCard: React.FC<{ navigate: any; onOpenTv: () => void; compact?: boo
         Canal BailaNow
       </span>
       <button onClick={() => navigate('/tv')}
-        className="text-white/70 text-[11px] font-bold hover:text-white transition-colors">Ver más →</button>
+        className="text-white/70 text-xs font-bold hover:text-white transition-colors inline-flex items-center min-h-[44px] px-2 -mx-2">Ver más →</button>
     </div>
 
     {/* Logotipo: la chapa "TV" da identidad de marca sin necesitar imagen */}
@@ -1962,7 +1962,7 @@ const TvPromoCard: React.FC<{ navigate: any; onOpenTv: () => void; compact?: boo
 
     <div className={`mt-auto ${compact ? 'pt-4' : 'pt-5'}`}>
       <button onClick={onOpenTv}
-        className={`relative inline-flex items-center gap-2 rounded-full bg-white pr-4 py-1.5 pl-1.5 font-black text-brand
+        className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white pr-4 py-1.5 pl-1.5 font-black text-brand
           shadow-lg shadow-black/25 transition-transform hover:scale-[1.03] active:scale-95
           ${compact ? 'text-[12px]' : 'text-[13px]'}`}>
         <span className={`grid place-items-center rounded-full bg-brand text-white ${compact ? 'w-6 h-6' : 'w-7 h-7'}`}>
@@ -2050,7 +2050,7 @@ const RadioPromoCard: React.FC<{ onOpenRadio: () => void; navigate: any; compact
 
       {/* Cintillo: en directo de verdad — la emisora está activa en la BD */}
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.18em] text-white/70">
+        <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-white/70">
           <span className="relative flex w-1.5 h-1.5">
             <span className="tv-halo absolute inset-0 rounded-full bg-white/80" />
             <span className="relative w-1.5 h-1.5 rounded-full bg-white" />
@@ -2058,7 +2058,7 @@ const RadioPromoCard: React.FC<{ onOpenRadio: () => void; navigate: any; compact
           En directo
         </span>
         <button onClick={() => navigate('/radio')}
-          className="text-white/70 text-[11px] font-bold hover:text-white transition-colors">Ver más →</button>
+          className="text-white/70 text-xs font-bold hover:text-white transition-colors inline-flex items-center min-h-[44px] px-2 -mx-2">Ver más →</button>
       </div>
 
       <div className={`flex items-center gap-2 ${compact ? 'mt-2.5' : 'mt-3'}`}>
@@ -2073,7 +2073,7 @@ const RadioPromoCard: React.FC<{ onOpenRadio: () => void; navigate: any; compact
 
       <div className={`mt-auto flex items-center gap-3 ${compact ? 'pt-4' : 'pt-5'}`}>
         <button onClick={onOpenRadio}
-          className={`relative inline-flex items-center gap-2 rounded-full bg-white pr-4 py-1.5 pl-1.5 font-black text-brand
+          className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white pr-4 py-1.5 pl-1.5 font-black text-brand
             shadow-lg shadow-black/25 transition-transform hover:scale-[1.03] active:scale-95
             ${compact ? 'text-[12px]' : 'text-[13px]'}`}>
           <span className={`grid place-items-center rounded-full bg-brand text-white ${compact ? 'w-6 h-6' : 'w-7 h-7'}`}>
@@ -2144,7 +2144,7 @@ const DiscoverySections: React.FC<{ navigate: any }> = ({ navigate }) => {
   const Header = ({ icon, title, onAll }: { icon: string; title: string; onAll: () => void }) => (
     <div className="flex items-center justify-between mb-3 px-1">
       <h2 className="font-display font-black text-lg text-gray-900 dark:text-white flex items-center gap-2">{icon} {title}</h2>
-      <button onClick={onAll} className="text-brand hover:text-brand-orange-dark text-xs font-bold hover:underline">Ver todo →</button>
+      <button onClick={onAll} className="text-brand hover:text-brand-orange-dark text-xs font-bold hover:underline inline-flex items-center min-h-[44px] px-2 -mx-2">Ver todo →</button>
     </div>
   );
 
@@ -2552,7 +2552,7 @@ const HomePage: React.FC = () => {
         <section className="mx-3 sm:mx-4 mt-8">
           <div className="flex items-center justify-between mb-3 px-1">
             <h2 className="font-display font-black text-lg text-ink-primary flex items-center gap-2">💬 La comunidad pregunta</h2>
-            <button onClick={() => navigate('/comunidad')} className="text-brand hover:text-brand-orange-dark text-xs font-bold hover:underline">Ver todo →</button>
+            <button onClick={() => navigate('/comunidad')} className="text-brand hover:text-brand-orange-dark text-xs font-bold hover:underline inline-flex items-center min-h-[44px] px-2 -mx-2">Ver todo →</button>
           </div>
           <HScroll>
             {communityPosts.slice(0, 10).map(post => (
@@ -2849,15 +2849,15 @@ const HomePage: React.FC = () => {
             <span className="text-gray-400 text-xs ml-1">© 2025</span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-gray-400">
-            <a href="/legal/terminos" className="hover:text-brand transition-colors">Términos</a>
-            <a href="/legal/privacidad" className="hover:text-brand transition-colors">Privacidad</a>
-            <a href="/legal/cookies" className="hover:text-brand transition-colors">Cookies</a>
-            <button onClick={() => window.dispatchEvent(new Event('bn:open-cookie-settings'))} className="hover:text-brand transition-colors">Gestionar cookies</button>
-            <a href="/legal/aviso" className="hover:text-brand transition-colors">Aviso Legal</a>
-            <a href="/legal/reembolsos" className="hover:text-brand transition-colors">Reembolsos</a>
-            <a href="/legal/vendedores" className="hover:text-brand transition-colors">Vendedores</a>
-            <a href="/legal/conducta" className="hover:text-brand transition-colors">Conducta</a>
-            <a href="mailto:hola@bailanow.com" className="hover:text-brand transition-colors">Contacto</a>
+            <a href="/legal/terminos" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Términos</a>
+            <a href="/legal/privacidad" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Privacidad</a>
+            <a href="/legal/cookies" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Cookies</a>
+            <button onClick={() => window.dispatchEvent(new Event('bn:open-cookie-settings'))} className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Gestionar cookies</button>
+            <a href="/legal/aviso" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Aviso Legal</a>
+            <a href="/legal/reembolsos" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Reembolsos</a>
+            <a href="/legal/vendedores" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Vendedores</a>
+            <a href="/legal/conducta" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Conducta</a>
+            <a href="mailto:hola@bailanow.com" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Contacto</a>
           </div>
         </div>
       </footer>
@@ -2907,7 +2907,7 @@ const VenuesHomeRow: React.FC<{ navigate: any }> = ({ navigate }) => {
     <section className="mx-3 sm:mx-4 mt-8">
       <div className="flex items-center justify-between mb-3 px-1">
         <h2 className="font-display font-black text-lg text-ink-primary flex items-center gap-2">🏠 Locales para bailar</h2>
-        <button onClick={() => navigate('/venues')} className="text-brand hover:text-brand-orange-dark text-xs font-bold hover:underline">Ver todos →</button>
+        <button onClick={() => navigate('/venues')} className="text-brand hover:text-brand-orange-dark text-xs font-bold hover:underline inline-flex items-center min-h-[44px] px-2 -mx-2">Ver todos →</button>
       </div>
       {loading ? (
         <div className="flex gap-3">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="tile-2"><Skeleton className="tile-cover rounded-2xl" /></div>)}</div>
@@ -2919,7 +2919,7 @@ const VenuesHomeRow: React.FC<{ navigate: any }> = ({ navigate }) => {
                 <AppImage src={v.cover || v.image_url || v.avatar || ''} alt={v.name} fallback="landscape"
                   className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 {v.is_premium && (
-                  <span className="absolute top-2 left-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full">👑 PRO</span>
+                  <span className="absolute top-2 left-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white text-xs font-black px-2 py-0.5 rounded-full">👑 PRO</span>
                 )}
                 {Number(v.rating) > 0 && (
                   <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 bg-black/75 backdrop-blur-sm text-white text-[10px] font-black px-1.5 py-0.5 rounded">
@@ -3004,10 +3004,10 @@ const LiveHomeRow: React.FC<{ navigate: any }> = ({ navigate }) => {
           </span>
           En directo
           {enVivo.length > 0 && (
-            <span className="bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">{enVivo.length}</span>
+            <span className="bg-red-600 text-white text-xs font-black px-1.5 py-0.5 rounded-full">{enVivo.length}</span>
           )}
         </h2>
-        <button onClick={() => navigate('/live')} className="text-brand hover:text-brand-orange-dark text-xs font-bold hover:underline">Ver todos →</button>
+        <button onClick={() => navigate('/live')} className="text-brand hover:text-brand-orange-dark text-xs font-bold hover:underline inline-flex items-center min-h-[44px] px-2 -mx-2">Ver todos →</button>
       </div>
 
       {!hayAlgo ? (
@@ -3032,11 +3032,11 @@ const LiveHomeRow: React.FC<{ navigate: any }> = ({ navigate }) => {
                 <AppImage src={s.cover_url || s.preview_url || s.host_avatar || ''} alt={s.title} fallback="landscape"
                   className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 {s.status === 'live' ? (
-                  <span className="absolute top-2 left-2 inline-flex items-center gap-1 bg-red-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full">
+                  <span className="absolute top-2 left-2 inline-flex items-center gap-1 bg-red-600 text-white text-xs font-black px-2 py-0.5 rounded-full">
                     <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" /> EN VIVO
                   </span>
                 ) : (
-                  <span className="absolute top-2 left-2 inline-flex items-center gap-1 bg-black/75 backdrop-blur-sm text-white text-[9px] font-black px-2 py-0.5 rounded-full">
+                  <span className="absolute top-2 left-2 inline-flex items-center gap-1 bg-black/75 backdrop-blur-sm text-white text-xs font-black px-2 py-0.5 rounded-full">
                     <Clock className="w-2.5 h-2.5" />
                     {s.scheduled_at ? new Date(s.scheduled_at).toLocaleString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Programado'}
                   </span>
@@ -3388,7 +3388,7 @@ const HomeSideRail: React.FC<{ navigate: any; onOpenTv: () => void; onOpenRadio:
                   </span>
                 </span>
                 {abierto && (
-                  <span className="text-[9px] font-black text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded flex-shrink-0">ABIERTO</span>
+                  <span className="text-xs font-black text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded flex-shrink-0">ABIERTO</span>
                 )}
               </button>
             );
@@ -3410,7 +3410,7 @@ const ArtistCard: React.FC<{ artist: typeof ARTISTS[0]; onClick: () => void }> =
       <img src={artist.cover} alt={artist.name}
         className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
       {artist.isPremium && (
-        <span className="absolute top-2 left-2 bg-red-500 text-white text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-wide">DESTACADO</span>
+        <span className="absolute top-2 left-2 bg-red-500 text-white text-xs font-black px-2 py-0.5 rounded uppercase tracking-wide">DESTACADO</span>
       )}
       {artist.rating > 0 && (
         <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 bg-black/75 backdrop-blur-sm text-white text-[10px] font-black px-1.5 py-0.5 rounded">
@@ -3434,7 +3434,7 @@ const EventCard: React.FC<{ event: typeof EVENTS[0]; onClick: () => void }> = ({
         <img src={event.cover} alt={event.title}
           className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
         {event.isFeatured && (
-          <span className="absolute top-2 right-2 bg-red-500 text-white text-[9px] font-black px-2 py-0.5 rounded uppercase">DESTACADO</span>
+          <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-black px-2 py-0.5 rounded uppercase">DESTACADO</span>
         )}
         <span className="absolute bottom-2 left-2 right-2 bg-black/75 backdrop-blur-sm text-white text-[11px] font-black text-center py-1 rounded-md">
           {day} {event.price === 0 ? '· GRATIS' : `· €${event.price}`}
