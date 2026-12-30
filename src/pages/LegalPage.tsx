@@ -1,9 +1,9 @@
 import React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Shield, FileText, Cookie, Building2, DollarSign, ShoppingBag, Users } from 'lucide-react';
+import { ArrowLeft, Shield, FileText, Cookie, Building2, DollarSign, ShoppingBag, Users, UserX } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
 
-type LegalType = 'terminos' | 'privacidad' | 'cookies' | 'aviso' | 'reembolsos' | 'vendedores' | 'conducta';
+type LegalType = 'terminos' | 'privacidad' | 'cookies' | 'aviso' | 'reembolsos' | 'vendedores' | 'conducta' | 'eliminar-cuenta';
 
 const LAST_UPDATE = 'Mayo 2026';
 const COMPANY_FULL = 'BailaNow SL';
@@ -374,6 +374,46 @@ const CONTENT: Record<LegalType, LegalDoc> = {
       {
         heading: 'Compromiso de la Plataforma',
         body: `BailaNow se compromete a:\n\n• Revisar reportes con rigor e imparcialidad.\n• Comunicar resultados a quien reporta cuando proceda.\n• No tolerar represalias contra quien reporta de buena fe.\n• Mantener confidencialidad sobre la identidad del reportante.\n• Mejorar continuamente nuestras políticas con feedback comunitario.`,
+      },
+    ],
+  },
+
+  // ─────────────────────────────────────────────────────────────
+  // Exigida por Google Play para toda app que permita crear una cuenta
+  // (Play Console Help, "Understanding Google Play's app account deletion
+  // requirements"). La URL se declara en el formulario de Seguridad de los
+  // Datos y Google la ABRE Y LA COMPRUEBA: tiene que cargar sin error,
+  // nombrar la app y enseñar el camino de la solicitud en primer plano.
+  //
+  // Por eso es una página propia y no un apartado de la de privacidad: Google
+  // rechaza enlaces que caen en una FAQ o en un texto donde la eliminación es
+  // un párrafo más.
+  //
+  // OJO, esta página es SOLO LA MITAD del requisito. La otra es poder
+  // iniciar la eliminación DENTRO de la app, y eso todavía no existe: no hay
+  // ni un "eliminar cuenta" en src/. Mientras no lo haya, esto cumple la
+  // parte web y nada más.
+  'eliminar-cuenta': {
+    title: 'Eliminar tu cuenta de BailaNow',
+    short: 'Eliminar cuenta',
+    icon: <UserX className="w-6 h-6 text-pink-500" />,
+    intro: `Esta página explica cómo pedir la eliminación de tu cuenta de BailaNow y de la aplicación BailaNow: Baila con IA (com.bailanow.app), qué datos se borran, cuáles se conservan y durante cuánto tiempo.`,
+    sections: [
+      {
+        heading: 'Cómo pedir que se elimine tu cuenta',
+        body: `Escribe a ${PRIVACY_EMAIL} desde la dirección de correo con la que te registraste, con el asunto «Eliminar mi cuenta».\n\nNo hace falta que des ningún motivo ni que vuelvas a instalar la aplicación.\n\nQué pasa después:\n\n1. Te respondemos confirmando que hemos recibido la solicitud.\n2. Comprobamos que la petición viene de la persona titular de la cuenta. Si escribes desde otra dirección te pediremos alguna forma de verificarlo, para que nadie pueda eliminar la cuenta de otra persona.\n3. Eliminamos la cuenta en un plazo máximo de 30 días desde la verificación.\n4. Te avisamos por correo cuando esté hecho.\n\nSi solo quieres dejar de aparecer en las listas de los locales, no hace falta eliminar la cuenta: tu presencia en un local caduca sola a las 12 horas.`,
+      },
+      {
+        heading: 'Qué se elimina',
+        body: `Al eliminar la cuenta se borra:\n\n• Tu perfil: nombre, foto, biografía, ciudad, estilos y datos de contacto.\n• Tus fotos y tus vídeos, incluidos los grabados en el estudio coreográfico.\n• Tus publicaciones y comentarios en el muro.\n• Tus mensajes privados y tus «me gusta», y con ellos tus matches.\n• Tus presencias en locales, tus seguimientos y tus reseñas de baile.\n• Tu acceso: la cuenta deja de existir y no se puede volver a entrar con ella.\n\nLos mensajes que enviaste a otra persona desaparecen también de la conversación de esa persona.`,
+      },
+      {
+        heading: 'Qué se conserva, por qué y cuánto tiempo',
+        body: `Hay información que no podemos borrar aunque elimines la cuenta, porque la ley obliga a guardarla:\n\n• Facturas y apuntes contables de pagos que hayas hecho o recibido. Se conservan 6 años, el plazo del artículo 30 del Código de Comercio, y en ningún caso menos de los 4 años de prescripción tributaria. Una factura emitida no se modifica ni se borra: si hay que corregirla se emite una rectificativa.\n• El registro de seguridad (quién accedió y qué cambió) se conserva 1 año.\n• Las estadísticas de uso de la web se guardan sin asociarse a ninguna persona: no llevan identificador de usuario, así que no hay nada que borrar en ellas ni forma de relacionarlas contigo.\n\nNada de lo anterior se usa para volver a contactarte ni para reconstruir tu perfil.`,
+      },
+      {
+        heading: 'Tus otros derechos',
+        body: `Además de la eliminación, puedes pedir en cualquier momento el acceso a tus datos, su rectificación, su portabilidad, la limitación de su tratamiento o la oposición al mismo. Escribe a ${PRIVACY_EMAIL}.\n\nSi no estás conforme con nuestra respuesta, puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).\n\nLos detalles completos están en nuestra Política de Privacidad.`,
       },
     ],
   },

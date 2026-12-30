@@ -46,6 +46,7 @@ const STATIC_URLS = [
   // sitemap que canonicaliza a otra se contradice sola.
   '/legal/terminos', '/legal/privacidad', '/legal/cookies',
   '/legal/aviso', '/legal/reembolsos', '/legal/vendedores', '/legal/conducta',
+  '/legal/eliminar-cuenta',
 ];
 
 Deno.serve(async () => {

@@ -140,6 +140,11 @@
     "description": "Normas de la comunidad de BailaNow para garantizar un entorno respetuoso y seguro en eventos, chat y perfiles.",
     "soloHtml": true
   },
+  "/legal/eliminar-cuenta": {
+    "title": "Eliminar tu cuenta de BailaNow · BailaNow",
+    "description": "Esta página explica cómo pedir la eliminación de tu cuenta de BailaNow y de la aplicación BailaNow: Baila con IA (com.bailanow.app), qué datos se borran, cuáles se conservan y durante cuánto tiempo.",
+    "soloHtml": true
+  },
   "/privacidad": {
     "title": "Política de Privacidad · BailaNow",
     "description": "Política de Privacidad de BailaNow — Documentación legal completa para el marketplace latino #1.",
