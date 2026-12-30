@@ -36,12 +36,54 @@ function Titulo($t) { Write-Host ''; Write-Host "== $t" -ForegroundColor Cyan }
 function Bien($t)   { Write-Host "   OK  $t" -ForegroundColor Green }
 function Mal($t)    { Write-Host "   !!  $t" -ForegroundColor Red }
 
+# Busca keytool en el PATH y, si no esta, en las rutas donde Windows deja Java.
+# Lo segundo no es rebuscar por rebuscar: el instalador de Temurin NO siempre
+# añade el JDK al PATH, y el PATH de una ventana ya abierta no se refresca
+# aunque lo añada. Sin esto, "instala Java y vuelve a intentarlo" falla la
+# segunda vez igual que la primera, que es de las cosas que mas desaniman.
+function Buscar-Keytool {
+  if (Get-Command keytool -ErrorAction SilentlyContinue) { return $true }
+  $rutas = @(
+    "$env:ProgramFiles\Eclipse Adoptium\*\bin\keytool.exe",
+    "$env:ProgramFiles\Java\*\bin\keytool.exe",
+    "${env:ProgramFiles(x86)}\Eclipse Adoptium\*\bin\keytool.exe",
+    "$env:LOCALAPPDATA\Programs\Eclipse Adoptium\*\bin\keytool.exe",
+    "$env:ProgramFiles\Android\Android Studio\jbr\bin\keytool.exe"
+  )
+  foreach ($r in $rutas) {
+    $hit = Get-ChildItem $r -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($hit) { $env:Path = "$($hit.Directory.FullName);$env:Path"; return $true }
+  }
+  return $false
+}
+
 Titulo 'Comprobando Java'
-if (-not (Get-Command keytool -ErrorAction SilentlyContinue)) {
-  Mal 'No encuentro "keytool", que viene con Java.'
-  Write-Host '       Instala Temurin 21 desde https://adoptium.net, cierra PowerShell,'
-  Write-Host '       abrelo de nuevo y vuelve a lanzar este script.'
-  exit 1
+if (-not (Buscar-Keytool)) {
+  Write-Host '   .. Java no esta. Lo instalo (tarda 1-2 minutos).' -ForegroundColor Yellow
+  Write-Host '      Si Windows pide permiso para instalar, acepta.' -ForegroundColor Yellow
+
+  if (Get-Command winget -ErrorAction SilentlyContinue) {
+    # winget viene de serie en Windows 10 (1809+) y 11. Evita tener que abrir
+    # un navegador, elegir el instalador correcto y ejecutarlo a mano.
+    & winget install --id EclipseAdoptium.Temurin.21.JDK -e `
+        --accept-package-agreements --accept-source-agreements --silent 2>&1 |
+      Out-String | Write-Verbose
+  }
+
+  if (-not (Buscar-Keytool)) {
+    Mal 'No he podido instalar Java automaticamente.'
+    Write-Host ''
+    Write-Host '   Hazlo asi, son dos minutos:'
+    Write-Host '     1. Entra en  https://adoptium.net'
+    Write-Host '     2. Pulsa el boton grande de descarga (Temurin 21, Windows x64).'
+    Write-Host '     3. Abre el fichero .msi descargado y dale a Siguiente hasta el final.'
+    Write-Host '     4. CIERRA esta ventana de PowerShell y abre una nueva.'
+    Write-Host '     5. Vuelve a pegar la misma linea de antes.'
+    Write-Host ''
+    Start-Process 'https://adoptium.net'
+    exit 1
+  }
+  Bien 'Java instalado'
 }
 Bien 'keytool disponible'
 
