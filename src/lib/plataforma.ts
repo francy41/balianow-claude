@@ -30,12 +30,27 @@ export const plataforma = (): 'android' | 'ios' | 'web' => {
  * and with the app unaware until it reloads. That second half is a plain
  * defect, independent of how the policy is read.
  *
- * So in the native app the purchase is not started and this text is shown. It
- * names the website but is NOT a tappable payment link, on purpose.
+ * So in the native app the purchase is not started and this text is shown.
+ *
+ * WHY the text no longer names the domain (30/12/2026). The first version read
+ * "...se gestionan desde tu cuenta en bailanow.com", on the reasoning that
+ * naming a site is not linking to it. Then the policy was read in full, and it
+ * says more than "no linking": apps "cannot lead users to a payment method
+ * other than Google Play's billing system", and it bans "in-app UI flows ...
+ * that direct users from an app to a payment method other than Google Play
+ * billing". Naming the domain sits inside that sentence.
+ *
+ * The trade is one-sided TODAY: `subscriptions` has 0 rows, so the conversion
+ * lost by not saying where to go is zero, while a policy flag on a first
+ * submission costs weeks — on a brand-new personal account that already needs
+ * 12 testers over 14 days. Reverting is this one constant.
+ *
+ * If subscriptions are ever sold inside the app, this whole mechanism goes away
+ * and Play Billing replaces it. Until then, less is safer.
  */
 export const AVISO_COMPRA_EN_WEB =
-  'Las compras y suscripciones se gestionan desde tu cuenta en bailanow.com. '
-  + 'Al entrar aquí con esa cuenta tendrás tu plan activo.';
+  'Esta función no está disponible en la aplicación. '
+  + 'Si ya tienes un plan activo, al entrar con tu cuenta lo tendrás aquí.';
 
 /**
  * DO NOT hide the splash from JavaScript. This is deliberate, and it is the
