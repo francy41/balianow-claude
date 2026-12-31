@@ -45,10 +45,26 @@ Deno.serve(async () => {
 
   const hoy = new Date().toISOString().slice(0, 10);
 
+  // Imagen para compartir (og:image y JSON-LD). NO vale cualquier imagen:
+  //
+  // - `ui-avatars.com` genera un cuadro de 200x200 con las INICIALES sobre un
+  //   color que ni siquiera es el de la marca. Como avatar redondo junto al
+  //   nombre esta bien y por eso no se toca el dato; como vista previa al
+  //   compartir por WhatsApp es un sello diminuto. Facebook pide 600x315 para
+  //   la tarjeta grande y recomienda 1200x630.
+  // - `picsum.photos` es una foto ALEATORIA. Ya no queda ninguna en la base de
+  //   datos (ver `supabase/fotos-de-relleno.sql`), pero se filtra aqui tambien
+  //   para que no pueda volver por la puerta de atras.
+  //
+  // Devolviendo null, `gen-prerender.mjs` deja la imagen de marca
+  // `og-default.png`, que es 1200x630 y esta hecha justo para esto.
+  const social = (...urls: (string | null | undefined)[]) =>
+    urls.find((u) => u && !/ui-avatars\.com|picsum\.photos/i.test(u)) || null;
+
   const venues = (await get('venues?select=id,name,city,type,description,cover,image_url,avatar,address,rating,reviews,open_hours&deleted_at=is.null&limit=5000'))
     .map((v: any) => ({
       id: v.id, name: v.name, city: v.city, type: v.type, desc: v.description,
-      img: v.cover || v.image_url || v.avatar || null, address: v.address,
+      img: social(v.cover, v.image_url, v.avatar), address: v.address,
       rating: v.rating, reviews: v.reviews, hours: v.open_hours,
     }));
 
@@ -56,7 +72,7 @@ Deno.serve(async () => {
     .map((a: any) => ({
       id: a.id, name: a.name, city: a.city, type: a.type,
       genre: Array.isArray(a.genre) ? a.genre : [], desc: a.bio,
-      img: a.cover || a.avatar || null, rating: a.rating, reviews: a.reviews,
+      img: social(a.cover, a.avatar), rating: a.rating, reviews: a.reviews,
     }));
 
   // `events.date` es TEXTO con formatos mezclados: se filtra por los 10
@@ -69,7 +85,7 @@ Deno.serve(async () => {
     .filter((e: any) => typeof e.date === 'string' && e.date.slice(0, 10) >= hoy)
     .map((e: any) => ({
       id: e.id, name: e.title, city: e.city, desc: e.description,
-      img: e.cover || e.image_url || null, date: e.date,
+      img: social(e.cover, e.image_url), date: e.date,
       venue: e.venue_name, location: e.location,
     }));
 
@@ -80,7 +96,7 @@ Deno.serve(async () => {
     .filter((p: any) => String(p.full_name ?? '').trim())
     .map((p: any) => ({
       id: p.id, name: p.full_name, city: p.city, role: p.role,
-      desc: p.bio, img: p.avatar_url || null,
+      desc: p.bio, img: social(p.avatar_url),
     }));
 
   // Blog: solo lo publicado y ya en fecha. Igual que en el sitemap, el filtro
