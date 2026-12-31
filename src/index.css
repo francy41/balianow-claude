@@ -689,6 +689,22 @@ html.dark .cat-tarjeta { border-color: color-mix(in srgb, var(--tono) 45%, trans
 }
 .bn-flotante { transition: opacity .25s ease, transform .3s cubic-bezier(.22,1,.36,1); }
 
+/* Respuesta al pulsar: la pestaña que se activa da un bote corto. Es lo que
+   hace que un toque se sienta contestado en vez de instantaneo y plano.
+   Va en una clase propia y NO en una regla global de `button:active`: casi
+   todos los botones de la app llevan ya transformaciones de Tailwind
+   (`-translate-y-1/2` para centrar, por ejemplo), y un `transform: scale()`
+   suelto las PISA, asi que el elemento daria un salto de sitio en vez de un
+   bote. Tailwind compone sus transformaciones con variables; una regla escrita
+   a mano, no. */
+@keyframes bn-pop {
+  0%   { transform: scale(.82); }
+  55%  { transform: scale(1.09); }
+  100% { transform: scale(1); }
+}
+.bn-pop { animation: bn-pop .3s cubic-bezier(.22, 1, .36, 1); }
+@media (prefers-reduced-motion: reduce) { .bn-pop { animation: none; } }
+
 /* Leaflet reparte a sus capas z-index 200-700 y `.leaflet-container` no crea
    contexto de apilamiento, así que esos números compiten DIRECTAMENTE con los
    de la app. Resultado en /mapa: el mapa se pintaba encima de la barra de

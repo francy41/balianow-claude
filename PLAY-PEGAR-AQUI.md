@@ -362,3 +362,49 @@ Mejoras de legibilidad y de ajuste en pantallas pequeñas.
   retiradas las fichas que no corresponden a ningún local real.
 </es-ES>
 ```
+
+---
+
+## Version 1.0.4 (versionCode 6) — 31/12/2026 · ES LA QUE HAY QUE SUBIR
+
+**Sustituye a la 1.0.1, la 1.0.2 y la 1.0.3. Ninguna de las tres se subió
+nunca**, así que sus secciones de arriba se quedan solo como historial: no
+hace falta subirlas ni en orden ni por separado. Esta lleva todo lo de las
+tres más los arreglos de la zona inferior y los kilómetros del mapa.
+
+Se saltan los versionCode 3, 4 y 5 a propósito: ya existen como artefactos
+construidos y reutilizar uno dejaría dos ficheros distintos con el mismo
+número. Play solo exige que el que se sube sea mayor que el último **subido**,
+que es el **2**.
+
+Artefacto: ejecución **#21** de «Android Release» → artefacto `bailanow-android`.
+
+1. Play Console → **Pruebas** → **Prueba cerrada** → pestaña **Alpha** →
+   **Crear nueva versión**
+2. Sube el `.aab` del artefacto (el `.apk` del zip **no** vale para Play: ese
+   es el de instalar a mano para probar)
+3. Pega las notas de abajo en **Notas de la versión** (`es-ES`)
+4. **Guardar** → **Revisar versión** → **Iniciar lanzamiento en Alpha**
+
+Quien ya tenga instalada la versión 2 la recibe por actualización automática.
+**No reinicia los 14 días**: el reloj corre por persona desde que se apunta a
+la prueba, no por versión.
+
+```
+<es-ES>
+Mejoras de uso en el móvil.
+
+- Los botones flotantes ya no se montan unos encima de otros ni tapan la
+  barra de navegación de abajo.
+- En el mapa ya se ve la barra inferior, y cada local dice a cuántos
+  kilómetros está de ti.
+- En "Cerca de mí" las distancias se leen mejor: 900 m en vez de 0,9 km.
+- Todos los textos y botones cumplen el contraste mínimo de accesibilidad.
+- El buscador y los botones de la portada caben bien en pantallas estrechas.
+- Catálogo de locales revisado: direcciones y horarios corregidos, y
+  retiradas las fichas que no corresponden a ningún local real.
+</es-ES>
+```
+
+**La distancia es en línea recta, no por carretera**, y por eso la app no
+promete un tiempo de viaje. Darlo exigiría contratar un servicio de rutas.

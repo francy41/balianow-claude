@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Home, Search, CalendarDays, Megaphone, Navigation2, Building2, User } from 'lucide-react';
 import { useAuthStore } from '../../store/appStore';
 import { Avatar } from '../ui';
+import { vibrar } from '../../lib/toque';
 
 const BottomNav: React.FC = () => {
   const location = useLocation();
@@ -31,7 +32,7 @@ const BottomNav: React.FC = () => {
     {/* Floating search button — solo móvil, fuera del Home */}
     {!isHome && (
     <button
-      onClick={() => window.dispatchEvent(new Event('bn:open-search'))}
+      onClick={() => { void vibrar('medio'); window.dispatchEvent(new Event('bn:open-search')); }}
       // El área segura ya va dentro de --bn-flot. Antes estaba además en un
       // `marginBottom`, o sea contada dos veces: en un móvil con barra de
       // gestos el botón quedaba más alto de lo previsto y se montaba con lo
@@ -50,14 +51,18 @@ const BottomNav: React.FC = () => {
           const isActive = location.pathname === tab.to ||
             (tab.to !== '/' && location.pathname.startsWith(tab.to));
           return (
-            <Link key={tab.to} to={tab.to}
+            <Link key={tab.to} to={tab.to} onClick={() => void vibrar('ligero')}
               className={`flex-1 flex flex-col items-center justify-center h-full gap-1 relative transition-all active:scale-95 ${
                 isActive ? 'text-accent' : 'text-ink-tertiary'
               }`}
             >
-              <div className={`relative grid place-items-center rounded-2xl transition-all duration-200 ${
+              {/* La `key` cambia al activarse y React remonta el nodo, que es
+                  lo que vuelve a disparar la animacion. Sin ella el bote solo
+                  se veria la primera vez. */}
+              <div key={isActive ? 'on' : 'off'}
+                className={`relative grid place-items-center rounded-2xl transition-all duration-200 ${
                 isActive
-                  ? 'bg-accent/10 text-accent p-2'
+                  ? 'bg-accent/10 text-accent p-2 bn-pop'
                   : 'p-1.5'
               }`}>
                 {tab.icon}
