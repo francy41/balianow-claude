@@ -249,6 +249,11 @@ const MapPage: React.FC = () => {
 
   return (
     <div className="h-[calc(100vh-56px)] flex flex-col bg-gray-950 relative">
+      {/* El mapa ocupa la pantalla entera, asi que un titulo visible se pondria
+          encima. Va oculto a la vista pero NO a los lectores de pantalla ni a
+          Google: era la unica pagina de la web sin ningun <h1>, y sin el un
+          lector de pantalla no sabe decir de que pagina se trata. */}
+      <h1 className="sr-only">Mapa de locales y eventos de baile latino</h1>
 
       {/* ── HEADER (search + filters) ── */}
       <div className="absolute top-0 left-0 right-0 z-[1000] px-3 pt-3 pb-2 space-y-2 pointer-events-none">
@@ -259,7 +264,7 @@ const MapPage: React.FC = () => {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Buscar venues, eventos, artistas, ciudades…"
-              className="w-full bg-white dark:bg-gray-900 rounded-2xl pl-9 pr-4 py-2.5 text-sm text-gray-800 dark:text-white placeholder-gray-400 shadow-xl border border-gray-100 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-pink-500"
+              className="w-full bg-white dark:bg-gray-900 rounded-2xl pl-9 pr-4 min-h-11 text-sm text-gray-800 dark:text-white placeholder-gray-400 shadow-xl border border-gray-100 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-pink-500"
             />
             {search && (
               <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-tertiary">
@@ -280,7 +285,7 @@ const MapPage: React.FC = () => {
             { key: 'open',    label: '🟢 Abierto ahora' },
           ] as { key: FilterType; label: string }[]).map(f => (
             <button key={f.key} onClick={() => setFilter(f.key)}
-              className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold shadow-lg transition-all ${
+              className={`flex-shrink-0 inline-flex items-center min-h-11 px-4 rounded-full text-xs font-bold shadow-lg transition-all ${
                 filter === f.key
                   ? 'bg-brand-orange text-white'
                   : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700'

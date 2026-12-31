@@ -276,13 +276,13 @@ const ArtistsPage: React.FC = () => {
               <div className="flex items-center gap-3 flex-wrap mt-2">
                 <button
                   onClick={() => setOnlyLive(!onlyLive)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border transition-all ${onlyLive ? 'bg-red-500 text-white border-red-500' : 'bg-surface-elevated text-ink-secondary border-hairline/10 hover:border-red-400 hover:text-red-500'}`}
+                  className={`flex items-center min-h-11 gap-2 px-4 rounded-full text-sm font-semibold border transition-all ${onlyLive ? 'bg-red-500 text-white border-red-500' : 'bg-surface-elevated text-ink-secondary border-hairline/10 hover:border-red-400 hover:text-red-500'}`}
                 >
                   <Radio className="w-3.5 h-3.5" /> Solo en vivo
                 </button>
                 <button
                   onClick={() => setOnlyVerified(!onlyVerified)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border transition-all ${onlyVerified ? 'bg-blue-600 text-white border-blue-600' : 'bg-surface-elevated text-ink-secondary border-hairline/10 hover:border-blue-400 hover:text-blue-500'}`}
+                  className={`flex items-center min-h-11 gap-2 px-4 rounded-full text-sm font-semibold border transition-all ${onlyVerified ? 'bg-blue-600 text-white border-blue-600' : 'bg-surface-elevated text-ink-secondary border-hairline/10 hover:border-blue-400 hover:text-blue-500'}`}
                 >
                   <CheckCircle className="w-3.5 h-3.5" /> Verificados
                 </button>
@@ -296,7 +296,7 @@ const ArtistsPage: React.FC = () => {
                   <button
                     key={s}
                     onClick={() => setSortBy(s)}
-                    className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all border ${sortBy === s ? 'bg-brand-orange text-white border-brand-orange' : 'bg-surface-elevated text-ink-secondary border-hairline/10 hover:border-brand-orange hover:text-brand-orange'}`}
+                    className={`inline-flex items-center min-h-11 px-4 rounded-xl text-xs font-semibold transition-all border ${sortBy === s ? 'bg-brand-orange text-white border-brand-orange' : 'bg-surface-elevated text-ink-secondary border-hairline/10 hover:border-brand-orange hover:text-brand-orange'}`}
                   >
                     {s === 'rating' ? '⭐ Rating' : s === 'price' ? '💰 Precio' : '👥 Seguidores'}
                   </button>

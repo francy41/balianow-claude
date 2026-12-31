@@ -146,7 +146,7 @@ const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
               <span className="text-2xl">💃</span>
               <span className="font-display font-black text-lg">
                 <span className="text-ink-primary">Baila</span>
-                <span className="bg-gradient-to-r from-pink-500 to-fuchsia-600 bg-clip-text text-transparent">Now</span>
+                <span className="bg-gradient-to-r from-brand to-brand-secondary bg-clip-text text-transparent">Now</span>
               </span>
             </>
           )}
@@ -214,7 +214,7 @@ const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
         {/* Premium CTA */}
         <div className="px-3 pb-3">
           <NavLink to="/promocionate" onClick={onClose}
-            className="flex items-center gap-2.5 px-3 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-fuchsia-600 text-white shadow-lg shadow-pink-500/25 hover:shadow-xl hover:shadow-pink-500/30 transition-all">
+            className="flex items-center gap-2.5 px-3 py-2.5 rounded-2xl bg-gradient-to-r from-brand to-brand-secondary text-white shadow-lg shadow-brand/25 hover:shadow-xl hover:shadow-brand/30 transition-all">
             <span className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
               <Crown className="w-4 h-4" aria-hidden="true" />
             </span>
@@ -228,9 +228,9 @@ const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
         {/* Radio live indicator */}
         <div className="px-3 pb-4">
           <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-pink-50 border border-pink-100 text-gray-500 text-xs">
-            <Radio className="w-4 h-4 text-pink-500 flex-shrink-0" />
+            <Radio className="w-4 h-4 text-accent flex-shrink-0" />
             <span className="truncate text-gray-600">Radio Latino — En directo</span>
-            <span className="w-2 h-2 bg-pink-500 rounded-full animate-pulse flex-shrink-0 shadow-lg shadow-pink-500/50" />
+            <span className="w-2 h-2 bg-brand rounded-full animate-pulse flex-shrink-0 shadow-lg shadow-brand/50" />
           </div>
         </div>
       </aside>

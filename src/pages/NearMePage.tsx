@@ -542,7 +542,7 @@ const NearMePage: React.FC = () => {
             <span className="text-[10px] uppercase tracking-wider opacity-70 flex-shrink-0">Radio:</span>
             {[50, 100, 500, 5000].map(r => (
               <button key={r} onClick={() => setRadius(r as any)}
-                className={`flex-shrink-0 px-3 py-1 rounded-full text-xs font-bold transition-all ${
+                className={`flex-shrink-0 inline-flex items-center min-h-11 px-4 rounded-full text-xs font-bold transition-all ${
                   radius === r ? 'bg-white text-brand' : 'bg-white/20 text-white'
                 }`}>
                 {r >= 1000 ? `${r/1000}K km` : `${r} km`}
@@ -576,7 +576,7 @@ const NearMePage: React.FC = () => {
             { key: 'djs',     label: `DJs (${counts.djs})`,        icon: '🎧' },
           ].map(t => (
             <button key={t.key} onClick={() => setActiveTab(t.key as any)}
-              className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+              className={`flex-shrink-0 inline-flex items-center min-h-11 px-4 rounded-full text-xs font-bold transition-all ${
                 activeTab === t.key
                   ? 'bg-brand-orange text-white shadow-lg shadow-brand/30'
                   : 'bg-surface-elevated text-ink-secondary border border-hairline/10'
@@ -586,12 +586,12 @@ const NearMePage: React.FC = () => {
           ))}
         </div>
         {/* ── CHECKBOX: Solo abiertos ahora ── */}
-        <label className="flex items-center gap-2 text-xs font-bold text-ink-secondary cursor-pointer">
+        <label className="inline-flex items-center min-h-11 gap-2 text-xs font-bold text-ink-secondary cursor-pointer">
           <input
             type="checkbox"
             checked={onlyOpenNow}
             onChange={e => setOnlyOpenNow(e.target.checked)}
-            className="w-4 h-4 rounded text-brand cursor-pointer"
+            className="w-5 h-5 rounded text-brand cursor-pointer"
           />
           <span>🟢 Solo abiertos ahora</span>
         </label>

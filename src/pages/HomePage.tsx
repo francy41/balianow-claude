@@ -147,7 +147,7 @@ const FeaturedSlider: React.FC<{ navigate: ReturnType<typeof useNavigate> }> = (
           <div className="w-1 h-3 rounded-full bg-brand-orange" />
           <span className="text-[11px] font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">🔥 Lo más destacado</span>
         </div>
-        <button onClick={() => navigate('/destacados')} className="flex items-center gap-0.5 text-[10px] font-bold text-brand hover:text-brand-orange-dark transition-colors">
+        <button onClick={() => navigate('/destacados')} className="inline-flex items-center min-h-11 px-2 -mx-2 gap-0.5 text-[10px] font-bold text-brand hover:text-brand-orange-dark transition-colors">
           Ver todos <ChevronRight className="w-2.5 h-2.5" />
         </button>
       </div>
@@ -1048,7 +1048,7 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
           {/* Actividad ahora (real: abiertos + directos + planes de hoy) — no es un sistema de alertas inventado.
               En móvil: pastilla compacta clicable de una línea. En escritorio: tarjeta completa. */}
           <button onClick={() => navigate('/rutas')}
-            className="flex-shrink-0 flex sm:hidden items-center gap-1.5 bg-gradient-to-br from-brand to-fuchsia-800 rounded-full pl-1.5 pr-2.5 py-1 shadow-lg shadow-pink-950/50">
+            className="flex-shrink-0 flex sm:hidden items-center min-h-11 gap-1.5 bg-gradient-to-br from-brand to-fuchsia-800 rounded-full pl-2 pr-3 shadow-lg shadow-pink-950/50">
             <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
               <RouteIcon className="w-2.5 h-2.5 text-white" />
             </span>
@@ -1068,7 +1068,7 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
               </div>
             </div>
             <button onClick={() => navigate('/rutas')}
-              className="w-full mt-2.5 bg-white/15 hover:bg-white/25 border border-white/25 rounded-lg py-1.5 text-white text-[11px] font-extrabold transition-colors">
+              className="w-full mt-2.5 min-h-11 bg-white/15 hover:bg-white/25 border border-white/25 rounded-lg text-white text-[11px] font-extrabold transition-colors">
               Ver todos
             </button>
           </div>
@@ -1305,7 +1305,7 @@ const SuperSearchBar: React.FC<{ cityValue: string; onCitySelect: (city: string)
           <button onClick={() => { setQuery(''); onCitySelect(''); }} className="flex-shrink-0 text-ink-tertiary hover:text-gray-600"><X className="w-4 h-4" /></button>
         )}
         <button onClick={useMyLocation} disabled={locating}
-          className="flex-shrink-0 flex items-center gap-1.5 bg-gradient-to-br from-brand to-brand-secondary text-white text-xs sm:text-sm font-bold px-2.5 sm:px-4 py-2 rounded-xl disabled:opacity-60 shadow shadow-brand-deep/40">
+          className="flex-shrink-0 flex items-center justify-center min-h-11 min-w-11 gap-1.5 bg-gradient-to-br from-brand to-brand-secondary text-white text-xs sm:text-sm font-bold px-3 sm:px-4 rounded-xl disabled:opacity-60 shadow shadow-brand-deep/40">
           {locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4" />}
           <span className="hidden sm:inline">Usar mi ubicación</span>
         </button>
@@ -1406,7 +1406,7 @@ const DynamicCategoriesSection: React.FC<{ navigate: any }> = ({ navigate }) => 
             {visibleCats.length > VISIBLES && (
               <button
                 onClick={() => navigate('/explorar')}
-                className="card-float w-full mt-2 flex items-center justify-center gap-2 py-2.5 rounded-2xl bg-white text-brand hover:bg-gray-50 transition-all text-[11px] font-black uppercase tracking-widest"
+                className="card-float w-full mt-2 flex items-center justify-center min-h-11 gap-2 rounded-2xl bg-white text-brand hover:bg-gray-50 transition-all text-[11px] font-black uppercase tracking-widest"
               >
                 Ver todas <ArrowRight className="w-4 h-4" />
               </button>
