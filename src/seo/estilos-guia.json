@@ -1,0 +1,29 @@
+{
+  "_comentario": [
+    "Los estilos que tienen guia propia en /donde-bailar/<slug>/<ciudad>.",
+    "Esta es la UNICA lista. La leen DanceGuidePage (los enlaces 'otros",
+    "estilos') y scripts/gen-prerender.mjs (el HTML del build). La funcion",
+    "sitemap de Supabase lleva su propia copia porque corre en Deno y no puede",
+    "importar de src/: si se toca esta lista, hay que tocar tambien STYLES en",
+    "supabase/functions/sitemap/index.ts. Es el mismo caso que",
+    "rutas-publicas.json contra STATIC_URLS, y separarlas tiene el mismo",
+    "resultado silencioso: una pagina enlazada que nadie prerenderiza sirve el",
+    "titulo y el canonical de la PORTADA, o sea que le pide a Google que la",
+    "descarte.",
+    "",
+    "El `slug` tiene que ser un id de `dance_styles`, porque la guia filtra los",
+    "locales por las etiquetas de esa tabla. Un slug que no este ahi (paso con",
+    "'zouk') deja la pagina sin poder filtrar nada: enseña todos los locales de",
+    "la ciudad y es contenido fino repetido en cada ciudad.",
+    "",
+    "Antes de añadir un estilo, comprobar que hay locales con esa etiqueta. Una",
+    "guia vacia multiplicada por 22 ciudades resta en vez de sumar."
+  ],
+  "estilos": [
+    { "slug": "bachata", "nombre": "bachata" },
+    { "slug": "salsa", "nombre": "salsa" },
+    { "slug": "kizomba", "nombre": "kizomba" },
+    { "slug": "merengue", "nombre": "merengue" },
+    { "slug": "salsa-cubana", "nombre": "salsa cubana" }
+  ]
+}

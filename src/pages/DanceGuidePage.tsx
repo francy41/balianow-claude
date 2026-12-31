@@ -4,15 +4,28 @@ import { Calendar, MapPin, Music, ArrowRight, Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useSeo } from '../hooks/useSeo';
 
-// Estilos soportados (slug → etiqueta + sinónimos para el match)
-const STYLES: Record<string, { label: string; syn: string[] }> = {
-  bachata: { label: 'bachata', syn: ['bachata'] },
-  salsa: { label: 'salsa', syn: ['salsa'] },
-  kizomba: { label: 'kizomba', syn: ['kizomba', 'urban kiz'] },
-  merengue: { label: 'merengue', syn: ['merengue'] },
-  zouk: { label: 'zouk', syn: ['zouk'] },
-  'salsa-cubana': { label: 'salsa cubana', syn: ['cubana', 'casino', 'rueda'] },
+// Los slugs salen de la lista COMPARTIDA con el prerenderizado: enlazar a una
+// guía que nadie prerenderiza hacía que esa URL sirviera el título y el
+// canonical de la PORTADA, o sea pedirle a Google que la descarte. Pasaba con
+// merengue, zouk y salsa-cubana (3 estilos × 22 ciudades = 66 URLs).
+// `zouk` se retiró: no existe en `dance_styles`, así que su guía no podía
+// filtrar locales y enseñaba los de la ciudad entera en las 22.
+import ESTILOS_GUIA from '../seo/estilos-guia.json';
+
+// Sinónimos para casar el estilo con el TÍTULO y la categoría de los eventos,
+// que son texto libre. Los locales no los usan: se filtran por las etiquetas
+// de `dance_styles`.
+const SINONIMOS: Record<string, string[]> = {
+  bachata: ['bachata'],
+  salsa: ['salsa'],
+  kizomba: ['kizomba', 'urban kiz'],
+  merengue: ['merengue'],
+  'salsa-cubana': ['cubana', 'casino', 'rueda'],
 };
+const STYLES: Record<string, { label: string; syn: string[] }> = Object.fromEntries(
+  (ESTILOS_GUIA.estilos as { slug: string; nombre: string }[]).map(e =>
+    [e.slug, { label: e.nombre, syn: SINONIMOS[e.slug] || [e.nombre] }]),
+);
 const titleCase = (s: string) => s.replace(/-/g, ' ').split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
 interface EventRow { id: string; title: string; date: string | null; cover: string | null; category: string[] | null; }
