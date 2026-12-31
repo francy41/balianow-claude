@@ -1,9 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
-import { useUrlMosaicos, ATRIBUCION_MAPA } from '../lib/mapTiles';
-import L from 'leaflet';
-import MapErrorBoundary from '../components/MapErrorBoundary';
+// El mapa de fondo de "Planes de baile" se carga aparte. Leaflet son 152 kB y
+// se bajaban SIEMPRE al entrar en la portada — el 18% de su JavaScript — para
+// un mapa que aquí es decoración detrás de un degradado. Con `lazy` solo se
+// baja si hay pines que pintar, y mientras tanto se enseña ese mismo
+// degradado, que ya era el respaldo cuando no hay ninguno.
+// IMPORTANTE: nada de Leaflet puede volver a importarse en este fichero, o el
+// trozo regresa al paquete principal sin que nada falle a la vista.
+import MapaFondoFallback from '../components/MapaFondoFallback';
+const HomeDiscoverMap = React.lazy(() => import('../components/HomeDiscoverMap'));
 import { Play, Pause, ChevronRight, MapPin, Star, Check, X, ArrowRight, LayoutDashboard, Wallet, Briefcase, Clock, Shield, DollarSign, Users, TrendingUp, Radio, ListMusic, Plus, Volume2, SkipForward, SkipBack, Youtube, Instagram, Download, Smartphone, Video, DoorOpen, Tv, Search, Calendar, Ticket, Loader2, Route as RouteIcon, Heart, Building2, GraduationCap, Music2, Handshake, VolumeX, Sparkles, MessageCircle } from 'lucide-react';
 import { ARTISTS, EVENTS } from '../data/mockData';
 import { TOP_DANCE_CITIES } from '../data/topDanceCities';
@@ -630,19 +635,9 @@ const RutaDeHoySlider: React.FC<{ navigate: any; posts: any[] }> = ({ navigate, 
 
 // ── DYNAMIC CATEGORIES SECTION ────────────────────────────────────────
 
-// Un pin distinto (color + alarma parpadeante) por categoría, para el mapa de "Planes de baile"
-// del Home — mismos colores que las insignias de las tarjetas, para que se reconozcan a simple vista.
-const discoverPin = (ringClass: string, gradClass: string) => L.divIcon({
-  className: '',
-  html: `<div class="relative w-4 h-4"><span class="animate-ping absolute inline-flex h-full w-full rounded-full ${ringClass} opacity-80"></span><span class="relative inline-flex rounded-full h-4 w-4 bg-gradient-to-br ${gradClass} ring-2 ring-white shadow-lg"></span></div>`,
-  iconSize: [16, 16], iconAnchor: [8, 8],
-});
-const DISCOVER_PIN_ICON: Record<'plan' | 'venue' | 'evento' | 'vivo', L.DivIcon> = {
-  plan:   discoverPin('bg-pink-300', 'from-brand to-brand-secondary'),
-  venue:  discoverPin('bg-rose-300', 'from-rose-500 to-pink-700'),
-  evento: discoverPin('bg-rose-300', 'from-rose-500 to-fuchsia-700'),
-  vivo:   discoverPin('bg-red-300', 'from-red-500 to-rose-700'),
-};
+// Los pines del mapa de "Planes de baile" viven en `HomeDiscoverMap.tsx`: los
+// construye `L.divIcon`, así que dejarlos aquí volvería a meter Leaflet en el
+// paquete principal.
 
 // ── PLANES DE BAILE (Home) — mapa real, 4 métricas reales, pestañas funcionales y
 // tarjetas con fotos reales (locales/eventos/directos ya tienen foto propia en la BD;
@@ -749,24 +744,7 @@ const CITY_CENTER: Record<string, [number, number]> = {
 };
 const cityCenter = (city?: string) => city ? CITY_CENTER[city.trim().toLowerCase()] : undefined;
 
-// Encuadra automáticamente TODOS los pines reales en la vista — sin esto, si dos elementos
-// reales están en ciudades lejanas (p.ej. Madrid y La Habana), el centro medio + zoom fijo
-// puede dejar casi todos los pines fuera de la vista visible.
-const FitDiscoverPins: React.FC<{ pins: { lat: number; lng: number }[] }> = ({ pins }) => {
-  const map = useMap();
-  useEffect(() => {
-    const t = setTimeout(() => {
-      map.invalidateSize();
-      if (pins.length === 1) map.setView([pins[0].lat, pins[0].lng], 12);
-      else if (pins.length > 1) map.fitBounds(pins.map(p => [p.lat, p.lng]) as any, { padding: [28, 28], maxZoom: 11 });
-    }, 150);
-    return () => clearTimeout(t);
-  }, [pins, map]);
-  return null;
-};
-
 const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; onCityChange: (city: string) => void }> = ({ navigate, cityFilter, onCityChange }) => {
-  const urlMapa = useUrlMosaicos('oscuro');
   const [loaded, setLoaded] = useState(false);
   // Ubicación del usuario para calcular distancias reales. No se pide permiso
   // aquí: solo se lee si YA fue concedido (p. ej. desde el buscador), para no
@@ -998,23 +976,13 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
         {/* Mapa real de fondo — Planes/Abiertos ahora/Eventos/En directo a la vez, cada uno con su color y alarma */}
         <div className="absolute inset-0">
           {pins.length > 0 ? (
-            <MapErrorBoundary fallback={<div className="absolute inset-0 bg-gradient-to-br from-brand via-[#BE185D] to-brand-deep" />}>
-              {/* La atribución vuelve a estar encendida: MapTiler y OpenStreetMap
-                  la exigen en sus condiciones, y este mapa también sirve sus
-                  mosaicos aunque aquí haga de fondo. Es una línea diminuta en la
-                  esquina; apagarla sería usar el mapa fuera de licencia. */}
-              <MapContainer center={mapCenter} zoom={pins.length > 1 ? 6 : 12} style={{ width: '100%', height: '100%' }}
-                zoomControl={false} scrollWheelZoom={false}>
-                <TileLayer key={urlMapa} url={urlMapa} attribution={ATRIBUCION_MAPA} />
-                <FitDiscoverPins pins={pins} />
-                {pins.map(p => (
-                  <Marker key={p.id} position={[p.lat, p.lng]} icon={DISCOVER_PIN_ICON[p.kind]}
-                    eventHandlers={{ click: () => navigate(p.route) }} />
-                ))}
-              </MapContainer>
-            </MapErrorBoundary>
+            // Mientras baja el trozo de Leaflet se enseña el MISMO degradado
+            // que cuando no hay pines, así que no aparece ningún hueco nuevo.
+            <React.Suspense fallback={<MapaFondoFallback />}>
+              <HomeDiscoverMap pins={pins} center={mapCenter} onPinClick={navigate} />
+            </React.Suspense>
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-brand via-[#BE185D] to-brand-deep" />
+            <MapaFondoFallback />
           )}
         </div>
         {/* Degradados rosa oscuro para que el texto siempre se lea sobre el mapa */}

@@ -3363,6 +3363,50 @@ real: `/cerca` 27% y 20% —el velo, que se ve y es el unico cambio visible de
 verdad—, el resto de paginas en claro 0,34% con **delta de canal 9**, que es
 exactamente #D91177 → #D01173. En oscuro, **0,000% en todas menos `/cerca`**.
 
+## El peso del JavaScript: lo que se bajaba de verdad, no lo que avisa Vite (31/12/2026)
+Vite avisa de tres trozos de mas de 500 kB y el mayor son **736 kB de
+three.js**. Ese aviso es el que llama la atencion y **no era el problema**:
+medido con el navegador, three.js **no se baja en ninguna ruta normal** — ya
+estaba diferido para el avatar VRM. Lo que si se bajaba siempre era otra cosa.
+
+**El tamano de un trozo no es lo que cuesta; lo que cuesta es lo que el
+navegador pide.** Se midio interceptando las respuestas, no leyendo el informe
+del build.
+
+| ruta | antes | ahora |
+|---|---|---|
+| **`/`** | 843 kB | **691 kB** (−152, −18%) |
+| `/venues` | 717 kB | 717 kB |
+| `/cerca` | 577 kB | 577 kB |
+| `/muro` | 577 kB | 577 kB |
+
+- **Leaflet (152 kB) se bajaba SIEMPRE en la portada**, que es por donde entra
+  casi todo el mundo, para un mapa que ahi es **decoracion de fondo** detras de
+  un degradado y de un bloque de texto.
+- **Se podia diferir sin que se note porque el respaldo ya existia y es el
+  mismo**: cuando no hay pines, la portada ya pintaba ese degradado. Asi que
+  mientras baja el trozo se enseña exactamente lo que ya se enseñaba, no un
+  hueco ni un esqueleto nuevo.
+- **La trampa es el fichero del respaldo.** El degradado se puso primero como
+  export de `HomeDiscoverMap.tsx`, y eso **devuelve Leaflet al paquete
+  principal**: importar cualquier cosa de ese modulo arrastra el modulo entero.
+  Vive en `MapaFondoFallback.tsx`, solo. Lo mismo con los iconos de pin, que
+  llaman a `L.divIcon`: todo lo que toca Leaflet esta DENTRO del modulo
+  diferido. Si alguien devuelve uno de esos imports a `HomePage.tsx`, **no
+  falla nada a la vista** y los 152 kB vuelven en silencio.
+- **Probado que el mapa sigue funcionando**, que es lo que un cambio asi puede
+  romper sin avisar: con Supabase bloqueado en esta sesion no hay pines, asi
+  que se forzaron dos en un build de usar y tirar. Resultado: contenedor
+  Leaflet presente, **2 pines**, 4 mosaicos pedidos, atribucion intacta y
+  **cero errores de pagina**. El parche se quito despues (`grep` a 0).
+- Comparacion visual contra el build anterior: **maximo 0,004%**, o sea nada.
+
+**Lo que NO se toca y por que**: los 552 kB que quedan en todas las rutas son
+**react-dom + el cliente de Supabase**. Supabase hace falta en cada pagina
+(sesion y permisos), asi que partirlo no baja ni un byte de la primera carga,
+solo cambia como se cachea. Las **rutas ya estan divididas** (60 `lazy` en
+`App.tsx`), asi que eso tampoco estaba pendiente.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo
