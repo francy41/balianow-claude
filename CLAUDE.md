@@ -3549,6 +3549,85 @@ Añadido, Play lo acepto y ahora dice 25.
   pagina viva de Google. Instalar sigue importando porque hay que **resumir los
   comentarios** de los testers para que concedan produccion.
 
+## Avisos al movil: la mitad dificil YA ESTABA hecha (31/12/2026)
+Lo pidio la propietaria: *«que si deciden alguna venta, alguna contratacion,
+algun mensaje, al usuario le salte al movil y se escuche»*. Al mirarlo, **casi
+todo existia y nadie lo habia conectado al final del camino**:
+
+| pieza | estado |
+|---|---|
+| tabla `notifications` (user_id, type, title, body, link, read) | ya estaba |
+| triggers que la rellenan (venta, reserva, consulta, retirada, mensaje) | ya estaban (`push_notification_sistema`) |
+| tiempo real por `postgres_changes` | ya estaba |
+| campana con contador y aviso visual (`NotificationsBell`) | ya estaba |
+| **que suene y vibre al llegar** | **anadido** |
+| **que avise con la app CERRADA** | **falta Firebase** |
+
+- **Con la app abierta ya funciona del todo** y no hizo falta ni un permiso:
+  `avisar()` vibra y suena cuando entra la fila. Suena **solo al anadirla de
+  verdad**, no en un reenvio del tiempo real.
+- **`@capacitor/haptics` llevaba instalado sin usarse**, como `useCapacitor` y
+  el avatar VRM. Su permiso `VIBRATE` **ya viaja dentro del APK**, asi que la
+  vibracion no cambia nada en Play ni en Seguridad de Datos.
+- **El sonido se sintetiza con Web Audio**, no es un MP3: son dos notas, pesaria
+  mas la peticion que el sonido, y un fichero mas es otra cosa que se puede
+  quedar sin desplegar. Los navegadores **bloquean el audio hasta que hay una
+  interaccion**, asi que falla en silencio a proposito.
+
+### Lo que falta es de la cuenta de Firebase, no del codigo
+Para que el movil suene con la app cerrada hace falta **FCM**, y eso son cuatro
+cosas que salen de una cuenta de Google, no del repositorio:
+
+1. Un proyecto de **Firebase** y un `google-services.json` para
+   `com.bailanow.app`. **Es un fichero de configuracion, no un secreto**, pero
+   aun asi no se commitea en un repo publico: va como secreto del workflow,
+   igual que el keystore.
+2. `@capacitor/push-notifications` instalado y sincronizado.
+3. El permiso **`POST_NOTIFICATIONS`** en el manifiesto (**obligatorio desde
+   Android 13**) y pedido en tiempo de ejecucion. **Es un permiso nuevo: no se
+   anade sin decirlo**, y obliga a repasar la ficha de Play.
+4. Una Edge Function que, al insertarse una fila en `notifications`, llame a
+   FCM con la clave de servicio. El disparador puede ser un trigger con
+   `pg_net`, que ya esta en el proyecto.
+
+**Y una tabla `push_tokens`** (user_id, token, plataforma, created_at), porque
+un token de FCM es **por dispositivo**, no por persona: quien entra desde el
+movil y la tablet tiene dos. Con RLS y sin GRANT para nadie salvo lo justo, que
+un token ajeno permite escribirle a esa persona.
+
+**Decision de producto pendiente**: si el aviso se manda siempre o solo cuando
+la persona lo activa. Lo segundo es lo correcto —y lo que pidio la
+propietaria, *«que el usuario tenga la opcion»*— y necesita una columna de
+preferencias por tipo (ventas, mensajes, reservas), no un interruptor unico:
+quien vende no quiere enterarse de cada like.
+
+## El tacto de la app, y por que no hay una regla global de `:active`
+La propietaria pidio *«una animacion al pulsar, como si fuera un videojuego»*.
+Lo evidente seria una regla global `button:active { transform: scale(.97) }`.
+**Eso romperia media app**, y conviene dejarlo escrito porque es el camino al
+que se vuelve siempre:
+
+- Decenas de botones de la app llevan ya transformaciones de Tailwind
+  (`-translate-y-1/2` para centrarse en vertical, por ejemplo). Tailwind las
+  compone con variables CSS; un `transform: scale()` escrito a mano **las pisa
+  enteras**, asi que el boton **saltaria de sitio** en lugar de botar.
+- Por eso el bote va en una clase propia (`.bn-pop`) sobre un nodo que no
+  tiene ninguna otra transformacion, y los demas toques usan el
+  `active:scale-95` de Tailwind, que ya estaba en 63 sitios.
+- La animacion se vuelve a disparar porque la `key` del nodo cambia al
+  activarse y React lo remonta. Sin eso solo se veria la primera vez.
+- Todo se calla con `prefers-reduced-motion: reduce`, la vibracion incluida:
+  quien no quiere movimiento tampoco quiere sacudidas.
+
+### 3D de verdad en la interfaz: lo que cuesta
+`three.js` ya esta en el proyecto, pero **en diferido y solo para el avatar
+VRM**: son **736 kB** que hoy no se baja nadie en una ruta normal. Meter 3D en
+la portada los pondria en la primera carga y **deshace de un golpe** los 152 kB
+que se acaban de quitar diferiendo Leaflet, que es por donde entra casi todo el
+mundo. Lo que si sale gratis son las transformaciones 3D de CSS (inclinacion,
+parallax, profundidad al pulsar): **0 kB** y las acelera la GPU. Decidir cual
+antes de empezar, porque no son lo mismo ni de lejos.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo
