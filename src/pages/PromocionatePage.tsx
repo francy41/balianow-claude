@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase';
 import { useAuthStore, useUIStore, useCartStore } from '../store/appStore';
 import { StarRating, Badge } from '../components/ui';
 import BookingModal from '../components/BookingModal';
+import BarraInferiorFija from '../components/BarraInferiorFija';
 import BusinessQRModal from '../components/BusinessQRModal';
 import SplitPaymentModal from '../components/SplitPaymentModal';
 import BusinessToolsHub from '../components/BusinessToolsHub';
@@ -1218,7 +1219,7 @@ const PromocionatePage: React.FC = () => {
 
       {/* Sticky cart bar — solo cuando el drawer está CERRADO para no tapar el botón de pagar */}
       {cart.items.length > 0 && !cartOpen && (
-        <div className="fixed bottom-16 lg:bottom-0 left-0 right-0 z-[55] px-4 pb-3 lg:hidden pointer-events-none">
+        <BarraInferiorFija className="z-[55] px-4 pb-3 lg:hidden pointer-events-none">
           <button
             onClick={() => setCartOpen(true)}
             className="w-full pointer-events-auto bg-gradient-to-r from-pink-700 via-fuchsia-700 to-pink-700 text-white rounded-2xl shadow-2xl px-5 py-3 flex items-center gap-3"
@@ -1239,7 +1240,7 @@ const PromocionatePage: React.FC = () => {
               <ArrowRight className="w-3.5 h-3.5" />
             </div>
           </button>
-        </div>
+        </BarraInferiorFija>
       )}
 
       {/* Cart Drawer */}

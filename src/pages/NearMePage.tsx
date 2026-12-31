@@ -7,9 +7,10 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MapPin, Navigation, Search, Star, Calendar, Music, Users, X, Map, ChevronRight, AlertCircle } from 'lucide-react';
 import { supabase, PUBLIC_PROFILE_COLUMNS } from '../lib/supabase';
-import { resolveCityCoords } from '../lib/geo';
+import { resolveCityCoords, formatearDistancia } from '../lib/geo';
 import LivePreviewModal, { type LiveSessionLite } from '../components/LivePreviewModal';
 import AppImage from '../components/ui/AppImage';
+import BarraInferiorFija from '../components/BarraInferiorFija';
 import { usePageMeta } from '../hooks/usePageMeta';
 
 // Geo distance (Haversine in km)
@@ -386,7 +387,7 @@ const NearMePage: React.FC = () => {
           )}
           {/* Distancia */}
           <span className="absolute bottom-1.5 right-1.5 bg-black/70 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">
-            {it.distance!.toFixed(1)} km
+            {formatearDistancia(it.distance!)}
           </span>
           {/* Precio si es live de pago */}
           {it.type === 'live' && it.pricing_mode === 'paid' && it.price && (
@@ -453,7 +454,7 @@ const NearMePage: React.FC = () => {
           </div>
           <div className="text-right flex-shrink-0">
             <div className="bg-pink-50 dark:bg-brand-deep/20 rounded-full px-2 py-1">
-              <p className="text-[10px] font-black text-brand dark:text-pink-300">{it.distance!.toFixed(1)} km</p>
+              <p className="text-[10px] font-black text-brand dark:text-pink-300">{formatearDistancia(it.distance!)}</p>
             </div>
           </div>
         </header>
@@ -705,14 +706,18 @@ const NearMePage: React.FC = () => {
         </div>
       )}
 
-      {/* ── Map shortcut — barra ancha sobre el bottom nav, sin solapar FABs ── */}
+      {/* ── Map shortcut — barra ancha sobre el bottom nav ──
+          Iba a bottom-[68px] fijo: en un móvil con barra de gestos el nav
+          mide más de 68 px y la barra quedaba medio tapada, y el botón de
+          donar (a la izquierda, a su misma altura) se le montaba encima.
+          Ahora se apoya en el nav y empuja los botones hacia arriba. */}
       {position && (
-        <div className="fixed left-0 right-0 bottom-[68px] lg:bottom-4 z-30 px-3 pointer-events-none">
+        <BarraInferiorFija className="z-30 px-3 pb-2 pointer-events-none">
           <button onClick={() => navigate('/mapa')}
             className="pointer-events-auto w-full sm:w-auto sm:mx-auto sm:max-w-xs flex items-center justify-center gap-2 bg-brand-orange text-white px-5 py-3.5 rounded-2xl shadow-2xl shadow-brand/40 font-bold text-base active:scale-95 transition-transform mx-auto block">
             <Map className="w-5 h-5" /> Ver mapa
           </button>
-        </div>
+        </BarraInferiorFija>
       )}
 
       <LivePreviewModal isOpen={!!livePreview} onClose={() => setLivePreview(null)} session={livePreview} />

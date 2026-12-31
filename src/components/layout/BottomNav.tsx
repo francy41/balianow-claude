@@ -32,8 +32,12 @@ const BottomNav: React.FC = () => {
     {!isHome && (
     <button
       onClick={() => window.dispatchEvent(new Event('bn:open-search'))}
-      className="lg:hidden fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] right-4 z-30 w-12 h-12 rounded-full bg-brand-orange text-white shadow-2xl shadow-brand/40 flex items-center justify-center active:scale-95"
-      style={{ marginBottom: 'env(safe-area-inset-bottom, 0px)' }}
+      // El área segura ya va dentro de --bn-flot. Antes estaba además en un
+      // `marginBottom`, o sea contada dos veces: en un móvil con barra de
+      // gestos el botón quedaba más alto de lo previsto y se montaba con lo
+      // que hubiera encima.
+      className="lg:hidden fixed bottom-[var(--bn-flot)] right-4 z-30 w-12 h-12 rounded-full bg-brand-orange text-white shadow-2xl shadow-brand/40 flex items-center justify-center active:scale-95"
+      aria-label="Buscar"
       title="Buscar"
     >
       <Search className="w-5 h-5" />

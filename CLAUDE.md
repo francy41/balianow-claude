@@ -3407,6 +3407,148 @@ del build.
 solo cambia como se cachea. Las **rutas ya estan divididas** (60 `lazy` en
 `App.tsx`), asi que eso tampoco estaba pendiente.
 
+## La zona de abajo tenia seis alturas distintas y nadie se hablaba (31/12/2026)
+Lo vio la propietaria en el movil: *«hay botones que tapan a otros, se pone un
+poco incomodo para navegar»*. La causa no era un boton mal puesto: **cada cosa
+que flota abajo se inventaba su hueco** — `bottom-16`, `bottom-24`,
+`bottom-32`, `bottom-36`, `bottom-[68px]`, `bottom-[calc(4.5rem+safe)]`,
+`bottom-[calc(9rem+safe)]` — asi que ninguna sabia de la existencia de las
+demas. Cualquier arreglo pieza a pieza vuelve a romperse al añadir la
+siguiente.
+
+Ahora hay **una sola escalera**, en `:root` de `src/index.css`:
+
+| variable | que es |
+|---|---|
+| `--bn-nav-h` | alto del BottomNav (`3.5rem` + area segura; **0 en escritorio**) |
+| `--bn-bar-h` | alto de la barra fija que haya encima del nav, **medida sola** |
+| `--bn-flot` | donde empieza la fila de botones flotantes (derivada de las dos) |
+
+Regla al añadir algo abajo: **barra ancha** -> `bottom: var(--bn-nav-h)` y
+envolverla en `BarraInferiorFija` · **boton suelto** -> `var(--bn-flot)` ·
+**segunda fila** -> `calc(var(--bn-flot) + 3.5rem)`, o `+ 4.75rem` si debajo
+esta el FAB de 64 px del Home.
+
+- **`--bn-bar-h` se MIDE, no se escribe.** `useBarraInferior` observa la barra
+  con `ResizeObserver` y publica el **maximo**, no la suma: dos barras a la vez
+  se tapan entre ellas, no se apilan. Al desmontarse vuelve a 0 sola.
+- **`BarraInferiorFija` existe para que el hook no sea condicional.**
+  `HomePage` tiene 3.000 lineas y la barra de radio esta dentro de un `&&`;
+  meter el hook ahi habria repetido exactamente la caida del `DonationButton`
+  («Rendered more hooks than during the previous render»). Pasado
+  `npm run lint:hooks`.
+- **El area segura se contaba DOS veces** en el boton de buscar del BottomNav:
+  una en `bottom:` y otra en un `marginBottom: env(safe-area-inset-bottom)`.
+  En un movil con barra de gestos eso son ~34 px de mas.
+- **Los avisos (`ToastContainer`) estaban DETRAS del nav** en movil
+  (`bottom-6`), o sea que las confirmaciones no se veian.
+- **En escritorio no cambia nada**: `--bn-nav-h: 0px` reproduce exactamente el
+  `lg:bottom-4` de antes. Y en movil sin barra, `3.5rem + safe + 1rem` da el
+  mismo numero que el viejo `4.5rem + safe`.
+
+**Medido, no estimado**, con Playwright sobre `dist/` servido en local, a 360,
+390 y 412 px de ancho, en 7 rutas y con y sin barra inferior: **0 solapes, 0
+elementos tapados, 0 pestañas del nav inalcanzables, 0 errores de JS**.
+
+### El antes solo se pudo medir forzando la barra de `/cerca`
+Es el detalle de metodo que importa. Mi primera comparacion dio **0 solapes
+tambien en el build viejo**, y la conclusion correcta no era «entonces no habia
+problema» sino **«la prueba no reproduce la condicion»**: la barra «Ver mapa»
+de `/cerca` solo aparece con ubicacion, y sin ella no hay nada que solapar.
+Concediendo el permiso en el navegador (`permissions: ['geolocation']`) la
+barra sale y el antes/despues queda en numeros:
+
+| sobre la barra «Ver mapa» | antes | ahora |
+|---|---|---|
+| boton de tema | 1.936 px² | **0** |
+| boton de donar | 1.600 px² | **0** |
+| boton de buscar | 2.304 px² | **0** |
+
+Dos avisos para quien mida aqui:
+- **El aviso de cookies tapa el nav entero en cada carga nueva** y ahogaba la
+  señal (133 solapes de ruido). Hay que sembrar `bailanow-cookie-consent` en
+  `localStorage` antes de cargar.
+- **Solo cuenta el cromo FIJO.** El contenido que pasa por debajo del nav al
+  hacer scroll no es un solape, es como funciona una barra fija; contarlo daba
+  decenas de falsos positivos. Y dos pestañas contiguas del nav comparten
+  borde: a 412 px el redondeo de subpixeles da 1 px de «solape» que no tapa
+  nada.
+- **El mini-reproductor de radio del Home es codigo muerto**: `setPlaying` solo
+  se llama con `null`, asi que `playing !== null` nunca se cumple y esa barra
+  **no puede aparecer**. Lo que se ve en la portada encima del FAB es la tira
+  `TvRadioStrip`, que es contenido normal.
+
+### `/mapa`: Leaflet reparte z-index 200-700 y competian con la app
+`.leaflet-container` no crea contexto de apilamiento, asi que esos numeros van
+**directos** contra los de la app, y el nav es z-40. Puesto
+`.leaflet-container { z-index: 0 }`, que los encierra sin tocar una linea de
+Leaflet.
+
+- **Lo unico demostrado aqui es la atribucion**: antes acababa en el pixel 844
+  (debajo del nav, invisible) y ahora en el 788, justo encima. **No es
+  cosmetico: la licencia de CARTO y OpenStreetMap obliga a mostrarla.** Se sube
+  con `.mapa-pantalla-completa .leaflet-bottom { bottom: var(--bn-nav-h) }`,
+  acotado al mapa a pantalla completa porque en el mapa de fondo del Home el
+  contenedor es pequeño y la sacaria fuera.
+- **Que el mapa tapara el nav NO se pudo reproducir en esta sesion**: sin
+  mosaicos (la red los bloquea) las capas de Leaflet miden 0 px de alto y no
+  tapan nada, ni siquiera sirviendo mosaicos falsos. Lo que lo apoya es la
+  captura de la propietaria: en ella la atribucion se ve pegada al borde
+  inferior, justo donde deberia estar el nav. **Pendiente de que lo confirme en
+  su movil.**
+- Los controles propios del mapa (ubicarme, contador de resultados) iban a
+  `bottom-32` fijo y **quedaban debajo de la ficha** al seleccionar un local.
+  Ahora cuelgan de `--bn-flot` y suben cuando hay ficha.
+
+### Kilometros en el mapa
+`formatearDistancia(km)` vive en `src/lib/geo.ts` y lo usan el globo del pin, la
+ficha del local seleccionado y las dos distancias de `/cerca`, que antes
+pintaban `0.9 km` a mano y ahora dicen **900 m**.
+
+- **Es LINEA RECTA, no ruta**, y por eso el texto dice «a 29 km de ti» sin
+  prometer tiempo. **Un tiempo estimado de viaje no se inventa**: exige un
+  servicio de rutas de pago (Google Directions, Mapbox, ORS) y un numero
+  inventado es peor que no dar ninguno.
+- **La posicion se coge en silencio SOLO si el permiso ya estaba concedido**
+  (`navigator.permissions.query`). Si esta en «preguntar» no se pide: un
+  dialogo del sistema nada mas abrir el mapa, sin que nadie lo haya pedido, es
+  lo que hace que la gente diga que no para siempre. El boton de ubicarme sigue
+  siendo el camino explicito.
+- Probado con un **build de usar y tirar** con dos locales y una posicion
+  sembrados (la red no alcanza Supabase), y revertido despues: globo
+  «🧭 a 29 km de ti» y ficha «📍 Madrid · a 29 km» para Colmenar Viejo ->
+  Azucar, que es la distancia real.
+- **Trampa al sembrar**: el primer intento puso los datos DESPUES de las
+  llamadas a Supabase y no aparecio ni un pin, porque aqui esas llamadas se
+  quedan colgadas y `setItems` no llega a ejecutarse. Hay que sembrar al
+  principio de `load()`.
+
+Ficheros: `src/index.css`, `src/hooks/useBarraInferior.ts`,
+`src/components/BarraInferiorFija.tsx`, `src/lib/geo.ts`, `src/App.tsx`,
+`MapPage`, `NearMePage`, `HomePage`, `RadioPage`, `PromocionatePage`,
+`FeedPage`, `PublicProfilePage`, `BottomNav`, `DarkModeToggle`,
+`DonationButton`, `HomeFabStack`, `LiveFab`, `ui/index.tsx`, y los tres paneles
+de administracion.
+
+## Play Store: el grupo de Google hay que AÑADIRLO a la lista de testers (31/12/2026)
+Dos personas de 24 habian aceptado y **0 instalaciones** en todo el mundo. El
+enlace de prueba cerrada solo funciona para cuentas que esten en la lista, asi
+que se creo el grupo publico `bailanow-testers@googlegroups.com`
+(`groups.google.com/g/bailanow-testers`) para que cualquiera se apunte solo,
+sin tener que recoger correos uno a uno.
+
+**El grupo no servia de nada porque nunca se añadio a la lista del canal
+Alpha.** La pista estaba en el propio panel: la lista decia **24 usuarios**, los
+mismos correos sueltos de siempre. Si el grupo estuviera dentro, diria 25.
+Añadido, Play lo acepto y ahora dice 25.
+
+- **El contador de la lista es la comprobacion**: un numero que no sube
+  significa que no se guardo, por mucho que el formulario parezca aceptarlo.
+- Los 14 dias cuentan desde que cada persona **se apunta** («ha participado»),
+  no desde que instala — corregido respecto a lo que se dijo antes, leido de la
+  pagina viva de Google. Instalar sigue importando porque hay que **resumir los
+  comentarios** de los testers para que concedan produccion.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo

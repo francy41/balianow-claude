@@ -132,7 +132,7 @@ const ToastItem: React.FC<{ toast: Toast; onRemove: () => void }> = ({ toast, on
 
 export const ToastContainer: React.FC = () => {
   const { toasts, removeToast } = useUIStore();
-  return <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2">{toasts.map(t => <ToastItem key={t.id} toast={t} onRemove={() => removeToast(t.id)} />)}</div>;
+  return <div className="fixed bottom-[calc(var(--bn-flot)+4.75rem)] right-4 lg:bottom-6 lg:right-6 z-50 flex flex-col gap-2">{toasts.map(t => <ToastItem key={t.id} toast={t} onRemove={() => removeToast(t.id)} />)}</div>;
 };
 
 // ── INPUT ──────────────────────────────────────────────────────────────────

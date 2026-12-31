@@ -161,7 +161,7 @@ const FeedPage: React.FC = () => {
       {/* Botón flotante en móvil, donde el de arriba queda lejos del pulgar */}
       {isAuthenticated && !componer && (
         <button onClick={() => setComponer(true)}
-          className="sm:hidden fixed bottom-[calc(9rem+env(safe-area-inset-bottom,0px))] right-4 z-30 w-14 h-14 rounded-full bg-brand-orange text-white shadow-lg shadow-brand/40 flex items-center justify-center active:scale-95 transition-transform"
+          className="sm:hidden fixed bottom-[calc(var(--bn-flot)+3.5rem)] right-4 z-30 w-14 h-14 rounded-full bg-brand-orange text-white shadow-lg shadow-brand/40 flex items-center justify-center active:scale-95 transition-transform"
           title="Publicar">
           <Plus className="w-7 h-7" />
         </button>

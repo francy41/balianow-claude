@@ -170,7 +170,7 @@ const App: React.FC = () => {
                 recortada por la barra lateral (240 px): en una pantalla de 1920
                 sobraban casi 200 px muertos a cada lado y parecía un fallo.
                 1600 aprovecha el ancho normal y sigue frenando en pantallas 4K. */}
-            <main className="pt-14 pb-24 lg:pb-6 min-h-screen max-w-[1600px] mx-auto w-full">
+            <main className="pt-14 pb-[calc(var(--bn-nav-h)+var(--bn-bar-h)+1.5rem)] min-h-screen max-w-[1600px] mx-auto w-full">
               <Suspense fallback={<FullPageLoader />}>
                 <RouteErrorBoundary>
                 <Routes>

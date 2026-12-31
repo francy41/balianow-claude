@@ -86,6 +86,25 @@ export function distanceKm(a: LatLng, b: LatLng): number {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+/**
+ * Distancia para enseñar a una persona, no para un informe.
+ *
+ * `toFixed(1)` a secas daba "0.5 km" para algo que está a cinco minutos
+ * andando y "1452.0 km" para Buenos Aires, con un decimal que no significa
+ * nada a esa escala. Por debajo de 1 km se habla en metros, y el decimal
+ * solo se mantiene mientras aporta algo.
+ *
+ * Es una línea RECTA, no una ruta: por eso la interfaz dice "aprox.". Dar un
+ * tiempo de trayecto exigiría un servicio de rutas externo y de pago, y un
+ * número inventado ahí es peor que no ponerlo.
+ */
+export function formatearDistancia(km: number): string {
+  if (!isFinite(km) || km < 0) return '';
+  if (km < 1) return `${Math.max(10, Math.round((km * 1000) / 10) * 10)} m`;
+  if (km < 10) return `${km.toFixed(1).replace('.', ',')} km`;
+  return `${Math.round(km)} km`;
+}
+
 /** Si lat/lng existen úsalos, si no resuelve desde la ciudad. */
 export function pointFor(obj: { lat?: number | null; lng?: number | null; city?: string | null }): LatLng | null {
   if (typeof obj.lat === 'number' && typeof obj.lng === 'number') {

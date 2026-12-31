@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 // IMPORTANTE: nada de Leaflet puede volver a importarse en este fichero, o el
 // trozo regresa al paquete principal sin que nada falle a la vista.
 import MapaFondoFallback from '../components/MapaFondoFallback';
+import BarraInferiorFija from '../components/BarraInferiorFija';
 const HomeDiscoverMap = React.lazy(() => import('../components/HomeDiscoverMap'));
 import { Play, Pause, ChevronRight, MapPin, Star, Check, X, ArrowRight, LayoutDashboard, Wallet, Briefcase, Clock, Shield, DollarSign, Users, TrendingUp, Radio, ListMusic, Plus, Volume2, SkipForward, SkipBack, Youtube, Instagram, Download, Smartphone, Video, DoorOpen, Tv, Search, Calendar, Ticket, Loader2, Route as RouteIcon, Heart, Building2, GraduationCap, Music2, Handshake, VolumeX, Sparkles, MessageCircle } from 'lucide-react';
 import { ARTISTS, EVENTS } from '../data/mockData';
@@ -2573,7 +2574,7 @@ const HomePage: React.FC = () => {
 
       {/* ── PERSISTENT MINI PLAYER (when playing) ── */}
       {playing !== null && playing < 100 && radioStations[playing] && (
-        <div className="fixed bottom-16 lg:bottom-0 left-0 right-0 z-50 bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 border-t border-brand/20 px-4 py-2 flex items-center gap-3 backdrop-blur-xl shadow-2xl">
+        <BarraInferiorFija className="z-50 bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 border-t border-brand/20 px-4 py-2 flex items-center gap-3 backdrop-blur-xl shadow-2xl">
           <div className="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-gray-700">
             <img src={radioStations[playing].img} alt="" className="w-full h-full object-cover"
               onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
@@ -2597,7 +2598,7 @@ const HomePage: React.FC = () => {
           <button onClick={() => setPlaying(null)} className="p-1 text-white/30 hover:text-white transition-colors">
             <X className="w-3.5 h-3.5" />
           </button>
-        </div>
+        </BarraInferiorFija>
       )}
 
       {/* ── PANEL SUPERADMIN ── */}

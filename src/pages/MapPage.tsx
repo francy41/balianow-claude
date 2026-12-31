@@ -10,6 +10,7 @@ import { supabase, PUBLIC_PROFILE_COLUMNS } from '../lib/supabase';
 import MapErrorBoundary from '../components/MapErrorBoundary';
 import AppImage from '../components/ui/AppImage';
 import { avatarIniciales } from '../lib/avatarIniciales';
+import { distanceKm, formatearDistancia } from '../lib/geo';
 
 // ── Leaflet icon fix (bundled icons) ────────────────────────────────────
 // @ts-expect-error - leaflet internal
@@ -226,6 +227,27 @@ const MapPage: React.FC = () => {
 
   const selectedItem = items.find(it => it.id === selected);
 
+  // Si la persona ya dio permiso antes (viene de /cerca, o pulsó el botón en
+  // otra visita), se coge la posición sin preguntar nada para poder enseñar
+  // las distancias nada más entrar. Si el permiso está en "preguntar" NO se
+  // pide: un diálogo del sistema al abrir el mapa, sin que nadie lo haya
+  // pedido, es justo lo que hace que la gente diga que no para siempre.
+  useEffect(() => {
+    if (!navigator.geolocation || !navigator.permissions?.query) return;
+    let vivo = true;
+    navigator.permissions.query({ name: 'geolocation' as PermissionName })
+      .then(estado => {
+        if (!vivo || estado.state !== 'granted') return;
+        navigator.geolocation.getCurrentPosition(
+          pos => { if (vivo) setUserPos([pos.coords.latitude, pos.coords.longitude]); },
+          () => {},
+          { timeout: 8000, enableHighAccuracy: false, maximumAge: 300000 }
+        );
+      })
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, []);
+
   const handleLocate = () => {
     if (!navigator.geolocation) return;
     setLocating(true);
@@ -307,7 +329,7 @@ const MapPage: React.FC = () => {
       )}
 
       {/* ── MAP ── */}
-      <div className="flex-1">
+      <div className="flex-1 mapa-pantalla-completa">
         <MapErrorBoundary>
         <MapContainer
           center={[40.4168, -3.7038]}
@@ -343,6 +365,11 @@ const MapPage: React.FC = () => {
                     style={{ width: '100%', height: 80, objectFit: 'cover', borderRadius: 8, marginBottom: 8 }} />}
                   <strong style={{ fontSize: 13, color: '#111' }}>{it.name}</strong>
                   <p style={{ fontSize: 11, color: '#6b7280', margin: '4px 0' }}>📍 {it.city}{it.country ? `, ${it.country}` : ''}</p>
+                  {userPos && (
+                    <p style={{ fontSize: 11, color: '#111', fontWeight: 700, margin: '2px 0' }}>
+                      🧭 a {formatearDistancia(distanceKm({ lat: userPos[0], lng: userPos[1] }, { lat: it.lat, lng: it.lng }))} de ti
+                    </p>
+                  )}
                   {it.genre && <p style={{ fontSize: 11, color: '#6b7280', margin: '2px 0' }}>🎵 {it.genre}</p>}
                   {it.date && <p style={{ fontSize: 11, color: '#6b7280', margin: '2px 0' }}>📅 {it.date}</p>}
                   <button
@@ -365,7 +392,8 @@ const MapPage: React.FC = () => {
 
       {/* ── LOCATE BUTTON ── */}
       <button onClick={handleLocate}
-        className="absolute bottom-32 right-4 z-[1000] w-12 h-12 bg-white dark:bg-gray-900 rounded-2xl shadow-xl flex items-center justify-center border border-gray-100 dark:border-gray-700 active:scale-95 transition-all"
+        className={`absolute ${selected ? 'bottom-[calc(var(--bn-flot)+11rem)]' : 'bottom-[calc(var(--bn-flot)+3.5rem)]'} right-4 z-[1000] w-12 h-12 bg-white dark:bg-gray-900 rounded-2xl shadow-xl flex items-center justify-center border border-gray-100 dark:border-gray-700 active:scale-95 transition-all`}
+        aria-label="Centrar el mapa en mi ubicación"
       >
         {locating
           ? <div className="w-5 h-5 border-2 border-brand border-t-transparent rounded-full animate-spin" />
@@ -374,14 +402,14 @@ const MapPage: React.FC = () => {
       </button>
 
       {/* ── COUNTER ── */}
-      <div className="absolute bottom-32 left-4 z-[1000] bg-white dark:bg-gray-900 rounded-2xl shadow-xl px-3 py-2 border border-gray-100 dark:border-gray-700">
+      <div className={`absolute ${selected ? 'bottom-[calc(var(--bn-flot)+11rem)]' : 'bottom-[calc(var(--bn-flot)+3.5rem)]'} left-4 z-[1000] bg-white dark:bg-gray-900 rounded-2xl shadow-xl px-3 py-2 border border-gray-100 dark:border-gray-700`}>
         <p className="text-xs font-bold text-gray-900 dark:text-white">{filteredItems.length} resultados</p>
         <p className="text-[10px] text-ink-tertiary">en el mapa</p>
       </div>
 
       {/* ── SELECTED CARD ── */}
       {selectedItem && (
-        <div className="absolute bottom-16 left-3 right-3 z-[1000] bg-white dark:bg-gray-900 rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+        <div className="absolute bottom-[calc(var(--bn-nav-h)+var(--bn-bar-h)+0.75rem)] left-3 right-3 z-[1000] bg-white dark:bg-gray-900 rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
           <div className="relative">
             {/* La imagen va SIEMPRE, y no dentro de un `&&`, porque es lo único
                 que da altura a este contenedor: el degradado, la X y el nombre
@@ -398,7 +426,12 @@ const MapPage: React.FC = () => {
             <div className="absolute bottom-2 left-3 right-3 flex items-end justify-between">
               <div>
                 <h3 className="text-white font-black text-base leading-tight">{selectedItem.name}</h3>
-                <p className="text-white/80 text-xs">📍 {selectedItem.city}</p>
+                <p className="text-white/80 text-xs">
+                  📍 {selectedItem.city}
+                  {userPos && (
+                    <> · <strong className="text-white">a {formatearDistancia(distanceKm({ lat: userPos[0], lng: userPos[1] }, { lat: selectedItem.lat, lng: selectedItem.lng }))}</strong></>
+                  )}
+                </p>
               </div>
               <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-white/95 text-gray-800 capitalize">
                 {selectedItem.type === 'venue' ? '🏛️ Local' : selectedItem.type === 'event' ? '🎉 Evento' : selectedItem.type === 'dancer' ? '💃 Bailarín' : selectedItem.type === 'dj' ? '🎧 DJ' : '🎤 Artista'}
