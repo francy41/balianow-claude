@@ -11,7 +11,7 @@ import DemoBadge from '../components/DemoBadge';
 import ClaimProfileButton from '../components/ClaimProfileButton';
 import { isClaimed, UNCLAIMED_TOAST } from '../lib/ownership';
 import type { Artist, Event as EventType } from '../data/mockData';
-import { Badge, StarRating, EmptyState, Button, Avatar } from '../components/ui';
+import { Badge, StarRating, EmptyState, Button, Avatar, AppImage } from '../components/ui';
 import { FilterFacet, ActiveFilterBar, FilterPanel } from '../components/SmartFilters';
 import { useAuthStore, useUIStore, getYouTubeId, useSiteConfigStore } from '../store/appStore';
 import BookingModal from '../components/BookingModal';
@@ -230,7 +230,7 @@ const EventCard: React.FC<{
   return (
     <div onClick={onClick} className="group bg-surface-elevated rounded-3xl overflow-hidden cursor-pointer shadow-elevation-1 hover:shadow-elevation-3 hover:-translate-y-1 transition-all duration-300 border border-hairline/10">
       <div className="relative h-44 overflow-hidden bg-surface-elevated-2">
-        <img src={event.cover} alt={event.title} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        <AppImage src={event.cover} alt={event.title} fallback="landscape" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
         <DemoBadge ownerId={(event as any).userId} className="absolute top-3 left-3 z-10" />
         <div className="absolute top-3 right-3 bg-gray-900 rounded-xl px-2.5 py-1.5 flex flex-col items-center shadow-lg">
@@ -432,7 +432,7 @@ const EventDetail: React.FC<{ eventId: string }> = ({ eventId }) => {
     <div className="min-h-screen bg-surface pb-10">
       {/* ── HERO BANNER ── */}
       <section className="relative h-72 sm:h-[420px] overflow-hidden">
-        <img src={event.cover} alt={event.title} className="w-full h-full object-cover" />
+        <AppImage src={event.cover} alt={event.title} fallback="cover" className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/50 to-black/20" />
 
         <button onClick={() => navigate('/eventos')}
@@ -631,7 +631,7 @@ const EventDetail: React.FC<{ eventId: string }> = ({ eventId }) => {
                       <div key={artist.id}
                         onClick={() => navigate(`/artistas/${artist.id}`)}
                         className="flex items-center gap-3 p-3 bg-surface rounded-xl hover:bg-pink-50 cursor-pointer transition-colors group">
-                        <img src={artist.avatar} alt={artist.name} className="w-12 h-12 rounded-xl object-cover ring-2 ring-brand-orange/20 group-hover:ring-brand-orange/50 transition-all" />
+                        <AppImage src={artist.avatar} alt={artist.name} fallback="square" className="w-12 h-12 rounded-xl object-cover ring-2 ring-brand-orange/20 group-hover:ring-brand-orange/50 transition-all" />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5">
                             <span className="font-bold text-ink-primary text-sm">{artist.name}</span>
@@ -744,7 +744,7 @@ const EventDetail: React.FC<{ eventId: string }> = ({ eventId }) => {
                   {venue && (
                     <button onClick={() => navigate(`/venues/${venue.id}`)}
                       className="w-full mt-3 flex items-center gap-3 p-3 bg-surface rounded-xl hover:bg-pink-50 cursor-pointer transition-colors group">
-                      <img src={venue.avatar} alt={venue.name} className="w-10 h-10 rounded-lg object-cover" />
+                      <AppImage src={venue.avatar} alt={venue.name} fallback="square" className="w-10 h-10 rounded-lg object-cover" />
                       <div className="flex-1 text-left">
                         <p className="font-semibold text-ink-primary text-sm">{venue.name}</p>
                         <p className="text-ink-tertiary text-xs capitalize">{venue.type} · {venue.city}</p>
@@ -858,13 +858,13 @@ const EventDetail: React.FC<{ eventId: string }> = ({ eventId }) => {
                       onClick={() => navigate(`/artistas/${artist.id}`)}
                       className="card-white rounded-2xl overflow-hidden cursor-pointer hover:shadow-card-hover hover:scale-[1.02] transition-all duration-300">
                       <div className="relative h-36 overflow-hidden">
-                        <img src={artist.cover} alt={artist.name} className="w-full h-full object-cover" />
+                        <AppImage src={artist.cover} alt={artist.name} fallback="landscape" className="w-full h-full object-cover" />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                         {artist.isLive && (
                           <Badge variant="red" className="absolute top-2 left-2 animate-pulse">🔴 EN VIVO</Badge>
                         )}
                         <div className="absolute bottom-3 left-3 flex items-center gap-3">
-                          <img src={artist.avatar} alt={artist.name} className="w-14 h-14 rounded-xl border-2 border-white/40 object-cover" />
+                          <AppImage src={artist.avatar} alt={artist.name} fallback="square" className="w-14 h-14 rounded-xl border-2 border-white/40 object-cover" />
                           <div>
                             <div className="flex items-center gap-1">
                               <span className="text-white font-bold">{artist.name}</span>
