@@ -8,7 +8,7 @@ import { CardGridSkeleton } from '../components/Skeleton';
 import ClaimProfileButton from '../components/ClaimProfileButton';
 import { isClaimed, UNCLAIMED_TOAST } from '../lib/ownership';
 import type { Venue } from '../data/mockData';
-import { Badge, StarRating, EmptyState, Button, Avatar } from '../components/ui';
+import { Badge, StarRating, EmptyState, Button, Avatar, AppImage } from '../components/ui';
 import { FilterFacet, ActiveFilterBar, FilterPanel } from '../components/SmartFilters';
 import { useAuthStore, useUIStore, getYouTubeId, useSiteConfigStore } from '../store/appStore';
 import BookingModal from '../components/BookingModal';
@@ -225,7 +225,7 @@ const VenuesList: React.FC = () => {
 const VenueCard: React.FC<{ venue: Venue; onClick: () => void }> = ({ venue, onClick }) => (
   <div onClick={onClick} className="group bg-surface-elevated rounded-3xl overflow-hidden cursor-pointer shadow-elevation-1 hover:shadow-elevation-3 hover:-translate-y-1 transition-all duration-300 border border-hairline/10">
     <div className="relative h-44 overflow-hidden bg-surface-elevated-2">
-      <img src={venue.cover} alt={venue.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+      <AppImage src={venue.cover} alt={venue.name} fallback="landscape" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
 
       {/* Estado en tiempo real */}
@@ -508,7 +508,7 @@ const VenueDetail: React.FC<{ venueId: string }> = ({ venueId }) => {
     <div className="min-h-screen bg-surface pb-10">
       {/* ── HERO BANNER · portada tipo revista ── */}
       <section className="relative h-80 sm:h-[26rem] overflow-hidden">
-        <img src={venue.cover} alt={venue.name} className="w-full h-full object-cover kenburns" />
+        <AppImage src={venue.cover} alt={venue.name} fallback="cover" className="w-full h-full object-cover kenburns" />
         <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-900/55 to-transparent" />
         <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-brand/25 rounded-full blur-3xl pointer-events-none animate-pulse" />
         <div className="absolute -top-24 -right-24 w-96 h-96 bg-brand-secondary/20 rounded-full blur-3xl pointer-events-none" />

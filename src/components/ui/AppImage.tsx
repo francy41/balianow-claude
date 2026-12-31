@@ -1,11 +1,17 @@
 import React, { useState } from 'react';
 
-// Fallback images by aspect ratio
+// Fallback images by aspect ratio.
+//
+// WHY del propio dominio: antes eran cuatro URLs de Unsplash enlazadas en
+// caliente. El respaldo de media web dependía de que un tercero las siguiera
+// sirviendo, y el día que dejara de hacerlo no habría avisado nadie — el mismo
+// problema que el modelo VRM de pixiv. Se generan con
+// `node scripts/render-placeholders.mjs`.
 const FALLBACKS = {
-  landscape: 'https://images.unsplash.com/photo-1504609813442-a8924e83f76e?w=800&h=400&fit=crop&q=60',
-  portrait:  'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=400&h=600&fit=crop&q=60',
-  square:    'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=400&h=400&fit=crop&q=60',
-  cover:     'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1200&h=500&fit=crop&q=60',
+  landscape: '/placeholder/landscape.svg',
+  portrait:  '/placeholder/portrait.svg',
+  square:    '/placeholder/square.svg',
+  cover:     '/placeholder/cover.svg',
 };
 
 interface AppImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
@@ -29,10 +35,16 @@ const AppImage: React.FC<AppImageProps> = ({
     ? FALLBACKS[fallback as keyof typeof FALLBACKS]
     : fallback;
 
+  // Sin `src` se va directo al respaldo. Un `src=""` sí dispara `error` (está
+  // comprobado en Chromium, no supuesto), así que acabaría aquí de todos
+  // modos; lo que se evita es la petición de más y el parpadeo del hueco roto
+  // antes de que el evento llegue.
+  const vacio = !src || !String(src).trim();
+
   return (
     <img
       {...props}
-      src={failed ? fallbackSrc : src}
+      src={failed || vacio ? fallbackSrc : src}
       alt={alt}
       className={className}
       loading="lazy"
