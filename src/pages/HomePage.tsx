@@ -1,9 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
-import { useUrlMosaicos, ATRIBUCION_MAPA } from '../lib/mapTiles';
-import L from 'leaflet';
-import MapErrorBoundary from '../components/MapErrorBoundary';
+// El mapa de fondo de "Planes de baile" se carga aparte. Leaflet son 152 kB y
+// se bajaban SIEMPRE al entrar en la portada — el 18% de su JavaScript — para
+// un mapa que aquí es decoración detrás de un degradado. Con `lazy` solo se
+// baja si hay pines que pintar, y mientras tanto se enseña ese mismo
+// degradado, que ya era el respaldo cuando no hay ninguno.
+// IMPORTANTE: nada de Leaflet puede volver a importarse en este fichero, o el
+// trozo regresa al paquete principal sin que nada falle a la vista.
+import MapaFondoFallback from '../components/MapaFondoFallback';
+const HomeDiscoverMap = React.lazy(() => import('../components/HomeDiscoverMap'));
 import { Play, Pause, ChevronRight, MapPin, Star, Check, X, ArrowRight, LayoutDashboard, Wallet, Briefcase, Clock, Shield, DollarSign, Users, TrendingUp, Radio, ListMusic, Plus, Volume2, SkipForward, SkipBack, Youtube, Instagram, Download, Smartphone, Video, DoorOpen, Tv, Search, Calendar, Ticket, Loader2, Route as RouteIcon, Heart, Building2, GraduationCap, Music2, Handshake, VolumeX, Sparkles, MessageCircle } from 'lucide-react';
 import { ARTISTS, EVENTS } from '../data/mockData';
 import { TOP_DANCE_CITIES } from '../data/topDanceCities';
@@ -200,7 +205,10 @@ const SponsorsFooterStrip: React.FC<{ navigate: ReturnType<typeof useNavigate> }
     <section className="mt-8 mx-4">
       <div className="flex items-center gap-1.5 mb-3">
         <div className="w-1 h-3 rounded-full bg-gray-800" />
-        <span className="text-xs font-black uppercase tracking-widest text-ink-tertiary">Nuestros Patrocinadores</span>
+        {/* `ink-tertiary` esta calculado para AA sobre #FAFAF9, pero aqui el
+            fondo lleva el tinte rosa de la portada y se queda en 4,38:1.
+            `ink-secondary` da 7,0:1 sobre ese mismo tinte. */}
+        <span className="text-xs font-black uppercase tracking-widest text-ink-secondary">Nuestros Patrocinadores</span>
       </div>
       <div className="relative overflow-hidden" style={{
         maskImage: 'linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)',
@@ -214,7 +222,9 @@ const SponsorsFooterStrip: React.FC<{ navigate: ReturnType<typeof useNavigate> }
                 style={{ boxShadow: `0 2px 10px ${sp.color}35` }}>
                 <img src={sp.logo} alt={sp.name} className="w-full h-full object-cover" loading="lazy" />
               </div>
-              <span className="text-xs font-semibold text-gray-500 text-center leading-tight max-w-[60px] line-clamp-1 group-hover:text-brand transition-colors">
+              {/* gray-500 sobre el tinte rosa de la portada son 4,4:1. El
+                  `dark:` se deja explicito para no oscurecerlo en oscuro. */}
+              <span className="text-xs font-semibold text-gray-600 dark:text-gray-400 text-center leading-tight max-w-[60px] line-clamp-1 group-hover:text-brand transition-colors">
                 {sp.name}
               </span>
             </button>
@@ -625,19 +635,9 @@ const RutaDeHoySlider: React.FC<{ navigate: any; posts: any[] }> = ({ navigate, 
 
 // ── DYNAMIC CATEGORIES SECTION ────────────────────────────────────────
 
-// Un pin distinto (color + alarma parpadeante) por categoría, para el mapa de "Planes de baile"
-// del Home — mismos colores que las insignias de las tarjetas, para que se reconozcan a simple vista.
-const discoverPin = (ringClass: string, gradClass: string) => L.divIcon({
-  className: '',
-  html: `<div class="relative w-4 h-4"><span class="animate-ping absolute inline-flex h-full w-full rounded-full ${ringClass} opacity-80"></span><span class="relative inline-flex rounded-full h-4 w-4 bg-gradient-to-br ${gradClass} ring-2 ring-white shadow-lg"></span></div>`,
-  iconSize: [16, 16], iconAnchor: [8, 8],
-});
-const DISCOVER_PIN_ICON: Record<'plan' | 'venue' | 'evento' | 'vivo', L.DivIcon> = {
-  plan:   discoverPin('bg-pink-300', 'from-brand to-brand-secondary'),
-  venue:  discoverPin('bg-rose-300', 'from-rose-500 to-pink-700'),
-  evento: discoverPin('bg-rose-300', 'from-rose-500 to-fuchsia-700'),
-  vivo:   discoverPin('bg-red-300', 'from-red-500 to-rose-700'),
-};
+// Los pines del mapa de "Planes de baile" viven en `HomeDiscoverMap.tsx`: los
+// construye `L.divIcon`, así que dejarlos aquí volvería a meter Leaflet en el
+// paquete principal.
 
 // ── PLANES DE BAILE (Home) — mapa real, 4 métricas reales, pestañas funcionales y
 // tarjetas con fotos reales (locales/eventos/directos ya tienen foto propia en la BD;
@@ -744,24 +744,7 @@ const CITY_CENTER: Record<string, [number, number]> = {
 };
 const cityCenter = (city?: string) => city ? CITY_CENTER[city.trim().toLowerCase()] : undefined;
 
-// Encuadra automáticamente TODOS los pines reales en la vista — sin esto, si dos elementos
-// reales están en ciudades lejanas (p.ej. Madrid y La Habana), el centro medio + zoom fijo
-// puede dejar casi todos los pines fuera de la vista visible.
-const FitDiscoverPins: React.FC<{ pins: { lat: number; lng: number }[] }> = ({ pins }) => {
-  const map = useMap();
-  useEffect(() => {
-    const t = setTimeout(() => {
-      map.invalidateSize();
-      if (pins.length === 1) map.setView([pins[0].lat, pins[0].lng], 12);
-      else if (pins.length > 1) map.fitBounds(pins.map(p => [p.lat, p.lng]) as any, { padding: [28, 28], maxZoom: 11 });
-    }, 150);
-    return () => clearTimeout(t);
-  }, [pins, map]);
-  return null;
-};
-
 const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; onCityChange: (city: string) => void }> = ({ navigate, cityFilter, onCityChange }) => {
-  const urlMapa = useUrlMosaicos('oscuro');
   const [loaded, setLoaded] = useState(false);
   // Ubicación del usuario para calcular distancias reales. No se pide permiso
   // aquí: solo se lee si YA fue concedido (p. ej. desde el buscador), para no
@@ -993,23 +976,13 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
         {/* Mapa real de fondo — Planes/Abiertos ahora/Eventos/En directo a la vez, cada uno con su color y alarma */}
         <div className="absolute inset-0">
           {pins.length > 0 ? (
-            <MapErrorBoundary fallback={<div className="absolute inset-0 bg-gradient-to-br from-brand via-[#BE185D] to-brand-deep" />}>
-              {/* La atribución vuelve a estar encendida: MapTiler y OpenStreetMap
-                  la exigen en sus condiciones, y este mapa también sirve sus
-                  mosaicos aunque aquí haga de fondo. Es una línea diminuta en la
-                  esquina; apagarla sería usar el mapa fuera de licencia. */}
-              <MapContainer center={mapCenter} zoom={pins.length > 1 ? 6 : 12} style={{ width: '100%', height: '100%' }}
-                zoomControl={false} scrollWheelZoom={false}>
-                <TileLayer key={urlMapa} url={urlMapa} attribution={ATRIBUCION_MAPA} />
-                <FitDiscoverPins pins={pins} />
-                {pins.map(p => (
-                  <Marker key={p.id} position={[p.lat, p.lng]} icon={DISCOVER_PIN_ICON[p.kind]}
-                    eventHandlers={{ click: () => navigate(p.route) }} />
-                ))}
-              </MapContainer>
-            </MapErrorBoundary>
+            // Mientras baja el trozo de Leaflet se enseña el MISMO degradado
+            // que cuando no hay pines, así que no aparece ningún hueco nuevo.
+            <React.Suspense fallback={<MapaFondoFallback />}>
+              <HomeDiscoverMap pins={pins} center={mapCenter} onPinClick={navigate} />
+            </React.Suspense>
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-brand via-[#BE185D] to-brand-deep" />
+            <MapaFondoFallback />
           )}
         </div>
         {/* Degradados rosa oscuro para que el texto siempre se lea sobre el mapa */}
@@ -1449,7 +1422,10 @@ const HomeSectionWithSearch: React.FC<HomeSectionProps> = ({
             <div className="w-9 h-9 rounded-full bg-brand flex items-center justify-center shadow-lg shadow-brand/30">
               <ArrowRight className="w-4 h-4 text-white" />
             </div>
-            <span className="text-xs font-black uppercase tracking-widest text-brand">{actionLabel}</span>
+            {/* `text-accent`, no `text-brand`: el rosa que hace de TEXTO es
+                accent, y ahí sí está calculado contra el lavado rosa de la
+                portada. Con brand medía 4,49:1 sobre rgb(251,243,249). */}
+            <span className="text-xs font-black uppercase tracking-widest text-accent">{actionLabel}</span>
           </button>
         )}
       </div>
@@ -1946,8 +1922,16 @@ const TvPromoCard: React.FC<{ navigate: any; onOpenTv: () => void; compact?: boo
         </span>
         Canal BailaNow
       </span>
-      <button onClick={() => navigate('/tv')}
-        className="text-white/70 text-xs font-bold hover:text-white transition-colors inline-flex items-center min-h-[44px] px-2 -mx-2">Ver más →</button>
+      {/* El degradado de la tarjeta es oscuro a la izquierda (donde cae
+          "Canal BailaNow") y rosa vivo a la derecha, justo donde cae esto.
+          Medido: blanco al 70% sobre ese rosa da 2,6:1, y ni el blanco puro
+          llega (4,12:1 contra el minimo de 4,5). Por eso la pastilla: no es
+          decoracion, es lo unico que sube el contraste sin cambiar el
+          degradado. Con ella son 7,3:1. */}
+      <button onClick={() => navigate('/tv')} aria-label="Ver más de BailaNow TV"
+        className="text-xs font-bold transition-colors inline-flex items-center min-h-[44px] px-2 -mx-2">
+        <span className="inline-flex items-center rounded-full bg-black/30 px-3 py-1.5 text-white">Ver más →</span>
+      </button>
     </div>
 
     {/* Logotipo: la chapa "TV" da identidad de marca sin necesitar imagen */}
@@ -2058,8 +2042,12 @@ const RadioPromoCard: React.FC<{ onOpenRadio: () => void; navigate: any; compact
           </span>
           En directo
         </span>
-        <button onClick={() => navigate('/radio')}
-          className="text-white/70 text-xs font-bold hover:text-white transition-colors inline-flex items-center min-h-[44px] px-2 -mx-2">Ver más →</button>
+        {/* Misma razon que en la tarjeta de TV: aqui el rosa esta vivo y el
+            blanco al 70% se queda en 2,6:1. */}
+        <button onClick={() => navigate('/radio')} aria-label="Ver más de la radio"
+          className="text-xs font-bold transition-colors inline-flex items-center min-h-[44px] px-2 -mx-2">
+          <span className="inline-flex items-center rounded-full bg-black/30 px-3 py-1.5 text-white">Ver más →</span>
+        </button>
       </div>
 
       <div className={`flex items-center gap-2 ${compact ? 'mt-2.5' : 'mt-3'}`}>
@@ -2847,9 +2835,16 @@ const HomePage: React.FC = () => {
           <div className="flex items-center gap-1.5">
             <span className="font-display font-black text-sm text-gray-900 dark:text-white">Baila</span>
             <span className="font-display font-black text-sm text-brand">Now</span>
-            <span className="text-ink-tertiary text-xs ml-1">© 2025</span>
+            {/* El año se calcula: estaba fijo en 2025 y el pie lo ve todo el
+                mundo en todas las páginas. */}
+            <span className="text-ink-secondary text-xs ml-1">© {new Date().getFullYear()}</span>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-ink-tertiary">
+          {/* `ink-tertiary` en oscuro está documentado como AA 3:1, solo para
+              texto grande o terciario. Aquí el pie cae sobre el tinte rosa de
+              la portada y se queda en 4,17:1; con `ink-secondary` son 7:1. Y
+              estos son los enlaces legales, que es justo lo que no puede
+              costar trabajo leer. */}
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-ink-secondary">
             <a href="/legal/terminos" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Términos</a>
             <a href="/legal/privacidad" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Privacidad</a>
             <a href="/legal/cookies" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Cookies</a>
