@@ -14,13 +14,22 @@ const FALLBACKS = {
   cover:     '/placeholder/cover.svg',
 };
 
-interface AppImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
+interface AppImageProps extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src'> {
+  // `null` se admite a propósito: las columnas de foto de Supabase son
+  // nulables y ese es justo el caso que este componente existe para cubrir.
+  // Obligar a un `?? undefined` en cada llamada sería ruido sin ninguna ganancia.
+  src?: string | null;
   fallback?: keyof typeof FALLBACKS | string;
 }
 
 /**
- * Drop-in replacement for <img> that shows a reliable Unsplash fallback
- * when the original source fails to load (picsum down, CORS, 404, etc.)
+ * Drop-in replacement for <img> that falls back to a BailaNow placeholder
+ * served from our own domain when there is no source, or when the original
+ * fails to load (404, CORS, a dead third-party host).
+ *
+ * Prefer this over a `{src && <img>}` guard whenever the image is what gives
+ * its container height: with the guard, any sibling positioned `absolute`
+ * (a gradient, a badge, a title) collapses with it.
  */
 const AppImage: React.FC<AppImageProps> = ({
   src,

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { MapPin, Users, CheckCircle, Radio, Music } from 'lucide-react';
+import { MapPin, Users, CheckCircle, Radio } from 'lucide-react';
 import { supabase, PUBLIC_PROFILE_COLUMNS } from '../lib/supabase';
 import { fixText } from '../lib/text';
 
@@ -14,6 +14,7 @@ const TYPE_LABELS: Record<string, string> = {
 const typeLabel = (t: string) => TYPE_LABELS[t] || 'Artista';
 import { Badge, StarRating, Avatar, SectionHeader, EmptyState } from '../components/ui';
 import DemoBadge from '../components/DemoBadge';
+import AppImage from '../components/ui/AppImage';
 import ClaimProfileButton from '../components/ClaimProfileButton';
 import { CardGridSkeleton } from '../components/Skeleton';
 import { FilterFacet, ActiveFilterBar, FilterPanel } from '../components/SmartFilters';
@@ -366,9 +367,7 @@ const ArtistCard: React.FC<{ artist: DbArtist; onClick: () => void }> = ({ artis
     className="card-white overflow-hidden hover:shadow-card-hover transition-all duration-300 cursor-pointer hover:scale-[1.02]"
   >
     <div className="relative h-40 overflow-hidden bg-brand-orange">
-      {artist.cover
-        ? <img src={artist.cover} alt={artist.name} className="w-full h-full object-cover" loading="lazy" />
-        : <div className="w-full h-full flex items-center justify-center"><Music className="w-12 h-12 text-white/40" /></div>}
+      <AppImage src={artist.cover} alt={artist.name} fallback="landscape" className="w-full h-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
       {artist.isLive && <Badge variant="live" className="absolute top-2 left-2">🔴 LIVE</Badge>}
       {artist.isPremium && <Badge variant="orange" className="absolute top-2 right-2">👑 PRO</Badge>}

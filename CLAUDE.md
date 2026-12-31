@@ -2903,6 +2903,36 @@ catalogo. Por eso fueron **dos migraciones**, cada una despues de su arreglo de
 codigo. Las de `/mapa`, `/cerca` y la guia ya estaban dentro de un `&&` o un
 ternario y no pintan nada roto.
 
+#### Esa ultima frase era FALSA para `/mapa` (31/12/2026)
+Un `&&` no salva nada cuando **la imagen es lo unico que da altura** al
+contenedor. En la tarjeta del local seleccionado del mapa, el `<img>` iba
+`w-full h-28` —se mide el solo— y sus hermanos son todos `absolute`: el
+degradado, la X de cerrar y el bloque del nombre. Sin foto, el `relative` se
+quedaba en **cero**, y el nombre del local, en blanco, se salia del
+`overflow-hidden` del padre. O sea que **seleccionar en el mapa cualquiera de
+los 54 locales sin foto daba una tarjeta de 40 px que no decia de quien era**.
+Lo causo la propia migracion de arriba: antes todos tenian una foto de picsum,
+asi que el `&&` era siempre cierto y el caso no existia.
+
+- **Probado en un navegador, no razonado**: dos tarjetas con el mismo CSS, una
+  con foto y otra sin ella → `alto 152 / titulo dentro: si` contra
+  `alto 40 / titulo dentro: NO`. La captura lo ensena.
+- **Regla**: si el `<img>` lleva su propia altura (`h-28`, `h-40`) y tiene
+  hermanos `absolute`, no se condiciona — va `AppImage`, que siempre pinta
+  algo. Solo es seguro condicionar cuando el padre ya tiene altura propia
+  (`aspect-video`, `h-48`) o cuando el bloque entero esta dentro del `&&`.
+- **Repasado el resto del codigo con esa regla**: 17 candidatos, y en los 16
+  restantes la imagen va `absolute inset-0` o `h-full` dentro de un padre con
+  altura, asi que no colapsan. `/mapa` era el unico.
+- De paso, las tarjetas de `/cerca`, `/artistas` y la guia pintaban un emoji
+  gigante o un icono donde no habia foto. Ahora llevan el mismo marcador que
+  `/venues`: el hueco vacio se veia de **seis maneras distintas** en la misma
+  web. En `/cerca` el emoji no se pierde, ya iba de distintivo arriba a la
+  izquierda.
+- `AppImage` acepta ahora `src` nulo. Las columnas de foto de Supabase son
+  nulables y es justo el caso que el componente existe para cubrir; obligar a
+  un `?? undefined` en cada llamada seria ruido.
+
 ### El respaldo de `AppImage` dependia de Unsplash
 Eran **cuatro URLs enlazadas en caliente**. El dia que dejaran de servirse se
 queda sin imagen media web y no avisa nadie: el mismo problema que el modelo

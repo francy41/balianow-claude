@@ -11,6 +11,7 @@ import { useSeo } from '../hooks/useSeo';
 // `zouk` se retiró: no existe en `dance_styles`, así que su guía no podía
 // filtrar locales y enseñaba los de la ciudad entera en las 22.
 import ESTILOS_GUIA from '../seo/estilos-guia.json';
+import AppImage from '../components/ui/AppImage';
 
 // Sinónimos para casar el estilo con el TÍTULO y la categoría de los eventos,
 // que son texto libre. Los locales no los usan: se filtran por las etiquetas
@@ -169,7 +170,7 @@ const DanceGuidePage: React.FC = () => {
                   {events.map(e => (
                     <Link key={e.id} to={`/eventos/${e.id}`} className="group rounded-2xl overflow-hidden bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 hover:shadow-lg transition-shadow">
                       <div className="aspect-video bg-gray-200 dark:bg-gray-700">
-                        {e.cover ? <img src={e.cover} alt={e.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform" /> : <div className="w-full h-full flex items-center justify-center text-2xl">🎉</div>}
+                        <AppImage src={e.cover} alt={e.title} fallback="landscape" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                       </div>
                       <div className="p-2.5">
                         <p className="font-bold text-sm text-gray-900 dark:text-white line-clamp-1">{e.title}</p>
@@ -200,7 +201,7 @@ const DanceGuidePage: React.FC = () => {
                   {venues.map(v => (
                     <Link key={v.id} to={`/venues/${v.id}`} className="group rounded-2xl overflow-hidden bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 hover:shadow-lg transition-shadow">
                       <div className="aspect-video bg-gray-200 dark:bg-gray-700">
-                        {v.cover ? <img src={v.cover} alt={v.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform" /> : <div className="w-full h-full flex items-center justify-center text-2xl">🏛️</div>}
+                        <AppImage src={v.cover} alt={v.name} fallback="landscape" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                       </div>
                       <div className="p-2.5">
                         <p className="font-bold text-sm text-gray-900 dark:text-white line-clamp-1">{v.name}</p>

@@ -9,6 +9,7 @@ import { MapPin, Navigation, Search, Star, Calendar, Music, Users, X, Map, Chevr
 import { supabase, PUBLIC_PROFILE_COLUMNS } from '../lib/supabase';
 import { resolveCityCoords } from '../lib/geo';
 import LivePreviewModal, { type LiveSessionLite } from '../components/LivePreviewModal';
+import AppImage from '../components/ui/AppImage';
 import { usePageMeta } from '../hooks/usePageMeta';
 
 // Geo distance (Haversine in km)
@@ -366,9 +367,9 @@ const NearMePage: React.FC = () => {
         className="bg-surface-elevated rounded-2xl overflow-hidden shadow-md hover:shadow-xl border border-hairline/10 cursor-pointer active:scale-[0.97] transition-all flex flex-col">
         {/* Cover */}
         <div className="relative w-full aspect-square bg-gray-800 dark:from-gray-800 dark:to-gray-900 overflow-hidden">
-          {it.img
-            ? <img src={it.img} alt={it.name} className="w-full h-full object-cover" loading="lazy" />
-            : <div className="w-full h-full flex items-center justify-center text-4xl">{typeMeta.emoji}</div>}
+          {/* El emoji grande centrado sobraba: el tipo ya va en el distintivo de
+              arriba a la izquierda, así que no se pierde información. */}
+          <AppImage src={it.img} alt={it.name} fallback="square" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
           {/* Badge tipo */}
           <span className={`absolute top-1.5 left-1.5 bg-gradient-to-r ${typeMeta.color} text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow-md`}>
@@ -456,9 +457,11 @@ const NearMePage: React.FC = () => {
             </div>
           </div>
         </header>
-        {it.img && (
-          <div className="relative w-full aspect-[16/9] bg-gray-800 dark:from-gray-800 dark:to-gray-900 overflow-hidden">
-            <img src={it.img} alt={it.name} className="w-full h-full object-cover" loading="lazy" />
+        {/* Sin `&&`: dentro viven «ABIERTO AHORA», la nota, la fecha y el precio.
+            Con el bloque condicionado, un local sin foto perdía también esos
+            distintivos, que no dependen de que haya imagen. */}
+        <div className="relative w-full aspect-[16/9] bg-gray-800 dark:from-gray-800 dark:to-gray-900 overflow-hidden">
+            <AppImage src={it.img} alt={it.name} fallback="landscape" className="w-full h-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
             {it.type === 'venue' && it.isOpenNow && (
               <div className="absolute top-3 left-3">
@@ -489,8 +492,7 @@ const NearMePage: React.FC = () => {
                 <span className="text-gray-900 text-[11px] font-bold">{it.date}</span>
               </div>
             )}
-          </div>
-        )}
+        </div>
         <footer className="px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3 text-xs text-ink-secondary flex-1 min-w-0">
             {it.genre && (

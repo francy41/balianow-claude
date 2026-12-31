@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { Navigation, Star, Music, X, Search } from 'lucide-react';
 import { supabase, PUBLIC_PROFILE_COLUMNS } from '../lib/supabase';
 import MapErrorBoundary from '../components/MapErrorBoundary';
+import AppImage from '../components/ui/AppImage';
 
 // ── Leaflet icon fix (bundled icons) ────────────────────────────────────
 // @ts-expect-error - leaflet internal
@@ -376,9 +377,13 @@ const MapPage: React.FC = () => {
       {selectedItem && (
         <div className="absolute bottom-16 left-3 right-3 z-[1000] bg-white dark:bg-gray-900 rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
           <div className="relative">
-            {selectedItem.img && (
-              <img src={selectedItem.img} alt={selectedItem.name} className="w-full h-28 object-cover" />
-            )}
+            {/* La imagen va SIEMPRE, y no dentro de un `&&`, porque es lo único
+                que da altura a este contenedor: el degradado, la X y el nombre
+                son `absolute`. Sin ella la tarjeta se quedaba en 40px y el
+                nombre del local, en blanco, se salía fuera del `overflow-hidden`
+                — o sea que seleccionar un local sin foto daba una tarjeta que no
+                decía de quién era. Comprobado en un navegador, no supuesto. */}
+            <AppImage src={selectedItem.img} alt={selectedItem.name} fallback="landscape" className="w-full h-28 object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
             <button onClick={() => setSelected(null)}
               className="absolute top-2 right-2 w-7 h-7 bg-black/40 rounded-full flex items-center justify-center text-white">
