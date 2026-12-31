@@ -2871,6 +2871,80 @@ partner y sin ningun local saldria en el sitemap sin que nadie la prerenderice,
 o sea otra vez el canonical de la portada. Comprobado en la BD: hoy son
 **cero**. El dia que un partner se active en una ciudad sin locales, aparece.
 
+## Las fotos de relleno: 163 aleatorias fuera, y un tercer generador escondido (31/12/2026)
+El catalogo tenia **tres** fuentes de imagen de relleno, no una, y solo la
+primera se habia nombrado nunca. No son equivalentes y por eso no se trataron
+igual: lo que decide es **si la imagen la eligio alguien o salio al azar**.
+
+| fuente | que es | que se hizo |
+|---|---|---|
+| **picsum.photos** · 163 | foto **ALEATORIA** de su catalogo | **fuera** |
+| **images.unsplash.com** · 89 | fotos de baile y conciertos **elegidas a mano** | **se quedan** |
+| **ui-avatars.com** · 46 | cuadro de 200x200 con las **iniciales** | se queda como avatar, **fuera del `og:image`** |
+
+- **`/seed/NNN` no elige la foto, solo la hace estable.** Era una imagen
+  cualquiera presentada como si fuera el local, el artista o el evento.
+- **El daño no estaba en la tarjeta, estaba al compartir.**
+  `gen-prerender.mjs` escribe esa URL en `og:image`, asi que **eso es lo que
+  veia quien recibia el enlace por WhatsApp**. Sin foto, el prerenderizado deja
+  `og-default.png`, que es la imagen de marca: **quitarla MEJORA la vista
+  previa**, no solo la ficha.
+- Las de Unsplash **no se tocan**: su licencia permite uso comercial y como
+  marcador de posicion son correctas. Cambiarlas por un hueco no es una mejora.
+- **No se borran a ciegas**: las 163 URLs quedan en `fotos_relleno_20261231`,
+  con RLS y **sin GRANT para nadie** — la leccion de `venues_backup_20261208`,
+  donde el GRANT era la bomba y el RLS solo la tapa. Comprobado que `anon` no
+  la lee. SQL: `supabase/fotos-de-relleno.sql`.
+
+### El orden importa: primero el renderizado, luego el dato
+`/venues` y `EventsPage` pintaban **`<img>` PELADOS**. Quitar la foto antes de
+arreglarlos habria dejado la imagen rota en las dos paginas principales del
+catalogo. Por eso fueron **dos migraciones**, cada una despues de su arreglo de
+codigo. Las de `/mapa`, `/cerca` y la guia ya estaban dentro de un `&&` o un
+ternario y no pintan nada roto.
+
+### El respaldo de `AppImage` dependia de Unsplash
+Eran **cuatro URLs enlazadas en caliente**. El dia que dejaran de servirse se
+queda sin imagen media web y no avisa nadie: el mismo problema que el modelo
+VRM de pixiv. Ahora salen del propio dominio (`public/placeholder/`),
+generadas por `scripts/render-placeholders.mjs` desde la **misma pareja del
+icono** — no se dibuja una ilustracion nueva para esto.
+
+- **En SVG y no PNG.** Es un degradado con una silueta: en PNG el paisaje salia
+  a **575 KB** y habia que generarlo al doble para las pantallas retina; en SVG
+  son **2,1 KB** y nitido a cualquier tamaño. El resto de graficos van en PNG
+  porque **Play Store lo exige**; aqui no lo exige nadie. Y estas **no van al
+  `og:image`** — ahi sigue `og-default.png`, que cualquier rastreador sabe pintar.
+- `AppImage` con `src` vacio va ya directo al respaldo. Un `src=""` **SI**
+  dispara `error` (comprobado en Chromium despues de que una primera prueba mal
+  escrita dijera lo contrario: el oyente iba **despues** del `src`, asi que no
+  podia enterarse). Lo que se evita es la peticion de mas y el parpadeo.
+
+### `ui-avatars`: el dato esta bien, el uso no
+Aparecio al comprobar produccion, no leyendo el codigo: cinco de seis fichas
+servian como `og:image` un **cuadro de 200x200 con las iniciales** sobre un
+color que **ni siquiera es el de la marca** (verde, ambar, rojo). Facebook pide
+600x315 para la tarjeta grande y recomienda 1200x630, asi que eso se ve como un
+sello diminuto.
+
+- **No se borro nada.** Como avatar redondo junto al nombre esta bien y es lo
+  que haria el componente igualmente; solo 2 de 56 locales tienen avatar real.
+  Lo que se arreglo es **quien elige la imagen de compartir**: `seo-data` hacia
+  `cover || image_url || avatar` y ahora pasa por `social()`, que descarta
+  `ui-avatars.com` y `picsum.photos`. Devolviendo null, el prerenderizado deja
+  `og-default.png`.
+- `picsum` se filtra ahi **tambien** aunque ya no quede ninguno en la BD, para
+  que no pueda volver por la puerta de atras.
+- **Hay que REDESPLEGAR `seo-data`** (v4, `verify_jwt: false` conservado) **y
+  despues construir**: el prerenderizado la descarga en cada build, asi que
+  fusionar no basta. Es el mismo paso que se olvida con el sitemap.
+
+### Lo que sigue faltando
+**Fotos de verdad.** 54 de 56 locales no tienen ninguna; las unicas propias son
+las de Bar El Patio, servidas desde `public/locales/`. El marcador de posicion
+hace el hueco **visible y honesto**, no lo tapa. La via buena esta probada:
+fichero en `public/`, que Vite copia a `dist/` y sirve Vercel.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo
