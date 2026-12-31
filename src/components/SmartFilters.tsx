@@ -36,7 +36,7 @@ export const FilterFacet: React.FC<{
           {icon}{label}
         </span>
         {activeCount > 0 && (
-          <span className="text-[10px] font-black bg-gradient-to-r from-brand-orange to-pink-500 text-white rounded-full px-1.5 py-[1px] min-w-[18px] text-center shadow-sm shadow-pink-500/40">
+          <span className="text-[10px] font-black bg-gradient-to-r from-brand to-brand-secondary text-white rounded-full px-1.5 py-[1px] min-w-[18px] text-center shadow-sm shadow-brand/40">
             {activeCount}
           </span>
         )}
@@ -49,10 +49,10 @@ export const FilterFacet: React.FC<{
               key={opt}
               onClick={() => toggle(opt)}
               aria-pressed={active}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-semibold border transition-all duration-200 active:scale-95 ${
+              className={`inline-flex items-center min-h-11 gap-1.5 px-4 rounded-full text-sm font-semibold border transition-all duration-200 active:scale-95 ${
                 active
-                  ? 'bg-gradient-to-r from-brand-orange to-pink-500 text-white border-transparent shadow-lg shadow-pink-500/30 scale-[1.03]'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-pink-400/60 hover:text-pink-500 hover:shadow-sm'
+                  ? 'bg-gradient-to-r from-brand to-brand-secondary text-white border-transparent shadow-lg shadow-brand/30 scale-[1.03]'
+                  : 'bg-white text-gray-600 border-gray-200 hover:border-brand/60 hover:text-accent hover:shadow-sm'
               }`}
             >
               {active && opt !== allLabel && <Check className="w-3.5 h-3.5" />}
@@ -83,7 +83,7 @@ export const ActiveFilterBar: React.FC<{
   onClearAll?: () => void;
 }> = ({ chips, count, total, noun = 'resultados', onClearAll }) => (
   <div className={`flex items-center gap-2 flex-wrap ${chips.length > 0 ? 'p-2.5 rounded-2xl bg-gradient-to-r from-pink-50 to-orange-50 border border-pink-100' : 'py-1'}`}>
-    <span className="text-sm font-black bg-gradient-to-r from-brand-orange to-pink-500 bg-clip-text text-transparent">
+    <span className="text-sm font-black bg-gradient-to-r from-brand to-brand-secondary bg-clip-text text-transparent">
       {count}
       <span className="text-ink-tertiary font-normal"> / {total} {noun}</span>
     </span>
@@ -134,12 +134,12 @@ export const FilterPanel: React.FC<{
     <>
       <button
         onClick={() => setOpen(true)}
-        className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold text-gray-700 bg-white border border-gray-200 shadow-sm hover:border-pink-400/60 hover:text-pink-500 hover:shadow transition ${triggerClassName}`}
+        className={`inline-flex items-center min-h-11 gap-2 px-4 rounded-full text-sm font-bold text-gray-700 bg-white border border-gray-200 shadow-sm hover:border-brand/60 hover:text-accent hover:shadow transition ${triggerClassName}`}
       >
         <SlidersHorizontal className="w-4 h-4" />
         Filtros
         {activeCount > 0 && (
-          <span className="text-[10px] font-black bg-gradient-to-r from-brand-orange to-pink-500 text-white rounded-full px-1.5 py-[1px] min-w-[18px] text-center shadow-sm shadow-pink-500/40">
+          <span className="text-[10px] font-black bg-gradient-to-r from-brand to-brand-secondary text-white rounded-full px-1.5 py-[1px] min-w-[18px] text-center shadow-sm shadow-brand/40">
             {activeCount}
           </span>
         )}
@@ -163,12 +163,12 @@ export const FilterPanel: React.FC<{
             <SlidersHorizontal className="w-5 h-5 text-brand-orange" />
             <h3 className="font-display font-black text-lg text-gray-900">Filtros</h3>
             {activeCount > 0 && (
-              <span className="text-[11px] font-black bg-gradient-to-r from-brand-orange to-pink-500 text-white rounded-full px-2 py-[2px]">
+              <span className="text-[11px] font-black bg-gradient-to-r from-brand to-brand-secondary text-white rounded-full px-2 py-[2px]">
                 {activeCount}
               </span>
             )}
           </div>
-          <button onClick={() => setOpen(false)} aria-label="Cerrar" className="p-2 rounded-full text-ink-tertiary hover:bg-gray-100 hover:text-gray-700 transition">
+          <button onClick={() => setOpen(false)} aria-label="Cerrar" className="w-11 h-11 inline-flex items-center justify-center rounded-full text-ink-tertiary hover:bg-gray-100 hover:text-gray-700 transition">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -186,7 +186,7 @@ export const FilterPanel: React.FC<{
           </button>
           <button
             onClick={() => setOpen(false)}
-            className="flex-[2] py-3 rounded-xl font-bold text-white bg-gradient-to-r from-brand-orange to-pink-500 shadow-lg shadow-pink-500/30 hover:opacity-95 transition"
+            className="flex-[2] py-3 rounded-xl font-bold text-white bg-gradient-to-r from-brand to-brand-secondary shadow-lg shadow-brand/30 hover:opacity-95 transition"
           >
             {typeof resultCount === 'number' ? `Ver ${resultCount} resultados` : 'Ver resultados'}
           </button>
@@ -211,8 +211,8 @@ export const PriceRange: React.FC<{
   const pct = (v: number) => ((v - min) / span) * 100;
   const thumb =
     'pointer-events-none absolute top-1/2 -translate-y-1/2 w-full h-1.5 bg-transparent appearance-none ' +
-    '[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-pink-500 [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:cursor-pointer ' +
-    '[&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-pink-500 [&::-moz-range-thumb]:shadow-md [&::-moz-range-thumb]:cursor-pointer';
+    '[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-brand [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:cursor-pointer ' +
+    '[&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-brand [&::-moz-range-thumb]:shadow-md [&::-moz-range-thumb]:cursor-pointer';
   return (
     <div>
       <div className="flex items-center justify-between mb-3">
@@ -222,7 +222,7 @@ export const PriceRange: React.FC<{
       <div className="relative h-5">
         <div className="absolute top-1/2 -translate-y-1/2 h-1.5 w-full rounded-full bg-gray-200" />
         <div
-          className="absolute top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-gradient-to-r from-brand-orange to-pink-500"
+          className="absolute top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-gradient-to-r from-brand to-brand-secondary"
           style={{ left: `${pct(lo)}%`, right: `${100 - pct(hi)}%` }}
         />
         <input

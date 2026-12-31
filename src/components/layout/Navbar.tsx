@@ -108,12 +108,15 @@ const Navbar: React.FC<NavbarProps> = ({ onMenuToggle }) => {
   return (
     <header className="fixed top-0 left-0 right-0 h-14 bg-surface/90 border-b border-hairline/10 z-50 flex items-center px-3 sm:px-4 gap-2 sm:gap-3 backdrop-blur-xl shadow-elevation-1">
       {/* Hamburger (mobile) */}
-      <button onClick={onMenuToggle} className="lg:hidden p-2 rounded-xl hover:bg-surface-elevated-2 text-ink-secondary flex-shrink-0">
+      {/* 44x44 y con nombre: el boton solo lleva un icono, asi que sin
+          `aria-label` un lector de pantalla anuncia "boton" y nada mas. Medido
+          antes en 36x36, por debajo del minimo tactil. */}
+      <button onClick={onMenuToggle} aria-label="Abrir menú" className="lg:hidden w-11 h-11 -ml-1 inline-flex items-center justify-center rounded-xl hover:bg-surface-elevated-2 text-ink-secondary flex-shrink-0">
         <Menu className="w-5 h-5" />
       </button>
 
       {/* Logo */}
-      <Link to="/" className="flex items-center gap-1 font-display font-black text-lg flex-shrink-0">
+      <Link to="/" aria-label="BailaNow, ir a la portada" className="flex items-center min-h-11 gap-1 font-display font-black text-lg flex-shrink-0">
         {siteLogo ? (
           <img src={siteLogo} alt="BailaNow" className="h-8 max-w-[150px] object-contain" />
         ) : (
@@ -254,10 +257,14 @@ const Navbar: React.FC<NavbarProps> = ({ onMenuToggle }) => {
         </div>
       ) : (
         <div className="flex items-center gap-2 flex-shrink-0">
-          <Link to="/auth" className="text-ink-secondary text-sm font-semibold hover:text-pink-500 transition-colors px-3 py-2 hidden sm:block">
+          <Link to="/auth" className="text-ink-secondary text-sm font-semibold hover:text-accent transition-colors inline-flex items-center min-h-11 px-3 hidden sm:inline-flex">
             Entrar
           </Link>
-          <Link to="/auth?tab=register" className="bg-gradient-to-r from-pink-500 to-fuchsia-600 text-white text-sm font-bold py-2 px-4 rounded-full hover:shadow-lg hover:shadow-pink-500/30 transition-all">
+          {/* `from-pink-500` era el rosa de Tailwind (#EC4899), NO el de la
+              marca: con el texto blanco encima daba 3,53:1 contra el minimo AA
+              de 4,5:1 — medido en el navegador, y es el boton mas importante de
+              la web. Con los tokens del tema son 4,89:1. */}
+          <Link to="/auth?tab=register" className="bg-gradient-to-r from-brand to-brand-secondary text-white text-sm font-bold inline-flex items-center min-h-11 px-4 rounded-full hover:shadow-lg hover:shadow-brand/30 transition-all">
             Únete
           </Link>
         </div>

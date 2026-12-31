@@ -36,7 +36,13 @@ const STATIC_URLS = [
   '', '/cerca', '/clases', '/eventos', '/artistas', '/venues',
   '/marketplace', '/live', '/mapa', '/promocionate', '/vendedores',
   '/tv', '/rutas', '/comunidad', '/partner/aplicar', '/unete', '/membresias',
-  '/radio', '/parejas', '/retos', '/precios', '/explorar', '/muro', '/blog',
+  '/radio', '/parejas', '/retos', '/precios', '/muro', '/blog',
+  // `/explorar` SE RETIRO (31/12/2026). Se habia anadido aqui por estar
+  // prerenderizada, pero en App.tsx es un <Navigate to="/cerca"> puro: dos URLs
+  // del sitemap para una sola pagina, y encima con titulo y descripcion
+  // distintos de los de /cerca. Mismo criterio que las cuatro rutas legales
+  // cortas: lleva canonical a su destino y NO va al sitemap, porque una URL del
+  // sitemap que canonicaliza a otra se contradice sola.
   // Las SIETE paginas de LegalPage, no tres. Faltaban cuatro con contenido
   // real (aviso, reembolsos, vendedores, conducta) y por eso servian el
   // <title> y el canonical de la PORTADA: comprobado en produccion el

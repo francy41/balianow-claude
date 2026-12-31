@@ -3046,6 +3046,110 @@ que hunde un dominio entero.
   guias**. Y **despues hace falta un build**, porque lo que sirve
   bailanow.com es el fichero del build, no la funcion viva.
 
+## Fase 3 del rediseño: 101 objetivos tactiles pequeños, y el CTA no era del color de la marca (31/12/2026)
+Medido con Playwright sobre `dist/` servido en local, a 390x844, no estimado a
+ojo: se listo **cada elemento interactivo de menos de 44 px** en seis rutas.
+Salieron **101**, y la mayor parte venia de un solo sitio.
+
+| ruta | antes | ahora | que queda |
+|---|---|---|---|
+| `/venues` | 17 | **1** | el enlace del aviso de cookies |
+| `/eventos` | 19 | **1** | idem |
+| `/artistas` | 22 | **1** | idem |
+| `/explorar` | 17 | **2** | idem + la casilla, ya dentro de una fila de 44 |
+| `/mapa` | 16 | **4** | idem + los 3 creditos de Leaflet |
+| `/` | 10 | **2** | idem + el campo de busqueda |
+
+- **La cabecera aportaba los mismos 3 objetivos pequeños a TODAS las paginas**,
+  y por eso era el arreglo de mas alcance de la app: la fase 1 (PR #308) solo
+  habia tocado el cuerpo de la portada, nunca `Navbar.tsx`. El boton de menu
+  iba a **36x36 y sin ningun nombre accesible** (`aria-label` vacio y sin
+  texto), asi que un lector de pantalla anunciaba "boton" y nada mas.
+- **El conmutador de tema estaba al reves**: `w-10 h-10` en movil y `w-11 h-11`
+  en escritorio. El dedo esta en el movil, no en el raton.
+- Los chips de filtro iban a 39-40 px en el catalogo y a **26 px** los de radio
+  de `/cerca`. Se suben con `min-h-11` y sin `py-*`, que es lo que los
+  aplastaba.
+
+### `/mapa` era la UNICA pagina sin `<h1>`
+Las demas tienen exactamente uno. Va **`sr-only`**, no visible: el mapa ocupa
+la pantalla entera y un titular encima taparia el propio mapa. Sin el, un
+lector de pantalla no sabe decir de que pagina se trata.
+
+### Lo que se mide y se DEJA, que tambien es una decision
+- **Los creditos de Leaflet, CARTO y OpenStreetMap (12 px)**: los pone Leaflet
+  y los exige la licencia. Agrandarlos a 44 px seria absurdo.
+- **El enlace «Mas informacion» del aviso de cookies (15 px)**: WCAG 2.5.8
+  **exceptua expresamente** los objetivos que van dentro de una frase. Forzarlo
+  a 44 px partiria el parrafo.
+- **El campo de busqueda de la portada (21 px de alto)**: es un campo de texto
+  dentro de una pastilla de 60 px que se ve perfectamente. Darle `min-h-11`
+  dejaria la pastilla en ~70 px y eso si cambia el diseño del hero, que no se
+  toca sin pedirlo.
+
+### `pink-500` NO es el rosa de la marca, y fallaba AA
+`tailwind.config.js` reescribe `brand.pink`, `brand.orange` y los `gradient-*`
+a `rgb(var(--brand))`, pero **`pink-500` y `fuchsia-600` a secas NO**: son el
+`#EC4899` y el `#C026D3` de Tailwind tal cual. Y `#EC4899` con texto blanco
+encima da **3,53:1** contra el minimo AA de 4,5:1 — comprobado por dos caminos
+independientes que coinciden al segundo decimal: a mano con la formula de WCAG
+y midiendo en el navegador.
+
+Afectaba al **boton «Unete», que es el CTA mas importante de la web**, al aviso
+de Premium de la barra lateral, a los chips activos y al boton «Ver N
+resultados» del panel de filtros. Con `--brand` (#D91177) son 4,89:1 y con
+`--brand-secondary` (#C026D3) 4,71:1, asi que los dos extremos del degradado
+pasan.
+
+- **Es la misma familia que el `#f97316` de los correos**: un color literal que
+  se escapa del sistema de tokens y pinta la marca de un color que la app no
+  tiene. En la web no se nota porque los dos son rosas.
+- **No es un cambio de paleta**: es hacer que el codigo use la paleta que ya
+  esta declarada. Quedan **229 usos de `pink-500` en 57 ficheros**; aqui solo
+  se han tocado los **tres componentes cuyo fallo esta medido**
+  (`Navbar`, `Sidebar`, `SmartFilters`). El resto esta en paginas que esta
+  sesion no puede renderizar (necesitan Supabase), asi que **afirmar que fallan
+  seria suponerlo**.
+
+### Mis propias cifras de contraste en modo oscuro eran FALSAS
+El medidor daba 43 fallos en la portada en oscuro, con ratios de 1,05 a 1,23.
+**Era un fallo mio, no de la web.** Mi funcion `fondoReal` sube por los padres
+buscando un fondo opaco y, al encontrar un degradado, se queda con su parada
+**mas clara** como «caso peor» — que en modo oscuro es justo la equivocada.
+
+Comprobado contra los pixeles de verdad, ocultando el texto y fotografiando lo
+que hay detras: el fondo real es `rgb(12,13,21)` y el contraste **7,42:1**, o
+sea que pasa de sobra. Lo mismo con el `rgba(252,231,243,.9)` de «abiertos» en
+claro, que el medidor daba a 1,12 y de verdad esta a **5,71:1** sobre el
+`rgb(153,58,96)` que se pinta.
+
+**Leccion de metodo**: un medidor que modela el fondo en vez de mirarlo da
+numeros plausibles y equivocados. Ante una cifra rara, fotografiar el pixel.
+Los emoji (🏙️ 📍) tambien salen como fallo y tampoco lo son: se mide el
+`color` del texto, que en un emoji a color no pinta nada.
+
+### `/explorar` estaba en el sitemap siendo un `<Navigate>`
+`App.tsx` la declara `<Navigate to="/cerca" replace />`, o sea que es la misma
+pagina que `/cerca`, pero estaba en `STATIC_URLS` **y sin `canonical`** en el
+mapa, asi que se declaraba canonica de si misma con titulo y descripcion
+propios. Comprobado en produccion con `net.http_get`: `/explorar` devolvia 200
+con canonical `https://www.bailanow.com/explorar` y `/cerca` el suyo. Dos URLs
+compitiendo por una sola pagina.
+
+- Arreglado con el mecanismo que ya existia: `canonical` a `/cerca` y
+  `soloHtml`, y **fuera del sitemap** — una URL del sitemap que canonicaliza a
+  otra se contradice sola. Es el criterio de `/negocios` -> `/precios` y de las
+  cuatro rutas legales cortas.
+- **Barridas las SIETE rutas de redireccion** contra las dos listas, no solo
+  esta: las otras seis (`/academia`, `/cookies`, `/legal`, `/privacidad`,
+  `/promocionate/unete`, `/terminos`) ya estaban bien, y las dos listas estan
+  por lo demas exactamente a la par (0 en una y no en la otra, en los dos
+  sentidos).
+- Desplegada `sitemap` **v12** (`verify_jwt: false`, leido antes). Llamandola
+  en vivo: **244 -> 243 URLs**, `/explorar` 0 apariciones, `/cerca` 1, guias 43
+  sin cambio. **Y despues hace falta un build**, porque lo que sirve
+  bailanow.com es el fichero del build.
+
 ### Lo que sigue faltando
 **Fotos de verdad.** 54 de 56 locales no tienen ninguna; las unicas propias son
 las de Bar El Patio, servidas desde `public/locales/`. El marcador de posicion

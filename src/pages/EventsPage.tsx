@@ -177,7 +177,7 @@ const EventsList: React.FC = () => {
               <div className="flex gap-2 flex-wrap mt-2">
                 <button
                   onClick={() => setOnlyOnline(!onlyOnline)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border transition-all ${onlyOnline ? 'bg-blue-600 text-white border-blue-600' : 'bg-surface-elevated text-ink-secondary border-hairline/10 hover:border-blue-500 hover:text-blue-600'}`}
+                  className={`flex items-center min-h-11 gap-2 px-4 rounded-full text-sm font-semibold border transition-all ${onlyOnline ? 'bg-blue-600 text-white border-blue-600' : 'bg-surface-elevated text-ink-secondary border-hairline/10 hover:border-blue-500 hover:text-blue-600'}`}
                 >
                   🌐 Solo Online
                 </button>
