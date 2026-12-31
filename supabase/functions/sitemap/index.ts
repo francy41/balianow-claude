@@ -130,6 +130,17 @@ Deno.serve(async () => {
     loc: `${BASE}/blog/categoria/${c.slug}`, priority: 0.6, changefreq: 'weekly',
   }));
 
+  // Guías de SEO local por estilo: "dónde bailar {estilo} en {ciudad}".
+  // Copia de src/seo/estilos-guia.json. Esto corre en Deno y no puede
+  // importar de src/, asi que al tocar una hay que tocar la otra: un slug
+  // que este aqui y no se prerenderice sirve el canonical de la PORTADA.
+  // El segundo valor es el nombre en minusculas, que es con lo que se casa
+  // la etiqueta del local.
+  const STYLES: [string, string][] = [
+    ['bachata', 'bachata'], ['salsa', 'salsa'], ['kizomba', 'kizomba'],
+    ['merengue', 'merengue'], ['salsa-cubana', 'salsa cubana'],
+  ];
+
   // Ciudades: las de partners activos + un set de grandes ciudades siempre indexadas
   const cities = new Set<string>();
   ['Madrid', 'Barcelona', 'Valencia', 'Sevilla', 'Málaga', 'Bilbao', 'Zaragoza', 'Murcia', 'Alicante', 'Granada'].forEach(c => cities.add(c));
@@ -138,22 +149,38 @@ Deno.serve(async () => {
     (p.cities || []).forEach((c: string) => { const city = (c || '').trim(); if (city) cities.add(city); });
   });
 
+  // Guias que tienen al menos UN local de su estilo en esa ciudad.
+  // Clave `${ciudad}|${slug}`.
+  const guiasConLocales = new Set<string>();
+
   // Las ciudades del catalogo real: si hay locales en una ciudad, esa ciudad
   // merece pagina indexada aunque no tenga partner.
-  (await sbGet('venues?select=city&deleted_at=is.null&limit=5000')).forEach((v: any) => {
+  (await sbGet('venues?select=city,style&deleted_at=is.null&limit=5000')).forEach((v: any) => {
     const city = String(v.city ?? '').trim();
-    if (city) cities.add(city);
+    if (!city) return;
+    cities.add(city);
+    const etiquetas = (Array.isArray(v.style) ? v.style : []).map((s: any) => String(s).toLowerCase());
+    // REGLA DE FAMILIA, repetida en scripts/gen-prerender.mjs y en
+    // DanceGuidePage.tsx: un local es de la familia `salsa` si alguna de sus
+    // etiquetas CONTIENE "salsa", asi que "Salsa Cubana" entra en /salsa y en
+    // /salsa-cubana. Si se cambia aqui, se cambia en los tres.
+    for (const [slug, nombre] of STYLES) {
+      if (etiquetas.some((l: string) => l.includes(nombre))) guiasConLocales.add(`${city}|${slug}`);
+    }
   });
 
   cities.forEach(city => urls.push({ loc: `${BASE}/${encodeURIComponent(city)}`, priority: 0.8, changefreq: 'weekly' }));
 
-  // Guías de SEO local por estilo: "dónde bailar {estilo} en {ciudad}"
-  // Copia de src/seo/estilos-guia.json. Esto corre en Deno y no puede
-  // importar de src/, asi que al tocar una hay que tocar la otra: un slug
-  // que este aqui y no se prerenderice sirve el canonical de la PORTADA.
-  const STYLES = ['bachata', 'salsa', 'kizomba', 'merengue', 'salsa-cubana'];
-  cities.forEach(city => STYLES.forEach(style =>
-    urls.push({ loc: `${BASE}/donde-bailar/${style}/${encodeURIComponent(city)}`, priority: 0.85, changefreq: 'weekly' })));
+  // Solo las guias con locales DE ESE ESTILO en esa ciudad. Antes salian las
+  // 5 por ciudad pasara lo que pasara, y 62 de 105 no tenian ni un local
+  // suyo: caian al respaldo y enseñaban la lista generica de la ciudad, o sea
+  // cinco URLs casi iguales por ciudad compitiendo entre ellas. La pagina
+  // sigue existiendo para quien llegue por un enlace; lo que se retira es
+  // ofrecersela a Google.
+  cities.forEach(city => STYLES.forEach(([slug]) => {
+    if (!guiasConLocales.has(`${city}|${slug}`)) return;
+    urls.push({ loc: `${BASE}/donde-bailar/${slug}/${encodeURIComponent(city)}`, priority: 0.85, changefreq: 'weekly' });
+  }));
 
   // Una URL repetida en el sitemap no ayuda y Search Console la señala.
   const vistas = new Set<string>();

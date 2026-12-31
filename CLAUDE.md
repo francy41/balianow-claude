@@ -2969,6 +2969,83 @@ sello diminuto.
   despues construir**: el prerenderizado la descarga en cada build, asi que
   fusionar no basta. Es el mismo paso que se olvida con el sitemap.
 
+### Y los avatares de iniciales tampoco se piden fuera (31/12/2026)
+Arreglado el `og:image`, quedaba el otro lado: `ui-avatars.com` seguia pintando
+**49 avatares** en 13 ficheros. Ahora los dibuja `src/lib/avatarIniciales.ts`,
+que devuelve un **SVG en `data:` URI** con el degradado de marca. Tres razones,
+y la tercera es la que no se ve leyendo el codigo:
+
+- **Dependencia de terceros en caliente.** El dia que ese servicio deje de
+  responder se queda sin avatar media web y no avisa nadie. Es el mismo
+  problema que el modelo VRM de pixiv y que el respaldo de `AppImage`.
+- **Cinco colores que no son los de la marca** (verde, ambar, rojo, azul…),
+  elegidos por el servicio segun el nombre.
+- **`dist/` viaja DENTRO del APK**, asi que cada avatar era una peticion de red
+  desde la app. Un `data:` URI no sale a ninguna parte.
+
+- **La CSP se comprobo ANTES de fiarse del cambio**: `img-src` lleva `data:` en
+  los tres sitios (`vercel.json`, `deploy/Caddyfile`, `public/_headers`). Una
+  CSP sin `data:` habria dejado **todos** los avatares en blanco, en silencio.
+  Es exactamente el fallo que esta documentado para la CSP: no da error
+  visible, simplemente deja de funcionar.
+- **El respaldo se decide en el render y con un estado, NO reescribiendo
+  `e.target.src` dentro del `onError`**, que es el patron habitual: si el
+  respaldo tambien fallara, aquel se reasigna la misma URL y vuelve a disparar
+  `error`, o sea un bucle de peticiones.
+- **La tipografia es la pila del sistema a proposito**: un SVG dentro de un
+  `<img>` es un documento aislado y **no ve las fuentes de la pagina**, asi que
+  pedir Montserrat ahi daria un respaldo cualquiera segun el dispositivo.
+- Las conjunciones de una letra se descartan: «Daniel y Desirée» daba **DY** y
+  ahora da **DD**. Solo si queda algo con lo que formar las iniciales.
+- Comprobado en un navegador con nombres reales del catalogo:
+  `imagenes=7 todas_cargadas=true peticiones_de_red=0 fallos=0`, y en `dist/`
+  **0 ficheros con `ui-avatars`**.
+
+### Y 62 de las 105 guias de estilo eran la misma pagina (31/12/2026)
+Continuacion directa del arreglo del filtro por estilo y de las 66 guias
+enlazadas. Ya filtraban bien y ya estaban prerenderizadas las cinco; lo que
+nadie habia medido es **cuantas tienen de verdad un local de ese estilo en esa
+ciudad**. La respuesta: **43 de 105**. Las otras 62 caen al respaldo y pintan
+la lista generica de la ciudad, asi que por cada ciudad habia hasta **cinco
+URLs casi iguales compitiendo entre ellas**. Contenido fino a escala, que es lo
+que hunde un dominio entero.
+
+| estilo | con locales | vacias |
+|---|---|---|
+| bachata | 12 | 9 |
+| salsa | 20 | 1 |
+| kizomba | 2 | 19 |
+| merengue | 6 | 15 |
+| salsa-cubana | 3 | 18 |
+
+- **La pagina sigue existiendo y respondiendo** para quien llegue por un
+  enlace. Lo que se retira es **ofrecersela a Google**: sale del sitemap, no se
+  prerenderiza, y la propia web deja de enlazarla.
+- **Retirarla del sitemap no basta, y es el error facil de cometer**: la guia
+  enlazaba a otros cinco estilos desde cada pagina, que es justo como Google
+  las descubre. `otherStyles` filtra ahora por los estilos que tienen locales
+  **en esa ciudad**, y la seccion entera se oculta si no queda ninguno.
+- Tocaba **cuatro sitios**, y la regla de familia (un local es de la familia
+  `salsa` si alguna etiqueta CONTIENE «salsa») esta ahora escrita en tres de
+  ellos con el aviso de que son copias: `DanceGuidePage.tsx`,
+  `scripts/gen-prerender.mjs` y la Edge Function `sitemap`. La cuarta,
+  `seo-data`, solo tuvo que **exponer `style`** para que el prerenderizado
+  pueda saberlo.
+- **`DanceGuidePage` pasó de dos consultas a una.** Antes pedia los locales
+  filtrados y, si salia vacio, los de la ciudad; ninguna de las dos devolvia
+  `style`, que es lo que hace falta para decidir a que otras guias enlazar.
+- **Probado de extremo a extremo por un camino independiente**, no leyendo el
+  codigo: se levanto un servidor local que suplanta a `seo-data` con los 56
+  locales reales y se corrio el build de verdad contra el
+  (`VITE_SUPABASE_URL=http://127.0.0.1:8799`). Salieron **43 guias — bachata
+  12, salsa 20, kizomba 2, merengue 6, salsa-cubana 3**, que cuadra con el SQL
+  exactamente. Y comprobado una a una: `kizomba/Madrid` existe con titulo
+  propio, `kizomba/Miami` no; `merengue/Colmenar Viejo` si, `merengue/Cali` no.
+- **Desplegadas `seo-data` v5 y `sitemap` v11** (las dos con `verify_jwt:
+  false`, leido antes). Llamando al sitemap vivo: **331 → 244 URLs, 130 → 43
+  guias**. Y **despues hace falta un build**, porque lo que sirve
+  bailanow.com es el fichero del build, no la funcion viva.
+
 ### Lo que sigue faltando
 **Fotos de verdad.** 54 de 56 locales no tienen ninguna; las unicas propias son
 las de Bar El Patio, servidas desde `public/locales/`. El marcador de posicion

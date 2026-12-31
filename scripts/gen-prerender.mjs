@@ -304,9 +304,22 @@ const ESTILOS = JSON.parse(
  */
 function deCiudades(datos) {
   const porCiudad = new Map()
+  // Qué estilos de la guía tienen al menos UN local en cada ciudad.
+  // Clave `${ciudad}|${slug}`.
+  const conLocales = new Set()
   for (const v of datos.venues || []) {
     const c = String(v.city ?? '').trim()
-    if (c) porCiudad.set(c, (porCiudad.get(c) || 0) + 1)
+    if (!c) continue
+    porCiudad.set(c, (porCiudad.get(c) || 0) + 1)
+    const etiquetas = (Array.isArray(v.style) ? v.style : []).map(s => String(s).toLowerCase())
+    // REGLA DE FAMILIA, repetida en DanceGuidePage.tsx y en la Edge Function
+    // `sitemap`: un local es de la familia `salsa` si alguna de sus etiquetas
+    // CONTIENE "salsa", así que "Salsa Cubana" entra en /salsa y en
+    // /salsa-cubana, y "Salsa" sola solo en /salsa. Si se cambia aquí, se
+    // cambia en los tres.
+    for (const e of ESTILOS) {
+      if (etiquetas.some(l => l.includes(e.nombre))) conLocales.add(`${c}|${e.slug}`)
+    }
   }
   for (const c of CIUDADES_FIJAS) if (!porCiudad.has(c)) porCiudad.set(c, 0)
 
@@ -333,6 +346,14 @@ function deCiudades(datos) {
     })
 
     for (const e of ESTILOS) {
+      // Solo si esa ciudad tiene locales DE ESE ESTILO. Sin esto se generaban
+      // 5 guías por ciudad pasara lo que pasara, y 62 de las 105 no tenían ni
+      // un local suyo: caían al respaldo y enseñaban la lista genérica de la
+      // ciudad. O sea cinco páginas casi iguales por ciudad compitiendo entre
+      // ellas, que es contenido fino a escala. La página sigue existiendo y
+      // respondiendo para quien llegue por un enlace; lo que se retira es
+      // ofrecérsela a Google.
+      if (!conLocales.has(`${ciudad}|${e.slug}`)) continue
       paginas.push({
         ruta: join('donde-bailar', e.slug, ciudad),
         titulo: `Dónde bailar ${e.nombre} en ${ciudad} — locales y clases | BailaNow`,

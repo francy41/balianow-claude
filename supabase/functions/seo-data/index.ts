@@ -61,11 +61,15 @@ Deno.serve(async () => {
   const social = (...urls: (string | null | undefined)[]) =>
     urls.find((u) => u && !/ui-avatars\.com|picsum\.photos/i.test(u)) || null;
 
-  const venues = (await get('venues?select=id,name,city,type,description,cover,image_url,avatar,address,rating,reviews,open_hours&deleted_at=is.null&limit=5000'))
+  // `style` sale para que `gen-prerender.mjs` sepa que guias de
+  // /donde-bailar/<estilo>/<ciudad> tienen locales de verdad y no
+  // prerenderice las vacias. No se usa en la ficha del local.
+  const venues = (await get('venues?select=id,name,city,type,description,cover,image_url,avatar,address,rating,reviews,open_hours,style&deleted_at=is.null&limit=5000'))
     .map((v: any) => ({
       id: v.id, name: v.name, city: v.city, type: v.type, desc: v.description,
       img: social(v.cover, v.image_url, v.avatar), address: v.address,
       rating: v.rating, reviews: v.reviews, hours: v.open_hours,
+      style: Array.isArray(v.style) ? v.style : [],
     }));
 
   const artists = (await get('artists?select=id,name,city,type,genre,bio,cover,avatar,rating,reviews&deleted_at=is.null&limit=5000'))

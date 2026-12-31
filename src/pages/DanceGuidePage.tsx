@@ -47,6 +47,8 @@ const DanceGuidePage: React.FC = () => {
   // sin filtrar. Cambia el titular, porque anunciar "locales para bailar
   // bachata" sobre una lista que no es de bachata es mentirle al lector.
   const [venuesDelEstilo, setVenuesDelEstilo] = useState(true);
+  // Los otros estilos a los que SÍ merece la pena enlazar desde esta ciudad.
+  const [estilosConLocales, setEstilosConLocales] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
   const title = `Dónde bailar ${sLabel} en ${city} — eventos, locales y clases | BailaNow`;
@@ -68,30 +70,44 @@ const DanceGuidePage: React.FC = () => {
         .map((s: any) => s.label as string)
         .filter(l => l.toLowerCase().includes(sLabel.toLowerCase()));
 
-      let qv = supabase.from('venues').select('id,name,cover,address').is('deleted_at', null).ilike('city', city).limit(12);
-      if (etiquetas.length) qv = qv.overlaps('style', etiquetas);
-      let { data: vn } = await qv;
-      let delEstilo = true;
+      // Se traen TODOS los locales de la ciudad una sola vez, con sus
+      // etiquetas, y se filtra aqui. Antes eran dos consultas (la filtrada y,
+      // si salia vacia, la de respaldo) y ninguna devolvia `style`, que es lo
+      // que hace falta para saber a que otras guias de esta ciudad merece la
+      // pena enlazar.
+      const { data: todos } = await supabase.from('venues')
+        .select('id,name,cover,address,style').is('deleted_at', null).ilike('city', city).limit(60);
+      const lista = (todos as (VenueRow & { style: string[] | null })[]) || [];
+
+      const delEstiloLista = etiquetas.length
+        ? lista.filter(v => (v.style || []).some(l => etiquetas.includes(l)))
+        : lista;
       // Mejor los locales de la ciudad que una seccion vacia, pero diciendolo:
       // lo que NO se hace es presentarlos como si fueran del estilo.
-      if (!vn || vn.length === 0) {
-        delEstilo = false;
-        ({ data: vn } = await supabase.from('venues').select('id,name,cover,address')
-          .is('deleted_at', null).ilike('city', city).limit(12));
-      }
+      const delEstilo = delEstiloLista.length > 0;
+      const vn = (delEstilo ? delEstiloLista : lista).slice(0, 12);
+
+      // REGLA DE FAMILIA, repetida en scripts/gen-prerender.mjs y en la Edge
+      // Function `sitemap`: un local es de la familia `salsa` si alguna de sus
+      // etiquetas CONTIENE "salsa". Si se cambia aqui, se cambia en los tres.
+      const conLocales = Object.entries(STYLES)
+        .filter(([, s]) => lista.some(v => (v.style || [])
+          .some(l => l.toLowerCase().includes(s.label.toLowerCase()))))
+        .map(([k]) => k);
 
       const { data: ev } = await supabase.from('events').select('id,title,date,cover,category')
         .is('deleted_at', null).ilike('city', city).gte('date', today)
         .order('date', { ascending: true }).limit(30);
       if (cancelled) return;
       setVenuesDelEstilo(delEstilo);
+      setEstilosConLocales(conLocales);
       const match = (e: EventRow) => {
         const hay = ((e.category || []).join(' ') + ' ' + (e.title || '')).toLowerCase();
         return style.syn.some(s => hay.includes(s));
       };
       const filtered = (ev as EventRow[] || []).filter(match);
       setEvents((filtered.length ? filtered : (ev as EventRow[] || [])).slice(0, 8));
-      setVenues((vn as VenueRow[]) || []);
+      setVenues(vn);
       setLoading(false);
     })().catch(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; clearTimeout(safety); };
@@ -128,7 +144,12 @@ const DanceGuidePage: React.FC = () => {
     return () => { el.remove(); };
   }, [events, faqs, city, cityRaw, sLabel]);
 
-  const otherStyles = Object.keys(STYLES).filter(k => k !== styleKey).slice(0, 5);
+  // Solo los estilos que tienen locales EN ESTA CIUDAD. Enlazar a los demás
+  // era enseñarle a Google 62 guías (de 105) que caen al respaldo y pintan la
+  // misma lista genérica de la ciudad — cinco URLs casi iguales compitiendo
+  // entre ellas. Retirarlas del sitemap no basta: la web las enlazaba, que es
+  // justo como Google las descubre.
+  const otherStyles = estilosConLocales.filter(k => k !== styleKey).slice(0, 5);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-[#0a0a0a] pb-20">
@@ -234,7 +255,9 @@ const DanceGuidePage: React.FC = () => {
               </div>
             </section>
 
-            {/* Enlaces internos: otros estilos */}
+            {/* Enlaces internos: otros estilos. Si esta ciudad no tiene
+                locales de ningún otro, no se pinta el titular a secas. */}
+            {otherStyles.length > 0 && (
             <section className="mt-10">
               <h2 className="font-display font-black text-lg text-gray-900 dark:text-white mb-3 flex items-center gap-2"><Music className="w-5 h-5 text-brand-orange" /> Más formas de bailar en {city}</h2>
               <div className="flex flex-wrap gap-2">
@@ -246,6 +269,7 @@ const DanceGuidePage: React.FC = () => {
                 ))}
               </div>
             </section>
+            )}
           </>
         )}
       </div>
