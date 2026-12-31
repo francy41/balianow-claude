@@ -148,7 +148,10 @@ Deno.serve(async () => {
   cities.forEach(city => urls.push({ loc: `${BASE}/${encodeURIComponent(city)}`, priority: 0.8, changefreq: 'weekly' }));
 
   // Guías de SEO local por estilo: "dónde bailar {estilo} en {ciudad}"
-  const STYLES = ['bachata', 'salsa', 'kizomba'];
+  // Copia de src/seo/estilos-guia.json. Esto corre en Deno y no puede
+  // importar de src/, asi que al tocar una hay que tocar la otra: un slug
+  // que este aqui y no se prerenderice sirve el canonical de la PORTADA.
+  const STYLES = ['bachata', 'salsa', 'kizomba', 'merengue', 'salsa-cubana'];
   cities.forEach(city => STYLES.forEach(style =>
     urls.push({ loc: `${BASE}/donde-bailar/${style}/${encodeURIComponent(city)}`, priority: 0.85, changefreq: 'weekly' })));
 

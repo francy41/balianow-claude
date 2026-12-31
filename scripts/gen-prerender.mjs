@@ -22,6 +22,7 @@
 // build roto no deja desplegar nada.
 // ════════════════════════════════════════════════════════════════
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve, join } from 'node:path'
 
@@ -283,11 +284,12 @@ const RESERVADAS = new Set(['clases', 'eventos', 'artistas', 'venues', 'marketpl
 
 const CIUDADES_FIJAS = ['Madrid', 'Barcelona', 'Valencia', 'Sevilla', 'Málaga', 'Bilbao',
   'Zaragoza', 'Murcia', 'Alicante', 'Granada']
-const ESTILOS = [
-  { slug: 'bachata', nombre: 'bachata' },
-  { slug: 'salsa', nombre: 'salsa' },
-  { slug: 'kizomba', nombre: 'kizomba' },
-]
+// Una sola lista, compartida con DanceGuidePage. Dos copias se separan en la
+// primera edicion, y el sintoma es mudo: la pagina enlazada que nadie
+// prerenderiza sirve el titulo y el canonical de la PORTADA.
+const ESTILOS = JSON.parse(
+  readFileSync(new URL('../src/seo/estilos-guia.json', import.meta.url), 'utf8')
+).estilos
 
 /**
  * Páginas de ciudad y guías "dónde bailar X en Y".
