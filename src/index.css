@@ -20,8 +20,18 @@
 
   --hairline: 0 0 0;           /* usado con /8 de opacidad → rgba(0,0,0,.08) */
 
-  /* Acento: rosa de marca reservado para la acción principal por pantalla */
-  --accent: 217 17 119;        /* #D91177 — igual que --brand en claro */
+  /* Acento: el rosa cuando hace de TEXTO (menú activo, enlaces, rótulos).
+     Para rellenos con texto blanco encima va --brand, no éste. */
+  --accent: 208 17 115;        /* #D01173 — el rosa de TEXTO, 1,8 puntos de luz
+       por debajo de --brand, mismo tono (329,2° frente a 329,6°) y misma
+       saturación (84,9% frente a 85,4%): a simple vista no se distingue.
+       Por qué no es igual que --brand: el fondo de referencia que se usó para
+       elegir #D91177 era #f9fafb, y MEDIDO en el navegador la portada no es
+       gris neutro sino un lavado ROSA — rgb(251,243,249) y hasta
+       rgb(245,221,241) en las tarjetas. Sobre ese lavado el rosa de marca como
+       texto se queda en 4,49:1, justo por debajo del 4,5 de AA. #D01173 da
+       4,81:1 ahí y 4,73:1 sobre el tinte de los patrocinadores.
+       Si se vuelve a tocar, medir sobre el lavado rosa, no sobre #f9fafb. */
   --accent-warm: 255 140 66;   /* #FF8C42 — ya en uso de facto en la app, formalizado aquí */
 
   /* Marca — editable en vivo desde SuperAdmin → Diseño Web (site_config.brand_colors) */

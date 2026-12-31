@@ -161,7 +161,10 @@ const NewsletterForm: React.FC<Props> = ({
       {variant !== 'inline' && (
         <div className="mb-4">
           <h3 className="font-display font-black text-lg sm:text-xl text-gray-900 dark:text-white">{title}</h3>
-          {subtitle && <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{subtitle}</p>}
+          {/* El formulario se monta sobre tarjetas con tinte rosa, no sobre el
+              gris neutro: ahi gray-500 se queda en 3,84:1. gray-600 da 6,1:1 y
+              el `dark:` no se toca. */}
+          {subtitle && <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{subtitle}</p>}
         </div>
       )}
       <form onSubmit={handleSubmit} className="space-y-2">
@@ -190,7 +193,8 @@ const NewsletterForm: React.FC<Props> = ({
           </button>
         </div>
         {error && <p className="text-xs text-red-500">{error}</p>}
-        <p className="text-[10px] text-ink-tertiary dark:text-gray-500">
+        {/* 10px sobre tinte rosa: ink-tertiary da 3,8:1, ink-secondary 6,1:1. */}
+        <p className="text-[10px] text-ink-secondary dark:text-gray-500">
           Al suscribirte aceptas recibir emails de BailaNow. Cancela cuando quieras.
         </p>
       </form>

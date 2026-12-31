@@ -3280,6 +3280,89 @@ las de Bar El Patio, servidas desde `public/locales/`. El marcador de posicion
 hace el hueco **visible y honesto**, no lo tapa. La via buena esta probada:
 fichero en `public/`, que Vite copia a `dist/` y sirve Vercel.
 
+## Contraste: los 9 fallos «anteriores» eran 14, y mi medidor mentia (31/12/2026)
+Se iba a arreglar «los 9 fallos de contraste que quedaban». Lo primero fue
+volver a medirlos, y **el numero estaba mal porque la herramienta estaba mal**.
+Tres sesgos mas, encima de los tres ya corregidos, los tres descubiertos porque
+daban resultados **imposibles**, no por releer el codigo:
+
+- **El contador de `data-c` se reiniciaba en cada parada de scroll.** Dos
+  elementos distintos acababan con el mismo atributo y `p.$()` devolvia el
+  primero del documento. Sintoma: el hero OSCURO de `/eventos` salia medido
+  sobre un fondo casi blanco (1,04:1) y el estado vacio CLARO sobre un fondo
+  casi negro. Una captura de pantalla normal bastaba para ver que las dos cosas
+  eran falsas.
+- **`visibility:hidden` se lleva tambien el fondo propio del elemento.** Una
+  pastilla blanca con texto gris oscuro se medi­a contra lo que hubiera DETRAS
+  de la pastilla: 1,55:1 donde de verdad hay 17:1. Ahora se oculta solo el
+  texto (`color: transparent` + `-webkit-text-fill-color`).
+- **El alfa del texto se ignoraba.** `text-white/70` se lei­a como blanco puro,
+  asi que el texto salia MEJOR de lo que es. Igual con `opacity-70`. Compuestos
+  sobre el fondo real, «Ver mas →» pasa de un 4,14 falso a un **2,6 real**.
+
+Con la herramienta honesta: **14 fallos reales sobre 237 combinaciones**, y
+**0 descartes** (antes se perdian candidatos porque React repinta entre
+paradas y se lleva el atributo; ahora cada candidato se mide en su propia
+parada, nada mas marcarlo). Despues de arreglarlos: **0 sobre 234**.
+
+**Leccion, otra vez la misma**: un medidor que deduce en vez de mirar da
+numeros plausibles y equivocados. Ante una cifra rara, fotografiar el pixel —
+y ante una cifra que no se puede explicar, comprobar primero la herramienta.
+
+### El fondo de referencia de la marca NO era #f9fafb
+Este documento decia que #f9fafb es «la superficie clara mas oscura del sistema
+y por tanto el caso peor». **Medido en el navegador, es falso**: la portada en
+claro no es gris neutro sino un **lavado ROSA** — `rgb(251,243,249)` en las
+secciones y hasta `rgb(245,221,241)` en las tarjetas. Sobre ese lavado:
+
+| color | sobre #f9fafb | sobre el lavado rosa |
+|---|---|---|
+| `--brand` #D91177 como texto | 4,68:1 ✅ | **4,49:1** ❌ |
+| `--ink-tertiary` #71717A | 4,5:1 ✅ | **3,8:1** ❌ |
+
+- **`--accent` en claro pasa a #D01173**, 1,8 puntos de luz por debajo de
+  `--brand`, **mismo tono (329,2° frente a 329,6°) y misma saturacion**: a
+  simple vista no se distingue, igual que el cambio de #E5127D a #D91177. Da
+  4,81:1 sobre el lavado. `--brand` **no se toca**: para rellenos con blanco
+  encima sigue siendo correcto, y ya se cambio una vez.
+- **`--accent` es el rosa de TEXTO y `text-brand` no deberia usarse para
+  texto.** El rotulo «Ver Todas» lo hacia. Quedan **499 `text-brand` en 90
+  ficheros**, muchos iconos y rellenos: el barrido completo no se hizo, es otra
+  decision.
+- **`applyBrandColors` NO escribe `--accent`** (solo `--brand`,
+  `--brand-secondary`, `--brand-dark`), asi que editar el rosa en SuperAdmin
+  **no mueve el rosa de texto**. Ya era asi antes; ahora se nota mas porque los
+  dos valores son distintos a proposito.
+
+### Los seis arreglos, y por que cada uno es ese
+- **`/cerca`, los cuatro fallos de un golpe: un velo `bg-black/20`** sobre el
+  hero, **por encima de la foto de Unsplash**. Asi el contraste no depende de
+  que foto cargue ni de si carga — en esta sesion no carga, en produccion si.
+  Medido: con 15% el chip se queda en 4,45; con 20% sube a 4,71. Y quitadas las
+  tres rebajas de opacidad (`text-white/80`, dos `opacity-70/80`), que no
+  pintaban nada util.
+- **Las tarjetas de TV y radio del Home**: su degradado es oscuro a la
+  izquierda (donde cae «Canal BailaNow», que pasa) y **rosa vivo a la derecha**,
+  justo donde cae «Ver mas →». Ahi **ni el blanco puro llega** (4,12:1), asi
+  que no bastaba con subir el alfa: lleva una **pastilla `bg-black/30`** y son
+  7,3:1. No es decoracion; es lo unico que sube el contraste sin tocar el
+  degradado.
+- **Newsletter y patrocinadores**: `ink-tertiary` → `ink-secondary` y
+  `gray-500` → `gray-600 dark:text-gray-400`. El `dark:` se deja **explicito**
+  porque `gray-600` sobre fondo oscuro seria peor: arreglar el claro no puede
+  romper el oscuro.
+- **El pie**: `ink-tertiary` en oscuro esta documentado como AA 3:1 «solo texto
+  grande o terciario», y ahi caen los **enlaces legales**, que es justo lo que
+  no puede costar leer. A `ink-secondary`.
+- De paso, **el pie decia «© 2025»** fijo, en todas las paginas. Ahora se
+  calcula.
+
+Comprobacion visual con las animaciones congeladas: **suelo de ruido 0,000%** en
+las 18 capturas (el control es el mismo build fotografiado dos veces). Cambio
+real: `/cerca` 27% y 20% —el velo, que se ve y es el unico cambio visible de
+verdad—, el resto de paginas en claro 0,34% con **delta de canal 9**, que es
+exactamente #D91177 → #D01173. En oscuro, **0,000% en todas menos `/cerca`**.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo
@@ -3332,11 +3415,16 @@ fichero en `public/`, que Vite copia a `dist/` y sirve Vercel.
   **todos** los botones rosas con texto blanco y en todo el rosa usado como
   texto. #D91177 da 4,89:1 con blanco encima y 4,68:1 como texto sobre
   `#f9fafb`.
-  - **El fondo de referencia es `#f9fafb`, no blanco puro.** Es la superficie
-    clara más oscura del sistema y por tanto el caso peor; medir contra blanco
-    da un número optimista y fue el error de mi primer cálculo.
+  - **El fondo de referencia es `#f9fafb`, no blanco puro** — medir contra
+    blanco da un número optimista y fue el error de mi primer cálculo.
+    **CORREGIDO el 31/12/2026**: la frase que seguía aquí decía que #f9fafb es
+    «la superficie clara más oscura del sistema y por tanto el caso peor», y
+    **es falsa**. Medida en el navegador, la portada en claro lleva un lavado
+    ROSA, `rgb(251,243,249)`, donde el rosa de marca como texto se queda en
+    4,49:1. Ver «El fondo de referencia de la marca NO era #f9fafb».
   - **`--accent` va aparte y por tema.** Es el rosa cuando hace de TEXTO (menú
-    activo, enlaces). En claro vale #D91177; en **oscuro sube a #EF3895**,
+    activo, enlaces). En claro vale **#D01173** (era #D91177 hasta el
+    31/12/2026, ver arriba); en **oscuro sube a #EF3895**,
     porque sobre fondo oscuro el rosa tiene que ir al revés: más claro, no más
     oscuro. El de marca daba ahí 3,69:1. Un comentario del CSS afirmaba que
     era «el mismo en ambos modos» y que «ya tiene contraste suficiente»: las

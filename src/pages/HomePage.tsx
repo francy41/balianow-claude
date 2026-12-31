@@ -200,7 +200,10 @@ const SponsorsFooterStrip: React.FC<{ navigate: ReturnType<typeof useNavigate> }
     <section className="mt-8 mx-4">
       <div className="flex items-center gap-1.5 mb-3">
         <div className="w-1 h-3 rounded-full bg-gray-800" />
-        <span className="text-xs font-black uppercase tracking-widest text-ink-tertiary">Nuestros Patrocinadores</span>
+        {/* `ink-tertiary` esta calculado para AA sobre #FAFAF9, pero aqui el
+            fondo lleva el tinte rosa de la portada y se queda en 4,38:1.
+            `ink-secondary` da 7,0:1 sobre ese mismo tinte. */}
+        <span className="text-xs font-black uppercase tracking-widest text-ink-secondary">Nuestros Patrocinadores</span>
       </div>
       <div className="relative overflow-hidden" style={{
         maskImage: 'linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%)',
@@ -214,7 +217,9 @@ const SponsorsFooterStrip: React.FC<{ navigate: ReturnType<typeof useNavigate> }
                 style={{ boxShadow: `0 2px 10px ${sp.color}35` }}>
                 <img src={sp.logo} alt={sp.name} className="w-full h-full object-cover" loading="lazy" />
               </div>
-              <span className="text-xs font-semibold text-gray-500 text-center leading-tight max-w-[60px] line-clamp-1 group-hover:text-brand transition-colors">
+              {/* gray-500 sobre el tinte rosa de la portada son 4,4:1. El
+                  `dark:` se deja explicito para no oscurecerlo en oscuro. */}
+              <span className="text-xs font-semibold text-gray-600 dark:text-gray-400 text-center leading-tight max-w-[60px] line-clamp-1 group-hover:text-brand transition-colors">
                 {sp.name}
               </span>
             </button>
@@ -1449,7 +1454,10 @@ const HomeSectionWithSearch: React.FC<HomeSectionProps> = ({
             <div className="w-9 h-9 rounded-full bg-brand flex items-center justify-center shadow-lg shadow-brand/30">
               <ArrowRight className="w-4 h-4 text-white" />
             </div>
-            <span className="text-xs font-black uppercase tracking-widest text-brand">{actionLabel}</span>
+            {/* `text-accent`, no `text-brand`: el rosa que hace de TEXTO es
+                accent, y ahí sí está calculado contra el lavado rosa de la
+                portada. Con brand medía 4,49:1 sobre rgb(251,243,249). */}
+            <span className="text-xs font-black uppercase tracking-widest text-accent">{actionLabel}</span>
           </button>
         )}
       </div>
@@ -1946,8 +1954,16 @@ const TvPromoCard: React.FC<{ navigate: any; onOpenTv: () => void; compact?: boo
         </span>
         Canal BailaNow
       </span>
-      <button onClick={() => navigate('/tv')}
-        className="text-white/70 text-xs font-bold hover:text-white transition-colors inline-flex items-center min-h-[44px] px-2 -mx-2">Ver más →</button>
+      {/* El degradado de la tarjeta es oscuro a la izquierda (donde cae
+          "Canal BailaNow") y rosa vivo a la derecha, justo donde cae esto.
+          Medido: blanco al 70% sobre ese rosa da 2,6:1, y ni el blanco puro
+          llega (4,12:1 contra el minimo de 4,5). Por eso la pastilla: no es
+          decoracion, es lo unico que sube el contraste sin cambiar el
+          degradado. Con ella son 7,3:1. */}
+      <button onClick={() => navigate('/tv')} aria-label="Ver más de BailaNow TV"
+        className="text-xs font-bold transition-colors inline-flex items-center min-h-[44px] px-2 -mx-2">
+        <span className="inline-flex items-center rounded-full bg-black/30 px-3 py-1.5 text-white">Ver más →</span>
+      </button>
     </div>
 
     {/* Logotipo: la chapa "TV" da identidad de marca sin necesitar imagen */}
@@ -2058,8 +2074,12 @@ const RadioPromoCard: React.FC<{ onOpenRadio: () => void; navigate: any; compact
           </span>
           En directo
         </span>
-        <button onClick={() => navigate('/radio')}
-          className="text-white/70 text-xs font-bold hover:text-white transition-colors inline-flex items-center min-h-[44px] px-2 -mx-2">Ver más →</button>
+        {/* Misma razon que en la tarjeta de TV: aqui el rosa esta vivo y el
+            blanco al 70% se queda en 2,6:1. */}
+        <button onClick={() => navigate('/radio')} aria-label="Ver más de la radio"
+          className="text-xs font-bold transition-colors inline-flex items-center min-h-[44px] px-2 -mx-2">
+          <span className="inline-flex items-center rounded-full bg-black/30 px-3 py-1.5 text-white">Ver más →</span>
+        </button>
       </div>
 
       <div className={`flex items-center gap-2 ${compact ? 'mt-2.5' : 'mt-3'}`}>
@@ -2847,9 +2867,16 @@ const HomePage: React.FC = () => {
           <div className="flex items-center gap-1.5">
             <span className="font-display font-black text-sm text-gray-900 dark:text-white">Baila</span>
             <span className="font-display font-black text-sm text-brand">Now</span>
-            <span className="text-ink-tertiary text-xs ml-1">© 2025</span>
+            {/* El año se calcula: estaba fijo en 2025 y el pie lo ve todo el
+                mundo en todas las páginas. */}
+            <span className="text-ink-secondary text-xs ml-1">© {new Date().getFullYear()}</span>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-ink-tertiary">
+          {/* `ink-tertiary` en oscuro está documentado como AA 3:1, solo para
+              texto grande o terciario. Aquí el pie cae sobre el tinte rosa de
+              la portada y se queda en 4,17:1; con `ink-secondary` son 7:1. Y
+              estos son los enlaces legales, que es justo lo que no puede
+              costar trabajo leer. */}
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-ink-secondary">
             <a href="/legal/terminos" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Términos</a>
             <a href="/legal/privacidad" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Privacidad</a>
             <a href="/legal/cookies" className="hover:text-brand transition-colors inline-flex items-center min-h-[44px]">Cookies</a>

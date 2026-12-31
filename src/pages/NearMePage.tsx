@@ -517,11 +517,19 @@ const NearMePage: React.FC = () => {
       {/* ── HERO HEADER ── */}
       <div className="bg-gradient-to-br from-brand via-brand-secondary to-fuchsia-700 text-white px-4 pt-5 pb-6 relative overflow-hidden">
         <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=800')", backgroundSize: 'cover', backgroundPosition: 'center' }} />
+        {/* Velo. El degradado rosa-fucsia es demasiado claro para texto blanco
+            pequeño: medido, el selector de radio daba 3,69:1 y el rótulo "Tu
+            ubicación" 3,09:1, contra el mínimo AA de 4,5. Va POR ENCIMA de la
+            foto a propósito: así el contraste no depende de qué foto cargue
+            Unsplash ni de si carga. Con él, el chip sube a 4,71:1 y el resto
+            del texto pasa de 6:1. Si se toca el 20%, volver a medir: con 15%
+            el chip se queda en 4,45. */}
+        <div aria-hidden className="absolute inset-0 bg-black/20 pointer-events-none" />
         <div className="relative">
           <h1 className="font-display font-black text-2xl flex items-center gap-2 mb-1">
             <MapPin className="w-6 h-6" /> Cerca de mí
           </h1>
-          <p className="text-white/80 text-sm mb-4">Descubre lo mejor del baile latino a tu alrededor</p>
+          <p className="text-white text-sm mb-4">Descubre lo mejor del baile latino a tu alrededor</p>
 
           <button onClick={() => setShowCityPicker(true)}
             className="w-full bg-white/15 backdrop-blur-md border border-white/30 rounded-2xl px-4 py-3 flex items-center justify-between hover:bg-white/25 transition-all">
@@ -530,7 +538,7 @@ const NearMePage: React.FC = () => {
                 <MapPin className="w-4 h-4" />
               </div>
               <div className="text-left">
-                <p className="text-[10px] uppercase tracking-wider opacity-80">Tu ubicación</p>
+                <p className="text-[10px] uppercase tracking-wider">Tu ubicación</p>
                 <p className="font-bold text-sm">{locationLabel}</p>
               </div>
             </div>
@@ -539,7 +547,7 @@ const NearMePage: React.FC = () => {
 
           {/* Radio selector */}
           <div className="mt-3 flex items-center gap-2 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
-            <span className="text-[10px] uppercase tracking-wider opacity-70 flex-shrink-0">Radio:</span>
+            <span className="text-[10px] uppercase tracking-wider flex-shrink-0">Radio:</span>
             {[50, 100, 500, 5000].map(r => (
               <button key={r} onClick={() => setRadius(r as any)}
                 className={`flex-shrink-0 inline-flex items-center min-h-11 px-4 rounded-full text-xs font-bold transition-all ${
