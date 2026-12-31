@@ -3,6 +3,7 @@ import { Radio as RadioIcon, Play, Pause, Loader2, Music2, Globe2, Heart, Users 
 import { supabase } from '../lib/supabase';
 import { fixText } from '../lib/text';
 import { useNowPlaying } from '../lib/radioNowPlaying';
+import { avatarIniciales } from '../lib/avatarIniciales';
 
 interface Station {
   id: string;
@@ -19,7 +20,7 @@ function mapStation(s: any): Station {
     name: fixText(s.name || 'Emisora'),
     genre: fixText(s.genre || ''),
     bitrate: s.bitrate || '',
-    img: s.img_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(s.name || 'Radio')}&background=EC4899&color=fff&size=120&bold=true`,
+    img: s.img_url || avatarIniciales(s.name || 'Radio'),
     streamUrl: s.stream_url || '',
   };
 }

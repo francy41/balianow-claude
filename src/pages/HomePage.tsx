@@ -27,6 +27,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { useHomeModules } from '../hooks/useHomeModules';
 import { useJsonLd, organizationLd, websiteLd } from '../lib/structuredData';
 import { isAdmin as isAdminUser } from '../lib/permissions';
+import { avatarIniciales } from '../lib/avatarIniciales';
 
 // Category interface
 interface Category {
@@ -55,7 +56,7 @@ const SPONSORS = [
     id: 'sp1',
     name: 'Madrid Bachata',
     tagline: 'El congreso #1 de bachata en Madrid',
-    logo: 'https://ui-avatars.com/api/?name=MB&background=E11D48&color=fff&size=120&bold=true&font-size=0.45&rounded=true',
+    logo: avatarIniciales('MB'),
     color: '#E11D48',
     link: '/venues?city=Madrid',
     badge: '🏆 Patrocinador',
@@ -64,7 +65,7 @@ const SPONSORS = [
     id: 'sp2',
     name: 'Azúcar Disco',
     tagline: 'La noche latina más caliente de Valencia',
-    logo: 'https://ui-avatars.com/api/?name=AD&background=D97706&color=fff&size=120&bold=true&font-size=0.45&rounded=true',
+    logo: avatarIniciales('AD'),
     color: '#D97706',
     link: '/venues/v6',
     badge: '⭐ Destacado',
@@ -73,7 +74,7 @@ const SPONSORS = [
     id: 'sp3',
     name: 'El Son Madrid',
     tagline: 'Salsa & Bachata en el corazón de Madrid',
-    logo: 'https://ui-avatars.com/api/?name=ES&background=7C3AED&color=fff&size=120&bold=true&font-size=0.45&rounded=true',
+    logo: avatarIniciales('ES'),
     color: '#7C3AED',
     link: '/venues/v8',
     badge: '🎵 Club Oficial',
@@ -82,7 +83,7 @@ const SPONSORS = [
     id: 'sp4',
     name: 'La Topa Tolondra',
     tagline: 'El templo de la salsa caleña desde los 70',
-    logo: 'https://ui-avatars.com/api/?name=LT&background=059669&color=fff&size=120&bold=true&font-size=0.45&rounded=true',
+    logo: avatarIniciales('LT'),
     color: '#059669',
     link: '/venues/v28',
     badge: '💃 Leyenda Caleña',
@@ -91,7 +92,7 @@ const SPONSORS = [
     id: 'sp5',
     name: 'Le Balajo Paris',
     tagline: 'La sala más histórica de París desde 1936',
-    logo: 'https://ui-avatars.com/api/?name=LB&background=EC4899&color=fff&size=120&bold=true&font-size=0.45&rounded=true',
+    logo: avatarIniciales('LB'),
     color: '#EC4899',
     link: '/venues/v16',
     badge: '🗼 París',
@@ -100,7 +101,7 @@ const SPONSORS = [
     id: 'sp6',
     name: 'Café Cantante',
     tagline: 'La timba cubana más auténtica de La Habana',
-    logo: 'https://ui-avatars.com/api/?name=CC&background=0891B2&color=fff&size=120&bold=true&font-size=0.45&rounded=true',
+    logo: avatarIniciales('CC'),
     color: '#0891B2',
     link: '/venues/v34',
     badge: '🎺 La Habana',
@@ -109,7 +110,7 @@ const SPONSORS = [
     id: 'sp7',
     name: 'SOB\'s New York',
     tagline: 'Sounds of Brazil — leyenda latina del West Village',
-    logo: 'https://ui-avatars.com/api/?name=SB&background=1E40AF&color=fff&size=120&bold=true&font-size=0.45&rounded=true',
+    logo: avatarIniciales('SB'),
     color: '#1E40AF',
     link: '/venues/v40',
     badge: '🗽 New York',
@@ -118,7 +119,7 @@ const SPONSORS = [
     id: 'sp8',
     name: 'Jet Set Club',
     tagline: 'La discoteca más famosa de República Dominicana',
-    logo: 'https://ui-avatars.com/api/?name=JS&background=B91C1C&color=fff&size=120&bold=true&font-size=0.45&rounded=true',
+    logo: avatarIniciales('JS'),
     color: '#B91C1C',
     link: '/venues/v21',
     badge: '🌴 Santo Domingo',
@@ -575,7 +576,7 @@ const RutaDeHoySlider: React.FC<{ navigate: any; posts: any[] }> = ({ navigate, 
                 {/* Header con Avatar */}
                 <div className="flex items-start gap-3 mb-3">
                   <img
-                    src={`https://ui-avatars.com/api/?name=${encodeURIComponent(post.user)}&background=EC4899&color=fff&size=120&bold=true&rounded=true`}
+                    src={avatarIniciales(post.user)}
                     alt={post.user}
                     className="w-12 h-12 rounded-full object-cover flex-shrink-0 border-2 border-brand-orange"
                   />
@@ -2361,7 +2362,7 @@ const HomePage: React.FC = () => {
             name:      s.name,
             sub:       s.bitrate || 'En directo',
             genre:     s.genre,
-            img:       s.img_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(s.name)}&background=EC4899&color=fff&size=120&bold=true`,
+            img:       s.img_url || avatarIniciales(s.name),
             streamUrl: s.stream_url,
           })));
           return;
@@ -2389,7 +2390,7 @@ const HomePage: React.FC = () => {
             name: clean(s.name),
             sub: s.bitrate ? `${s.bitrate} kbps` : 'En directo',
             genre: s._genre.charAt(0).toUpperCase() + s._genre.slice(1),
-            img: s.favicon || `https://ui-avatars.com/api/?name=${encodeURIComponent(clean(s.name))}&background=EC4899&color=fff&size=120&bold=true`,
+            img: s.favicon || avatarIniciales(clean(s.name)),
             streamUrl: s.url_resolved,
           }));
         if (!cancelled && mapped.length) setRadioStations(mapped);

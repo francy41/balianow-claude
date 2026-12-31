@@ -23,6 +23,7 @@ import VenueReservationModal from '../components/VenueReservationModal';
 import CallBookingModal from '../components/CallBookingModal';
 import ExclusiveContentTab from '../components/ExclusiveContentTab';
 import PaymentGateway from '../components/payment/PaymentGateway';
+import { avatarIniciales } from '../lib/avatarIniciales';
 
 type TabId = 'about' | 'live' | 'exclusive' | 'gallery' | 'offers' | 'reviews' | 'availability';
 
@@ -1247,7 +1248,7 @@ const ReviewsTab: React.FC<{ artist: Artist }> = ({ artist }) => {
         {FAKE_REVIEWS.map(r => (
           <div key={r.id} className="card-white rounded-2xl p-4">
             <div className="flex items-start gap-3">
-              <Avatar src={`https://ui-avatars.com/api/?name=${encodeURIComponent(r.user)}&background=7C3AED&color=fff&size=80`} name={r.user} size="sm" />
+              <Avatar src={avatarIniciales(r.user)} name={r.user} size="sm" />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between flex-wrap gap-1">
                   <p className="font-bold text-gray-900 dark:text-white text-sm">{r.user}</p>

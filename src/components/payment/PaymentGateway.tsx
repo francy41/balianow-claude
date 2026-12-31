@@ -13,6 +13,7 @@ import { calcSellerBreakdown, fmtEur, createStripePaymentIntent } from '../../li
 import type { SellerPayout, PaymentItem } from '../../lib/payments';
 import StripePayment from './StripePayment';
 import PayPalPayment from './PayPalPayment';
+import { avatarIniciales } from '../../lib/avatarIniciales';
 
 type PayMethod = 'card' | 'paypal' | 'wallet';
 
@@ -51,7 +52,7 @@ const SuccessScreen: React.FC<{
         {breakdown.map(s => (
           <div key={s.sellerId} className="flex items-center gap-3 bg-white rounded-xl p-3 border border-gray-100">
             <img
-              src={s.sellerAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(s.sellerName)}&background=EC4899&color=fff`}
+              src={s.sellerAvatar || avatarIniciales(s.sellerName)}
               alt={s.sellerName} className="w-9 h-9 rounded-full flex-shrink-0"
             />
             <div className="flex-1 min-w-0">
@@ -255,7 +256,7 @@ const PaymentGateway: React.FC<{ open: boolean; onClose: () => void }> = ({ open
                   <div className="mt-3 space-y-2 animate-[fadeIn_0.2s_ease]">
                     {breakdown.map(s => (
                       <div key={s.sellerId} className="flex items-center gap-2.5 bg-white rounded-xl p-2.5 border border-gray-100">
-                        <img src={s.sellerAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(s.sellerName)}&background=EC4899&color=fff`}
+                        <img src={s.sellerAvatar || avatarIniciales(s.sellerName)}
                           alt={s.sellerName} className="w-8 h-8 rounded-full" />
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-bold text-gray-900 truncate">{s.sellerName}</p>

@@ -4,6 +4,7 @@ import { MapPin, Search, Loader2, Plus, X, Send } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuthStore, useUIStore } from '../store/appStore';
 import { Badge, EmptyState, Button } from '../components/ui';
+import { avatarIniciales } from '../lib/avatarIniciales';
 
 type Post = {
   id: string;
@@ -234,7 +235,7 @@ const ComunidadPage: React.FC = () => {
                 >
                   <div className="flex items-start gap-3">
                     <img
-                      src={`https://ui-avatars.com/api/?name=${encodeURIComponent(post.user)}&background=F97316&color=fff&size=80&bold=true&rounded=true`}
+                      src={avatarIniciales(post.user)}
                       alt={post.user}
                       className="w-11 h-11 rounded-full flex-shrink-0"
                       loading="lazy"

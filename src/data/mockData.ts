@@ -1,3 +1,4 @@
+import { avatarIniciales } from '../lib/avatarIniciales';
 // ============================================================
 // MOCK DATA — BachaSalseros Platform
 // ============================================================
@@ -187,7 +188,7 @@ export interface LiveStream {
 
 // ── AVATARS (using ui-avatars style placeholders) ──────────────────────────
 const avatarUrl = (name: string, bg: string) =>
-  `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=${bg}&color=fff&size=200&bold=true`;
+  avatarIniciales(name);
 
 const coverColors = [
   '7C3AED', 'EC4899', 'F59E0B', '06B6D4', 'EF4444',
