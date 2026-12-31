@@ -331,3 +331,34 @@ Mejoras de uso en el móvil:
 • Iconos del menú lateral unificados y textos pequeños agrandados.
 • Más contraste en varias etiquetas que costaba leer.
 ```
+
+
+---
+
+## Version 1.0.2 (versionCode 4) — 31/12/2026
+
+**Sustituye a la 1.0.1, que nunca llegó a subirse.** Lleva todo lo de la 1.0.1
+más el contraste y el catálogo verificado. Sube solo esta.
+
+Artefacto: ejecución **#18** de «Android Release» → artefacto `bailanow-android`.
+
+1. Play Console → **Prueba cerrada** → **Alpha** → **Crear nueva versión**
+2. Sube el `.aab` del artefacto
+3. Pega las notas de abajo en **Notas de la versión** (es-ES)
+4. **Guardar** → **Revisar versión** → **Iniciar lanzamiento en Alpha**
+
+No reinicia el reloj de los 14 días: ese corre por persona desde que cada una
+instala, no desde la versión.
+
+```
+<es-ES>
+Mejoras de legibilidad y de ajuste en pantallas pequeñas.
+
+- Todos los textos y botones cumplen ya el contraste mínimo de accesibilidad.
+- Los botones flotantes ya no tapan la barra inferior en móviles con
+  navegación por gestos.
+- El buscador y los botones de la portada caben bien en pantallas estrechas.
+- Catálogo de locales revisado: direcciones y horarios corregidos, y
+  retiradas las fichas que no corresponden a ningún local real.
+</es-ES>
+```

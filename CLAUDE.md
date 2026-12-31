@@ -2685,6 +2685,75 @@ descripcion).
   Madrid, Barcelona, Valencia y Sevilla. Una ficha completa parece mas
   fiable que una vacia sin serlo.
 
+## Las 24 que faltaban: ya NO queda ninguna ficha sin revisar (31/12/2026)
+**56 visibles: 48 verificadas, 8 en duda, 0 sin mirar.** Primera vez que el
+catalogo entero esta juzgado. De las 24 que nadie habia mirado, en 12 ciudades:
+**20 existen, 2 se ocultan y 2 quedan en duda.**
+
+El vuelco es mayor que en Valencia (7 de 9) y confirma la leccion al reves que
+Madrid (4 de 13): **estas 24 arrastraban la huella completa del lote sembrado**
+—coordenadas 0,0 o el centroide de la ciudad, sin telefono, foto de `picsum`,
+sin reclamar, alta del 29/07/2026— **y 20 son locales reales**, varios
+historicos: El Salon Los Angeles (CDMX, 1937), Le Balajo (Paris, 1936), Siboney
+(Cali, 1981), Juan Sebastian Bar (Caracas, 1973), El Mani es Asi (Caracas,
+1986). La huella dice **a quien mirar**, nunca quien miente.
+
+### Tres direcciones estaban MAL, y dos las habia puesto yo el dia antes
+Es el hallazgo que importa, porque desmiente lo que se podria suponer del
+volcado de duplicados del 30/12:
+
+| ficha | decia | es |
+|---|---|---|
+| **Quiebra Canto** (Bogota) | Calle 88 #13A-51 (Parque 93) | **Carrera 5 #17-76, La Candelaria** |
+| **Afrika Club** (Sto. Domingo) | Avenida George Washington, «frente al Malecon» | **Paseo de los Locutores 58, Evaristo Morales** |
+| El Tibiri (Medellin) | Circular 73 con 74 | **Calle 44B #70-03** |
+
+Las dos primeras **se volcaron desde la ficha gemela el 30/12**. O sea que
+rellenar una ficha vacia desde su duplicado le dio una direccion **falsa y de
+aspecto plausible**, que es peor que el hueco que tenia. Estaba avisado en la
+seccion anterior («volcar no es verificar») y aqui esta el caso concreto: **un
+dato heredado de un lote sembrado no mejora por cambiarse de fila.**
+
+### Ocultados (2)
+- **La Clave Club Paris** — no existe. Hay una *soiree* La Clave en el Studio de
+  l'Ermitage (una noche, no un local) y en la calle que daba la ficha hay otra
+  escuela, Salsa Studio. Ademas **«la clave» es el patron ritmico de la salsa**,
+  o sea una frase hecha: el mismo patron que los «Azucar» de Valencia y «Salsa
+  Sabor y Control» de Sevilla. Hay clubes La Clave reales en Marbella, Nueva
+  York y Besancon; en Paris no.
+- **El Salon Los Angeles (segunda ficha)** — duplicado vacio del salon real.
+  **La fusion del 30/12 no lo cogio porque las DOS estaban visibles** y aquella
+  buscaba parejas visible+oculta. Si quedan mas duplicados, son de este tipo.
+
+### En duda, y siguen VISIBLES (2)
+- **Vip's Calafell** — existe (C/ Monturiol 25, aforo 1400, con noches SBK),
+  **pero la prensa local dice que cierra el 31 de diciembre** al vencer el
+  alquiler, con el edificio en venta. Es hoy. No se oculta un local que existe
+  por una noticia: decision del propietario.
+- **Sala Tumbao (Alicante)** — no hay ninguna «Sala Tumbao», pero si **cuatro**
+  locales Tumbao con musica latina (Tumbao VIP, Tumbao Tropical Bar, Tumbao
+  Tropical Puerto, El Taller Tumbao) y la ficha no tiene direccion ni telefono
+  con que desempatar. Es el caso de «La Bora Bora» -> «Bora Bora», pero con
+  varios candidatos: elegir uno seria inventar.
+
+### Coordenadas: geocodificadas, y una descartada por mentir
+Cinco fichas estaban en **0,0** (el golfo de Guinea). Geocodificadas con
+Nominatim desde Postgres, como Bar El Patio. Son Havana resolvio **por el
+nombre del local**, no solo la calle.
+
+**Nominatim devolvio un sitio equivocado y se detecto mirando su respuesta**:
+preguntado por «Teatro Nacional de Cuba» contesto **Teatro Apolo, Circo
+Nacional, Santos Suarez**, que es otro barrio. Se descarto y se uso la del
+municipio Plaza de la Revolucion, con la nota diciendolo. **Leer el
+`display_name` que devuelve, no solo el lat/lng**: un geocodificador siempre
+contesta algo.
+
+### La circularidad ya es un riesgo real
+Las busquedas se hacen con `blocked_domains: bailanow.com`. Es obligatorio
+desde Valencia, donde buscar un local devolvio **nuestra propia web como unica
+fuente**. Ahora que estamos indexados, confirmar una ficha con ella misma es el
+error facil de cometer.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo
