@@ -3150,6 +3150,130 @@ compitiendo por una sola pagina.
   sin cambio. **Y despues hace falta un build**, porque lo que sirve
   bailanow.com es el fichero del build.
 
+## Los duplicados ya estaban arreglados: 13 esperados, 1 real (31/12/2026)
+Con el OK expreso del propietario se fue a arreglar «los 13 duplicados
+invertidos» y lo primero fue comprobar el estado, no fiarse de lo escrito. **El
+volcado del 30/12 si se habia ejecutado**: de 56 fichas visibles, las que tienen
+gemela oculta y siguen incompletas son **1**, no 13.
+
+- La unica es **The Host** (Madrid), a la que le falta el horario. **No se
+  rellena**, y es la decision que importa: el `open_hours` de su gemela es una
+  **cadena vacia**, asi que no hay nada que copiar. Inventarle un horario a un
+  local real es justo lo que el 31/12 produjo **dos direcciones falsas** al
+  volcar desde fichas sembradas (Quiebra Canto y Afrika Club). Un horario
+  inventado es peor que el hueco: la gente planea la noche con el.
+- **Duplicados con las DOS fichas visibles: cero.** Era el caso que el pase del
+  30/12 no cubria por diseño (buscaba parejas visible+oculta), y el ultimo,
+  El Salon Los Angeles, se oculto el 31/12.
+- Barrido tambien por **parecido de nombre** (`similarity > 0.35`) y por
+  direccion identica, no solo por nombre exacto, que es lo que dejaba fuera
+  casos como «La Bora Bora» / «Bora Bora». Los 4 candidatos que salieron son
+  **falsos positivos**: el parecido viene del sufijo « Valencia» del nombre, y
+  sus direcciones son distintas.
+
+**Lo que si estaba roto**: `Parc del Forum` (Barcelona) seguia en **lat/lng 0,0**,
+que lo pinta en el golfo de Guinea. Geocodificado con Nominatim desde Postgres
+(41.4101105, 2.2204167) **comprobando su `display_name`**, que es la leccion del
+31/12 — un geocodificador siempre contesta algo, y preguntado por el Teatro
+Nacional de Cuba devolvio otro barrio. Esto **no** resuelve si la ficha debe
+estar: el recinto existe pero es el espacio de eventos de Primavera Sound, no una
+sala de baile. Sigue siendo decision del propietario.
+
+Estado del catalogo: 56 visibles · 0 con mojibake · 1 sin coordenadas -> **0** ·
+6 sin direccion · 6 sin descripcion · 23 sin horario · 41 gemelas ocultas
+marcadas como duplicado.
+
+## El rosa de Tailwind, fuera: 233 usos a cero (31/12/2026)
+Continuacion de la fase 3, con OK expreso. `pink-500` **no es el rosa de la
+marca**: `tailwind.config.js` reescribe `brand.pink`, `brand.orange` y los
+`gradient-*` a `rgb(var(--brand))`, pero `pink-500` a secas es el `#EC4899` de
+Tailwind. **233 -> 0.**
+
+| donde | antes | ahora |
+|---|---|---|
+| clases en `src/**/*.tsx,ts` | 233 | **0** |
+| `#EC4899` escrito a mano (interfaz) | 6 sitios | **0** |
+| `pink-500` dentro de `src/index.css` | 3 reglas | **0** |
+| `from-[#EC4899]` (valor arbitrario) | 3 | **0** |
+| `#EC4899` en el CSS construido | 9 | **0** |
+
+- **`text-*` va a `accent` y el resto a `brand`**, que es lo que ya documentaba
+  este fichero: `--accent` es el rosa cuando hace de TEXTO, y en oscuro sube a
+  #EF3895 porque sobre fondo oscuro el rosa tiene que ir mas claro. Para
+  rellenos con texto blanco encima, `--brand`.
+- **Un barrido de clases no basta, y fue el hallazgo del trabajo.** Despues de
+  dejar `src/**/*.tsx` a cero, el CSS construido **seguia teniendo nueve veces
+  el rosa de Tailwind**: estaba en `@apply` dentro de `src/index.css` y en
+  clases de valor arbitrario. Entre ellos **`.input-field:focus`, que es el
+  borde de TODOS los campos de la app**. Solo se vio mirando el `dist/`.
+- **Lo que NO se toca**: `pink-50/100/300/400/600/700/900`, `fuchsia` y `rose`
+  son otros tonos (tintes, bordes, modo oscuro) y cambiarlos si seria un cambio
+  de paleta. Tampoco los `#EC4899` de `mockData.ts`, `cmsStore`, `appStore` y
+  `ticketStore`: son datos de muestra, no la paleta.
+- **Stripe no entiende variables CSS**, asi que `StripePayment` leia un hex
+  clavado. Ahora lee `--brand` del documento y lo traduce a hex, con respaldo
+  `#D91177`: el formulario de pago sigue al rosa que se edita en vivo en
+  SuperAdmin en vez de quedarse atras, que es lo que les pasa a los correos y
+  al icono. Comprobado en navegador: devuelve `#d91177` en claro y en oscuro.
+- `PaymentGateway` si puede usar la variable: en un `style` en linea las
+  variables CSS se resuelven. El pin del mapa del panel **no**, porque
+  `pinMapa` construye un `data:` URI; ahi va el literal.
+
+### La comparacion visual: el suelo de ruido era igual de grande que la señal
+Primer intento: 18 capturas antes/despues daban hasta **21,88%** de pixeles
+distintos en `/venues` en oscuro, y `VenuesPage.tsx` **no tenia ni un cambio
+mio**. En vez de explicarlo, se hizo el control: fotografiar **el mismo build
+dos veces**. Dio **21,39%**. O sea que la diferencia no medía nada.
+
+La causa son los esqueletos de carga con `animate-pulse`: cada ejecucion los
+pilla en una fase distinta. Congelando animaciones y transiciones desde
+`addInitScript`, el **suelo de ruido baja a 0,000%** y la comparacion pasa a
+medir color.
+
+Con el ruido a cero, el cambio real es de **0,12% a 1,32%** de pixeles por
+pantalla, sin un solo desplazamiento de maquetacion. Y la prueba que lo cierra:
+el **delta maximo de canal en toda la web es 55**, que es exactamente la
+diferencia de verde entre los dos rosas (72 -> 17). No desaparece nada ni se
+mueve nada; solo cambia el color, y justo en la cantidad prevista.
+
+**Es la misma leccion que el splash de Android**: si entre dos ejecuciones
+cambian dos cosas, la comparacion no dice cual fue. Aqui lo que cambiaba era la
+fase de una animacion.
+
+### Y mi medidor de contraste estaba mal de tres formas
+Las cifras de contraste de la fase 3 en modo oscuro ya se habian dado por
+falsas. Al reescribir el medidor para que compare contra el **pixel realmente
+pintado** aparecieron tres sesgos mas, todos descubiertos porque daban
+resultados imposibles:
+
+1. **Promediar la caja entera** mezcla las esquinas redondeadas y el antialias
+   con la pagina de detras, y aclara el fondo. El boton «Unete» salia a 3,95:1
+   cuando de verdad pasa. Arreglado recortando hacia dentro y usando la
+   **mediana**, no la media.
+2. **El texto con degradado** (`bg-clip-text` + `text-transparent`) tiene
+   `color` transparente, que se leia como **negro**: de ahi los «rgb(0,0,0)
+   sobre…» de titulares que en pantalla son rosas. Se descarta.
+3. **El menu lateral vive fuera de pantalla** con `translateX(-100%)`: tiene
+   caja y texto, pasaba todos los filtros, y su recorte fotografiaba pixeles de
+   otro sitio — por eso salian decenas de «sobre rgb(3,7,18)» en modo claro. La
+   prueba que no se puede engañar es `document.elementFromPoint`: que el propio
+   elemento sea el que esta ARRIBA en su punto central.
+
+Con el medidor ya fiable y barriendo la pagina por tramos de scroll:
+**9 fallos reales sobre 237 combinaciones, antes y despues, identicos.** El
+barrido de color **no cambia esa cifra**, y la explicacion es que los
+`text-pink-500` que quedaban viven en paneles y modales que esta sesion no
+puede renderizar (necesitan Supabase), no en lo que se ve de las ocho rutas
+publicas. Lo que si esta probado es el nivel del CSS: **ni una ocurrencia** del
+rosa de Tailwind en la hoja construida.
+
+Los 9 que quedan **son anteriores a este trabajo y no los causa el color**: son
+texto blanco sobre `bg-white/20` encima del degradado (`/cerca`), gris sobre
+gris en estados vacios, y un `rgb(255,255,255)` sobre `rgb(250,250,249)` en
+`/eventos` que es texto blanco sobre fondo casi blanco. **Quedan apuntados, sin
+arreglar**: no estaban en el encargo y tocarlos sin medir cada pagina con datos
+reales seria repetir el error de suponer.
+
 ### Lo que sigue faltando
 **Fotos de verdad.** 54 de 56 locales no tienen ninguna; las unicas propias son
 las de Bar El Patio, servidas desde `public/locales/`. El marcador de posicion

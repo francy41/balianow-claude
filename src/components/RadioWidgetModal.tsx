@@ -94,7 +94,7 @@ const RadioWidgetModal: React.FC<Props> = ({ open, onClose }) => {
               return (
                 <button key={s.id} onClick={() => toggle(s)}
                   className={`group text-left rounded-2xl overflow-hidden border transition-all ${
-                    isPlaying ? 'border-brand-orange shadow-lg shadow-pink-500/10' : 'border-gray-100 dark:border-gray-800 hover:border-pink-300'
+                    isPlaying ? 'border-brand-orange shadow-lg shadow-brand/10' : 'border-gray-100 dark:border-gray-800 hover:border-pink-300'
                   }`}>
                   <div className="relative aspect-square overflow-hidden bg-gray-100 dark:bg-gray-800">
                     <img src={s.img} alt={s.name} className="w-full h-full object-cover" loading="lazy" />

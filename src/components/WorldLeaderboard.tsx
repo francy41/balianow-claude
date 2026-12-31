@@ -93,12 +93,12 @@ const WorldLeaderboard: React.FC<{ variant?: 'full' | 'widget' }> = ({ variant =
             <h2 className="font-display font-black text-base sm:text-lg text-gray-900 dark:text-white flex items-center gap-2">
               <Trophy className="w-5 h-5 text-yellow-500" /> {t('rank.title')}
             </h2>
-            <button onClick={() => navigate('/baila-ia')} className="text-xs font-bold text-pink-500 hover:text-pink-600 flex items-center gap-1">
+            <button onClick={() => navigate('/baila-ia')} className="text-xs font-bold text-accent hover:text-pink-600 flex items-center gap-1">
               {t('rank.seeAll')} <ChevronRight className="w-3 h-3" />
             </button>
           </div>
           {loading ? (
-            <div className="py-6 text-center"><Loader2 className="w-5 h-5 animate-spin text-pink-500 mx-auto" /></div>
+            <div className="py-6 text-center"><Loader2 className="w-5 h-5 animate-spin text-accent mx-auto" /></div>
           ) : (
             <div className="space-y-1.5">
               {rows.map(r => (
@@ -154,7 +154,7 @@ const WorldLeaderboard: React.FC<{ variant?: 'full' | 'widget' }> = ({ variant =
       </div>
 
       {loading ? (
-        <div className="py-12 text-center"><Loader2 className="w-7 h-7 animate-spin text-pink-500 mx-auto" /></div>
+        <div className="py-12 text-center"><Loader2 className="w-7 h-7 animate-spin text-accent mx-auto" /></div>
       ) : tab === 'world' ? (
         <div className="card-white rounded-2xl overflow-hidden divide-y divide-gray-100 dark:divide-gray-800">
           {rows.map(r => {
@@ -169,7 +169,7 @@ const WorldLeaderboard: React.FC<{ variant?: 'full' | 'widget' }> = ({ variant =
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-sm text-gray-900 dark:text-white truncate flex items-center gap-1.5">
                     {r.name}
-                    {isMe && <span className="text-[9px] bg-pink-500 text-white px-1.5 py-0.5 rounded-full">{t('df.you')}</span>}
+                    {isMe && <span className="text-[9px] bg-brand text-white px-1.5 py-0.5 rounded-full">{t('df.you')}</span>}
                   </p>
                   <p className="text-[11px] text-ink-tertiary">{r.country_name}{r.best_genre ? ` · ${r.best_genre}` : ''}</p>
                 </div>

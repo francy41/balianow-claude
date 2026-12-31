@@ -25,7 +25,7 @@ if (!import.meta.env.DEV) {
 
   // 2) Mensaje anti-hacker en consola
   setTimeout(() => {
-    const styleTitle = 'color:#fff;background:linear-gradient(135deg,#ec4899,#a855f7);font-size:24px;font-weight:900;padding:10px 20px;border-radius:8px;';
+    const styleTitle = 'color:#fff;background:linear-gradient(135deg,#d91177,#a855f7);font-size:24px;font-weight:900;padding:10px 20px;border-radius:8px;';
     const styleWarn  = 'color:#ef4444;font-size:14px;font-weight:700;';
     const styleNorm  = 'color:#666;font-size:12px;';
     // eslint-disable-next-line no-console

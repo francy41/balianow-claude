@@ -61,7 +61,7 @@ const SupportTab: React.FC = () => {
           <p className="text-ink-tertiary text-xs mt-1">{chatWidgetReady ? 'Habla ahora con nuestro equipo' : 'Próximamente'}</p>
         </button>
         <button onClick={() => setCallOpen(true)} className="card-white rounded-2xl p-5 text-left hover:shadow-md transition-shadow">
-          <span className="w-11 h-11 rounded-xl bg-pink-50 dark:bg-pink-500/10 grid place-items-center text-2xl mb-2">📞</span>
+          <span className="w-11 h-11 rounded-xl bg-pink-50 dark:bg-brand/10 grid place-items-center text-2xl mb-2">📞</span>
           <p className="font-black text-gray-900 dark:text-white">Reservar llamada</p>
           <p className="text-ink-tertiary text-xs mt-1">Agenda una llamada con soporte</p>
         </button>

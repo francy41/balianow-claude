@@ -312,7 +312,7 @@ const PaymentGateway: React.FC<{ open: boolean; onClose: () => void }> = ({ open
                           ? 'border-transparent shadow-lg scale-[1.03]'
                           : 'border-gray-200 hover:border-gray-300 bg-white hover:scale-[1.01]'
                       }`}
-                      style={method === pm.id ? { background: 'white', borderColor: 'transparent', boxShadow: '0 0 0 2px #EC4899' } : {}}
+                      style={method === pm.id ? { background: 'white', borderColor: 'transparent', boxShadow: '0 0 0 2px rgb(var(--brand))' } : {}}
                     >
                       {method === pm.id && (
                         <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${pm.gradient} opacity-5`} />

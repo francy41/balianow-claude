@@ -264,7 +264,7 @@ const MapPage: React.FC = () => {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Buscar venues, eventos, artistas, ciudades…"
-              className="w-full bg-white dark:bg-gray-900 rounded-2xl pl-9 pr-4 min-h-11 text-sm text-gray-800 dark:text-white placeholder-gray-400 shadow-xl border border-gray-100 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-pink-500"
+              className="w-full bg-white dark:bg-gray-900 rounded-2xl pl-9 pr-4 min-h-11 text-sm text-gray-800 dark:text-white placeholder-gray-400 shadow-xl border border-gray-100 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-brand"
             />
             {search && (
               <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-tertiary">
@@ -300,7 +300,7 @@ const MapPage: React.FC = () => {
       {loading && (
         <div className="absolute inset-0 z-[999] flex items-center justify-center bg-gray-950/80 backdrop-blur-sm">
           <div className="text-center">
-            <div className="w-12 h-12 border-4 border-pink-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-3" />
             <p className="text-white font-bold text-sm">Cargando mapa…</p>
           </div>
         </div>
@@ -368,8 +368,8 @@ const MapPage: React.FC = () => {
         className="absolute bottom-32 right-4 z-[1000] w-12 h-12 bg-white dark:bg-gray-900 rounded-2xl shadow-xl flex items-center justify-center border border-gray-100 dark:border-gray-700 active:scale-95 transition-all"
       >
         {locating
-          ? <div className="w-5 h-5 border-2 border-pink-500 border-t-transparent rounded-full animate-spin" />
-          : <Navigation className="w-5 h-5 text-pink-500" />
+          ? <div className="w-5 h-5 border-2 border-brand border-t-transparent rounded-full animate-spin" />
+          : <Navigation className="w-5 h-5 text-accent" />
         }
       </button>
 
@@ -408,7 +408,7 @@ const MapPage: React.FC = () => {
           <div className="px-4 py-3 flex items-center justify-between">
             <div className="flex items-center gap-3 text-sm text-gray-500">
               {selectedItem.rating && <span className="flex items-center gap-1"><Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" /><strong className="text-gray-900 dark:text-white">{selectedItem.rating}</strong></span>}
-              {selectedItem.genre && <span className="flex items-center gap-1"><Music className="w-3.5 h-3.5 text-pink-500" />{selectedItem.genre}</span>}
+              {selectedItem.genre && <span className="flex items-center gap-1"><Music className="w-3.5 h-3.5 text-accent" />{selectedItem.genre}</span>}
               {selectedItem.date && <span>📅 {selectedItem.date}</span>}
             </div>
             <button onClick={() => {
@@ -417,7 +417,7 @@ const MapPage: React.FC = () => {
                 else if (/^[0-9a-f-]{8,}/i.test(selectedItem.id)) navigate(`/p/${selectedItem.id}`);
                 else navigate(`/artistas/${selectedItem.id}`);
               }}
-              className="bg-brand-orange text-white text-xs font-bold px-4 py-2 rounded-xl active:scale-95 shadow-lg shadow-pink-500/30">
+              className="bg-brand-orange text-white text-xs font-bold px-4 py-2 rounded-xl active:scale-95 shadow-lg shadow-brand/30">
               Ver →
             </button>
           </div>

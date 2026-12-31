@@ -123,7 +123,7 @@ const SocialPage: React.FC = () => {
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center gap-4">
-        <Share2 className="w-12 h-12 text-pink-500" />
+        <Share2 className="w-12 h-12 text-accent" />
         <h2 className="font-display font-black text-xl">Inicia sesión para gestionar tus redes</h2>
         <button onClick={() => navigate('/auth')} className="btn-orange">Iniciar sesión</button>
       </div>
@@ -133,7 +133,7 @@ const SocialPage: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-pink-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-accent" />
       </div>
     );
   }
@@ -151,7 +151,7 @@ const SocialPage: React.FC = () => {
         <div className="max-w-2xl mx-auto p-4 sm:p-8 space-y-6">
           <div className="card-white p-6 text-center">
             <div className="w-16 h-16 rounded-full bg-brand-orange dark:from-pink-900/30 dark:to-fuchsia-900/30 flex items-center justify-center mx-auto mb-4">
-              <Sparkles className="w-8 h-8 text-pink-500" />
+              <Sparkles className="w-8 h-8 text-accent" />
             </div>
             <h2 className="font-display font-black text-xl mb-2">Conecta tus marcas con GoHighLevel</h2>
             <p className="text-sm text-gray-500 mb-4">
@@ -281,7 +281,7 @@ const BrandSelector: React.FC<{
                   <p className="truncate">{b.name}</p>
                   <p className="text-[10px] text-ink-tertiary font-mono truncate">{b.id}</p>
                 </div>
-                {b.id === activeId && <Check className="w-4 h-4 text-pink-500 flex-shrink-0" />}
+                {b.id === activeId && <Check className="w-4 h-4 text-accent flex-shrink-0" />}
               </button>
             ))}
           </div>
@@ -391,7 +391,7 @@ const BrandsManager: React.FC<{ brands: Brand[]; onChange: () => void }> = ({ br
     <div className="space-y-5">
       <div>
         <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-1">
-          <Settings className="w-5 h-5 text-pink-500" /> Marcas virtuales ({list.length})
+          <Settings className="w-5 h-5 text-accent" /> Marcas virtuales ({list.length})
         </h3>
         <p className="text-xs text-gray-500">
           Cada marca = un grupo de cuentas sociales conectadas en GHL. Puedes tener 20+ marcas en 1 Location.
@@ -489,20 +489,20 @@ const BrandsManager: React.FC<{ brands: Brand[]; onChange: () => void }> = ({ br
                 const sel = draft.accountIds.has(a.id);
                 return (
                   <button key={a.id} type="button" onClick={() => toggleAccount(a.id)}
-                    className={`flex items-center gap-2 p-2 rounded border text-left text-xs transition-all ${sel ? 'border-pink-500 bg-pink-50 dark:bg-pink-900/20' : 'border-gray-200 dark:border-gray-700'}`}>
+                    className={`flex items-center gap-2 p-2 rounded border text-left text-xs transition-all ${sel ? 'border-brand bg-pink-50 dark:bg-pink-900/20' : 'border-gray-200 dark:border-gray-700'}`}>
                     <span className="text-lg">{PLATFORM_EMOJI[a.platform] || '🔗'}</span>
                     <div className="flex-1 min-w-0">
                       <p className="font-bold truncate">{a.name}</p>
                       <p className="text-[10px] text-ink-tertiary capitalize">{a.platform}</p>
                     </div>
-                    {sel && <Check className="w-4 h-4 text-pink-500 flex-shrink-0" />}
+                    {sel && <Check className="w-4 h-4 text-accent flex-shrink-0" />}
                   </button>
                 );
               })}
             </div>
           )}
           {draft.accountIds.size > 0 && (
-            <p className="text-[10px] text-pink-500 font-bold mt-1">{draft.accountIds.size} cuenta(s) seleccionada(s)</p>
+            <p className="text-[10px] text-accent font-bold mt-1">{draft.accountIds.size} cuenta(s) seleccionada(s)</p>
           )}
         </div>
 

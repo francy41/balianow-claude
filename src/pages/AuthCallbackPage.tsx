@@ -80,7 +80,7 @@ const AuthCallbackPage: React.FC = () => {
         {/* Animated logo */}
         <div className="relative w-16 h-16 mx-auto mb-6">
           <div className="absolute inset-0 rounded-full bg-brand-orange animate-ping opacity-30" />
-          <div className="relative w-16 h-16 rounded-full bg-brand-orange flex items-center justify-center shadow-lg shadow-pink-500/40">
+          <div className="relative w-16 h-16 rounded-full bg-brand-orange flex items-center justify-center shadow-lg shadow-brand/40">
             <span className="text-2xl">🎵</span>
           </div>
         </div>

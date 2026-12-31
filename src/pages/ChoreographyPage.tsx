@@ -87,7 +87,7 @@ const ChoreographyPage: React.FC = () => {
   if (!isAuthenticated) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-6 gap-4">
-        <Sparkles className="w-16 h-16 text-pink-500" />
+        <Sparkles className="w-16 h-16 text-accent" />
         <h1 className="text-2xl font-black text-gray-900 dark:text-white">Estudio Coreográfico</h1>
         <p className="text-gray-500 max-w-sm">Inicia sesión para crear y diseñar tus coreografías con bailarines, formaciones y música.</p>
         <Link to="/auth?redirect=/coreografias" className="bg-gradient-to-r from-[#ff3e6c] to-[#ff8c42] text-white font-bold px-8 py-3 rounded-2xl">Iniciar sesión</Link>
@@ -127,7 +127,7 @@ const ChoreographyPage: React.FC = () => {
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white flex items-center gap-2">
-            <Sparkles className="text-pink-500" /> Estudio Coreográfico
+            <Sparkles className="text-accent" /> Estudio Coreográfico
           </h1>
           <p className="text-gray-500 text-sm mt-1">Diseña tus coreografías con bailarines, formaciones, recorridos y música.</p>
         </div>
@@ -137,7 +137,7 @@ const ChoreographyPage: React.FC = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-pink-500" /></div>
+        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-accent" /></div>
       ) : productions.length === 0 ? (
         <div className="text-center py-20 text-ink-tertiary">
           <Sparkles className="w-14 h-14 mx-auto mb-3 opacity-40" />
@@ -152,7 +152,7 @@ const ChoreographyPage: React.FC = () => {
           {productions.map(p => (
             <div key={p.id} className="bg-white dark:bg-[#12121e] rounded-2xl border border-gray-100 dark:border-white/10 overflow-hidden group">
               <button onClick={() => setEditing(p)}
-                className="w-full aspect-video bg-gradient-to-br from-pink-500/20 to-fuchsia-600/20 flex items-center justify-center text-6xl">
+                className="w-full aspect-video bg-gradient-to-br from-brand/20 to-fuchsia-600/20 flex items-center justify-center text-6xl">
                 {p.cover_emoji || '💃'}
               </button>
               <div className="p-3">
@@ -163,7 +163,7 @@ const ChoreographyPage: React.FC = () => {
                   <span className="ml-auto">{p.data?.dancers?.length || 0} 💃</span>
                 </div>
                 <div className="flex items-center gap-2 mt-3">
-                  <button onClick={() => setEditing(p)} className="flex-1 bg-pink-500/10 text-pink-600 dark:text-pink-400 font-bold py-2 rounded-xl text-xs">
+                  <button onClick={() => setEditing(p)} className="flex-1 bg-brand/10 text-pink-600 dark:text-pink-400 font-bold py-2 rounded-xl text-xs">
                     Abrir editor
                   </button>
                   <button onClick={() => togglePublic(p)} title={p.is_public ? 'Público' : 'Privado'}

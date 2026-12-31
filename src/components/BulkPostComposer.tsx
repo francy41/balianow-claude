@@ -251,9 +251,9 @@ const BulkPostComposer: React.FC<Props> = ({ isOpen, onClose }) => {
                     </button>
                   </div>
                 ))}
-                <label className="aspect-square rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 flex flex-col items-center justify-center cursor-pointer hover:border-pink-500 hover:bg-pink-50 dark:hover:bg-pink-900/10 transition-all">
+                <label className="aspect-square rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 flex flex-col items-center justify-center cursor-pointer hover:border-brand hover:bg-pink-50 dark:hover:bg-pink-900/10 transition-all">
                   {uploading
-                    ? <Loader2 className="w-5 h-5 animate-spin text-pink-500" />
+                    ? <Loader2 className="w-5 h-5 animate-spin text-accent" />
                     : <><ImageIcon className="w-5 h-5 text-ink-tertiary" /><span className="text-[10px] text-gray-500 mt-1">Subir</span></>}
                   <input type="file" multiple accept="image/*,video/*" hidden onChange={handleMediaUpload} />
                 </label>
@@ -265,7 +265,7 @@ const BulkPostComposer: React.FC<Props> = ({ isOpen, onClose }) => {
               <div className="flex items-center justify-between mb-2">
                 <label className="text-xs font-bold text-gray-500 uppercase">Marcas ({selectedBrands.size}/{brands.length})</label>
                 <div className="flex gap-1 text-[10px]">
-                  <button onClick={selectAllBrands} className="text-pink-500 font-bold hover:underline">Todas</button>
+                  <button onClick={selectAllBrands} className="text-accent font-bold hover:underline">Todas</button>
                   <span className="text-gray-300">|</span>
                   <button onClick={clearBrands} className="text-gray-500 hover:underline">Ninguna</button>
                 </div>
@@ -280,10 +280,10 @@ const BulkPostComposer: React.FC<Props> = ({ isOpen, onClose }) => {
                     const sel = selectedBrands.has(b.id);
                     return (
                       <button key={b.id} onClick={() => toggleBrand(b.id)}
-                        className={`flex items-center gap-2 p-2 rounded-lg border-2 text-left text-sm transition-all ${sel ? 'border-pink-500 bg-pink-50 dark:bg-pink-900/20' : 'border-gray-200 dark:border-gray-700'}`}>
+                        className={`flex items-center gap-2 p-2 rounded-lg border-2 text-left text-sm transition-all ${sel ? 'border-brand bg-pink-50 dark:bg-pink-900/20' : 'border-gray-200 dark:border-gray-700'}`}>
                         <span className="text-xl">{b.emoji || '🏷️'}</span>
                         <span className="font-bold text-xs truncate flex-1">{b.name}</span>
-                        {sel && <CheckCircle className="w-4 h-4 text-pink-500 flex-shrink-0" />}
+                        {sel && <CheckCircle className="w-4 h-4 text-accent flex-shrink-0" />}
                       </button>
                     );
                   })}
@@ -301,7 +301,7 @@ const BulkPostComposer: React.FC<Props> = ({ isOpen, onClose }) => {
                   const sel = selectedPlatforms.has(p.v);
                   return (
                     <button key={p.v} onClick={() => togglePlatform(p.v)}
-                      className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${sel ? 'border-pink-500 bg-pink-500 text-white' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400'}`}>
+                      className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${sel ? 'border-brand bg-brand text-white' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400'}`}>
                       <span>{p.emoji}</span>{p.label}
                     </button>
                   );
@@ -312,13 +312,13 @@ const BulkPostComposer: React.FC<Props> = ({ isOpen, onClose }) => {
             {/* Schedule */}
             <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-pink-500" />
+                <Calendar className="w-4 h-4 text-accent" />
                 <div>
                   <div className="font-bold text-sm text-gray-800 dark:text-gray-200">Programar publicación</div>
                   <div className="text-[11px] text-gray-500">Si desactivado, se publica al instante</div>
                 </div>
               </div>
-              <button onClick={() => setSchedule(s => !s)} className={`w-12 h-7 rounded-full transition ${schedule ? 'bg-pink-500' : 'bg-gray-300 dark:bg-gray-700'} relative flex-shrink-0`}>
+              <button onClick={() => setSchedule(s => !s)} className={`w-12 h-7 rounded-full transition ${schedule ? 'bg-brand' : 'bg-gray-300 dark:bg-gray-700'} relative flex-shrink-0`}>
                 <span className={`absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-white shadow transition-transform ${schedule ? 'translate-x-5' : ''}`} />
               </button>
             </div>

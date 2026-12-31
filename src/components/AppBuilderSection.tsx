@@ -33,7 +33,7 @@ interface HomeModule {
 
 // Temas de color: emparejan gradiente + color de icono + glow.
 const THEMES = [
-  { label: 'Rosa',     gradient: 'from-rose-500 to-pink-600',      icon_bg: 'bg-pink-500',   glow: 'hover:shadow-rose-500/40' },
+  { label: 'Rosa',     gradient: 'from-rose-500 to-pink-600',      icon_bg: 'bg-brand',   glow: 'hover:shadow-rose-500/40' },
   { label: 'Fucsia',   gradient: 'from-fuchsia-500 to-purple-600', icon_bg: 'bg-violet-500', glow: 'hover:shadow-fuchsia-500/40' },
   { label: 'Azul',     gradient: 'from-indigo-600 to-blue-700',    icon_bg: 'bg-blue-500',   glow: 'hover:shadow-blue-500/40' },
   { label: 'Naranja',  gradient: 'from-amber-500 to-orange-600',   icon_bg: 'bg-orange-500', glow: 'hover:shadow-amber-500/40' },
@@ -212,10 +212,10 @@ const AppBuilderSection: React.FC<Props> = ({ addToast }) => {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {modules.filter(m => m.section === section).map(m => (
               <div key={m.id} className={`relative rounded-2xl overflow-hidden h-36 shadow-sm border border-gray-100 dark:border-gray-800 ${!m.published ? 'opacity-60' : ''}`}>
-                <div className={`absolute inset-0 bg-gradient-to-br ${m.gradient || 'from-pink-500 to-rose-600'}`} />
+                <div className={`absolute inset-0 bg-gradient-to-br ${m.gradient || 'from-brand to-rose-600'}`} />
                 {m.image_url && <img src={m.image_url} alt="" className="absolute inset-0 w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                <span className={`absolute top-2 left-2 w-8 h-8 rounded-full ${m.icon_bg || 'bg-pink-500'} grid place-items-center text-white text-base ring-2 ring-white/30`}>{m.icon}</span>
+                <span className={`absolute top-2 left-2 w-8 h-8 rounded-full ${m.icon_bg || 'bg-brand'} grid place-items-center text-white text-base ring-2 ring-white/30`}>{m.icon}</span>
                 {!m.published && <span className="absolute top-2 right-2 bg-gray-900/80 text-white text-[9px] font-black px-2 py-0.5 rounded-full">BORRADOR</span>}
                 <div className="absolute bottom-2 left-3 right-3">
                   <p className="text-white font-black text-sm leading-tight">{m.title}</p>

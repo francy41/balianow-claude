@@ -133,19 +133,19 @@ const AdminMediaManager: React.FC<MediaManagerProps> = ({ onSelect, selectionMod
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h3 className="font-bold text-gray-900 text-lg flex items-center gap-2">
-          <FileImage className="w-5 h-5 text-pink-500" />
+          <FileImage className="w-5 h-5 text-accent" />
           Media Manager
         </h3>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowUrlForm(!showUrlForm)}
-            className="flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-pink-500 px-3 py-1.5 rounded-lg border border-gray-200 hover:border-pink-300 transition-all"
+            className="flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-accent px-3 py-1.5 rounded-lg border border-gray-200 hover:border-pink-300 transition-all"
           >
             <Link2 className="w-4 h-4" /> URL
           </button>
           <button
             onClick={() => fileRef.current?.click()}
-            className="flex items-center gap-1.5 text-sm font-semibold text-white bg-pink-500 hover:bg-pink-600 px-4 py-1.5 rounded-lg transition-all"
+            className="flex items-center gap-1.5 text-sm font-semibold text-white bg-brand hover:bg-pink-600 px-4 py-1.5 rounded-lg transition-all"
           >
             <Upload className="w-4 h-4" /> Subir archivo
           </button>
@@ -182,7 +182,7 @@ const AdminMediaManager: React.FC<MediaManagerProps> = ({ onSelect, selectionMod
               <option key={cat} value={cat}>{cat}</option>
             ))}
           </select>
-          <button onClick={handleAddUrl} className="bg-pink-500 text-white text-xs font-semibold px-3 py-2 rounded-lg">
+          <button onClick={handleAddUrl} className="bg-brand text-white text-xs font-semibold px-3 py-2 rounded-lg">
             Añadir
           </button>
           <button onClick={() => setShowUrlForm(false)} className="text-ink-tertiary hover:text-gray-600 px-2">
@@ -195,11 +195,11 @@ const AdminMediaManager: React.FC<MediaManagerProps> = ({ onSelect, selectionMod
         onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
         onDragLeave={() => setDragOver(false)}
         onDrop={(e) => { e.preventDefault(); setDragOver(false); handleUpload(e.dataTransfer.files); }}
-        className={`border-2 border-dashed rounded-xl p-6 text-center transition-all ${dragOver ? 'border-pink-500 bg-pink-50' : 'border-gray-200 hover:border-gray-300'}`}
+        className={`border-2 border-dashed rounded-xl p-6 text-center transition-all ${dragOver ? 'border-brand bg-pink-50' : 'border-gray-200 hover:border-gray-300'}`}
       >
         {uploading ? (
-          <div className="flex items-center justify-center gap-2 text-pink-500">
-            <div className="w-5 h-5 border-2 border-pink-500 border-t-transparent rounded-full animate-spin" />
+          <div className="flex items-center justify-center gap-2 text-accent">
+            <div className="w-5 h-5 border-2 border-brand border-t-transparent rounded-full animate-spin" />
             <span className="text-sm font-semibold">Guardando archivos...</span>
           </div>
         ) : (
@@ -207,7 +207,7 @@ const AdminMediaManager: React.FC<MediaManagerProps> = ({ onSelect, selectionMod
             <Upload className="w-8 h-8 text-gray-300 mx-auto mb-2" />
             <p className="text-sm text-gray-500">
               Arrastra archivos aquí o{' '}
-              <button onClick={() => fileRef.current?.click()} className="text-pink-500 font-semibold hover:underline">
+              <button onClick={() => fileRef.current?.click()} className="text-accent font-semibold hover:underline">
                 selecciona
               </button>
             </p>
@@ -228,10 +228,10 @@ const AdminMediaManager: React.FC<MediaManagerProps> = ({ onSelect, selectionMod
           />
         </div>
         <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-0.5">
-          <button onClick={() => setViewMode('grid')} className={`p-1.5 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white shadow-sm text-pink-500' : 'text-ink-tertiary'}`}>
+          <button onClick={() => setViewMode('grid')} className={`p-1.5 rounded-md transition-all ${viewMode === 'grid' ? 'bg-white shadow-sm text-accent' : 'text-ink-tertiary'}`}>
             <Grid className="w-4 h-4" />
           </button>
-          <button onClick={() => setViewMode('list')} className={`p-1.5 rounded-md transition-all ${viewMode === 'list' ? 'bg-white shadow-sm text-pink-500' : 'text-ink-tertiary'}`}>
+          <button onClick={() => setViewMode('list')} className={`p-1.5 rounded-md transition-all ${viewMode === 'list' ? 'bg-white shadow-sm text-accent' : 'text-ink-tertiary'}`}>
             <List className="w-4 h-4" />
           </button>
         </div>
@@ -242,7 +242,7 @@ const AdminMediaManager: React.FC<MediaManagerProps> = ({ onSelect, selectionMod
           <button
             key={cat}
             onClick={() => setActiveCategory(cat)}
-            className={`flex-shrink-0 px-3 py-1 rounded-full text-xs font-semibold capitalize transition-all ${activeCategory === cat ? 'bg-pink-500 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+            className={`flex-shrink-0 px-3 py-1 rounded-full text-xs font-semibold capitalize transition-all ${activeCategory === cat ? 'bg-brand text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
           >
             {cat}
           </button>
@@ -255,7 +255,7 @@ const AdminMediaManager: React.FC<MediaManagerProps> = ({ onSelect, selectionMod
             <div
               key={item.id}
               onClick={() => selectionMode && onSelect?.(item)}
-              className={`group relative rounded-xl overflow-hidden border transition-all ${selectionMode ? 'cursor-pointer hover:ring-2 hover:ring-pink-500' : ''} border-gray-200 hover:border-pink-300 bg-white`}
+              className={`group relative rounded-xl overflow-hidden border transition-all ${selectionMode ? 'cursor-pointer hover:ring-2 hover:ring-brand' : ''} border-gray-200 hover:border-pink-300 bg-white`}
             >
               <div className="aspect-square bg-gray-100 relative overflow-hidden">
                 {item.type === 'video' ? (

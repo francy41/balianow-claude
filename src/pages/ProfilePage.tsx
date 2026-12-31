@@ -27,7 +27,7 @@ const SOCIAL_COLORS: Record<string, string> = {
   youtube:    'bg-red-500',
   facebook:   'bg-blue-500',
   spotify:    'bg-green-500',
-  soundcloud: 'bg-pink-500',
+  soundcloud: 'bg-brand',
   tiktok:     'bg-gray-900',
   twitch:     'bg-purple-600',
   website:    'bg-gray-700',

@@ -224,7 +224,7 @@ const DanceStage: React.FC<Props> = ({ scenario, choreographer, currentStep, onP
 
 const ControlBtn: React.FC<{ onClick: () => void; title: string; active?: boolean; children: React.ReactNode }> = ({ onClick, title, active, children }) => (
   <button onClick={onClick} title={title}
-    className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md border border-white/20 transition-all active:scale-90 ${active ? 'bg-pink-500 text-white' : 'bg-black/40 text-white hover:bg-black/60'}`}>
+    className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md border border-white/20 transition-all active:scale-90 ${active ? 'bg-brand text-white' : 'bg-black/40 text-white hover:bg-black/60'}`}>
     {children}
   </button>
 );

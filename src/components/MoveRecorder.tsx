@@ -246,7 +246,7 @@ const MoveRecorder: React.FC<Props> = ({ userId, onSave, onClose }) => {
         <div className="p-4 space-y-3">
           {phase === 'preview' && (
             <input value={name} onChange={e => setName(e.target.value)} placeholder="Nombre del movimiento (ej: giro, paso lateral)"
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-pink-500" />
+              className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-brand" />
           )}
 
           <div className="flex items-center justify-center gap-3">

@@ -18,7 +18,7 @@ const TYPE_INFO: Record<PaymentMethod['type'], { icon: string; label: string }> 
 
 const BRAND_INFO: Record<NonNullable<PaymentMethod['brand']>, { color: string; label: string }> = {
   visa:       { color: 'bg-blue-600',   label: 'VISA' },
-  mastercard: { color: 'bg-pink-500', label: 'Mastercard' },
+  mastercard: { color: 'bg-brand', label: 'Mastercard' },
   amex:       { color: 'bg-blue-400',   label: 'Amex' },
   discover:   { color: 'bg-pink-600', label: 'Discover' },
 };

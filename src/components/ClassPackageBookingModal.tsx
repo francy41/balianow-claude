@@ -176,7 +176,7 @@ const ClassPackageBookingModal: React.FC<Props> = ({ artist, onClose }) => {
                 <div className="grid grid-cols-2 gap-2">
                   {([['card', '💳', 'Tarjeta'], ['wallet', '👛', 'Wallet']] as const).map(([id, emoji, label]) => (
                     <button key={id} onClick={() => setMethod(id)}
-                      className={`p-3 rounded-xl border-2 transition-all flex flex-col items-center gap-1 ${method === id ? 'border-pink-500 bg-pink-50' : 'border-gray-200 hover:border-pink-300'}`}>
+                      className={`p-3 rounded-xl border-2 transition-all flex flex-col items-center gap-1 ${method === id ? 'border-brand bg-pink-50' : 'border-gray-200 hover:border-pink-300'}`}>
                       <span className="text-2xl">{emoji}</span><span className="text-xs font-bold text-gray-800">{label}</span>
                     </button>
                   ))}
@@ -192,7 +192,7 @@ const ClassPackageBookingModal: React.FC<Props> = ({ artist, onClose }) => {
               {/* Pago */}
               {method === 'card' ? (
                 loadingIntent ? (
-                  <div className="flex items-center gap-3 bg-gray-50 rounded-xl p-3"><Loader2 className="w-5 h-5 animate-spin text-pink-500" /><span className="text-sm text-gray-500">Conectando con Stripe…</span></div>
+                  <div className="flex items-center gap-3 bg-gray-50 rounded-xl p-3"><Loader2 className="w-5 h-5 animate-spin text-accent" /><span className="text-sm text-gray-500">Conectando con Stripe…</span></div>
                 ) : clientSecret && stripeReady ? (
                   <StripePayment
                     clientSecret={clientSecret}
@@ -233,7 +233,7 @@ const ClassPackageBookingModal: React.FC<Props> = ({ artist, onClose }) => {
                     const on = selected?.id === p.id;
                     return (
                       <button key={p.id} onClick={() => { setSelected(p); setParticipants([]); }}
-                        className={`w-full text-left p-4 rounded-2xl border-2 transition-all ${on ? 'border-pink-500 bg-pink-50' : 'border-gray-200 hover:border-pink-300'}`}>
+                        className={`w-full text-left p-4 rounded-2xl border-2 transition-all ${on ? 'border-brand bg-pink-50' : 'border-gray-200 hover:border-pink-300'}`}>
                         <div className="flex items-center justify-between">
                           <div>
                             <p className="font-black text-gray-900">{p.name}</p>
@@ -271,7 +271,7 @@ const ClassPackageBookingModal: React.FC<Props> = ({ artist, onClose }) => {
                             {r.avatar_url ? <img src={r.avatar_url} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-ink-tertiary text-xs font-bold">{(r.full_name || '?')[0]}</div>}
                           </div>
                           <span className="flex-1 text-sm font-semibold text-gray-800 truncate">{r.full_name || 'Usuario'}</span>
-                          <Plus className="w-4 h-4 text-pink-500" />
+                          <Plus className="w-4 h-4 text-accent" />
                         </button>
                       ))}
                     </div>

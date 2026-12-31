@@ -255,7 +255,7 @@ const AdminLocationModal: React.FC<Props> = ({ open, mode, onClose, onSaved }) =
               <ClickHandler onPick={(lat, lng) => setPosition([lat, lng])} />
               <FlyTo pos={position} />
               {position && (
-                <Marker position={position} icon={pinIcon(mode === 'venue' ? '#EC4899' : '#F59E0B')} />
+                <Marker position={position} icon={pinIcon(mode === 'venue' ? '#D91177' : '#F59E0B')} />
               )}
             </MapContainer>
             </MapErrorBoundary>
@@ -263,7 +263,7 @@ const AdminLocationModal: React.FC<Props> = ({ open, mode, onClose, onSaved }) =
             {position && (
               <div className="absolute bottom-3 left-3 right-3 z-[500] bg-white dark:bg-gray-800 rounded-xl shadow-lg p-2 text-xs">
                 <p className="font-bold text-gray-900 dark:text-white flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-pink-500" /> Ubicación seleccionada
+                  <MapPin className="w-3.5 h-3.5 text-accent" /> Ubicación seleccionada
                 </p>
                 <p className="text-gray-500 mt-0.5 font-mono text-[11px]">
                   {position[0].toFixed(5)}, {position[1].toFixed(5)}
@@ -278,26 +278,26 @@ const AdminLocationModal: React.FC<Props> = ({ open, mode, onClose, onSaved }) =
               <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Nombre *</label>
               <input value={name} onChange={e => setName(e.target.value)}
                 placeholder={mode === 'venue' ? 'Azúcar Disco' : 'Bachata Festival Madrid'}
-                className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500" />
+                className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Ciudad *</label>
                 <input value={city} onChange={e => setCity(e.target.value)} placeholder="Madrid"
-                  className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500" />
+                  className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
               </div>
               <div>
                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">País</label>
                 <input value={country} onChange={e => setCountry(e.target.value)} placeholder="España"
-                  className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500" />
+                  className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
               </div>
             </div>
 
             <div>
               <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Dirección</label>
               <input value={address} onChange={e => setAddress(e.target.value)} placeholder="Calle Princesa 1"
-                className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500" />
+                className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
             </div>
 
             {mode === 'venue' ? (
@@ -305,19 +305,19 @@ const AdminLocationModal: React.FC<Props> = ({ open, mode, onClose, onSaved }) =
                 <div>
                   <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Tipo de local</label>
                   <select value={venueType} onChange={e => setVenueType(e.target.value)}
-                    className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500">
+                    className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand">
                     {['Discoteca', 'Club', 'Bar', 'Studio', 'Rooftop', 'Lounge', 'Restaurante'].map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
                 <div>
                   <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Estilos (coma separados)</label>
                   <input value={style} onChange={e => setStyle(e.target.value)} placeholder="Bachata, Salsa, Kizomba"
-                    className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500" />
+                    className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
                 </div>
                 <div>
                   <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Capacidad</label>
                   <input type="number" value={capacity} onChange={e => setCapacity(e.target.value)} placeholder="300"
-                    className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500" />
+                    className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
                 </div>
               </>
             ) : (
@@ -326,18 +326,18 @@ const AdminLocationModal: React.FC<Props> = ({ open, mode, onClose, onSaved }) =
                   <div>
                     <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Fecha *</label>
                     <input type="date" value={date} onChange={e => setDate(e.target.value)}
-                      className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500" />
+                      className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
                   </div>
                   <div>
                     <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Hora</label>
                     <input type="time" value={time} onChange={e => setTime(e.target.value)}
-                      className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500" />
+                      className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
                   </div>
                 </div>
                 <div>
                   <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Precio (€)</label>
                   <input type="number" value={price} onChange={e => setPrice(e.target.value)} placeholder="25"
-                    className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500" />
+                    className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
                 </div>
               </>
             )}
@@ -346,7 +346,7 @@ const AdminLocationModal: React.FC<Props> = ({ open, mode, onClose, onSaved }) =
               <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Descripción</label>
               <textarea value={description} onChange={e => setDescription(e.target.value)} rows={2}
                 placeholder="Una breve descripción del lugar/evento…"
-                className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500 resize-none" />
+                className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand resize-none" />
             </div>
 
             {/* Image */}
@@ -361,9 +361,9 @@ const AdminLocationModal: React.FC<Props> = ({ open, mode, onClose, onSaved }) =
                   </button>
                 </div>
               ) : (
-                <label className="mt-1 w-full border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl py-3 flex flex-col items-center justify-center cursor-pointer hover:border-pink-500 transition-colors">
+                <label className="mt-1 w-full border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl py-3 flex flex-col items-center justify-center cursor-pointer hover:border-brand transition-colors">
                   {uploading
-                    ? <Loader2 className="w-5 h-5 animate-spin text-pink-500" />
+                    ? <Loader2 className="w-5 h-5 animate-spin text-accent" />
                     : <><Upload className="w-5 h-5 text-ink-tertiary mb-1" /><span className="text-xs text-gray-500">Subir imagen</span></>
                   }
                   <input type="file" accept="image/*" className="hidden"
@@ -389,7 +389,7 @@ const AdminLocationModal: React.FC<Props> = ({ open, mode, onClose, onSaved }) =
               Cancelar
             </button>
             <button onClick={handleSave} disabled={saving || !position || !name || !city}
-              className="bg-brand-orange text-white text-sm font-black px-5 py-2 rounded-xl shadow-lg shadow-pink-500/30 flex items-center gap-2 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
+              className="bg-brand-orange text-white text-sm font-black px-5 py-2 rounded-xl shadow-lg shadow-brand/30 flex items-center gap-2 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
               {saving
                 ? <><Loader2 className="w-4 h-4 animate-spin" /> Guardando…</>
                 : <><Save className="w-4 h-4" /> Guardar</>}

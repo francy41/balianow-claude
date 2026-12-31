@@ -47,7 +47,7 @@ const RemoteCameraPairing: React.FC<Props> = ({ code, camUrl, connected, device 
 
         <div className="flex flex-col items-center gap-2">
           <span className={`text-white/40 uppercase tracking-widest font-bold ${isTV ? 'text-xl' : 'text-[10px]'}`}>Código</span>
-          <div className={`font-black text-white tracking-[0.2em] bg-white/5 border-2 border-pink-500/40 rounded-2xl ${isTV ? 'text-7xl px-10 py-6' : 'text-4xl px-5 py-3'}`}>
+          <div className={`font-black text-white tracking-[0.2em] bg-white/5 border-2 border-brand/40 rounded-2xl ${isTV ? 'text-7xl px-10 py-6' : 'text-4xl px-5 py-3'}`}>
             {code}
           </div>
         </div>

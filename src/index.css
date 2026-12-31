@@ -347,7 +347,7 @@ body {
 
   /* ── PREMIUM BUTTONS ── */
   .btn-orange {
-    @apply bg-brand-orange text-white font-bold rounded-xl px-5 py-2.5 shadow-md shadow-pink-500/30 transition-all duration-150 hover:bg-brand-orange-dark hover:shadow-lg hover:shadow-pink-500/40 hover:-translate-y-0.5 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed select-none;
+    @apply bg-brand-orange text-white font-bold rounded-xl px-5 py-2.5 shadow-md shadow-brand/30 transition-all duration-150 hover:bg-brand-orange-dark hover:shadow-lg hover:shadow-brand/40 hover:-translate-y-0.5 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed select-none;
   }
   .btn-outline {
     @apply border-2 border-accent text-accent font-bold rounded-lg px-5 py-2.5 transition-all duration-150 hover:bg-brand hover:text-white active:scale-95 select-none;
@@ -390,7 +390,7 @@ body {
 
   /* ── INPUT ── */
   .input-field {
-    @apply w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 placeholder-gray-400 focus:outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 transition-all;
+    @apply w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-800 placeholder-gray-400 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-all;
   }
 
   /* ── HORIZONTAL SCROLL ── */
@@ -451,7 +451,7 @@ body {
     @apply text-ink-tertiary hover:bg-gray-800 hover:text-gray-200;
   }
   html.dark .input-field {
-    @apply bg-gray-800 border-gray-700 text-gray-100 placeholder-gray-500 focus:border-pink-500;
+    @apply bg-gray-800 border-gray-700 text-gray-100 placeholder-gray-500 focus:border-brand;
   }
   html.dark .admin-table th { @apply text-gray-500 border-gray-700; }
   html.dark .admin-table td { @apply border-gray-800 text-gray-300; }
@@ -506,7 +506,9 @@ html.dark [class*="border-gray-300"] {
 
 /* Pink accents vibrant in dark */
 html.dark [class*="bg-pink-50"] {
-  background-color: rgba(236, 72, 153, 0.1) !important;
+  /* Era rgba(236,72,153,.1), el rosa de Tailwind escrito a mano. Con la
+     variable sigue al rosa de marca que se edita en SuperAdmin. */
+  background-color: rgb(var(--brand) / 0.1) !important;
 }
 
 /* Tags / badges in dark */

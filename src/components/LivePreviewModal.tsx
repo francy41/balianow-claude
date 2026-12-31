@@ -101,7 +101,7 @@ const LivePreviewModal: React.FC<Props> = ({ isOpen, onClose, session }) => {
     if (session.pricing_mode === 'free') return { txt: 'GRATIS', cls: 'bg-green-500' };
     if (session.pricing_mode === 'donation') return { txt: 'DONACIÓN', cls: 'bg-purple-500' };
     if (session.pricing_mode === 'reservation') return { txt: `RESERVA · €${session.price}`, cls: 'bg-blue-500' };
-    return { txt: `€${session.price}`, cls: 'bg-pink-500' };
+    return { txt: `€${session.price}`, cls: 'bg-brand' };
   };
   const badge = badgeFor();
 

@@ -70,7 +70,7 @@ type Msg = { role: 'user' | 'assistant'; content: string };
 
 const DanceStudio: React.FC<Props> = ({
   genre, level = 'principiante', teacherName, teacherAvatarUrl, teacherEmoji = '🕺',
-  gradient = 'bg-pink-500', personality = 'Profe motivador',
+  gradient = 'bg-brand', personality = 'Profe motivador',
   lessons: lessonsProp, choreographerId, liveStreamNode,
   userId, userName = 'crack', country = 'ES', onPoints, onClose,
   fullscreen = true, enableAI = true,
@@ -296,18 +296,18 @@ const DanceStudio: React.FC<Props> = ({
             <label className={`font-bold text-white/50 uppercase block mb-3 ${ts.small}`}>📷 ¿Qué cámara usar?</label>
             <div className="grid grid-cols-2 gap-3">
               <button onClick={() => setCamSource('local')}
-                className={`rounded-xl font-bold border transition-all flex flex-col items-center gap-1 ${isTV ? 'py-6 text-xl' : 'py-3 text-xs'} ${camSource === 'local' ? 'bg-pink-500 text-white border-pink-500' : 'border-white/20 text-white/70'}`}>
+                className={`rounded-xl font-bold border transition-all flex flex-col items-center gap-1 ${isTV ? 'py-6 text-xl' : 'py-3 text-xs'} ${camSource === 'local' ? 'bg-brand text-white border-brand' : 'border-white/20 text-white/70'}`}>
                 <span className={isTV ? 'text-3xl' : 'text-xl'}>💻</span> Esta cámara / webcam
               </button>
               <button onClick={() => setCamSource('remote')}
-                className={`rounded-xl font-bold border transition-all flex flex-col items-center gap-1 ${isTV ? 'py-6 text-xl' : 'py-3 text-xs'} ${camSource === 'remote' ? 'bg-pink-500 text-white border-pink-500' : 'border-white/20 text-white/70'}`}>
+                className={`rounded-xl font-bold border transition-all flex flex-col items-center gap-1 ${isTV ? 'py-6 text-xl' : 'py-3 text-xs'} ${camSource === 'remote' ? 'bg-brand text-white border-brand' : 'border-white/20 text-white/70'}`}>
                 <span className={isTV ? 'text-3xl' : 'text-xl'}>📱</span> Mi móvil como cámara
               </button>
             </div>
           </div>
 
           {remoteActive && (
-            <div className="bg-[#0a0a18] border border-pink-500/20 rounded-2xl p-5">
+            <div className="bg-[#0a0a18] border border-brand/20 rounded-2xl p-5">
               <RemoteCameraPairing code={remoteCam.code} camUrl={remoteCam.camUrl} connected={remoteCam.connected}
                 device={isTV ? 'tv' : 'mobile'} onCancel={() => setCamSource('local')} />
             </div>

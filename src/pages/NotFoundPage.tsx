@@ -33,13 +33,13 @@ const NotFoundPage: React.FC = () => {
           </button>
           <button
             onClick={() => navigate('/')}
-            className="flex items-center justify-center gap-2 bg-brand-orange text-white font-bold py-3 px-5 rounded-xl hover:from-pink-600 hover:to-fuchsia-700 transition-all shadow-lg shadow-pink-500/25"
+            className="flex items-center justify-center gap-2 bg-brand-orange text-white font-bold py-3 px-5 rounded-xl hover:from-pink-600 hover:to-fuchsia-700 transition-all shadow-lg shadow-brand/25"
           >
             <Home className="w-4 h-4" /> Ir al inicio
           </button>
           <button
             onClick={() => navigate('/explorar')}
-            className="flex items-center justify-center gap-2 bg-white dark:bg-gray-800 border border-pink-200 dark:border-pink-500/30 text-pink-600 dark:text-pink-400 font-bold py-3 px-5 rounded-xl hover:bg-pink-50 dark:hover:bg-pink-900/20 transition-all"
+            className="flex items-center justify-center gap-2 bg-white dark:bg-gray-800 border border-pink-200 dark:border-brand/30 text-pink-600 dark:text-pink-400 font-bold py-3 px-5 rounded-xl hover:bg-pink-50 dark:hover:bg-pink-900/20 transition-all"
           >
             <Search className="w-4 h-4" /> Explorar
           </button>
@@ -59,7 +59,7 @@ const NotFoundPage: React.FC = () => {
               <button
                 key={link.to}
                 onClick={() => navigate(link.to)}
-                className="text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-pink-500 dark:hover:text-pink-400 bg-gray-100 dark:bg-gray-800 hover:bg-pink-50 dark:hover:bg-pink-900/20 px-3 py-1.5 rounded-full transition-all"
+                className="text-xs font-semibold text-gray-600 dark:text-gray-400 hover:text-accent dark:hover:text-pink-400 bg-gray-100 dark:bg-gray-800 hover:bg-pink-50 dark:hover:bg-pink-900/20 px-3 py-1.5 rounded-full transition-all"
               >
                 {link.label}
               </button>

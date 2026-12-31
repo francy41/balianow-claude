@@ -88,7 +88,7 @@ const ClassRoomPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-950 flex items-center justify-center">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-pink-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-white">Cargando sala…</p>
         </div>
       </div>
@@ -116,7 +116,7 @@ const ClassRoomPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-950 flex flex-col">
       {/* Header */}
-      <header className="bg-gray-900 border-b border-pink-500/20 px-3 py-2 flex items-center gap-3">
+      <header className="bg-gray-900 border-b border-brand/20 px-3 py-2 flex items-center gap-3">
         <button onClick={() => navigate(-1)} className="text-ink-tertiary hover:text-white p-1.5 rounded-lg hover:bg-white/10">
           <ArrowLeft className="w-4 h-4" />
         </button>
@@ -178,7 +178,7 @@ const ClassRoomPage: React.FC = () => {
             level={offering?.level && offering.level !== 'all' ? offering.level : 'principiante'}
             teacherName={offering?.title ? `Clase: ${offering.title}` : 'Tu profe'}
             teacherEmoji="🕺"
-            gradient="bg-pink-500"
+            gradient="bg-brand"
             personality={offering?.description || 'Profe motivador de baile latino'}
             userId={user?.id}
             userName={user?.name}

@@ -623,7 +623,7 @@ const DanceSessionModal: React.FC<{
               <div className="flex flex-wrap gap-3">
                 {(choreographer.specialty || []).map(s => (
                   <button key={s} onClick={() => setGenre(s)}
-                    className={`rounded-full font-bold border transition-all focus:ring-2 focus:ring-pink-500 focus:outline-none ${isTV ? 'px-8 py-4 text-2xl' : 'px-3 py-1.5 text-xs'} ${genre === s ? 'bg-pink-500 text-white border-pink-500' : 'border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-300'}`}>
+                    className={`rounded-full font-bold border transition-all focus:ring-2 focus:ring-brand focus:outline-none ${isTV ? 'px-8 py-4 text-2xl' : 'px-3 py-1.5 text-xs'} ${genre === s ? 'bg-brand text-white border-brand' : 'border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-300'}`}>
                     {s}
                   </button>
                 ))}
@@ -636,7 +636,7 @@ const DanceSessionModal: React.FC<{
               <div className="flex gap-3">
                 {(['principiante', 'intermedio', 'avanzado'] as const).map(l => (
                   <button key={l} onClick={() => setLevel(l)}
-                    className={`flex-1 rounded-xl font-bold border capitalize transition-all focus:ring-2 focus:ring-pink-500 focus:outline-none ${isTV ? 'py-6 text-2xl' : 'px-3 py-2 text-xs'} ${level === l ? 'bg-pink-500 text-white border-pink-500' : 'border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-300'}`}>
+                    className={`flex-1 rounded-xl font-bold border capitalize transition-all focus:ring-2 focus:ring-brand focus:outline-none ${isTV ? 'py-6 text-2xl' : 'px-3 py-2 text-xs'} ${level === l ? 'bg-brand text-white border-brand' : 'border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-300'}`}>
                     {l}
                   </button>
                 ))}
@@ -649,7 +649,7 @@ const DanceSessionModal: React.FC<{
               <div className={`grid gap-3 ${isTV ? 'grid-cols-4' : 'grid-cols-3 sm:grid-cols-5'}`}>
                 {scenarios.map(s => (
                   <button key={s.id} onClick={() => setScenario(s)}
-                    className={`relative rounded-xl overflow-hidden flex flex-col items-center justify-center transition-all focus:ring-2 focus:ring-pink-500 focus:outline-none ${isTV ? 'h-32' : 'h-16'} ${scenario?.id === s.id ? 'ring-2 ring-pink-500 scale-105' : 'opacity-80 hover:opacity-100'}`}
+                    className={`relative rounded-xl overflow-hidden flex flex-col items-center justify-center transition-all focus:ring-2 focus:ring-brand focus:outline-none ${isTV ? 'h-32' : 'h-16'} ${scenario?.id === s.id ? 'ring-2 ring-brand scale-105' : 'opacity-80 hover:opacity-100'}`}
                     style={{ backgroundImage: `linear-gradient(${s.gradient})` }}>
                     <span className={isTV ? 'text-5xl' : 'text-2xl'}>{s.emoji}</span>
                     <span className={`text-white font-bold text-center px-1 leading-tight drop-shadow ${isTV ? 'text-lg' : 'text-[8px]'}`}>{s.name}</span>
@@ -665,13 +665,13 @@ const DanceSessionModal: React.FC<{
               <div className="grid grid-cols-2 gap-3">
                 <button
                   onClick={() => setCamSource('local')}
-                  className={`rounded-xl font-bold border transition-all focus:ring-2 focus:ring-pink-500 focus:outline-none flex flex-col items-center gap-1 ${isTV ? 'py-6 text-xl' : 'py-3 text-xs'} ${camSource === 'local' ? 'bg-pink-500 text-white border-pink-500' : 'border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-300'}`}>
+                  className={`rounded-xl font-bold border transition-all focus:ring-2 focus:ring-brand focus:outline-none flex flex-col items-center gap-1 ${isTV ? 'py-6 text-xl' : 'py-3 text-xs'} ${camSource === 'local' ? 'bg-brand text-white border-brand' : 'border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-300'}`}>
                   <span className={isTV ? 'text-3xl' : 'text-xl'}>💻</span>
                   Esta cámara / webcam
                 </button>
                 <button
                   onClick={() => setCamSource('remote')}
-                  className={`rounded-xl font-bold border transition-all focus:ring-2 focus:ring-pink-500 focus:outline-none flex flex-col items-center gap-1 ${isTV ? 'py-6 text-xl' : 'py-3 text-xs'} ${camSource === 'remote' ? 'bg-pink-500 text-white border-pink-500' : 'border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-300'}`}>
+                  className={`rounded-xl font-bold border transition-all focus:ring-2 focus:ring-brand focus:outline-none flex flex-col items-center gap-1 ${isTV ? 'py-6 text-xl' : 'py-3 text-xs'} ${camSource === 'remote' ? 'bg-brand text-white border-brand' : 'border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-300'}`}>
                   <span className={isTV ? 'text-3xl' : 'text-xl'}>📱</span>
                   Mi móvil como cámara
                 </button>
@@ -680,7 +680,7 @@ const DanceSessionModal: React.FC<{
 
             {/* Emparejamiento del móvil (si se eligió esa fuente) */}
             {remoteActive && (
-              <div className="bg-[#0a0a18] border border-pink-500/20 rounded-2xl p-5">
+              <div className="bg-[#0a0a18] border border-brand/20 rounded-2xl p-5">
                 <RemoteCameraPairing
                   code={remoteCam.code}
                   camUrl={remoteCam.camUrl}

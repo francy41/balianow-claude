@@ -47,7 +47,7 @@ const CookieBanner: React.FC = () => {
   // deja ver lo que tapa en cuanto se contesta.
   return (
     <div className="fixed bottom-0 left-0 right-0 z-[100]">
-      <div className="bg-gray-950 border-t border-pink-500/30 shadow-2xl shadow-black/50 overflow-y-auto max-h-[65vh]">
+      <div className="bg-gray-950 border-t border-brand/30 shadow-2xl shadow-black/50 overflow-y-auto max-h-[65vh]">
         <div className="mx-auto max-w-5xl">
 
         {!showCustom ? (
@@ -117,7 +117,7 @@ const CookieBanner: React.FC = () => {
                   onClick={() => setPrefs(p => ({ ...p, analytics: !p.analytics }))}
                   aria-pressed={prefs.analytics}
                   aria-label="Cookies de análisis"
-                  className={`w-9 h-5 rounded-full flex items-center px-0.5 transition-all flex-shrink-0 mt-0.5 box-content py-3 -my-2.5 bg-clip-content ${prefs.analytics ? 'bg-pink-500 justify-end' : 'bg-gray-700 justify-start'}`}
+                  className={`w-9 h-5 rounded-full flex items-center px-0.5 transition-all flex-shrink-0 mt-0.5 box-content py-3 -my-2.5 bg-clip-content ${prefs.analytics ? 'bg-brand justify-end' : 'bg-gray-700 justify-start'}`}
                 >
                   <div className="w-4 h-4 bg-white rounded-full" />
                 </button>
@@ -133,7 +133,7 @@ const CookieBanner: React.FC = () => {
                   onClick={() => setPrefs(p => ({ ...p, marketing: !p.marketing }))}
                   aria-pressed={prefs.marketing}
                   aria-label="Cookies de marketing"
-                  className={`w-9 h-5 rounded-full flex items-center px-0.5 transition-all flex-shrink-0 mt-0.5 box-content py-3 -my-2.5 bg-clip-content ${prefs.marketing ? 'bg-pink-500 justify-end' : 'bg-gray-700 justify-start'}`}
+                  className={`w-9 h-5 rounded-full flex items-center px-0.5 transition-all flex-shrink-0 mt-0.5 box-content py-3 -my-2.5 bg-clip-content ${prefs.marketing ? 'bg-brand justify-end' : 'bg-gray-700 justify-start'}`}
                 >
                   <div className="w-4 h-4 bg-white rounded-full" />
                 </button>

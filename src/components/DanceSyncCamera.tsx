@@ -296,7 +296,7 @@ DanceSyncCamera.displayName = 'DanceSyncCamera';
 
 const CtrlBtn: React.FC<{ onClick: () => void; title: string; active?: boolean; isTV?: boolean; children: React.ReactNode }> = ({ onClick, title, active, isTV, children }) => (
   <button onClick={onClick} title={title}
-    className={`flex items-center justify-center backdrop-blur-md border border-white/20 transition-all active:scale-90 focus:ring-2 focus:ring-white focus:outline-none ${active ? 'bg-pink-500 text-white' : 'bg-black/40 text-white'} ${isTV ? 'w-16 h-16 rounded-2xl' : 'w-8 h-8 rounded-full'}`}>
+    className={`flex items-center justify-center backdrop-blur-md border border-white/20 transition-all active:scale-90 focus:ring-2 focus:ring-white focus:outline-none ${active ? 'bg-brand text-white' : 'bg-black/40 text-white'} ${isTV ? 'w-16 h-16 rounded-2xl' : 'w-8 h-8 rounded-full'}`}>
     {children}
   </button>
 );

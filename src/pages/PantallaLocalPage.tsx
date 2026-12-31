@@ -129,7 +129,7 @@ export default function PantallaLocalPage() {
             {tarjetas.map((t, i) => (
               <div
                 key={t.id}
-                className={`rounded-3xl border border-brand-orange/40 bg-gradient-to-r from-brand-orange/20 to-pink-500/10 px-10 py-8 flex items-center gap-8 ${
+                className={`rounded-3xl border border-brand-orange/40 bg-gradient-to-r from-brand-orange/20 to-brand/10 px-10 py-8 flex items-center gap-8 ${
                   i === 0 ? 'animate-pulse' : 'opacity-70'
                 }`}
               >

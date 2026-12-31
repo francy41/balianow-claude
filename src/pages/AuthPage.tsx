@@ -334,7 +334,7 @@ const AuthPage: React.FC = () => {
         {view === 'verify' && (
           <div className="bg-white dark:bg-gray-900 rounded-3xl p-8 shadow-card-hover border border-gray-100 dark:border-gray-800 text-center">
             <div className="w-16 h-16 rounded-full bg-pink-50 dark:bg-pink-900/30 flex items-center justify-center mx-auto mb-4">
-              <Mail className="w-8 h-8 text-pink-500" />
+              <Mail className="w-8 h-8 text-accent" />
             </div>
             <h2 className="text-xl font-black text-gray-900 dark:text-white mb-2">Verifica tu email</h2>
             <p className="text-gray-500 text-sm mb-1">Enviamos un enlace de confirmación a:</p>
@@ -470,7 +470,7 @@ const AuthPage: React.FC = () => {
                       ⚡ Demo (solo en desarrollo)
                     </p>
                     {[
-                      { email: 'dj@bachasalseros.com', label: 'DJ Mambo King', role: 'DJ', color: 'bg-pink-500' },
+                      { email: 'dj@bachasalseros.com', label: 'DJ Mambo King', role: 'DJ', color: 'bg-brand' },
                       { email: 'carlos@bachasalseros.com', label: 'Carlos Rodríguez', role: 'FAN', color: 'bg-purple-500' },
                     ].map((d, i) => (
                       <button key={d.email}
@@ -541,7 +541,7 @@ const AuthPage: React.FC = () => {
                       onFocus={() => { setCityOpen(true); setCitySearch(''); }}
                       onChange={e => { setCitySearch(e.target.value); setRegCity(e.target.value); setCityOpen(true); }}
                       onBlur={() => setTimeout(() => setCityOpen(false), 150)}
-                      className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-pink-500"
+                      className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                     />
                   </div>
                   {cityOpen && (

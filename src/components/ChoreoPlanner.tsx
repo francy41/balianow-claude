@@ -414,7 +414,7 @@ const ChoreoPlanner: React.FC<Props> = ({ initialData, userId, onSave, onChange,
           <input
             type="range" min={0} max={data.duration} step={0.1} value={currentTime}
             onChange={e => seek(Number(e.target.value))}
-            className="w-full accent-pink-500"
+            className="w-full accent-brand"
           />
           {/* Pistas de keyframes por bailarín */}
           <div className="space-y-1 max-h-32 overflow-y-auto">
@@ -451,7 +451,7 @@ const ChoreoPlanner: React.FC<Props> = ({ initialData, userId, onSave, onChange,
         <div className="flex gap-1 bg-[#0e0e1a] rounded-xl p-1">
           {([['dancers', Users, 'Bailarines'], ['formations', Sparkles, 'Formación'], ['moves', Video, 'Movim.'], ['music', Music, 'Música'], ['stage', Settings2, 'Pista']] as const).map(([key, Icon, label]) => (
             <button key={key} onClick={() => setPanel(panel === key ? null : key)}
-              className={`flex-1 flex flex-col items-center gap-0.5 py-2 rounded-lg text-[10px] font-bold ${panel === key ? 'bg-pink-500 text-white' : 'text-white/60'}`}>
+              className={`flex-1 flex flex-col items-center gap-0.5 py-2 rounded-lg text-[10px] font-bold ${panel === key ? 'bg-brand text-white' : 'text-white/60'}`}>
               <Icon className="w-4 h-4" /> {label}
             </button>
           ))}
@@ -462,7 +462,7 @@ const ChoreoPlanner: React.FC<Props> = ({ initialData, userId, onSave, onChange,
           {panel === 'dancers' && (
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-2">
-                <button onClick={() => addDancer('F')} className="bg-pink-500/20 text-pink-300 font-bold py-2 rounded-lg text-xs flex items-center justify-center gap-1">
+                <button onClick={() => addDancer('F')} className="bg-brand/20 text-pink-300 font-bold py-2 rounded-lg text-xs flex items-center justify-center gap-1">
                   <Plus className="w-3 h-3" /> ♀ Bailarina
                 </button>
                 <button onClick={() => addDancer('M')} className="bg-blue-500/20 text-blue-300 font-bold py-2 rounded-lg text-xs flex items-center justify-center gap-1">
@@ -471,7 +471,7 @@ const ChoreoPlanner: React.FC<Props> = ({ initialData, userId, onSave, onChange,
               </div>
               <div className="space-y-1.5">
                 {data.dancers.map(d => (
-                  <div key={d.id} className={`p-2 rounded-lg border ${selectedId === d.id ? 'border-pink-500 bg-pink-500/10' : 'border-white/10'}`}
+                  <div key={d.id} className={`p-2 rounded-lg border ${selectedId === d.id ? 'border-brand bg-brand/10' : 'border-white/10'}`}
                     onClick={() => setSelectedId(d.id)}>
                     <div className="flex items-center gap-2">
                       <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: d.color }} />
@@ -540,7 +540,7 @@ const ChoreoPlanner: React.FC<Props> = ({ initialData, userId, onSave, onChange,
                     </div>
                     {m.videoUrl && <ClipFirmado ruta={m.videoUrl} />}
                     <button onClick={() => selected && assignMove(m, selected.id)} disabled={!selected}
-                      className="w-full bg-pink-500/20 text-pink-300 font-bold py-1.5 text-xs disabled:opacity-30">
+                      className="w-full bg-brand/20 text-pink-300 font-bold py-1.5 text-xs disabled:opacity-30">
                       ➕ Asignar a {selected?.name || 'bailarín'} ({fmtTime(currentTime)})
                     </button>
                   </div>
@@ -607,7 +607,7 @@ const ChoreoPlanner: React.FC<Props> = ({ initialData, userId, onSave, onChange,
                 <div className="grid grid-cols-3 gap-2">
                   {([['rect', Square, 'Rect.'], ['circle', CircleIcon, 'Círculo'], ['diamond', Diamond, 'Rombo']] as const).map(([s, Icon, label]) => (
                     <button key={s} onClick={() => patch({ stage: { ...data.stage, shape: s as StageShape } })}
-                      className={`flex flex-col items-center gap-1 py-2 rounded-lg text-[10px] font-bold ${data.stage.shape === s ? 'bg-pink-500 text-white' : 'bg-white/5 text-white/60'}`}>
+                      className={`flex flex-col items-center gap-1 py-2 rounded-lg text-[10px] font-bold ${data.stage.shape === s ? 'bg-brand text-white' : 'bg-white/5 text-white/60'}`}>
                       <Icon className="w-4 h-4" /> {label}
                     </button>
                   ))}
@@ -618,7 +618,7 @@ const ChoreoPlanner: React.FC<Props> = ({ initialData, userId, onSave, onChange,
                 <div className="flex gap-2 flex-wrap">
                   {['#1a1030', '#0a0a18', '#2d0a3a', '#0a2a2a', '#3a0a1a', '#ffffff', '#101820', '#2a1a0a'].map(c => (
                     <button key={c} onClick={() => patch({ stage: { ...data.stage, color: c } })}
-                      className={`w-7 h-7 rounded-lg border ${data.stage.color === c ? 'ring-2 ring-pink-500' : 'border-white/20'}`} style={{ background: c }} />
+                      className={`w-7 h-7 rounded-lg border ${data.stage.color === c ? 'ring-2 ring-brand' : 'border-white/20'}`} style={{ background: c }} />
                   ))}
                   <input type="color" value={data.stage.color} onChange={e => patch({ stage: { ...data.stage, color: e.target.value } })}
                     className="w-7 h-7 rounded-lg bg-transparent cursor-pointer" />
@@ -626,12 +626,12 @@ const ChoreoPlanner: React.FC<Props> = ({ initialData, userId, onSave, onChange,
               </div>
               <label className="flex items-center gap-2 text-white text-sm">
                 <input type="checkbox" checked={data.stage.grid} onChange={e => patch({ stage: { ...data.stage, grid: e.target.checked } })}
-                  className="accent-pink-500" /> Mostrar cuadrícula
+                  className="accent-brand" /> Mostrar cuadrícula
               </label>
               <div>
                 <label className="text-[10px] font-bold text-white/50 uppercase block mb-2">Duración: {fmtTime(data.duration)}</label>
                 <input type="range" min={15} max={300} step={5} value={data.duration}
-                  onChange={e => patch({ duration: Number(e.target.value) })} className="w-full accent-pink-500" />
+                  onChange={e => patch({ duration: Number(e.target.value) })} className="w-full accent-brand" />
               </div>
             </div>
           )}

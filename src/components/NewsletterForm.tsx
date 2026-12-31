@@ -201,7 +201,7 @@ const NewsletterForm: React.FC<Props> = ({
 function variantClasses(v: 'inline' | 'card' | 'banner'): string {
   switch (v) {
     case 'card':   return 'bg-white dark:bg-gray-900 rounded-2xl p-5 shadow-lg border border-gray-100 dark:border-gray-800';
-    case 'banner': return 'bg-gradient-to-r from-pink-500/10 to-fuchsia-500/10 dark:from-pink-900/20 dark:to-fuchsia-900/20 rounded-2xl p-6 border border-pink-200 dark:border-pink-800';
+    case 'banner': return 'bg-gradient-to-r from-brand/10 to-fuchsia-500/10 dark:from-pink-900/20 dark:to-fuchsia-900/20 rounded-2xl p-6 border border-pink-200 dark:border-pink-800';
     case 'inline': return '';
   }
 }

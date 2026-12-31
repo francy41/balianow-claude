@@ -304,7 +304,7 @@ const ArtistProfilePage: React.FC = () => {
   if (loadingDb) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="w-10 h-10 border-3 border-pink-500 border-t-transparent rounded-full animate-spin" />
+        <div className="w-10 h-10 border-3 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -386,7 +386,7 @@ const ArtistProfilePage: React.FC = () => {
       <section className="relative h-80 sm:h-[26rem] overflow-hidden">
         <AppImage src={artist.cover} alt={artist.name} fallback="cover" className="w-full h-full object-cover kenburns" />
         <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-900/55 to-transparent" />
-        <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-pink-500/25 rounded-full blur-3xl pointer-events-none animate-pulse" />
+        <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-brand/25 rounded-full blur-3xl pointer-events-none animate-pulse" />
         <div className="absolute -top-24 -right-24 w-96 h-96 bg-fuchsia-600/20 rounded-full blur-3xl pointer-events-none" />
 
         <button onClick={() => navigate(-1)}
@@ -501,7 +501,7 @@ const ArtistProfilePage: React.FC = () => {
             <Heart className={`w-4 h-4 ${liked ? 'fill-red-500' : ''}`} />
           </button>
           <button onClick={handleShare}
-            className="text-sm font-bold py-2 px-3.5 rounded-lg flex items-center gap-1.5 whitespace-nowrap bg-gradient-to-r from-pink-500 to-fuchsia-600 text-white hover:opacity-90 transition-all shadow shadow-pink-500/30">
+            className="text-sm font-bold py-2 px-3.5 rounded-lg flex items-center gap-1.5 whitespace-nowrap bg-gradient-to-r from-brand to-fuchsia-600 text-white hover:opacity-90 transition-all shadow shadow-brand/30">
             <Share2 className="w-4 h-4" /> Compartir
           </button>
 
@@ -545,7 +545,7 @@ const ArtistProfilePage: React.FC = () => {
             {isModuleOn('classes') && (artist as any).classPackages?.length > 0 && (
               <div className="card-white rounded-2xl p-5 border-2 border-pink-100">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-display font-bold text-gray-900 dark:text-white flex items-center gap-2"><Video className="w-5 h-5 text-pink-500" /> Clases online en directo</h3>
+                  <h3 className="font-display font-bold text-gray-900 dark:text-white flex items-center gap-2"><Video className="w-5 h-5 text-accent" /> Clases online en directo</h3>
                   <button onClick={() => { if (!guardSale()) return; setClassBookingOpen(true); }} className="btn-orange text-sm py-2 px-4">Reservar clase</button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -732,7 +732,7 @@ const HighlightsBar: React.FC<{ artist: Artist }> = ({ artist }) => {
     { icon: <Star className="w-5 h-5 fill-amber-400 text-amber-400" />, value: `${artist.rating || 0}`, sub: `${(artist.reviews || 0).toLocaleString()} reseñas` },
     { icon: <CheckCircle className="w-5 h-5 text-emerald-500" />, value: `${(artist.completedBookings || 0).toLocaleString()}`, sub: 'reservas completadas' },
     { icon: <Globe className="w-5 h-5 text-blue-500" />, value: `${langs.length}`, sub: langs.slice(0, 2).join(', ') },
-    { icon: <Clock className="w-5 h-5 text-pink-500" />, value: 'Rápida', sub: 'suele responder pronto' },
+    { icon: <Clock className="w-5 h-5 text-accent" />, value: 'Rápida', sub: 'suele responder pronto' },
   ];
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -867,7 +867,7 @@ const LocationCard: React.FC<{ artist: Artist }> = ({ artist }) => {
         <div className="min-w-0">
           <p className="text-[10px] font-black uppercase tracking-widest text-ink-tertiary">Ubicación</p>
           <p className="font-bold text-gray-900 dark:text-white text-sm flex items-start gap-1">
-            <MapPin className="w-4 h-4 text-pink-500 flex-shrink-0 mt-0.5" />
+            <MapPin className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
             <span className="break-words">{address || 'España'}</span>
           </p>
         </div>
@@ -879,7 +879,7 @@ const LocationCard: React.FC<{ artist: Artist }> = ({ artist }) => {
 
 // ── CONTACT CTA ───────────────────────────────────────────────────────────────
 const ContactCTA: React.FC<{ artist: Artist }> = ({ artist }) => (
-  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-pink-500 to-fuchsia-600 text-white p-5 sm:p-6 flex items-center justify-between gap-4 flex-wrap">
+  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-brand to-fuchsia-600 text-white p-5 sm:p-6 flex items-center justify-between gap-4 flex-wrap">
     <div className="absolute -top-8 -right-8 w-40 h-40 bg-white/15 rounded-full blur-3xl pointer-events-none" />
     <div className="relative">
       <h3 className="font-display font-black text-lg sm:text-2xl leading-tight">¿Quieres trabajar con {artist.name}?</h3>
@@ -911,7 +911,7 @@ const SOCIAL_COLORS: Record<string, string> = {
   youtube:    'bg-red-500',
   facebook:   'bg-blue-500',
   spotify:    'bg-green-500',
-  soundcloud: 'bg-pink-500',
+  soundcloud: 'bg-brand',
   tiktok:     'bg-gray-900',
   twitch:     'bg-purple-600',
 };

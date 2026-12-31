@@ -146,7 +146,7 @@ const Navbar: React.FC<NavbarProps> = ({ onMenuToggle }) => {
                 value={citySearch}
                 onChange={e => setCitySearch(e.target.value)}
                 placeholder="Buscar ciudad..."
-                className="w-full px-3 py-2 rounded-xl bg-surface-elevated-2 text-sm text-ink-primary placeholder-ink-tertiary focus:outline-none focus:ring-2 focus:ring-pink-500/40"
+                className="w-full px-3 py-2 rounded-xl bg-surface-elevated-2 text-sm text-ink-primary placeholder-ink-tertiary focus:outline-none focus:ring-2 focus:ring-brand/40"
               />
             </div>
             <div className="max-h-64 overflow-y-auto py-1">
@@ -191,12 +191,12 @@ const Navbar: React.FC<NavbarProps> = ({ onMenuToggle }) => {
           {/* Messages */}
           <button
             onClick={() => navigate('/chat')}
-            className="relative p-2 rounded-full hover:bg-surface-elevated-2 text-ink-secondary hover:text-pink-500 transition-colors"
+            className="relative p-2 rounded-full hover:bg-surface-elevated-2 text-ink-secondary hover:text-accent transition-colors"
             title={sinLeer > 0 ? `${sinLeer} mensaje${sinLeer === 1 ? '' : 's'} sin leer` : 'Mensajes'}
           >
             <MessageCircle className="w-5 h-5" />
             {sinLeer > 0 && (
-              <span className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 bg-pink-500 rounded-full text-[9px] flex items-center justify-center font-black text-white shadow-lg shadow-pink-500/40">
+              <span className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 bg-brand rounded-full text-[9px] flex items-center justify-center font-black text-white shadow-lg shadow-brand/40">
                 {sinLeer > 9 ? '9+' : sinLeer}
               </span>
             )}
@@ -210,7 +210,7 @@ const Navbar: React.FC<NavbarProps> = ({ onMenuToggle }) => {
           >
             <ShoppingCart className="w-5 h-5" />
             {cart.items.length > 0 && (
-              <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-pink-500 rounded-full text-[9px] flex items-center justify-center font-black text-white shadow-lg shadow-pink-500/40 animate-pulse">
+              <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-brand rounded-full text-[9px] flex items-center justify-center font-black text-white shadow-lg shadow-brand/40 animate-pulse">
                 {cart.items.length > 9 ? '9+' : cart.items.length}
               </span>
             )}
@@ -260,7 +260,7 @@ const Navbar: React.FC<NavbarProps> = ({ onMenuToggle }) => {
           <Link to="/auth" className="text-ink-secondary text-sm font-semibold hover:text-accent transition-colors inline-flex items-center min-h-11 px-3 hidden sm:inline-flex">
             Entrar
           </Link>
-          {/* `from-pink-500` era el rosa de Tailwind (#EC4899), NO el de la
+          {/* `from-brand` era el rosa de Tailwind (#EC4899), NO el de la
               marca: con el texto blanco encima daba 3,53:1 contra el minimo AA
               de 4,5:1 — medido en el navegador, y es el boton mas importante de
               la web. Con los tokens del tema son 4,89:1. */}

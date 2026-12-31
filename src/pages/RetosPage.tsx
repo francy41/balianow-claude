@@ -13,7 +13,7 @@ const ytId = (u: string) => { const m = u.match(/(?:v=|youtu\.be\/|embed\/)([\w-
 const VideoView: React.FC<{ url: string }> = ({ url }) => {
   if (isYt(url)) {
     const id = ytId(url);
-    return id ? <iframe className="w-full aspect-video rounded-xl" src={`https://www.youtube-nocookie.com/embed/${id}`} title="reto" allowFullScreen style={{ border: 0 }} /> : <a href={url} target="_blank" rel="noreferrer" className="text-pink-500 text-sm">Ver vídeo →</a>;
+    return id ? <iframe className="w-full aspect-video rounded-xl" src={`https://www.youtube-nocookie.com/embed/${id}`} title="reto" allowFullScreen style={{ border: 0 }} /> : <a href={url} target="_blank" rel="noreferrer" className="text-accent text-sm">Ver vídeo →</a>;
   }
   return <video src={url} controls className="w-full aspect-video rounded-xl bg-black" />;
 };
@@ -218,7 +218,7 @@ const RetosPage: React.FC = () => {
                           <span className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-black flex-shrink-0 ${i === 0 ? 'bg-amber-400 text-white' : i === 1 ? 'bg-gray-300 text-white' : i === 2 ? 'bg-orange-300 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-500'}`}>{i + 1}</span>
                           {e.user_avatar ? <img src={e.user_avatar} alt="" className="w-8 h-8 rounded-full object-cover" /> : <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">💃</div>}
                           <p className="flex-1 text-sm font-bold text-gray-900 dark:text-white truncate">{e.user_name || 'Bailarín'}</p>
-                          <button onClick={() => vote(e)} className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-bold transition-all ${myVotes.has(e.id) ? 'bg-pink-500 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300'}`}>
+                          <button onClick={() => vote(e)} className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-bold transition-all ${myVotes.has(e.id) ? 'bg-brand text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300'}`}>
                             <Heart className="w-4 h-4" fill={myVotes.has(e.id) ? 'currentColor' : 'none'} /> {e.votes}
                           </button>
                         </div>

@@ -159,7 +159,7 @@ const DanceCameraPage: React.FC = () => {
   if (!isAuthenticated) {
     return (
       <div className="min-h-[80vh] flex flex-col items-center justify-center text-center px-6 gap-5">
-        <Smartphone className="w-16 h-16 text-pink-500" />
+        <Smartphone className="w-16 h-16 text-accent" />
         <h1 className="text-2xl font-black text-gray-900 dark:text-white">Inicia sesión para usar tu móvil como cámara</h1>
         <p className="text-gray-500 max-w-sm">Conéctate con la misma cuenta que usas en la pantalla grande.</p>
         <Link to={`/auth?redirect=/baila-camara${code ? '?code=' + code : ''}`}
@@ -193,7 +193,7 @@ const DanceCameraPage: React.FC = () => {
       {/* ── PASO 1: introducir código ── */}
       {phase === 'enter-code' && (
         <div className="flex-1 flex flex-col items-center justify-center px-6 gap-6">
-          <Tv2 className="w-20 h-20 text-pink-500" />
+          <Tv2 className="w-20 h-20 text-accent" />
           <div className="text-center">
             <h1 className="text-2xl font-black mb-2">Conecta con tu pantalla</h1>
             <p className="text-white/50 max-w-xs text-sm">
@@ -206,7 +206,7 @@ const DanceCameraPage: React.FC = () => {
             value={code}
             onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
             placeholder="000000"
-            className="w-56 text-center text-4xl font-black tracking-[0.4em] bg-white/5 border-2 border-white/20 rounded-2xl py-4 focus:outline-none focus:border-pink-500"
+            className="w-56 text-center text-4xl font-black tracking-[0.4em] bg-white/5 border-2 border-white/20 rounded-2xl py-4 focus:outline-none focus:border-brand"
           />
 
           <button

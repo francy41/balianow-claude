@@ -68,7 +68,7 @@ const PagoExitosoPage: React.FC = () => {
             </div>
 
             <p className="text-sm text-ink-tertiary mb-4">
-              Redirigiendo a tu dashboard en <span className="font-bold text-pink-500">{countdown}s</span>...
+              Redirigiendo a tu dashboard en <span className="font-bold text-accent">{countdown}s</span>...
             </p>
 
             <div className="flex gap-3">
@@ -80,7 +80,7 @@ const PagoExitosoPage: React.FC = () => {
               </button>
               <button
                 onClick={() => navigate('/dashboard')}
-                className="flex-1 flex items-center justify-center gap-2 bg-brand-orange text-white font-bold py-3 rounded-xl hover:from-pink-600 hover:to-fuchsia-700 transition-all shadow-lg shadow-pink-500/25"
+                className="flex-1 flex items-center justify-center gap-2 bg-brand-orange text-white font-bold py-3 rounded-xl hover:from-pink-600 hover:to-fuchsia-700 transition-all shadow-lg shadow-brand/25"
               >
                 <LayoutDashboard className="w-4 h-4" /> Mi Dashboard
               </button>
