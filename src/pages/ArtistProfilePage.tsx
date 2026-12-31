@@ -15,7 +15,7 @@ import {
 import { SOCIAL_NETWORK_URLS } from '../data/mockData';
 import type { Artist, MediaItem, OfferPackage } from '../data/mockData';
 import { useAuthStore, useUIStore, useCartStore, getYouTubeId, useSiteConfigStore } from '../store/appStore';
-import { Avatar, Modal, Button } from '../components/ui';
+import { Avatar, Modal, Button, AppImage } from '../components/ui';
 import { useSeo } from '../hooks/useSeo';
 import { useJsonLd, breadcrumb } from '../hooks/useJsonLd';
 import BookingModal from '../components/BookingModal';
@@ -383,7 +383,7 @@ const ArtistProfilePage: React.FC = () => {
     <div className="min-h-screen bg-gray-50 pb-10">
       {/* ── HERO BANNER ── */}
       <section className="relative h-80 sm:h-[26rem] overflow-hidden">
-        <img src={artist.cover} alt={artist.name} className="w-full h-full object-cover kenburns" />
+        <AppImage src={artist.cover} alt={artist.name} fallback="cover" className="w-full h-full object-cover kenburns" />
         <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-900/55 to-transparent" />
         <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-pink-500/25 rounded-full blur-3xl pointer-events-none animate-pulse" />
         <div className="absolute -top-24 -right-24 w-96 h-96 bg-fuchsia-600/20 rounded-full blur-3xl pointer-events-none" />
