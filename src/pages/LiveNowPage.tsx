@@ -9,6 +9,7 @@ import { useAuthStore, useUIStore } from '../store/appStore';
 import { Avatar } from '../components/ui';
 import LiveFab from '../components/LiveFab';
 import GoLiveModal from '../components/GoLiveModal';
+import { avatarIniciales } from '../lib/avatarIniciales';
 
 type CategoryFilter = 'all' | 'dj' | 'dancer' | 'instructor' | 'band';
 
@@ -40,7 +41,7 @@ function normalize(row: any): Stream {
   const styles = Array.isArray(row.styles) ? row.styles : [];
   return {
     id: row.id, title: row.title || 'Directo', description: row.description || '',
-    thumbnail: row.cover_url || row.preview_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(row.title || 'Live')}&background=EC4899&color=fff&size=600`,
+    thumbnail: row.cover_url || row.preview_url || avatarIniciales(row.title || 'Live'),
     artistId: row.host_id || '', artistName: row.host_name || 'Artista',
     artistAvatar: row.host_avatar || '',
     city: row.city || row.host_city || '', genre: styles[0] || row.category || 'Latin',

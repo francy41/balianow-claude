@@ -9,6 +9,7 @@ import { Navigation, Star, Music, X, Search } from 'lucide-react';
 import { supabase, PUBLIC_PROFILE_COLUMNS } from '../lib/supabase';
 import MapErrorBoundary from '../components/MapErrorBoundary';
 import AppImage from '../components/ui/AppImage';
+import { avatarIniciales } from '../lib/avatarIniciales';
 
 // ── Leaflet icon fix (bundled icons) ────────────────────────────────────
 // @ts-expect-error - leaflet internal
@@ -163,7 +164,7 @@ const MapPage: React.FC = () => {
               lat: baseCoord[0], lng: baseCoord[1],
               genre: Array.isArray(a.genre) ? a.genre.join(', ') : a.genre,
               rating: Number(a.rating) || undefined,
-              img: a.avatar || a.cover || `https://ui-avatars.com/api/?name=${encodeURIComponent(a.name)}&background=8B5CF6&color=fff`,
+              img: a.avatar || a.cover || avatarIniciales(a.name),
               color, emoji,
             });
           });
@@ -194,7 +195,7 @@ const MapPage: React.FC = () => {
               city: p.city || p.location || '', country: p.country || '',
               lat: baseCoord[0], lng: baseCoord[1],
               genre: Array.isArray(p.styles) ? p.styles.join(', ') : undefined,
-              img: p.avatar_url || p.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.full_name || 'BN')}&background=8B5CF6&color=fff`,
+              img: p.avatar_url || p.avatar || avatarIniciales(p.full_name || 'BN'),
               color, emoji,
             });
           });

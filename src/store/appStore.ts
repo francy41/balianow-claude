@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { avatarIniciales } from '../lib/avatarIniciales';
 
 // ── PLATFORM COMMISSION ────────────────────────────────────────────────────
 // Tasa por defecto (fallback). El valor REAL se lee dinámicamente desde useSiteConfigStore.
@@ -91,7 +92,7 @@ const DEMO_USER: User = {
   id: 'u1',
   name: 'Carlos Rodríguez',
   email: 'carlos@bachasalseros.com',
-  avatar: 'https://ui-avatars.com/api/?name=Carlos+Rodriguez&background=7C3AED&color=fff&size=200&bold=true',
+  avatar: avatarIniciales('Carlos Rodriguez'),
   role: 'user',
   roles: ['user'],
   city: 'Madrid',
@@ -105,7 +106,7 @@ const DEMO_ARTIST: User = {
   id: 'u2',
   name: 'DJ Mambo King',
   email: 'dj@bachasalseros.com',
-  avatar: 'https://ui-avatars.com/api/?name=Mambo+King&background=EC4899&color=fff&size=200&bold=true',
+  avatar: avatarIniciales('Mambo King'),
   role: 'dj',
   roles: ['dj'],
   city: 'Madrid',
@@ -120,7 +121,7 @@ const DEMO_ADMIN: User = {
   id: 'u0',
   name: 'Super Admin',
   email: 'admin@bachasalseros.com',
-  avatar: 'https://ui-avatars.com/api/?name=Super+Admin&background=EC4899&color=fff&size=200&bold=true',
+  avatar: avatarIniciales('Super Admin'),
   role: 'admin',
   roles: ['admin'],
   city: 'Madrid',
@@ -135,7 +136,7 @@ const SOLFA_ADMIN: User = {
   id: 'u_solfa',
   name: 'Solfa Mendez',
   email: 'solfamendez41@gmail.com',
-  avatar: 'https://ui-avatars.com/api/?name=Solfa+Mendez&background=EC4899&color=fff&size=200&bold=true',
+  avatar: avatarIniciales('Solfa Mendez'),
   role: 'superadmin',
   roles: ['superadmin'],
   city: 'Madrid',
@@ -184,7 +185,7 @@ export const useAuthStore = create<AuthState>()(
       id: `u_${Date.now()}`,
       name: data.name || 'Usuario Nuevo',
       email: data.email || '',
-      avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(data.name || 'U')}&background=7C3AED&color=fff&size=200`,
+      avatar: avatarIniciales(data.name || 'U'),
       role: data.role || 'user',
       roles: [data.role || 'user'],
       city: data.city || 'Madrid',
@@ -525,14 +526,14 @@ export const useChatStore = create<ChatState>((set) => ({
       id: SUPPORT_CONV_ID,
       participantId: 'bailanow-support',
       participantName: 'Soporte BailaNow',
-      participantAvatar: 'https://ui-avatars.com/api/?name=Soporte&background=EC4899&color=fff&size=200&bold=true',
+      participantAvatar: avatarIniciales('Soporte'),
       lastMessage: '¡Hola! ¿En qué podemos ayudarte hoy?',
       lastMessageTime: new Date(),
       unread: 0,
       messages: [
         {
           id: 'sup-1', senderId: 'bailanow-support', senderName: 'Soporte BailaNow',
-          senderAvatar: 'https://ui-avatars.com/api/?name=Soporte&background=EC4899&color=fff&size=200&bold=true',
+          senderAvatar: avatarIniciales('Soporte'),
           text: '¡Hola! 👋 Somos el equipo de soporte de BailaNow. Escríbenos tu duda sobre pagos, reservas, perfiles o publicidad y te responderemos lo antes posible.',
           timestamp: new Date(), isRead: true
         }
@@ -881,13 +882,13 @@ export const usePerformerStore = create<PerformerState>()(
       offers: [
         {
           id: 'of1', performerId: 'a1', clientName: 'Roberto Sanz',
-          clientAvatar: 'https://ui-avatars.com/api/?name=Roberto+Sanz&background=EC4899&color=fff',
+          clientAvatar: avatarIniciales('Roberto Sanz'),
           title: 'DJ para cumpleaños privado', description: '3 horas, repertorio salsa + reggaeton, 60 invitados.',
           proposedPrice: 280, date: '2026-06-05', createdAt: daysAgo(0), status: 'pending'
         },
         {
           id: 'of2', performerId: 'a1', clientName: 'Club Tropical',
-          clientAvatar: 'https://ui-avatars.com/api/?name=Club+Tropical&background=EC4899&color=fff',
+          clientAvatar: avatarIniciales('Club Tropical'),
           title: 'Residencia DJ los viernes', description: '4 viernes consecutivos, 4h por noche.',
           proposedPrice: 1200, date: '2026-06-12', createdAt: daysAgo(1), status: 'pending'
         },
@@ -1332,14 +1333,14 @@ interface SponsorsState {
 const INITIAL_SPONSORS: Sponsor[] = [
   // Patrocinadores de EJEMPLO (demo) — nombres genéricos, sin marcas reales.
   // Se reemplazan por patrocinadores reales cuando los negocios se den de alta.
-  { id: 'sp1', name: 'Sala Ejemplo Madrid', tagline: 'Patrocinador de muestra · tu marca aquí', logo: 'https://ui-avatars.com/api/?name=EM&background=E11D48&color=fff&size=120&bold=true&rounded=true', color: '#E11D48', link: '/venues?city=Madrid', badge: '✨ Ejemplo', type: 'brand', active: true, createdAt: '2025-01-01', isPremium: true, city: 'Madrid' },
-  { id: 'sp2', name: 'Club Demo Valencia', tagline: 'Patrocinador de muestra · tu marca aquí', logo: 'https://ui-avatars.com/api/?name=DV&background=D97706&color=fff&size=120&bold=true&rounded=true', color: '#D97706', link: '/venues/v6', badge: '✨ Ejemplo', type: 'venue', refId: 'v6', active: true, createdAt: '2025-01-01', isPremium: true, city: 'Valencia' },
-  { id: 'sp3', name: 'Salón Demo Barcelona', tagline: 'Patrocinador de muestra · tu marca aquí', logo: 'https://ui-avatars.com/api/?name=DB&background=7C3AED&color=fff&size=120&bold=true&rounded=true', color: '#7C3AED', link: '/venues/v8', badge: '✨ Ejemplo', type: 'venue', refId: 'v8', active: true, createdAt: '2025-01-01', isPremium: true, city: 'Barcelona' },
-  { id: 'sp4', name: 'Sala Muestra Cali', tagline: 'Patrocinador de muestra · tu marca aquí', logo: 'https://ui-avatars.com/api/?name=MC&background=059669&color=fff&size=120&bold=true&rounded=true', color: '#059669', link: '/venues/v28', badge: '✨ Ejemplo', type: 'venue', refId: 'v28', active: true, createdAt: '2025-01-01', isPremium: false, city: 'Cali' },
-  { id: 'sp5', name: 'Espacio Demo París', tagline: 'Patrocinador de muestra · tu marca aquí', logo: 'https://ui-avatars.com/api/?name=DP&background=EC4899&color=fff&size=120&bold=true&rounded=true', color: '#EC4899', link: '/venues/v16', badge: '✨ Ejemplo', type: 'venue', refId: 'v16', active: true, createdAt: '2025-01-01', isPremium: true, city: 'París' },
-  { id: 'sp6', name: 'Café Ejemplo La Habana', tagline: 'Patrocinador de muestra · tu marca aquí', logo: 'https://ui-avatars.com/api/?name=EH&background=0891B2&color=fff&size=120&bold=true&rounded=true', color: '#0891B2', link: '/venues/v34', badge: '✨ Ejemplo', type: 'venue', refId: 'v34', active: false, createdAt: '2025-01-01', isPremium: false, city: 'La Habana' },
-  { id: 'sp7', name: 'Club Muestra Nueva York', tagline: 'Patrocinador de muestra · tu marca aquí', logo: 'https://ui-avatars.com/api/?name=MN&background=1E40AF&color=fff&size=120&bold=true&rounded=true', color: '#1E40AF', link: '/venues/v40', badge: '✨ Ejemplo', type: 'venue', refId: 'v40', active: true, createdAt: '2025-01-01', isPremium: true, city: 'Nueva York' },
-  { id: 'sp8', name: 'Discoteca Demo Santo Domingo', tagline: 'Patrocinador de muestra · tu marca aquí', logo: 'https://ui-avatars.com/api/?name=DS&background=B91C1C&color=fff&size=120&bold=true&rounded=true', color: '#B91C1C', link: '/venues/v21', badge: '✨ Ejemplo', type: 'venue', refId: 'v21', active: true, createdAt: '2025-01-01', isPremium: false, city: 'Santo Domingo' },
+  { id: 'sp1', name: 'Sala Ejemplo Madrid', tagline: 'Patrocinador de muestra · tu marca aquí', logo: avatarIniciales('EM'), color: '#E11D48', link: '/venues?city=Madrid', badge: '✨ Ejemplo', type: 'brand', active: true, createdAt: '2025-01-01', isPremium: true, city: 'Madrid' },
+  { id: 'sp2', name: 'Club Demo Valencia', tagline: 'Patrocinador de muestra · tu marca aquí', logo: avatarIniciales('DV'), color: '#D97706', link: '/venues/v6', badge: '✨ Ejemplo', type: 'venue', refId: 'v6', active: true, createdAt: '2025-01-01', isPremium: true, city: 'Valencia' },
+  { id: 'sp3', name: 'Salón Demo Barcelona', tagline: 'Patrocinador de muestra · tu marca aquí', logo: avatarIniciales('DB'), color: '#7C3AED', link: '/venues/v8', badge: '✨ Ejemplo', type: 'venue', refId: 'v8', active: true, createdAt: '2025-01-01', isPremium: true, city: 'Barcelona' },
+  { id: 'sp4', name: 'Sala Muestra Cali', tagline: 'Patrocinador de muestra · tu marca aquí', logo: avatarIniciales('MC'), color: '#059669', link: '/venues/v28', badge: '✨ Ejemplo', type: 'venue', refId: 'v28', active: true, createdAt: '2025-01-01', isPremium: false, city: 'Cali' },
+  { id: 'sp5', name: 'Espacio Demo París', tagline: 'Patrocinador de muestra · tu marca aquí', logo: avatarIniciales('DP'), color: '#EC4899', link: '/venues/v16', badge: '✨ Ejemplo', type: 'venue', refId: 'v16', active: true, createdAt: '2025-01-01', isPremium: true, city: 'París' },
+  { id: 'sp6', name: 'Café Ejemplo La Habana', tagline: 'Patrocinador de muestra · tu marca aquí', logo: avatarIniciales('EH'), color: '#0891B2', link: '/venues/v34', badge: '✨ Ejemplo', type: 'venue', refId: 'v34', active: false, createdAt: '2025-01-01', isPremium: false, city: 'La Habana' },
+  { id: 'sp7', name: 'Club Muestra Nueva York', tagline: 'Patrocinador de muestra · tu marca aquí', logo: avatarIniciales('MN'), color: '#1E40AF', link: '/venues/v40', badge: '✨ Ejemplo', type: 'venue', refId: 'v40', active: true, createdAt: '2025-01-01', isPremium: true, city: 'Nueva York' },
+  { id: 'sp8', name: 'Discoteca Demo Santo Domingo', tagline: 'Patrocinador de muestra · tu marca aquí', logo: avatarIniciales('DS'), color: '#B91C1C', link: '/venues/v21', badge: '✨ Ejemplo', type: 'venue', refId: 'v21', active: true, createdAt: '2025-01-01', isPremium: false, city: 'Santo Domingo' },
 ];
 
 export const useSponsorsStore = create<SponsorsState>()(

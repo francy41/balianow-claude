@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Radio as RadioIcon, Play, Pause, Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { avatarIniciales } from '../lib/avatarIniciales';
 
 interface Station {
   id: string;
@@ -15,7 +16,7 @@ function mapStation(s: any): Station {
     id: s.id,
     name: s.name || 'Emisora',
     genre: s.genre || '',
-    img: s.img_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(s.name || 'Radio')}&background=EC4899&color=fff&size=120&bold=true`,
+    img: s.img_url || avatarIniciales(s.name || 'Radio'),
     streamUrl: s.stream_url || '',
   };
 }

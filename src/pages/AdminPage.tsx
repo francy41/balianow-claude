@@ -45,6 +45,7 @@ import { fixText } from '../lib/text';
 import AdminDupeToolbar, { normKey, duplicateKeySet } from '../components/AdminDupeToolbar';
 import { Avatar, Badge, Button, Input, SearchBar } from '../components/ui';
 import { ARTISTS, EVENTS, VENUES, SERVICES, SUBSCRIPTION_PLANS, PROMO_SERVICES } from '../data/mockData';
+import { avatarIniciales } from '../lib/avatarIniciales';
 
 // ── ADMIN SECTIONS ─────────────────────────────────────────────────────────
 type AdminSection =
@@ -2993,7 +2994,7 @@ const CreatorsSection: React.FC = () => {
             return (
               <div key={p.id} className="card-white p-5">
                 <div className="flex items-center gap-3 mb-3">
-                  <Avatar src={p.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.full_name || 'C')}&background=EC4899&color=fff`} name={p.full_name || 'C'} size="md" />
+                  <Avatar src={p.avatar_url || avatarIniciales(p.full_name || 'C')} name={p.full_name || 'C'} size="md" />
                   <div className="flex-1">
                     <h4 className="font-bold text-gray-900">{p.full_name || p.email || 'Sin nombre'}</h4>
                     <p className="text-xs text-ink-tertiary">{p.role}{p.city ? ` · ${p.city}` : ''}</p>
@@ -4202,7 +4203,7 @@ const RolesSection: React.FC<{ addToast: Function }> = ({ addToast }) => {
                           {filteredUsers.map(user => (
                             <div key={user.id} className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 hover:bg-pink-50 transition-colors">
                               <img
-                                src={user.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.full_name || 'U')}&background=6B7280&color=fff&size=40`}
+                                src={user.avatar_url || avatarIniciales(user.full_name || 'U')}
                                 alt={user.full_name}
                                 className="w-10 h-10 rounded-full object-cover flex-shrink-0"
                               />
@@ -5137,7 +5138,7 @@ const AdministradoresSection: React.FC<{ addToast: Function; isSuperAdmin: boole
             {admins.map(admin => (
               <div key={admin.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-gray-100">
                 <img
-                  src={admin.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(admin.name)}&background=EC4899&color=fff&size=80`}
+                  src={admin.avatar || avatarIniciales(admin.name)}
                   alt={admin.name}
                   className="w-10 h-10 rounded-full object-cover"
                 />

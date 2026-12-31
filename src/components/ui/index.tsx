@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { X, Star, CheckCircle, AlertCircle, Info, AlertTriangle, Search } from 'lucide-react';
 import { useUIStore } from '../../store/appStore';
 import type { Toast } from '../../store/appStore';
+import { avatarIniciales } from '../../lib/avatarIniciales';
 export { default as AppImage } from './AppImage';
 
 // ── BUTTON ─────────────────────────────────────────────────────────────────
@@ -50,14 +51,23 @@ export const Badge: React.FC<BadgeProps> = ({ children, variant = 'gray', classN
 };
 
 // ── AVATAR ─────────────────────────────────────────────────────────────────
-interface AvatarProps { src: string; name: string; size?: 'xs'|'sm'|'md'|'lg'|'xl'; isLive?: boolean; className?: string; }
+interface AvatarProps { src?: string | null; name: string; size?: 'xs'|'sm'|'md'|'lg'|'xl'; isLive?: boolean; className?: string; }
 
 export const Avatar: React.FC<AvatarProps> = ({ src, name, size = 'md', isLive, className = '' }) => {
   const s = { xs: 'w-6 h-6', sm: 'w-8 h-8', md: 'w-10 h-10', lg: 'w-14 h-14', xl: 'w-20 h-20' };
+  // El respaldo se decide en el render y con un estado, NO reescribiendo
+  // `e.target.src` dentro del `onError`: si el respaldo también fallara, aquel
+  // patrón se reasignaba la misma URL y volvía a disparar `error`, o sea un
+  // bucle de peticiones. Ahora el respaldo es un `data:` URI que no puede
+  // fallar, y aun así el estado corta el ciclo.
+  const [falló, setFalló] = React.useState(false);
+  const vacío = !src || !String(src).trim();
   return (
     <div className={`relative flex-shrink-0 ${s[size]} ${className}`}>
-      <img src={src} alt={name} className={`${s[size]} rounded-full object-cover ring-2 ${isLive ? 'ring-red-500' : 'ring-hairline/15'}`}
-        onError={e => { (e.target as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=EC4899&color=fff&size=200`; }} />
+      <img src={falló || vacío ? avatarIniciales(name) : src} alt={name}
+        className={`${s[size]} rounded-full object-cover ring-2 ${isLive ? 'ring-red-500' : 'ring-hairline/15'}`}
+        loading="lazy" decoding="async"
+        onError={() => { if (!falló) setFalló(true); }} />
       {isLive && <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-red-500 border-2 border-surface-elevated rounded-full animate-pulse" />}
     </div>
   );
