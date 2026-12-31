@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Tabs, SectionHeader, Avatar, StarRating, Badge, EmptyState } from '../components/ui';
+import { Tabs, SectionHeader, Avatar, StarRating, Badge, EmptyState, AppImage } from '../components/ui';
 import { MapPin, Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
@@ -154,7 +154,7 @@ const ExplorePage: React.FC = () => {
                 {results.venues.map(v => (
                   <button key={v.id} onClick={() => navigate(`/venues/${v.id}`)}
                     className="flex-shrink-0 w-56 card-white rounded-xl overflow-hidden hover:shadow-card-hover transition-all">
-                    <img src={v.cover} alt={v.name} className="w-full h-32 object-cover bg-gray-100" />
+                    <AppImage src={v.cover} alt={v.name} fallback="landscape" className="w-full h-32 object-cover bg-gray-100" />
                     <div className="p-3">
                       <p className="text-gray-900 font-semibold text-sm">{v.name}</p>
                       <p className="text-ink-tertiary text-xs flex items-center gap-1 mt-0.5">
