@@ -22,7 +22,7 @@ const SOCIAL_FIELDS: { key: keyof UserSocials; label: string; icon: React.ReactN
   { key: 'youtube',    label: 'YouTube',    icon: <Youtube className="w-4 h-4" />,   placeholder: 'URL del canal',        color: 'bg-red-500',     dbCol: 'youtube_url' },
   { key: 'spotify',    label: 'Spotify',    icon: <Music2 className="w-4 h-4" />,    placeholder: 'URL artista Spotify',  color: 'bg-green-500', dbCol: 'spotify_url' },
   { key: 'facebook',   label: 'Facebook',   icon: <Facebook className="w-4 h-4" />,  placeholder: 'URL página/perfil',    color: 'bg-blue-500',   dbCol: 'facebook_url' },
-  { key: 'soundcloud', label: 'SoundCloud', icon: <Music2 className="w-4 h-4" />,    placeholder: 'URL SoundCloud',       color: 'bg-pink-500',   dbCol: 'soundcloud_url' },
+  { key: 'soundcloud', label: 'SoundCloud', icon: <Music2 className="w-4 h-4" />,    placeholder: 'URL SoundCloud',       color: 'bg-brand',   dbCol: 'soundcloud_url' },
   { key: 'twitch',     label: 'Twitch',     icon: <Twitch className="w-4 h-4" />,    placeholder: 'URL Twitch',           color: 'bg-purple-600', dbCol: 'twitch_url' },
   { key: 'website',    label: 'Web',        icon: <Globe className="w-4 h-4" />,     placeholder: 'https://...',          color: 'bg-gray-700',   dbCol: 'website_url' },
 ];

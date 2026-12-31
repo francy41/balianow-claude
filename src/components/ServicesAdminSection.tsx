@@ -178,7 +178,7 @@ const ServicesAdminSection: React.FC<Props> = ({ addToast }) => {
         {services.map(s => (
           <div key={s.id} className={`card-white rounded-2xl p-4 border border-gray-100 dark:border-gray-800 ${!s.active ? 'opacity-60' : ''}`}>
             <div className="flex items-start justify-between gap-2 mb-2">
-              <span className="w-10 h-10 rounded-xl bg-pink-50 dark:bg-pink-500/10 grid place-items-center text-xl">{s.icon}</span>
+              <span className="w-10 h-10 rounded-xl bg-pink-50 dark:bg-brand/10 grid place-items-center text-xl">{s.icon}</span>
               <div className="flex gap-1">
                 <button onClick={() => toggleActive(s)} title={s.active ? 'Ocultar' : 'Publicar'} className="w-7 h-7 rounded-lg bg-gray-100 dark:bg-gray-800 grid place-items-center text-gray-500">{s.active ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}</button>
                 <button onClick={() => setEditing(s)} className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-500/10 grid place-items-center text-blue-500"><Pencil className="w-3.5 h-3.5" /></button>

@@ -73,7 +73,7 @@ const BuyServicesTab: React.FC = () => {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {services.map(s => (
             <div key={s.id} className="card-white rounded-2xl p-5 flex flex-col">
-              <span className="w-11 h-11 rounded-xl bg-pink-50 dark:bg-pink-500/10 grid place-items-center text-2xl mb-3">{s.icon}</span>
+              <span className="w-11 h-11 rounded-xl bg-pink-50 dark:bg-brand/10 grid place-items-center text-2xl mb-3">{s.icon}</span>
               <p className="font-black text-gray-900 dark:text-white">{s.name}</p>
               <p className="text-ink-tertiary text-xs mt-1 flex-1">{s.description}</p>
               {(s.sample_images.length > 0 || s.sample_video_url) && (

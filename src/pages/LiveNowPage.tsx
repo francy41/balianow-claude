@@ -121,7 +121,7 @@ const LiveNowPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* ── HEADER ── */}
-      <section className="bg-gradient-to-r from-red-600 via-pink-600 to-pink-500 px-4 py-5 sm:py-6">
+      <section className="bg-gradient-to-r from-red-600 via-pink-600 to-brand px-4 py-5 sm:py-6">
         <div className="max-w-7xl mx-auto flex items-center justify-between flex-wrap gap-3">
           <div>
             <div className="flex items-center gap-2 mb-1">

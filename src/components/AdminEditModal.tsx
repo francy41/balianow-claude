@@ -256,8 +256,8 @@ const AdminEditModal: React.FC<Props> = ({ open, onClose, title, entity, item, f
                   </label>
                 ) : f.type === 'color' ? (
                   <div className="flex items-center gap-2">
-                    <input type="color" value={form[f.key] || '#EC4899'} onChange={e => setVal(f.key, e.target.value)} className="h-10 w-16 rounded-lg cursor-pointer" />
-                    <input value={form[f.key] || ''} onChange={e => setVal(f.key, e.target.value)} placeholder="#EC4899" className="input-field font-mono flex-1" />
+                    <input type="color" value={form[f.key] || '#D91177'} onChange={e => setVal(f.key, e.target.value)} className="h-10 w-16 rounded-lg cursor-pointer" />
+                    <input value={form[f.key] || ''} onChange={e => setVal(f.key, e.target.value)} placeholder="#D91177" className="input-field font-mono flex-1" />
                   </div>
                 ) : f.type === 'tags' ? (
                   <input

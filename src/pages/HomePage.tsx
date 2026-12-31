@@ -993,7 +993,7 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
         {/* Mapa real de fondo — Planes/Abiertos ahora/Eventos/En directo a la vez, cada uno con su color y alarma */}
         <div className="absolute inset-0">
           {pins.length > 0 ? (
-            <MapErrorBoundary fallback={<div className="absolute inset-0 bg-gradient-to-br from-[#EC4899] via-[#BE185D] to-brand-deep" />}>
+            <MapErrorBoundary fallback={<div className="absolute inset-0 bg-gradient-to-br from-brand via-[#BE185D] to-brand-deep" />}>
               {/* La atribución vuelve a estar encendida: MapTiler y OpenStreetMap
                   la exigen en sus condiciones, y este mapa también sirve sus
                   mosaicos aunque aquí haga de fondo. Es una línea diminuta en la
@@ -1009,7 +1009,7 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
               </MapContainer>
             </MapErrorBoundary>
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-[#EC4899] via-[#BE185D] to-brand-deep" />
+            <div className="absolute inset-0 bg-gradient-to-br from-brand via-[#BE185D] to-brand-deep" />
           )}
         </div>
         {/* Degradados rosa oscuro para que el texto siempre se lea sobre el mapa */}
@@ -1085,7 +1085,7 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
         )}
       </div>
 
-      <div className="relative overflow-hidden rounded-b-3xl bg-gradient-to-br from-[#EC4899] via-[#BE185D] to-brand-deep px-4 sm:px-5 pt-1 pb-4 sm:pb-5 -mt-3">
+      <div className="relative overflow-hidden rounded-b-3xl bg-gradient-to-br from-brand via-[#BE185D] to-brand-deep px-4 sm:px-5 pt-1 pb-4 sm:pb-5 -mt-3">
         {/* Menú de categorías — cada una abre su página completa.
             "Planes de baile" ocupa la fila entera (es el módulo principal y lleva descripción);
             el resto va en cuadrícula de 2 columnas. Cada entrada conserva el punto de alarma

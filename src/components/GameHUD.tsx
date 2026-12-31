@@ -31,7 +31,7 @@ const PHASE_CONFIG: Record<string, { label: string; color: string; bg: string; e
   idle:     { label: '',              color: 'text-white',         bg: 'bg-transparent',       emoji: '' },
   demo:     { label: '👀 MÍRAME',     color: 'text-yellow-300',    bg: 'bg-yellow-500/20',      emoji: '👀' },
   prepare:  { label: '¡PREPÁRATE!',  color: 'text-orange-300',    bg: 'bg-orange-500/20',      emoji: '⚡' },
-  attempt:  { label: '🎯 ¡HAZLO TÚ!', color: 'text-pink-300',     bg: 'bg-pink-500/20',        emoji: '🎯' },
+  attempt:  { label: '🎯 ¡HAZLO TÚ!', color: 'text-pink-300',     bg: 'bg-brand/20',        emoji: '🎯' },
   pass:     { label: '✅ ¡SUPERADO!', color: 'text-emerald-300',   bg: 'bg-emerald-500/20',     emoji: '✅' },
   fail:     { label: '🔄 ¡INTÉNTALO!', color: 'text-red-300',     bg: 'bg-red-500/20',         emoji: '🔄' },
   gameover: { label: '💀 GAME OVER',  color: 'text-red-400',       bg: 'bg-red-900/40',         emoji: '💀' },

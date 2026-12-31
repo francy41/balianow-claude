@@ -192,7 +192,7 @@ const VenueReservationModal: React.FC<Props> = ({ open, onClose, venueId, venueN
               <div className="grid grid-cols-2 gap-2">
                 {(['normal', 'reservado'] as const).map(k => (
                   <button key={k} onClick={() => setKind(k)}
-                    className={`rounded-xl border-2 p-3 text-left transition-all ${kind === k ? 'border-brand-orange bg-pink-50 dark:bg-pink-500/10' : 'border-gray-200 dark:border-gray-700'}`}>
+                    className={`rounded-xl border-2 p-3 text-left transition-all ${kind === k ? 'border-brand-orange bg-pink-50 dark:bg-brand/10' : 'border-gray-200 dark:border-gray-700'}`}>
                     <p className="font-black text-gray-900 dark:text-white text-sm">{k === 'normal' ? 'Entrada' : 'Reservado / Mesa'}</p>
                     <p className="text-[11px] text-ink-tertiary">{k === 'normal' ? 'Acceso al local' : 'Mesa reservada con producto'}</p>
                   </button>

@@ -24,7 +24,7 @@ interface PlatformConfig {
 
 const PLATFORMS: PlatformConfig[] = [
   { key: 'instagram', label: 'Instagram', placeholder: '@usuario o https://instagram.com/usuario',
-    icon: <Instagram className="w-4 h-4" />, color: 'from-purple-500 via-pink-500 to-orange-400',
+    icon: <Instagram className="w-4 h-4" />, color: 'from-purple-500 via-brand to-orange-400',
     prefix: 'https://instagram.com/', domains: ['instagram.com'] },
   { key: 'tiktok',    label: 'TikTok', placeholder: '@usuario o https://tiktok.com/@usuario',
     icon: <Music className="w-4 h-4" />, color: 'bg-gray-900',
@@ -103,7 +103,7 @@ const SocialLinksEditor: React.FC<Props> = ({ socials, onChange }) => {
         return (
           <div key={p.key} className="group">
             <div className={`flex items-center gap-2 bg-white dark:bg-gray-800 border-2 rounded-xl transition-all ${
-              isFocused ? 'border-pink-500 shadow-md' : 'border-gray-200 dark:border-gray-700'
+              isFocused ? 'border-brand shadow-md' : 'border-gray-200 dark:border-gray-700'
             }`}>
               <div className={`w-10 h-10 rounded-l-lg bg-gradient-to-br ${p.color} flex items-center justify-center text-white flex-shrink-0`}>
                 {p.icon}
@@ -130,7 +130,7 @@ const SocialLinksEditor: React.FC<Props> = ({ socials, onChange }) => {
                   )}
                   {url && (
                     <a href={url} target="_blank" rel="noopener noreferrer"
-                      className="p-1 rounded-lg text-ink-tertiary hover:text-pink-500 hover:bg-pink-50 dark:hover:bg-pink-900/20" title="Abrir en nueva pestaña">
+                      className="p-1 rounded-lg text-ink-tertiary hover:text-accent hover:bg-pink-50 dark:hover:bg-pink-900/20" title="Abrir en nueva pestaña">
                       <ExternalLink className="w-4 h-4" />
                     </a>
                   )}

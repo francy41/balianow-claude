@@ -56,7 +56,7 @@ const ClassReviewModal: React.FC<Props> = ({ open, booking, onClose, onSubmitted
   return (
     <div className="fixed inset-0 z-[1100] bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" onClick={onClose}>
       <div onClick={e => e.stopPropagation()} className="bg-white dark:bg-gray-900 sm:rounded-3xl rounded-t-3xl shadow-2xl w-full max-w-md overflow-hidden">
-        <div className="bg-gradient-to-br from-yellow-400 via-orange-500 to-pink-500 text-white p-5 text-center">
+        <div className="bg-gradient-to-br from-yellow-400 via-orange-500 to-brand text-white p-5 text-center">
           <div className="text-5xl mb-2">⭐</div>
           <h2 className="font-black text-xl">¿Cómo fue tu clase?</h2>
           <p className="text-white/90 text-sm mt-1 line-clamp-1">{booking.offering?.title || 'Tu reserva'}</p>
@@ -85,7 +85,7 @@ const ClassReviewModal: React.FC<Props> = ({ open, booking, onClose, onSubmitted
             <label className="text-[10px] font-bold uppercase text-gray-500 tracking-wider">Comentario (opcional)</label>
             <textarea value={comment} onChange={e => setComment(e.target.value)} rows={3} maxLength={300}
               placeholder="¿Qué te gustó? ¿Recomendarías al profesor?"
-              className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500 resize-none" />
+              className="w-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand resize-none" />
             <p className="text-[10px] text-ink-tertiary text-right mt-1">{comment.length}/300</p>
           </div>
 

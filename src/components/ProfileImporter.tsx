@@ -301,7 +301,7 @@ const ProfileImporter: React.FC = () => {
     <div className="space-y-5">
       <div>
         <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-          <Upload className="w-5 h-5 text-pink-500" /> Importador inteligente
+          <Upload className="w-5 h-5 text-accent" /> Importador inteligente
         </h2>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
           Pega un <b>link</b> y la IA detecta si es un evento, un local o un perfil — o importa perfiles en masa con JSON/CSV.

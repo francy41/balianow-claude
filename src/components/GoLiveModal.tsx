@@ -167,7 +167,7 @@ const GoLiveModal: React.FC<Props> = ({ isOpen, onClose, defaultCategory = 'show
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {CATEGORIES.map(c => (
                 <button key={c.v} onClick={() => setCategory(c.v)}
-                  className={`flex flex-col items-center gap-1 p-2 rounded-xl border-2 transition ${category === c.v ? 'border-pink-500 bg-pink-50 dark:bg-pink-500/10 text-pink-600' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400'}`}>
+                  className={`flex flex-col items-center gap-1 p-2 rounded-xl border-2 transition ${category === c.v ? 'border-brand bg-pink-50 dark:bg-brand/10 text-pink-600' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400'}`}>
                   {c.icon}<span className="text-[11px] font-semibold">{c.label}</span>
                 </button>
               ))}
@@ -180,7 +180,7 @@ const GoLiveModal: React.FC<Props> = ({ isOpen, onClose, defaultCategory = 'show
             <div className="grid grid-cols-2 gap-2">
               {PRICING.map(p => (
                 <button key={p.v} onClick={() => setPricingMode(p.v)}
-                  className={`flex items-start gap-2 p-3 rounded-xl border-2 text-left transition ${pricingMode === p.v ? 'border-pink-500 bg-pink-50 dark:bg-pink-500/10' : 'border-gray-200 dark:border-gray-700'}`}>
+                  className={`flex items-start gap-2 p-3 rounded-xl border-2 text-left transition ${pricingMode === p.v ? 'border-brand bg-pink-50 dark:bg-brand/10' : 'border-gray-200 dark:border-gray-700'}`}>
                   <span className="text-xl">{p.emoji}</span>
                   <div>
                     <div className="font-bold text-sm text-gray-800 dark:text-gray-100">{p.label}</div>
@@ -242,7 +242,7 @@ const GoLiveModal: React.FC<Props> = ({ isOpen, onClose, defaultCategory = 'show
             <div className="flex flex-wrap gap-2">
               {STYLES_OPTIONS.map(s => (
                 <button key={s} onClick={() => toggleStyle(s)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${styles.includes(s) ? 'bg-pink-500 text-white border-pink-500' : 'border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400'}`}>{s}</button>
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${styles.includes(s) ? 'bg-brand text-white border-brand' : 'border-gray-300 dark:border-gray-700 text-gray-600 dark:text-gray-400'}`}>{s}</button>
               ))}
             </div>
           </div>
@@ -253,7 +253,7 @@ const GoLiveModal: React.FC<Props> = ({ isOpen, onClose, defaultCategory = 'show
               <div className="font-bold text-sm text-gray-800 dark:text-gray-200">Iniciar ahora</div>
               <div className="text-[11px] text-gray-500">Si lo desactivas, programa una hora</div>
             </div>
-            <button onClick={() => setStartNow(s => !s)} className={`w-12 h-7 rounded-full transition ${startNow ? 'bg-pink-500' : 'bg-gray-300 dark:bg-gray-700'} relative`}>
+            <button onClick={() => setStartNow(s => !s)} className={`w-12 h-7 rounded-full transition ${startNow ? 'bg-brand' : 'bg-gray-300 dark:bg-gray-700'} relative`}>
               <span className={`absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-white shadow transition-transform ${startNow ? 'translate-x-5' : ''}`} />
             </button>
           </div>

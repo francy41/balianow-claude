@@ -121,7 +121,7 @@ const NewsletterAdminPanel: React.FC = () => {
     <div className="space-y-4">
       <div>
         <h2 className="font-display font-black text-2xl flex items-center gap-2">
-          <Mail className="w-6 h-6 text-pink-500" /> Newsletter
+          <Mail className="w-6 h-6 text-accent" /> Newsletter
         </h2>
         <p className="text-sm text-gray-500 mt-1">Gestiona suscriptores del email marketing</p>
       </div>

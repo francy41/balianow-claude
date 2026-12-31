@@ -232,7 +232,7 @@ const LiveSessionPage: React.FC = () => {
   };
 
   if (loading) return (
-    <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-pink-500" /></div>
+    <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-accent" /></div>
   );
   if (!session) return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4">
@@ -253,7 +253,7 @@ const LiveSessionPage: React.FC = () => {
           <div className="font-bold truncate">{session.title}</div>
           <div className="text-xs text-ink-tertiary truncate">{session.host_name}</div>
         </div>
-        <button onClick={() => setShowDonate(true)} className="bg-pink-500 hover:bg-pink-600 text-white text-sm font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
+        <button onClick={() => setShowDonate(true)} className="bg-brand hover:bg-pink-600 text-white text-sm font-bold px-3 py-1.5 rounded-lg flex items-center gap-1">
           <Heart className="w-4 h-4" /> Apoyar
         </button>
       </div>
@@ -288,7 +288,7 @@ const LiveSessionPage: React.FC = () => {
                   <>
                     <button
                       onClick={startUnlock}
-                      className="w-full bg-brand-orange hover:opacity-90 text-white font-black rounded-xl py-4 text-base flex items-center justify-center gap-2 shadow-lg shadow-pink-500/25"
+                      className="w-full bg-brand-orange hover:opacity-90 text-white font-black rounded-xl py-4 text-base flex items-center justify-center gap-2 shadow-lg shadow-brand/25"
                     >
                       <Lock className="w-4 h-4" /> Desbloquear acceso · €{(session.price ?? 0).toFixed(2)}
                     </button>
@@ -299,7 +299,7 @@ const LiveSessionPage: React.FC = () => {
                 ) : (
                   <div className="bg-white rounded-2xl p-4 text-gray-900 text-left">
                     {loadingIntent ? (
-                      <div className="flex items-center gap-3 py-2"><Loader2 className="w-5 h-5 animate-spin text-pink-500" /><span className="text-sm text-gray-500">Conectando con Stripe…</span></div>
+                      <div className="flex items-center gap-3 py-2"><Loader2 className="w-5 h-5 animate-spin text-accent" /><span className="text-sm text-gray-500">Conectando con Stripe…</span></div>
                     ) : clientSecret && stripeReady ? (
                       <StripePayment
                         clientSecret={clientSecret}
@@ -357,13 +357,13 @@ const LiveSessionPage: React.FC = () => {
         <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/80 p-0 sm:p-4" onClick={() => setShowDonate(false)}>
           <div className="bg-white dark:bg-[#0f0f1e] text-gray-900 dark:text-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-lg flex items-center gap-2"><Heart className="text-pink-500" /> Apoyar este live</h3>
+              <h3 className="font-bold text-lg flex items-center gap-2"><Heart className="text-accent" /> Apoyar este live</h3>
               <button onClick={() => setShowDonate(false)} className="p-1"><X className="w-5 h-5" /></button>
             </div>
             <div className="grid grid-cols-4 gap-2">
               {DONATION_PRESETS.map(v => (
                 <button key={v} onClick={() => setDonAmount(v)}
-                  className={`py-3 rounded-xl font-bold border-2 ${donAmount === v ? 'border-pink-500 bg-pink-50 dark:bg-pink-500/10 text-pink-600' : 'border-gray-200 dark:border-gray-700'}`}>
+                  className={`py-3 rounded-xl font-bold border-2 ${donAmount === v ? 'border-brand bg-pink-50 dark:bg-brand/10 text-pink-600' : 'border-gray-200 dark:border-gray-700'}`}>
                   €{v}
                 </button>
               ))}

@@ -44,7 +44,7 @@ const CONTENT: Record<LegalType, LegalDoc> = {
   terminos: {
     title: 'Términos y Condiciones de Uso',
     short: 'Términos',
-    icon: <FileText className="w-6 h-6 text-pink-500" />,
+    icon: <FileText className="w-6 h-6 text-accent" />,
     intro: `Estos términos regulan el uso de la plataforma BailaNow (en adelante, "la Plataforma", "BailaNow", "nosotros"). Al registrarte o usar la Plataforma aceptas estos términos en su totalidad. Si no estás de acuerdo, no uses BailaNow.`,
     sections: [
       {
@@ -122,7 +122,7 @@ const CONTENT: Record<LegalType, LegalDoc> = {
   privacidad: {
     title: 'Política de Privacidad',
     short: 'Privacidad',
-    icon: <Shield className="w-6 h-6 text-pink-500" />,
+    icon: <Shield className="w-6 h-6 text-accent" />,
     intro: `Conforme al Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018 (LOPDGDD). En BailaNow respetamos tu privacidad y protegemos tus datos personales.`,
     sections: [
       {
@@ -190,7 +190,7 @@ const CONTENT: Record<LegalType, LegalDoc> = {
   cookies: {
     title: 'Política de Cookies',
     short: 'Cookies',
-    icon: <Cookie className="w-6 h-6 text-pink-500" />,
+    icon: <Cookie className="w-6 h-6 text-accent" />,
     intro: `Cumplimos el artículo 22.2 de la Ley 34/2002 (LSSI-CE) y la guía de cookies de la AEPD (2024).`,
     sections: [
       {
@@ -227,7 +227,7 @@ const CONTENT: Record<LegalType, LegalDoc> = {
   aviso: {
     title: 'Aviso Legal',
     short: 'Aviso Legal',
-    icon: <Building2 className="w-6 h-6 text-pink-500" />,
+    icon: <Building2 className="w-6 h-6 text-accent" />,
     intro: `Información legal exigida por la Ley 34/2002 (LSSI-CE) sobre el prestador de los servicios de la sociedad de la información.`,
     sections: [
       {
@@ -261,7 +261,7 @@ const CONTENT: Record<LegalType, LegalDoc> = {
   reembolsos: {
     title: 'Política de Reembolsos',
     short: 'Reembolsos',
-    icon: <DollarSign className="w-6 h-6 text-pink-500" />,
+    icon: <DollarSign className="w-6 h-6 text-accent" />,
     intro: `Política detallada de cancelaciones y reembolsos por tipo de servicio en BailaNow.`,
     sections: [
       {
@@ -303,7 +303,7 @@ const CONTENT: Record<LegalType, LegalDoc> = {
   vendedores: {
     title: 'Política para Vendedores y Profesionales',
     short: 'Vendedores',
-    icon: <ShoppingBag className="w-6 h-6 text-pink-500" />,
+    icon: <ShoppingBag className="w-6 h-6 text-accent" />,
     intro: `Términos específicos para profesionales, vendedores, venues y promotores que ofrecen servicios en BailaNow.`,
     sections: [
       {
@@ -345,7 +345,7 @@ const CONTENT: Record<LegalType, LegalDoc> = {
   conducta: {
     title: 'Código de Conducta y Normas de la Comunidad',
     short: 'Conducta',
-    icon: <Users className="w-6 h-6 text-pink-500" />,
+    icon: <Users className="w-6 h-6 text-accent" />,
     intro: `BailaNow es un espacio para celebrar la cultura latina y conectar a la comunidad del baile. Estas normas garantizan un entorno respetuoso y seguro para todas las personas.`,
     sections: [
       {
@@ -402,7 +402,7 @@ const CONTENT: Record<LegalType, LegalDoc> = {
   'eliminar-cuenta': {
     title: ELIMINAR.title,
     short: ELIMINAR.short,
-    icon: <UserX className="w-6 h-6 text-pink-500" />,
+    icon: <UserX className="w-6 h-6 text-accent" />,
     intro: ELIMINAR.intro,
     sections: ELIMINAR.sections,
   },
@@ -438,7 +438,7 @@ const LegalPage: React.FC = () => {
             <button key={key} onClick={() => navigate(`/legal/${key}`)}
               className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
                 legalType === key
-                  ? 'bg-pink-500 text-white shadow-lg shadow-pink-500/25'
+                  ? 'bg-brand text-white shadow-lg shadow-brand/25'
                   : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200'
               }`}>
               {val.short}
@@ -454,7 +454,7 @@ const LegalPage: React.FC = () => {
         </p>
 
         {content.intro && (
-          <div className="mb-8 p-4 bg-pink-50 dark:bg-pink-900/20 border-l-4 border-pink-500 rounded-r-lg">
+          <div className="mb-8 p-4 bg-pink-50 dark:bg-pink-900/20 border-l-4 border-brand rounded-r-lg">
             <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed italic">{content.intro}</p>
           </div>
         )}
@@ -487,7 +487,7 @@ const LegalPage: React.FC = () => {
               .map(([key, val]) => (
                 <button key={key} onClick={() => navigate(`/legal/${key}`)}
                   className="text-left p-2 rounded-lg bg-white dark:bg-gray-800 hover:bg-pink-50 dark:hover:bg-pink-900/20 transition-colors">
-                  <span className="font-bold text-pink-500">{val.short}</span>
+                  <span className="font-bold text-accent">{val.short}</span>
                   <p className="text-gray-500 dark:text-gray-400 text-[10px] line-clamp-1">{val.title}</p>
                 </button>
               ))}
@@ -502,7 +502,7 @@ const LegalPage: React.FC = () => {
             <a href={`mailto:${COMPANY_EMAIL}`} className="inline-flex items-center gap-2 bg-brand-orange text-white text-sm font-bold px-4 py-2 rounded-xl hover:from-pink-600 hover:to-fuchsia-700 transition-all">
               {COMPANY_EMAIL}
             </a>
-            <a href={`mailto:${PRIVACY_EMAIL}`} className="inline-flex items-center gap-2 border-2 border-pink-500 text-pink-500 text-sm font-bold px-4 py-2 rounded-xl hover:bg-pink-50 transition-all">
+            <a href={`mailto:${PRIVACY_EMAIL}`} className="inline-flex items-center gap-2 border-2 border-brand text-accent text-sm font-bold px-4 py-2 rounded-xl hover:bg-pink-50 transition-all">
               {PRIVACY_EMAIL}
             </a>
           </div>
