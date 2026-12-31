@@ -29,6 +29,10 @@ const DanceGuidePage: React.FC = () => {
 
   const [events, setEvents] = useState<EventRow[]>([]);
   const [venues, setVenues] = useState<VenueRow[]>([]);
+  // Si los locales que se enseñan son los del estilo pedido o los de la ciudad
+  // sin filtrar. Cambia el titular, porque anunciar "locales para bailar
+  // bachata" sobre una lista que no es de bachata es mentirle al lector.
+  const [venuesDelEstilo, setVenuesDelEstilo] = useState(true);
   const [loading, setLoading] = useState(true);
 
   const title = `Dónde bailar ${sLabel} en ${city} — eventos, locales y clases | BailaNow`;
@@ -40,11 +44,33 @@ const DanceGuidePage: React.FC = () => {
     const safety = setTimeout(() => { if (!cancelled) setLoading(false); }, 8000);
     (async () => {
       const today = new Date().toISOString().slice(0, 10);
-      const [{ data: ev }, { data: vn }] = await Promise.all([
-        supabase.from('events').select('id,title,date,cover,category').is('deleted_at', null).ilike('city', city).gte('date', today).order('date', { ascending: true }).limit(30),
-        supabase.from('venues').select('id,name,cover,address').is('deleted_at', null).ilike('city', city).limit(12),
-      ]);
+      // Las etiquetas del catálogo que pertenecen a la familia del estilo
+      // pedido: /donde-bailar/salsa debe traer tambien Salsa Cubana y Salsa
+      // Colombiana, y /donde-bailar/salsa-cubana solo esa. Se derivan de
+      // `dance_styles`, no de una lista cableada, para que un estilo nuevo
+      // funcione sin tocar este fichero.
+      const { data: ds } = await supabase.from('dance_styles').select('label').eq('active', true);
+      const etiquetas = (ds || [])
+        .map((s: any) => s.label as string)
+        .filter(l => l.toLowerCase().includes(sLabel.toLowerCase()));
+
+      let qv = supabase.from('venues').select('id,name,cover,address').is('deleted_at', null).ilike('city', city).limit(12);
+      if (etiquetas.length) qv = qv.overlaps('style', etiquetas);
+      let { data: vn } = await qv;
+      let delEstilo = true;
+      // Mejor los locales de la ciudad que una seccion vacia, pero diciendolo:
+      // lo que NO se hace es presentarlos como si fueran del estilo.
+      if (!vn || vn.length === 0) {
+        delEstilo = false;
+        ({ data: vn } = await supabase.from('venues').select('id,name,cover,address')
+          .is('deleted_at', null).ilike('city', city).limit(12));
+      }
+
+      const { data: ev } = await supabase.from('events').select('id,title,date,cover,category')
+        .is('deleted_at', null).ilike('city', city).gte('date', today)
+        .order('date', { ascending: true }).limit(30);
       if (cancelled) return;
+      setVenuesDelEstilo(delEstilo);
       const match = (e: EventRow) => {
         const hay = ((e.category || []).join(' ') + ' ' + (e.title || '')).toLowerCase();
         return style.syn.some(s => hay.includes(s));
@@ -145,8 +171,15 @@ const DanceGuidePage: React.FC = () => {
             {/* Locales */}
             <section className="mt-10">
               <h2 className="font-display font-black text-xl sm:text-2xl text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-brand-orange" /> Locales para bailar {sLabel} en {city}
+                <MapPin className="w-5 h-5 text-brand-orange" />
+                {venuesDelEstilo ? <>Locales para bailar {sLabel} en {city}</> : <>Locales de baile en {city}</>}
               </h2>
+              {!venuesDelEstilo && venues.length > 0 && (
+                <p className="text-ink-tertiary text-sm mb-3">
+                  Todavía no tenemos ningún local de {city} con {sLabel} entre sus estilos, así que
+                  estos son todos sus locales de baile.
+                </p>
+              )}
               {venues.length === 0 ? (
                 <p className="text-gray-500 dark:text-gray-400 text-sm">Estamos añadiendo locales de {city}. <Link to="/venues" className="text-brand-orange font-semibold underline">Ver todos los venues</Link>.</p>
               ) : (
