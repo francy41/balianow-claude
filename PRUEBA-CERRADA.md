@@ -220,3 +220,52 @@ Google, y además deja de ser la versión de Play.
 - [ ] Grupo de WhatsApp para recoger comentarios, desde el día 1
 - [ ] Documento con los comentarios, escrito sobre la marcha
 - [ ] Día 14 con 12 o más dentro → resumen escrito → solicitar producción
+
+
+---
+
+## BailaNow NO sale buscando en Play, y eso es CORRECTO (31/12/2026)
+
+Buscar «bailanow» en Play Store no la encuentra. **No es un fallo ni se la han
+quitado**: una app en prueba cerrada no se puede buscar, y no va a poder hasta
+que haya producción.
+
+Comprobado contra la documentación viva de Google y contra las propias URLs,
+no de memoria:
+
+```
+play.google.com/apps/testing/com.bailanow.app          -> 200  el enlace existe
+play.google.com/store/apps/details?id=com.bailanow.app -> 404  la app no es publica
+```
+
+Y la página de ayuda de Play Console dice que aparecer en Google Play es lo que
+distingue a la prueba **ABIERTA**: *«Crea una versión de prueba abierta para
+hacer una prueba con un grupo amplio de usuarios y que aparezca en Google
+Play»*. Las abiertas solo se habilitan **después** de tener producción, así que
+no hay atajo.
+
+**Ese 404 es la prueba de que está bien configurada.** La app existe solo para
+las cuentas invitadas.
+
+### El fallo que van a tener los testers, y es siempre el mismo
+
+**Ese mismo 404 es lo que ve un tester que tiene Play abierto con OTRA cuenta
+de Google.** La mayoría de móviles tiene varias. Cuando alguien diga «me sale
+que no existe» o «no la encuentro», lo primero no es revisar la lista de
+testers: es que Play está usando la cuenta equivocada.
+
+Lo que hay que decirles, en este orden:
+
+1. Abrir **el enlace**, nunca buscar «bailanow» en Play.
+2. Comprobar que Play está con **la misma cuenta Gmail que recibió la
+   invitación** (foto de perfil arriba a la derecha).
+3. «Conviértete en probador» y, debajo, el enlace de descarga.
+4. **Instalar de verdad.** Aceptar no cuenta para los 14 días.
+5. No desinstalarla en 14 días seguidos.
+
+### Un dato de plazos que no se ve venir
+
+Google avisa de que **el enlace de prueba puede tardar varias horas en estar
+disponible** tras publicar por primera vez, y lo mismo con cada cambio. Si un
+tester entra justo después de una versión nueva y le sale raro, esperar antes
+de tocar nada.
