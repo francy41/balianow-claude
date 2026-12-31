@@ -2754,6 +2754,82 @@ desde Valencia, donde buscar un local devolvio **nuestra propia web como unica
 fuente**. Ahora que estamos indexados, confirmar una ficha con ella misma es el
 error facil de cometer.
 
+## Los estilos: 23 fichas sin ninguno, y la guia no filtraba por estilo (31/12/2026)
+Repaso de calidad de datos al quedar el catalogo entero revisado. **23 de 56
+fichas visibles no tenian ni un estilo** y tres llevaban uno que no existe en
+`dance_styles`. Quedan **3 sin estilos, y las tres correctamente**.
+
+**Una afirmacion que hice por el camino era falsa y se corrige aqui**: dije que
+sin estilos un local «no sale en ningun filtro». **No existe ningun filtro de
+locales por estilo** — ni en `/venues`, ni en `/explorar`, ni en `/cerca`, ni
+en `/mapa`. Donde los estilos cuentan de verdad es en la seccion de locales de
+los articulos del blog (`src/lib/blog.ts`, con `.contains('style',[etiqueta])`),
+en lo que pinta el mapa y en la propia tarjeta. La frase equivalente que ya
+estaba escrita en este documento para Azucar Madrid y La Carboneria arrastra el
+mismo error.
+
+### `/donde-bailar/<estilo>/<ciudad>` servia la MISMA lista para todos los estilos
+Eso si es un fallo, y toca **78 paginas del sitemap**. `DanceGuidePage` aplicaba
+`style.syn` solo a los **eventos**; los locales los sacaba por ciudad y punto.
+O sea que `/donde-bailar/salsa/Madrid` y `/donde-bailar/bachata/Madrid`
+ensenaban exactamente los mismos locales bajo un titular que prometia lo
+contrario. Para Google eso es contenido duplicado a escala, justo lo que hunde
+un dominio entero.
+
+- Ahora filtra con `.overlaps('style', etiquetas)`, y las etiquetas **se
+  derivan de `dance_styles`**, no de una lista cableada: un estilo nuevo
+  funciona sin tocar el fichero. La familia se resuelve por contencion, asi que
+  `/salsa` trae tambien Salsa Cubana y Salsa Colombiana, y `/salsa-cubana` solo
+  esa.
+- **El respaldo se declara en voz alta.** Si no hay ningun local con ese
+  estilo se ensenan los de la ciudad —mejor que una seccion vacia— pero el
+  titular cambia a «Locales de baile en X» y una linea lo dice. Presentarlos
+  como si fueran del estilo es lo que causaba el problema.
+- `/donde-bailar/zouk/...` no casa con nada porque **Zouk no esta en
+  `dance_styles`** aunque si en el mapa de slugs de la guia. Cae al respaldo, y
+  ahora se nota en vez de disimularse.
+
+### Rellenados 16 estilos desde las fuentes ya recogidas, no inventados
+Salen de lo que la propia `verificacion_nota` de cada ficha dice que tocan
+(«templo de la salsa», «salsa los martes, bachata el primer jueves», «timba y
+son»). No es suponer: es aplicar lo que las fuentes ya decian.
+
+**El Salon Los Angeles lleva `Latin Mix`** y no danzon ni cumbia: las fuentes
+dicen «danzon los martes y tropical los domingos», y `Latin Mix` es la etiqueta
+generica que existe. Inventarle una concreta habria sido peor.
+
+### Tango, Flamenco y Son Cubano anadidos al catalogo
+Faltaban, y eso dejaba **cuatro fichas verificadas** sin poder llevar ningun
+estilo: las tres milongas de Buenos Aires (Club Gricel, La Catedral, La
+Glorieta) y La Carboneria de Sevilla. Estaba apuntado como decision pendiente
+desde el 29/12.
+
+- Se resolvio por el lado reversible: anadir una etiqueta es un `insert` y
+  apagarla es `update dance_styles set active=false`. Nada se pierde.
+- **Flamenco no es latino**, y es la unica de las tres que ensancha lo que el
+  catalogo dice ser. Se anade porque La Carboneria ya estaba dentro, verificada
+  contra la Junta de Andalucia. Si se prefiere estrechar el catalogo, lo que
+  toca es retirar la ficha, no dejarla muda.
+- **`Son` suelto** (La Negra Tomasa) paso a `Son Cubano`, que es la etiqueta
+  real. **`Swing`** (Bailongu) se deja como estaba: la escuela lo ensena de
+  verdad, pero no es un estilo latino y no se le crea entrada.
+
+### Y un mojibake que mi comprobacion anterior no miraba
+`La Topa Tolondra` llevaba **`Salsa CaleÃ±a`**, que se le ensenaba al usuario
+tal cual en la ficha. El «0 con mojibake» del 30/12 era cierto pero **mas
+estrecho de lo que sonaba**: miraba nombre, descripcion y horario, no el array
+`style`. Pasado a `Salsa Colombiana (Caleña)`, que ademas es la etiqueta del
+catalogo.
+
+### Una consulta mia dio un numero falso y se detecto a tiempo
+El primer recuento decia «33 fichas con un estilo fuera del catalogo». En el
+subconsulta `select name from dance_styles` la columna `name` **no existe en
+esa tabla**, asi que Postgres la resolvio contra el `venues.name` de fuera:
+comparaba cada estilo con el nombre del propio local. El numero real es **3**.
+Es la misma familia que `emitir_factura` y `send-admin-invite`: **comprobar la
+columna antes de usarla**, y aqui ademas una referencia correlacionada no da
+error, da un resultado plausible.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo
