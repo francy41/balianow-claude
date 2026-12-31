@@ -2830,6 +2830,47 @@ Es la misma familia que `emitir_factura` y `send-admin-invite`: **comprobar la
 columna antes de usarla**, y aqui ademas una referencia correlacionada no da
 error, da un resultado plausible.
 
+### 66 guias ENLAZADAS le decian a Google que eran la portada (31/12/2026)
+Salio comprobando en produccion el arreglo de arriba, no leyendo el codigo. La
+guia enlaza desde cada pagina a otros 5 estilos (`otherStyles`), pero el
+sitemap y el prerenderizado solo cubrian **3**. Con `net.http_get`:
+
+| URL | titulo y canonical |
+|---|---|
+| `/donde-bailar/salsa/Madrid` | propios |
+| `/donde-bailar/merengue/Madrid` | **de la PORTADA** |
+| `/donde-bailar/zouk/Madrid` | **de la PORTADA** |
+| `/donde-bailar/salsa-cubana/Madrid` | **de la PORTADA** |
+
+3 estilos x 22 ciudades = **66 URLs**, y **no es un caso raro: las enlaza la
+propia web**, que es como Google las descubre. Misma familia que las fichas
+ocultas del 28/12 y las cuatro legales del 29/12.
+
+- La causa de fondo eran **tres copias** de la misma lista. Ahora hay una,
+  `src/seo/estilos-guia.json`, que leen `DanceGuidePage` y `gen-prerender.mjs`.
+  El sitemap conserva la suya porque corre en **Deno y no puede importar de
+  `src/`** — con el aviso al lado, igual que `rutas-publicas.json` contra
+  `STATIC_URLS`.
+- Anadidos `merengue` y `salsa-cubana`: existen en `dance_styles` y tienen
+  locales. **Retirado `zouk`**, que no se anade: no existe en `dance_styles`,
+  asi que su guia no puede filtrar nada y enseñaria la ciudad entera en las 22.
+  Eso es contenido fino repetido 22 veces. **Mejor no enlazarlo que indexar una
+  pagina vacia.**
+- **Hay que REDESPLEGAR la Edge Function `sitemap`**, que es el paso que se
+  olvida: `gen-sitemap.mjs` la descarga en cada build, asi que el fichero del
+  build no cambia solo por fusionar. Desplegada v10 (`verify_jwt: false`,
+  conservado) y comprobada llamandola: **331 URLs, 130 guias, merengue 26,
+  salsa-cubana 26, zouk 0**. Y despues hace falta **otro build**, porque el que
+  salio de la fusion se hizo antes del despliegue.
+- Paginas fijas prerenderizadas: 76 -> **96**.
+
+**Trampa latente comprobada y hoy inofensiva**: el sitemap saca sus ciudades de
+las 10 fijas + **las de los partners activos** + las de los locales, y el
+prerenderizado solo de las 10 fijas + las de los locales. Una ciudad con
+partner y sin ningun local saldria en el sitemap sin que nadie la prerenderice,
+o sea otra vez el canonical de la portada. Comprobado en la BD: hoy son
+**cero**. El dia que un partner se active en una ciudad sin locales, aparece.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo
