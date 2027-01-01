@@ -411,7 +411,17 @@ promete un tiempo de viaje. Darlo exigiría contratar un servicio de rutas.
 
 ---
 
-## Version 1.0.6 (versionCode 8) — 1/1/2027 · ES LA QUE HAY QUE SUBIR
+## Version 1.0.6 (versionCode 8) — 1/1/2027 · SUBIDA Y EN REVISION
+
+**Subida el 1/1/2027** a Prueba cerrada - Alpha con `bailanow-1.0.6-8.aab`,
+notas `es-ES` pegadas, lanzamiento completo. Play muestra «1 cambio enviado a
+revisión». **Nada en produccion.** La version que tenian los testers hasta
+ahora era la `2 (1.0)` del 30/12.
+
+El `.aab` sigue descargable en la Release `aab-v1.0.6-8` del repositorio, que
+es prerelease y no caduca como los artefactos de Actions (esos se borran a los
+90 dias).
+
 
 Contiene todo lo de la 1.0.5 **más** lo del 1/1/2027: la flecha de las filas de
 filtros (en «Cerca de mí» y en el mapa se veían 3 de 7 y nada decía que hubiera

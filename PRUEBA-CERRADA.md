@@ -6,6 +6,7 @@
 |---|---|
 | Publicada en Alpha | 30/12/2026, 17:54 · versión 2 (1.0) |
 | **12 testers aceptados** | **1/1/2027** |
+| 1.0.6 (versionCode 8) subida a Alpha | 1/1/2027 · en revisión |
 | 14 días seguidos se cumplen | **15/1/2027** |
 | Se puede pedir producción | **a partir del 15/1/2027** |
 
