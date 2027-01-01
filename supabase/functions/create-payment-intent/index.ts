@@ -22,7 +22,23 @@ const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', {
   httpClient: Stripe.createFetchHttpClient(),
 });
 
-const PLATFORM_FEE_RATE = 0.15;
+// El tipo NO se escribe aquí: vive en `comision_plataforma` y lo resuelve
+// `comision_para_venta()`, que además mira dentro si el vendedor tiene
+// suscripción activa (si lo dijera el cliente, cualquiera pagaría el 8%).
+// Antes era `const PLATFORM_FEE_RATE = 0.15` plano, y eso cobraba 15% también
+// donde el sistema declaraba otra cosa: un 20% en cursos que nunca se cobró y
+// un 8% premium que nunca se aplicó.
+// Este valor solo entra si la consulta falla: preferible cobrar el tipo
+// general a tumbar un cobro que por lo demás es correcto.
+const TIPO_DE_RESPALDO = 15;
+
+// `services.category` es texto libre del administrador, así que el concepto se
+// deduce de él. Todo lo que no sea una clase o un curso va al tipo general.
+const conceptoDe = (categoria: unknown): string => {
+  const c = String(categoria ?? '').toLowerCase();
+  if (c.includes('clase') || c.includes('curso') || c.includes('taller')) return 'course';
+  return 'default';
+};
 // Min 0.50€, max 9999€ to avoid abuse
 const MIN_AMOUNT = 0.50;
 const MAX_AMOUNT = 9999;
@@ -119,7 +135,7 @@ serve(async (req) => {
     );
     const { data: servicios } = await admin
       .from('services')
-      .select('id, title, name, price, artist_id, owner_id, user_id')
+      .select('id, title, name, price, artist_id, owner_id, user_id, category')
       .in('id', serviceIds as string[]);
 
     const porId = new Map((servicios ?? []).map((s: any) => [String(s.id), s]));
@@ -129,7 +145,10 @@ serve(async (req) => {
       });
     }
 
-    const sellerMap = new Map<string, number>();
+    // Se agrupa por vendedor Y concepto: en un mismo carrito una clase y un
+    // show del mismo artista pueden llevar tipos distintos, y agrupar solo por
+    // vendedor aplicaría uno de los dos a todo.
+    const grupos = new Map<string, { sid: string; concepto: string; gross: number }>();
     let totalCents = 0;
     for (const id of serviceIds as string[]) {
       const s = porId.get(id);
@@ -145,9 +164,26 @@ serve(async (req) => {
           status: 400, headers: { ...corsH, 'Content-Type': 'application/json' },
         });
       }
+      const concepto = conceptoDe(s.category);
       const itemTotal = Math.round(precio * 100);
       totalCents += itemTotal;
-      sellerMap.set(sid, (sellerMap.get(sid) ?? 0) + itemTotal);
+      const clave = `${sid}|${concepto}`;
+      const g = grupos.get(clave);
+      if (g) g.gross += itemTotal;
+      else grupos.set(clave, { sid, concepto, gross: itemTotal });
+    }
+
+    // El tipo de cada grupo sale de la base de datos, nunca del cliente.
+    const tipos = new Map<string, number>();
+    for (const [clave, g] of grupos) {
+      const { data: pct, error: errPct } = await admin
+        .rpc('comision_para_venta', { p_vendedor: g.sid, p_concepto: g.concepto });
+      if (errPct || pct === null || pct === undefined || !Number.isFinite(Number(pct))) {
+        console.error('[create-payment-intent] No se pudo leer la comisión de', clave, errPct?.message);
+        tipos.set(clave, TIPO_DE_RESPALDO);
+      } else {
+        tipos.set(clave, Number(pct));
+      }
     }
 
     const amount = totalCents / 100;
@@ -157,12 +193,23 @@ serve(async (req) => {
       });
     }
 
-    const sellerBreakdown = Array.from(sellerMap.entries()).map(([sellerId, gross]) => ({
-      sellerId,
-      gross,
-      commission: Math.round(gross * PLATFORM_FEE_RATE),
-      net: Math.round(gross * (1 - PLATFORM_FEE_RATE)),
-    }));
+    // `sellerId` y céntimos: es el formato que leen `stripe-webhook`,
+    // `capture-paypal-order` y `repartir_comisiones()`. No renombrar sin
+    // cambiarlo en los cuatro sitios.
+    const sellerBreakdown = Array.from(grupos.entries()).map(([clave, g]) => {
+      const pct = tipos.get(clave) ?? TIPO_DE_RESPALDO;
+      const commission = Math.round(g.gross * pct / 100);
+      return {
+        sellerId: g.sid,
+        gross: g.gross,
+        commission,
+        net: g.gross - commission,
+        // Se guarda el tipo aplicado: la factura y cualquier reclamación
+        // futura tienen que poder decir qué porcentaje regía ese día.
+        rate: pct,
+        concepto: g.concepto,
+      };
+    });
 
     const paymentIntent = await stripe.paymentIntents.create({
       amount: totalCents,
@@ -172,8 +219,14 @@ serve(async (req) => {
         userId,
         platform: 'bailanow',
         sellerCount: String(sellerBreakdown.length),
+        // Las claves van cortas porque un valor de metadato de Stripe admite
+        // 500 caracteres. `rate` sí viaja: sin él, la transacción no sabría
+        // con qué porcentaje se cobró.
+        // OJO: aquí `sellerId` pasa a llamarse `id`, así que lo que acaba en
+        // `transactions.seller_breakdown` por Stripe lleva `id` y por PayPal
+        // `sellerId`. `repartir_comisiones()` admite los dos a propósito.
         sellerBreakdown: JSON.stringify(sellerBreakdown.map(s => ({
-          id: s.sellerId, gross: s.gross, net: s.net
+          id: s.sellerId, gross: s.gross, net: s.net, rate: s.rate
         }))),
         ...(typeof metadata === 'object' && metadata !== null ? metadata as Record<string, string> : {}),
       },

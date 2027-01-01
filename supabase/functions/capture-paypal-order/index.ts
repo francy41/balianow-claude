@@ -172,7 +172,7 @@ serve(async (req) => {
     // `id` NO se pone: es uuid y el de PayPal no lo es, así que este insert
     // fallaba siempre en silencio y no quedaba rastro contable de ningún pago
     // por PayPal. El id de la captura va en provider_id.
-    const { error: errTx } = await supabaseAdmin.from('transactions').insert({
+    const { data: txFila, error: errTx } = await supabaseAdmin.from('transactions').insert({
       user_id: user.id, // use server-verified user.id, NOT body userId
       amount,
       currency: 'eur',
@@ -182,19 +182,30 @@ serve(async (req) => {
       provider_id: String(captureId ?? orderId),
       seller_breakdown: repartoReal,
       description: `Pago PayPal de ${amount} EUR`,
-    });
+    }).select('id').single();
     if (errTx) {
       console.error('[capture-paypal-order] No se pudo registrar la transaccion:', errTx.message);
     }
 
-    // Distribuir pagos a vendedores
-    for (const seller of repartoReal) {
-      if (typeof seller?.sellerId === 'string' && typeof seller?.net === 'number' && seller.net > 0) {
-        await supabaseAdmin.rpc('add_to_wallet', {
-          p_user_id: seller.sellerId,
-          p_amount: seller.net,
-        });
+    // El reparto lo hace la base de datos, en una sola transacción y en
+    // céntimos enteros. Antes este bucle acreditaba al vendedor el neto
+    // íntegro, así que al añadir las comisiones de RRPP y promotores habría
+    // pagado dos veces; y pasaba `seller.net` SIN dividir entre 100, mientras
+    // Stripe sí dividía, porque cada pasarela guardaba el importe en una
+    // unidad distinta. Ahora las dos escriben céntimos y reparte una sola
+    // función, que además se niega a confirmar si no cuadra al céntimo.
+    if (txFila?.id) {
+      const { data: liq, error: errLiq } = await supabaseAdmin
+        .rpc('liquidar_transaccion', { p_transaction_id: txFila.id });
+      if (errLiq || liq?.ok === false) {
+        console.error('[capture-paypal-order] No se pudo liquidar:', errLiq?.message ?? JSON.stringify(liq));
+        return new Response(
+          JSON.stringify({ error: 'El pago se capturó pero no se pudo repartir. Contacta con soporte.' }),
+          { status: 500, headers: { ...corsH, 'Content-Type': 'application/json' } }
+        );
       }
+    } else {
+      console.error('[capture-paypal-order] Sin id de transaccion: no se puede liquidar', orderId);
     }
 
     return new Response(

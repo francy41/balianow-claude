@@ -10,7 +10,16 @@ const PAYPAL_BASE = Deno.env.get('PAYPAL_ENV') === 'production'
   ? 'https://api-m.paypal.com'
   : 'https://api-m.sandbox.paypal.com';
 
-const PLATFORM_FEE_RATE = 0.15;
+// El tipo lo resuelve la base de datos (`comision_para_venta`), igual que en
+// create-payment-intent. Este valor solo entra si la consulta falla.
+const TIPO_DE_RESPALDO = 15;
+
+// `services.category` es texto libre, así que el concepto se deduce de él.
+const conceptoDe = (categoria: unknown): string => {
+  const c = String(categoria ?? '').toLowerCase();
+  if (c.includes('clase') || c.includes('curso') || c.includes('taller')) return 'course';
+  return 'default';
+};
 const MIN_AMOUNT = 0.50;
 const MAX_AMOUNT = 9999;
 
@@ -118,7 +127,7 @@ serve(async (req) => {
     );
     const { data: servicios } = await admin
       .from('services')
-      .select('id, title, name, price, artist_id, owner_id, user_id')
+      .select('id, title, name, price, artist_id, owner_id, user_id, category')
       .in('id', serviceIds as string[]);
 
     const porId = new Map((servicios ?? []).map((s: any) => [String(s.id), s]));
@@ -149,7 +158,7 @@ serve(async (req) => {
       totalCents += itemCents;
       const prev = sellerMap.get(sid);
       if (prev) prev.gross += itemCents / 100;
-      else sellerMap.set(sid, { name: '', gross: itemCents / 100 });
+      else sellerMap.set(sid, { name: '', gross: itemCents / 100, category: s.category });
       lineas.push({ nombre: String(s.title ?? s.name ?? 'Servicio BailaNow'), importe: itemCents / 100 });
     }
 
@@ -160,7 +169,6 @@ serve(async (req) => {
       });
     }
 
-    const platformFee = Math.round(amount * PLATFORM_FEE_RATE * 100) / 100;
     const token = await getPayPalToken();
     const appUrl = Deno.env.get('APP_URL') ?? 'https://www.bailanow.com';
 
@@ -216,13 +224,32 @@ serve(async (req) => {
       throw new Error('Error al crear la orden en PayPal');
     }
 
-    const sellerBreakdown = Array.from(sellerMap.entries()).map(([id, s]) => ({
-      sellerId: id,
-      sellerName: s.name,
-      gross: s.gross,
-      commission: Math.round(s.gross * PLATFORM_FEE_RATE * 100) / 100,
-      net: Math.round(s.gross * (1 - PLATFORM_FEE_RATE) * 100) / 100,
-    }));
+    // EN CENTIMOS ENTEROS, igual que Stripe. Antes iba en euros con dos
+    // decimales, así que la MISMA columna `transactions.seller_breakdown`
+    // llevaba una unidad por pasarela. El reparto divide entre 100, así que una
+    // venta por PayPal habría pagado la centésima parte de lo que toca, sin un
+    // solo error a la vista. Si se vuelve a tocar, que siga en céntimos.
+    const sellerBreakdown: Array<Record<string, unknown>> = [];
+    for (const [id, s] of sellerMap.entries()) {
+      const concepto = conceptoDe((s as any).category);
+      let pct = TIPO_DE_RESPALDO;
+      const { data: p, error: errP } = await admin
+        .rpc('comision_para_venta', { p_vendedor: id, p_concepto: concepto });
+      if (errP || p === null || p === undefined || !Number.isFinite(Number(p))) {
+        console.error('[create-paypal-order] No se pudo leer la comision de', id, errP?.message);
+      } else { pct = Number(p); }
+      const grossCent = Math.round(Number(s.gross) * 100);
+      const commissionCent = Math.round(grossCent * pct / 100);
+      sellerBreakdown.push({
+        sellerId: id,
+        sellerName: s.name,
+        gross: grossCent,
+        commission: commissionCent,
+        net: grossCent - commissionCent,
+        rate: pct,
+        concepto,
+      });
+    }
 
     // Se guarda el reparto AQUÍ, calculado en el servidor. capture-paypal-order
     // lo lee de esta tabla e ignora lo que mande el navegador: antes acreditaba
@@ -243,7 +270,9 @@ serve(async (req) => {
         orderId: orderData.id,
         status: orderData.status,
         links: orderData.links,
-        platformFee,
+        // Suma exacta de las comisiones del reparto, no un tipo plano sobre el
+        // total: con tipos distintos por concepto las dos cifras no coinciden.
+        platformFee: sellerBreakdown.reduce((a, s) => a + Number(s.commission ?? 0), 0) / 100,
         sellerBreakdown,
       }),
       { headers: { ...corsH, 'Content-Type': 'application/json' } }
