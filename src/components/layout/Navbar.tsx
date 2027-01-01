@@ -121,6 +121,22 @@ const Navbar: React.FC<NavbarProps> = ({ onMenuToggle }) => {
           <img src={siteLogo} alt="BailaNow" className="h-8 max-w-[150px] object-contain" />
         ) : (
           <>
+            {/* El emblema va de MARCA, no de logotipo: medido a tamaño real de
+                cabecera (32 px), el «Now» de dentro es un borrón y «Baila»
+                apenas se lee — es un asset cuadrado, no un lockup horizontal.
+                Por eso el nombre va al lado como texto, que es legible a
+                cualquier tamaño y en cualquier idioma. El emblema entero sí
+                luce donde tiene sitio: icono, pantalla de inicio y og:image.
+                Si algún día hay una versión horizontal del logotipo, se sube
+                en SuperAdmin → Diseño Web y sustituye a esto sin tocar código. */}
+            <img
+              src="/logo-emblema-128.png"
+              alt=""
+              aria-hidden="true"
+              width={32}
+              height={32}
+              className="h-8 w-8 flex-shrink-0 object-contain"
+            />
             <span className="text-ink-primary">Baila</span>
             <span className="text-accent">Now</span>
           </>
