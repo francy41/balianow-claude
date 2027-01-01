@@ -13,14 +13,15 @@ import FilaChips from '../components/ui/FilaChips';
 import { avatarIniciales } from '../lib/avatarIniciales';
 import { distanceKm, formatearDistancia } from '../lib/geo';
 
-// ── Leaflet icon fix (bundled icons) ────────────────────────────────────
-// @ts-expect-error - leaflet internal
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  iconUrl:       'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  shadowUrl:     'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-});
+// Aqui se reconfiguraba L.Icon.Default con tres URLs de unpkg.com. Era codigo
+// muerto: los CINCO <Marker> de la app (este fichero, HomeDiscoverMap,
+// RutasPage y AdminLocationModal) pasan su propio `icon`, asi que el icono por
+// defecto de Leaflet no se pinta nunca. Lo unico que hacia era dejar una
+// dependencia de terceros en caliente, el mismo problema que el modelo VRM de
+// pixiv, el respaldo de AppImage y los avatares de ui-avatars.
+// Si algun dia se añade un <Marker> SIN `icon`, saldra sin icono: darselo a ese
+// marcador, no volver a enlazar unpkg (las imagenes vienen en el paquete
+// `leaflet`, en node_modules/leaflet/dist/images/).
 
 // ── Pin icons ───────────────────────────────────────────────────────────
 // La forma, la sombra y el recorte de la foto viven en src/lib/mapPins.ts,
