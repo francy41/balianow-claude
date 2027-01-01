@@ -1,0 +1,80 @@
+-- ════════════════════════════════════════════════════════════════════════
+--  PUNTOS POR LOCAL, PREMIOS Y RIFAS · 1/1/2027
+--  Aplicado en produccion en 4 migraciones (ver abajo)
+-- ════════════════════════════════════════════════════════════════════════
+--
+-- SE EXTIENDE LO QUE YA HABIA, no se duplica. Antes de tocar nada ya existia:
+--   · `recarga_qr` + `canjear_qr_recarga(nonce, importe_cents)` — el camarero
+--     escanea el QR de 30 s del cliente y mete el importe. Es EXACTAMENTE el
+--     flujo pedido, ya montado desde la economia de puntos.
+--   · `local_personal` — el personal del local, con tope de puntos por turno.
+--   · `match_puntos` / `match_puntos_mov` — saldo y libro mayor append-only.
+--   · `vales_local` — vales en papel, guardados por hash.
+--
+-- LO QUE FALTABA Y SE AÑADE:
+--   1. `venue_puntos_config` — la tarifa de CADA local. Hasta ahora los puntos
+--      por euro salian de `tarifa_puntos`, que es una tabla GLOBAL: todos los
+--      locales daban lo mismo y el dueño no podia decidir.
+--   2. `venue_premios` + `venue_premio_canjes` — "a los cuantos puntos doy el
+--      premio", con varios niveles y stock.
+--   3. `venue_rifas` + `venue_rifa_participantes` — la rifa de la noche, de
+--      fin de clase o de fin de mes.
+--
+-- ── DECISIONES QUE NO SE DEDUCEN DEL CODIGO ─────────────────────────────
+--
+-- · UN LOCAL SIN CONFIGURAR SE COMPORTA EXACTAMENTE COMO ANTES.
+--   `puntos_por_euro_de()` cae al valor global si el local no ha puesto el
+--   suyo, asi que el cambio no mueve ni un punto de lo que ya funcionaba.
+--
+-- · LOS PUNTOS DE LA RIFA SON LOS GANADOS EN ESE LOCAL, NO EL SALDO.
+--   Con el saldo global ganaria gente que no ha pisado el sitio. Y con el
+--   saldo (en vez de lo ganado) saldria perdiendo quien mas consume, porque
+--   al gastarlo bajaria: justo al reves de lo que la rifa premia.
+--
+-- · LOS PUNTOS DEL PREMIO SE COBRAN AL CANJEAR, NO AL ENTREGAR.
+--   Si se cobraran en barra, el cliente podria pedir cinco premios teniendo
+--   puntos para uno. Al canjear se emite un codigo de 4 cifras que caduca en
+--   2 h y que el camarero valida; 4 cifras bastan porque va ligado a una
+--   persona y a un local, y caduca.
+--
+-- · EL STOCK SE DESCUENTA CON UN SOLO `UPDATE` CONDICIONADO, igual que
+--   `recarga_qr` y `vales_local`: leer y luego escribir se gana por carrera
+--   con dos moviles a la vez. Y si despues falla el cobro de puntos, la misma
+--   transaccion deshace el descuento.
+--
+-- · UNA RIFA SORTEADA NO SE PUEDE REESCRIBIR. Lo impide un trigger, no solo
+--   los permisos: un sorteo que se repite hasta que sale quien interesa no es
+--   un sorteo. Para rectificar hay que cancelarla y crear otra, y eso queda.
+--
+-- · EL SORTEO ES AUDITABLE. Se guarda la LISTA ENTERA de participantes y una
+--   SEMILLA; el ganador es el primero al ordenar por `md5(semilla||user_id)`.
+--   Con eso cualquiera rehace el sorteo y comprueba el resultado. Guardar
+--   solo el ganador no permite verificar nada.
+--
+-- · `gen_random_bytes` NO VALE para la semilla: es de pgcrypto y no resuelve
+--   con `search_path` vacio. Se usa `gen_random_uuid()`, que es del nucleo.
+--
+-- · TODO EN ENTEROS. Los puntos se calculan con division entera
+--   (`importe_cents * ratio / 100`), asi que no se regalan fracciones.
+--
+-- ── LO QUE FALTA, Y ES DECISION DEL PROPIETARIO ─────────────────────────
+-- Una rifa en la que participar exige haber consumido puede entrar en el
+-- ambito de la Ley 13/2011 del juego si se considera que hay "precio".
+-- Los sorteos promocionales de marca suelen quedar fuera, pero ESTO NO LO
+-- DECIDE EL CODIGO: que lo mire un asesor antes de la primera rifa real,
+-- igual que quedo apuntado con Verifactu antes de la primera factura.
+-- Tambien conviene publicar unas bases del sorteo.
+--
+-- ── PROBADO DE EXTREMO A EXTREMO (bloque que se deshace solo) ────────────
+--   tarifa global 2 p/EUR -> la del local 5 p/EUR
+--   12 EUR en barra -> 60 puntos
+--   premio de 50 puntos -> codigo emitido, quedan 10
+--   el camarero lo entrega -> ok; segundo intento -> rechazado
+--   un cliente sin puntos -> bloqueado
+--   rifa con minimo 50: participan 2 de 3 (el de 10 puntos queda fuera)
+--   repetir el sorteo -> "la rifa ya esta sorteada"
+--   cambiar el ganador a mano -> bloqueado por el trigger
+--   rehacer el sorteo con la semilla guardada -> sale el MISMO ganador
+--
+-- Migraciones: puntos_por_local_premios_y_rifas · puntos_local_funciones ·
+--              premios_y_sorteo_de_rifa · puntos_local_rls
