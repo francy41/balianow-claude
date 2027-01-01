@@ -33,11 +33,19 @@
 #    vercel.json de antes y se perdió al migrar a Cloudflare. Van con comodín
 #    porque Google reparte los anuncios entre muchos subdominios.
 #
+#  · PayPal (www.paypal.com y paypalobjects.com) va en script-src Y en frame-src:
+#    su SDK pinta el botón y cobra DENTRO de la página, no redirige. Faltaba aquí
+#    y sí estaba en el vercel.json, así que al pasar el dominio al Worker el
+#    1/1/2027 las donaciones por PayPal se habrían roto sin un solo error a la
+#    vista — exactamente el fallo del que avisa el párrafo de abajo. De paso se
+#    igualaron con el vercel.json los dos que también faltaban: el CDN de CARTO
+#    en style-src (el mapa) y *.jitsi.net en frame-src (las salas de práctica).
+#
 # SI ALGÚN DÍA FALLA UN PAGO O UN VÍDEO: mira la consola del navegador. Si sale
 # un mensaje de Content Security Policy, añade ahí el dominio que nombre, o
 # borra la línea Content-Security-Policy para volver atrás al instante.
 /*
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com https://cdn.jsdelivr.net https://imasdk.googleapis.com https://www.googletagmanager.com https://embed.cloudflarestream.com https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: https:; worker-src 'self' blob:; connect-src 'self' https: wss:; frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://m.stripe.network https://iframe.videodelivery.net https://*.cloudflarestream.com https://www.youtube.com https://www.youtube-nocookie.com https://player.twitch.tv https://open.spotify.com https://w.soundcloud.com https://meet.jit.si https://www.google.com https://*.doubleclick.net https://*.googlesyndication.com https://fundingchoicesmessages.google.com
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com https://www.paypal.com https://www.paypalobjects.com https://cdn.jsdelivr.net https://imasdk.googleapis.com https://www.googletagmanager.com https://embed.cloudflarestream.com https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.basemaps.cartocdn.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; media-src 'self' blob: https:; worker-src 'self' blob:; connect-src 'self' https: wss:; frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://m.stripe.network https://www.paypal.com https://iframe.videodelivery.net https://*.cloudflarestream.com https://www.youtube.com https://www.youtube-nocookie.com https://player.twitch.tv https://open.spotify.com https://w.soundcloud.com https://meet.jit.si https://*.jitsi.net https://www.google.com https://*.doubleclick.net https://*.googlesyndication.com https://fundingchoicesmessages.google.com
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN

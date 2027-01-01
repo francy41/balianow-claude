@@ -6,7 +6,16 @@
     "enabled": true
   },
   "assets": {
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // Sin esto el Worker responde /venues con un 301 a /venues/ (es su
+    // "auto-trailing-slash" por defecto, que prefiere la forma con barra cuando
+    // el fichero es venues/index.html). Y el sitemap y los canonical de las 287
+    // paginas prerenderizadas van SIN barra, asi que Google veria cada URL del
+    // sitemap redirigiendo a una pagina cuyo canonical le devuelve a la
+    // original. No rompe nada a la vista; solo enreda la indexacion.
+    // Se detecto el 1/1/2027 al pasar el dominio de Vercel al Worker, que es
+    // donde empieza a importar: Vercel servia /venues directo.
+    "html_handling": "drop-trailing-slash"
   },
   "compatibility_flags": [
     "nodejs_compat"
