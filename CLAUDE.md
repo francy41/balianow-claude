@@ -17,6 +17,40 @@
 - Gestor de paquetes: npm (no usar pnpm/yarn)
 
 ## Hosting / Deploy — quién sirve bailanow.com AHORA
+### CAMBIO DEL 1/1/2027: `www` lo sirve el WORKER DE CLOUDFLARE, la raíz sigue en Vercel
+Decisión del propietario, tomada sobre un hecho medido: **Vercel dejó de desplegar.**
+Tras fusionar a master, producción siguió media hora sirviendo el paquete viejo
+(`DU7uy404.js` en vez de `CuHT6SIo.js`), y un commit vacío para reintentarlo tampoco
+lo movió. El Worker, en cambio, **ya tenía el código nuevo publicado**: se comprobó
+pidiéndole `/probar` a `balianow-claude.solfamendez41.workers.dev` y devolvía el
+paquete exacto del build local.
+
+- **Solo se movió `www`.** Se borró su CNAME a Vercel y se enganchó el hostname al
+  Worker (Workers → Custom Domains), lo que crea el registro ya proxyado.
+- **La raíz NO se tocó**, y es lo que hace el cambio pequeño y reversible: sigue
+  siendo `CNAME a cname.vercel-dns.com` en GRIS y sigue haciendo el **301 a `www`**
+  desde `vercel.json`. Ese 301 funciona aunque el build de Vercel esté congelado,
+  porque la regla viaja en el despliegue viejo igual que en el nuevo.
+- **Vuelve el riesgo de LaLiga**, y se aceptó sabiéndolo: `www` está ahora en IPs de
+  Cloudflare, que es justo lo que el cambio del 28/11/2026 vino a evitar. Lo de abajo
+  sigue siendo verdad y explica el porqué. **Deshacer** es borrar el Custom Domain y
+  recrear `www` como `CNAME a 51e1d083f2f31078.vercel-dns-017.com` en GRIS.
+- **Lo que se habría perdido en silencio**: la CSP de `public/_headers` **no permitía
+  PayPal** y la de `vercel.json` sí. Las donaciones por PayPal se pintan y se cobran
+  DENTRO de la página con su SDK, así que se habrían roto sin un solo error a la
+  vista. Igualadas también `*.basemaps.cartocdn.com` (mapa) y `*.jitsi.net`.
+  **Al cambiar de servidor, comparar las dos listas de cabeceras antes de dar el
+  cambio por bueno**: el resto sí estaban (la frase de este documento que decía que
+  `_headers` «solo lleva reglas de caché» estaba desfasada).
+- **Barra final**: el Worker respondía `/venues` con un 301 a `/venues/`, y el sitemap
+  y los canonical van sin barra. Arreglado con `html_handling:
+  "drop-trailing-slash"` en `wrangler.jsonc`. En Vercel no se notaba.
+- **Queda pendiente y es de ella**: mirar Vercel → `balianow` → Deployments y ver por
+  qué no despliega. Desde la sesión no se puede: el conector de Vercel está firmado
+  con otra cuenta y `list_projects` devuelve 0 para `balianow`.
+
+Lo que sigue es el estado anterior, que explica por qué se fue a Vercel:
+
 **Desde el 28/11/2026 la web la sirve VERCEL, no el Worker de Cloudflare.**
 
 El motivo no es técnico. Durante las emisiones de LaLiga, los operadores españoles
