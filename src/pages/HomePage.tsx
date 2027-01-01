@@ -33,6 +33,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { useHomeModules } from '../hooks/useHomeModules';
 import { useJsonLd, organizationLd, websiteLd } from '../lib/structuredData';
 import { isAdmin as isAdminUser } from '../lib/permissions';
+import { IconoCategoria, iconoDeCategoria } from '../components/ui/IconosCategoria';
 import { avatarIniciales } from '../lib/avatarIniciales';
 
 // Category interface
@@ -1333,19 +1334,32 @@ const DynamicCategoriesSection: React.FC<{ navigate: any }> = ({ navigate }) => 
   // El color sale de un hash del nombre, asi que es estable: la misma
   // categoria tiene siempre el mismo tono, hoy y manana, sin guardarlo en la
   // base de datos ni tener que pintarlo a mano una por una.
+  // El color de la casilla ya NO lo lleva el fondo, lo lleva el ICONO.
+  //
+  // Antes cada casilla tenia su propio tono (`tonoCategoria`, un hash del
+  // nombre) porque el icono era un emoji y sin el tono las nueve se leian como
+  // una lista administrativa. Con iconos ilustrados eso se da la vuelta: nueve
+  // fondos de nueve colores distintos se leen baratos, y nueve fondos iguales
+  // con una ilustracion de color dentro se leen premium. Es lo que hacen las
+  // apps que sirvieron de referencia, y el motivo es el mismo.
+  //
+  // El hash se conserva para las categorias que NO tienen dibujo (las que cree
+  // el administrador): ahi sigue siendo el emoji quien manda y el tono propio
+  // sigue haciendo falta para distinguirlas.
   const CategoryButton: React.FC<{ cat: HomeCategory }> = ({ cat }) => {
-    const c = tonoCategoria(cat.id || cat.name);
+    const ilustrado = iconoDeCategoria(cat.route) !== null;
+    const c = ilustrado ? 'rgb(var(--brand))' : tonoCategoria(cat.id || cat.name);
     return (
       <button
         onClick={() => navigate(cat.route)}
-        className="bn-toque cat-tarjeta group w-full h-full flex flex-col items-center justify-center gap-1.5 px-1.5 py-3
-          rounded-2xl bg-white text-gray-800 border shadow-sm
+        className="bn-toque cat-tarjeta group w-full h-full flex flex-col items-center justify-center gap-2 px-1.5 py-3.5
+          rounded-3xl bg-white text-gray-800 border shadow-sm
           hover:shadow-lg hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200"
         style={{ ['--tono' as any]: c }}
       >
-        <span className="cat-burbuja w-9 h-9 rounded-full grid place-items-center flex-shrink-0 text-lg leading-none
+        <span className="cat-burbuja w-14 h-14 rounded-2xl grid place-items-center flex-shrink-0 text-lg leading-none
             transition-transform duration-200 group-hover:scale-110">
-          {cat.icon}
+          <IconoCategoria route={cat.route} emoji={cat.icon} size={34} />
         </span>
         <span className="w-full text-xs font-extrabold leading-[1.15] text-center text-balance hyphens-auto break-words">
           {cat.name}
