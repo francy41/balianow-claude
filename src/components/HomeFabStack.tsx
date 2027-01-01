@@ -86,7 +86,10 @@ const HomeFabStack: React.FC = () => {
       )}
 
       {/* Botones de acción (se despliegan en columna) */}
-      <div className="fixed bottom-[calc(9rem+env(safe-area-inset-bottom,0px))] right-4 z-40 flex flex-col items-end gap-3 pointer-events-none">
+      {/* 4,75rem = los 64 px del botón principal + 12 px de aire. Sale de
+          --bn-flot, así que si aparece el reproductor de radio sube todo
+          junto en vez de quedarse detrás. */}
+      <div className="fixed bottom-[calc(var(--bn-flot)+4.75rem)] right-4 z-40 flex flex-col items-end gap-3 pointer-events-none">
         {actions.map((action, i) => (
           <div
             key={action.label}
@@ -110,7 +113,7 @@ const HomeFabStack: React.FC = () => {
       {/* Botón principal toggle */}
       <button
         onClick={() => setOpen(o => !o)}
-        className={`bn-flotante ${oculto && !open ? 'bn-flotante-fuera' : ''} fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] right-4 z-40 w-16 h-16 rounded-full shadow-2xl flex items-center justify-center text-white transition-all duration-300 active:scale-95 ${open ? 'bg-gray-800 rotate-45' : 'bg-brand-orange hover:scale-110 shadow-brand/50'}`}
+        className={`bn-flotante ${oculto && !open ? 'bn-flotante-fuera' : ''} fixed bottom-[var(--bn-flot)] right-4 z-40 w-16 h-16 rounded-full shadow-2xl flex items-center justify-center text-white transition-all duration-300 active:scale-95 ${open ? 'bg-gray-800 rotate-45' : 'bg-brand-orange hover:scale-110 shadow-brand/50'}`}
         aria-label={open ? 'Cerrar menú' : 'Abrir acciones rápidas'}
       >
         {open ? <X className="w-7 h-7" /> : <Plus className="w-7 h-7" />}

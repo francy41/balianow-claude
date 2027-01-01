@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { fixText } from '../lib/text';
 import { useNowPlaying } from '../lib/radioNowPlaying';
 import { avatarIniciales } from '../lib/avatarIniciales';
+import BarraInferiorFija from '../components/BarraInferiorFija';
 
 interface Station {
   id: string;
@@ -321,7 +322,7 @@ const RadioPage: React.FC = () => {
       <audio ref={audioRef} className="hidden" preload="none" />
 
       {playing && (
-        <div className="fixed bottom-16 lg:bottom-0 left-0 right-0 z-50 bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 border-t border-brand/20 px-4 py-2 flex items-center gap-3 backdrop-blur-xl shadow-2xl">
+        <BarraInferiorFija className="z-50 bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 border-t border-brand/20 px-4 py-2 flex items-center gap-3 backdrop-blur-xl shadow-2xl">
           <div className="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-gray-700">
             <img src={nowPlaying?.art || playing.img} alt="" className="w-full h-full object-cover" />
           </div>
@@ -336,7 +337,7 @@ const RadioPage: React.FC = () => {
           <button onClick={() => setPlayingId(null)} className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center flex-shrink-0">
             <Pause className="w-4 h-4 fill-current" />
           </button>
-        </div>
+        </BarraInferiorFija>
       )}
     </div>
   );

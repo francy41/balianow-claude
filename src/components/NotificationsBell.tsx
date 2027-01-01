@@ -3,6 +3,7 @@ import { Bell, Check } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useUIStore } from '../store/appStore';
+import { avisar } from '../lib/toque';
 
 type Notif = { id: string; type: string; title: string; body: string | null; link: string | null; read: boolean; created_at: string };
 
@@ -38,7 +39,13 @@ const NotificationsBell: React.FC = () => {
           { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${uid}` },
           (payload) => {
             const n = payload.new as Notif;
-            setItems(xs => xs.some(x => x.id === n.id) ? xs : [n, ...xs]);
+            setItems(xs => {
+              if (xs.some(x => x.id === n.id)) return xs;
+              // Solo al añadirla de verdad: un reenvío del tiempo real no
+              // debe volver a sonar.
+              avisar();
+              return [n, ...xs];
+            });
             addToast({ message: `🔔 ${n.title}`, type: 'info' });
           })
         .subscribe();

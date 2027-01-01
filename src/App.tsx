@@ -27,6 +27,7 @@ const DevRoleSwitcher = import.meta.env.DEV
 // Lazy load pages
 const HomePage          = lazy(() => import('./pages/HomePage'));
 const FeaturedPage      = lazy(() => import('./pages/FeaturedPage'));
+const ProbarAppPage     = lazy(() => import('./pages/ProbarAppPage'));
 const NearMePage        = lazy(() => import('./pages/NearMePage'));
 const ClassesPage       = lazy(() => import('./pages/ClassesPage'));
 const ClassRoomPage     = lazy(() => import('./pages/ClassRoomPage'));
@@ -170,7 +171,7 @@ const App: React.FC = () => {
                 recortada por la barra lateral (240 px): en una pantalla de 1920
                 sobraban casi 200 px muertos a cada lado y parecía un fallo.
                 1600 aprovecha el ancho normal y sigue frenando en pantallas 4K. */}
-            <main className="pt-14 pb-24 lg:pb-6 min-h-screen max-w-[1600px] mx-auto w-full">
+            <main className="pt-14 pb-[calc(var(--bn-nav-h)+var(--bn-bar-h)+1.5rem)] min-h-screen max-w-[1600px] mx-auto w-full">
               <Suspense fallback={<FullPageLoader />}>
                 <RouteErrorBoundary>
                 <Routes>
@@ -184,6 +185,9 @@ const App: React.FC = () => {
                   <Route path="/explorar"            element={<Navigate to="/cerca" replace />} />
                   <Route path="/comunidad"           element={<ComunidadPage />} />
                   <Route path="/muro"                element={<FeedPage />} />
+                  {/* Un solo enlace para repartir a los testers de la prueba cerrada.
+                      noindex y fuera del sitemap: es reclutamiento, no catalogo. */}
+                  <Route path="/probar"              element={<ProbarAppPage />} />
                   <Route path="/destacados"          element={<FeaturedPage />} />
                   <Route path="/academia"            element={<Navigate to="/clases" replace />} />
                   <Route path="/artistas"            element={<ArtistsPage />} />

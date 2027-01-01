@@ -32,7 +32,7 @@ const DarkModeToggle: React.FC = () => {
       // `title` es la fuente mas debil de nombre accesible y aqui dentro solo
       // hay un icono.
       aria-label={darkMode ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-      className={`bn-flotante ${oculto ? 'bn-flotante-fuera lg:!opacity-100 lg:!translate-y-0 lg:pointer-events-auto' : ''} fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] left-3 lg:bottom-4 lg:left-auto lg:right-4 z-[60] w-11 h-11 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 border border-brand/30 hover:border-brand hover:scale-110 active:scale-95`}
+      className={`bn-flotante ${oculto ? 'bn-flotante-fuera lg:!opacity-100 lg:!translate-y-0 lg:pointer-events-auto' : ''} fixed bottom-[var(--bn-flot)] left-3 lg:left-auto lg:right-4 z-[60] w-11 h-11 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 border border-brand/30 hover:border-brand hover:scale-110 active:scale-95`}
       style={{
         background: darkMode
           ? 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)'

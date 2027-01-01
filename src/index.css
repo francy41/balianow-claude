@@ -41,6 +41,36 @@
 
   /* Tinte de sombra: gris cálido, nunca negro puro */
   --shadow-tint: 82 60 74;
+
+  /* ── Escalera de la zona inferior ───────────────────────────────────────
+     Una sola fuente para TODO lo que flota abajo. Antes cada componente se
+     inventaba su hueco (bottom-16, bottom-24, bottom-36, calc(4.5rem+safe)…)
+     y el resultado era que el botón de donar tapaba la barra de "Ver mapa" en
+     /cerca y el FAB rosa se montaba encima del reproductor de radio en el
+     Home. Con dos variables y una derivada, nadie se pisa:
+
+       --bn-nav-h : alto de BottomNav (h-14 + el área segura del móvil). En
+                    escritorio la barra no existe, así que vale 0.
+       --bn-bar-h : alto de la barra fija que haya encima del nav en esa
+                    pantalla (reproductor de radio, CTA "Ver mapa"…). Lo
+                    escribe `useBarraInferior` midiendo el elemento real, no
+                    a ojo: esas barras cambian de alto según el contenido.
+       --bn-flot  : dónde empieza la fila de botones flotantes.
+
+     Regla al añadir algo nuevo abajo:
+       · barra ancha  → bottom: var(--bn-nav-h)  + useBarraInferior
+       · botón suelto → bottom: var(--bn-flot)
+       · segunda fila → bottom: calc(var(--bn-flot) + 3.5rem)  (o + 4.75rem
+         si debajo está el FAB grande de 64 px del Home) */
+  --bn-nav-h: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  --bn-bar-h: 0px;
+  --bn-flot: calc(var(--bn-nav-h) + var(--bn-bar-h) + 1rem);
+}
+
+/* En escritorio no hay BottomNav, así que las barras van pegadas al borde y
+   los botones quedan a 1rem — exactamente donde estaban con `lg:bottom-4`. */
+@media (min-width: 1024px) {
+  :root { --bn-nav-h: 0px; }
 }
 
 .dark {
@@ -454,7 +484,7 @@ body {
   }
 
   /* Safe area for mobile */
-  .pb-nav { padding-bottom: 72px; }
+  .pb-nav { padding-bottom: calc(var(--bn-nav-h) + var(--bn-bar-h) + 1rem); }
 
   /* ── DARK MODE OVERRIDES ── */
   html.dark .btn-ghost {
@@ -658,6 +688,41 @@ html.dark .cat-tarjeta { border-color: color-mix(in srgb, var(--tono) 45%, trans
   transform: translateY(130%);
 }
 .bn-flotante { transition: opacity .25s ease, transform .3s cubic-bezier(.22,1,.36,1); }
+
+/* Respuesta al pulsar: la pestaña que se activa da un bote corto. Es lo que
+   hace que un toque se sienta contestado en vez de instantaneo y plano.
+   Va en una clase propia y NO en una regla global de `button:active`: casi
+   todos los botones de la app llevan ya transformaciones de Tailwind
+   (`-translate-y-1/2` para centrar, por ejemplo), y un `transform: scale()`
+   suelto las PISA, asi que el elemento daria un salto de sitio en vez de un
+   bote. Tailwind compone sus transformaciones con variables; una regla escrita
+   a mano, no. */
+@keyframes bn-pop {
+  0%   { transform: scale(.82); }
+  55%  { transform: scale(1.09); }
+  100% { transform: scale(1); }
+}
+.bn-pop { animation: bn-pop .3s cubic-bezier(.22, 1, .36, 1); }
+@media (prefers-reduced-motion: reduce) { .bn-pop { animation: none; } }
+
+/* Leaflet reparte a sus capas z-index 200-700 y `.leaflet-container` no crea
+   contexto de apilamiento, así que esos números compiten DIRECTAMENTE con los
+   de la app. Resultado en /mapa: el mapa se pintaba encima de la barra de
+   navegación inferior (z-40) y desaparecía — o sea que desde el mapa no se
+   podía volver a ningún sitio con la barra, había que usar el botón de atrás
+   del móvil. Con `z-index: 0` el contenedor crea su propio contexto y todas
+   sus capas se quedan dentro, sin tocar una línea de Leaflet. */
+.leaflet-container { z-index: 0; }
+
+/* En /mapa el mapa llega hasta el borde inferior y la barra de navegación se
+   le pone encima, así que la atribución de CARTO y OpenStreetMap quedaba
+   tapada. No es un detalle estético: su licencia obliga a mostrarla. Se sube
+   lo que mide la barra, solo en móvil y solo en el mapa a pantalla completa
+   (en el mapa de fondo del Home el contenedor es pequeño y esto lo sacaría
+   fuera). */
+@media (max-width: 1023px) {
+  .mapa-pantalla-completa .leaflet-bottom { bottom: var(--bn-nav-h); }
+}
 
 /* ── Contraste en modo oscuro: cuatro fallos que se repetían por toda la web ──
    Medidos con un recorrido automático de las 19 rutas públicas calculando la

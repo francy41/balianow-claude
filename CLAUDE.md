@@ -3407,6 +3407,416 @@ del build.
 solo cambia como se cachea. Las **rutas ya estan divididas** (60 `lazy` en
 `App.tsx`), asi que eso tampoco estaba pendiente.
 
+## La zona de abajo tenia seis alturas distintas y nadie se hablaba (31/12/2026)
+Lo vio la propietaria en el movil: *«hay botones que tapan a otros, se pone un
+poco incomodo para navegar»*. La causa no era un boton mal puesto: **cada cosa
+que flota abajo se inventaba su hueco** — `bottom-16`, `bottom-24`,
+`bottom-32`, `bottom-36`, `bottom-[68px]`, `bottom-[calc(4.5rem+safe)]`,
+`bottom-[calc(9rem+safe)]` — asi que ninguna sabia de la existencia de las
+demas. Cualquier arreglo pieza a pieza vuelve a romperse al añadir la
+siguiente.
+
+Ahora hay **una sola escalera**, en `:root` de `src/index.css`:
+
+| variable | que es |
+|---|---|
+| `--bn-nav-h` | alto del BottomNav (`3.5rem` + area segura; **0 en escritorio**) |
+| `--bn-bar-h` | alto de la barra fija que haya encima del nav, **medida sola** |
+| `--bn-flot` | donde empieza la fila de botones flotantes (derivada de las dos) |
+
+Regla al añadir algo abajo: **barra ancha** -> `bottom: var(--bn-nav-h)` y
+envolverla en `BarraInferiorFija` · **boton suelto** -> `var(--bn-flot)` ·
+**segunda fila** -> `calc(var(--bn-flot) + 3.5rem)`, o `+ 4.75rem` si debajo
+esta el FAB de 64 px del Home.
+
+- **`--bn-bar-h` se MIDE, no se escribe.** `useBarraInferior` observa la barra
+  con `ResizeObserver` y publica el **maximo**, no la suma: dos barras a la vez
+  se tapan entre ellas, no se apilan. Al desmontarse vuelve a 0 sola.
+- **`BarraInferiorFija` existe para que el hook no sea condicional.**
+  `HomePage` tiene 3.000 lineas y la barra de radio esta dentro de un `&&`;
+  meter el hook ahi habria repetido exactamente la caida del `DonationButton`
+  («Rendered more hooks than during the previous render»). Pasado
+  `npm run lint:hooks`.
+- **El area segura se contaba DOS veces** en el boton de buscar del BottomNav:
+  una en `bottom:` y otra en un `marginBottom: env(safe-area-inset-bottom)`.
+  En un movil con barra de gestos eso son ~34 px de mas.
+- **Los avisos (`ToastContainer`) estaban DETRAS del nav** en movil
+  (`bottom-6`), o sea que las confirmaciones no se veian.
+- **En escritorio no cambia nada**: `--bn-nav-h: 0px` reproduce exactamente el
+  `lg:bottom-4` de antes. Y en movil sin barra, `3.5rem + safe + 1rem` da el
+  mismo numero que el viejo `4.5rem + safe`.
+
+**Medido, no estimado**, con Playwright sobre `dist/` servido en local, a 360,
+390 y 412 px de ancho, en 7 rutas y con y sin barra inferior: **0 solapes, 0
+elementos tapados, 0 pestañas del nav inalcanzables, 0 errores de JS**.
+
+### El antes solo se pudo medir forzando la barra de `/cerca`
+Es el detalle de metodo que importa. Mi primera comparacion dio **0 solapes
+tambien en el build viejo**, y la conclusion correcta no era «entonces no habia
+problema» sino **«la prueba no reproduce la condicion»**: la barra «Ver mapa»
+de `/cerca` solo aparece con ubicacion, y sin ella no hay nada que solapar.
+Concediendo el permiso en el navegador (`permissions: ['geolocation']`) la
+barra sale y el antes/despues queda en numeros:
+
+| sobre la barra «Ver mapa» | antes | ahora |
+|---|---|---|
+| boton de tema | 1.936 px² | **0** |
+| boton de donar | 1.600 px² | **0** |
+| boton de buscar | 2.304 px² | **0** |
+
+Dos avisos para quien mida aqui:
+- **El aviso de cookies tapa el nav entero en cada carga nueva** y ahogaba la
+  señal (133 solapes de ruido). Hay que sembrar `bailanow-cookie-consent` en
+  `localStorage` antes de cargar.
+- **Solo cuenta el cromo FIJO.** El contenido que pasa por debajo del nav al
+  hacer scroll no es un solape, es como funciona una barra fija; contarlo daba
+  decenas de falsos positivos. Y dos pestañas contiguas del nav comparten
+  borde: a 412 px el redondeo de subpixeles da 1 px de «solape» que no tapa
+  nada.
+- **El mini-reproductor de radio del Home es codigo muerto**: `setPlaying` solo
+  se llama con `null`, asi que `playing !== null` nunca se cumple y esa barra
+  **no puede aparecer**. Lo que se ve en la portada encima del FAB es la tira
+  `TvRadioStrip`, que es contenido normal.
+
+### `/mapa`: Leaflet reparte z-index 200-700 y competian con la app
+`.leaflet-container` no crea contexto de apilamiento, asi que esos numeros van
+**directos** contra los de la app, y el nav es z-40. Puesto
+`.leaflet-container { z-index: 0 }`, que los encierra sin tocar una linea de
+Leaflet.
+
+- **Lo unico demostrado aqui es la atribucion**: antes acababa en el pixel 844
+  (debajo del nav, invisible) y ahora en el 788, justo encima. **No es
+  cosmetico: la licencia de CARTO y OpenStreetMap obliga a mostrarla.** Se sube
+  con `.mapa-pantalla-completa .leaflet-bottom { bottom: var(--bn-nav-h) }`,
+  acotado al mapa a pantalla completa porque en el mapa de fondo del Home el
+  contenedor es pequeño y la sacaria fuera.
+- **Que el mapa tapara el nav NO se pudo reproducir en esta sesion**: sin
+  mosaicos (la red los bloquea) las capas de Leaflet miden 0 px de alto y no
+  tapan nada, ni siquiera sirviendo mosaicos falsos. Lo que lo apoya es la
+  captura de la propietaria: en ella la atribucion se ve pegada al borde
+  inferior, justo donde deberia estar el nav. **Pendiente de que lo confirme en
+  su movil.**
+- Los controles propios del mapa (ubicarme, contador de resultados) iban a
+  `bottom-32` fijo y **quedaban debajo de la ficha** al seleccionar un local.
+  Ahora cuelgan de `--bn-flot` y suben cuando hay ficha.
+
+### Kilometros en el mapa
+`formatearDistancia(km)` vive en `src/lib/geo.ts` y lo usan el globo del pin, la
+ficha del local seleccionado y las dos distancias de `/cerca`, que antes
+pintaban `0.9 km` a mano y ahora dicen **900 m**.
+
+- **Es LINEA RECTA, no ruta**, y por eso el texto dice «a 29 km de ti» sin
+  prometer tiempo. **Un tiempo estimado de viaje no se inventa**: exige un
+  servicio de rutas de pago (Google Directions, Mapbox, ORS) y un numero
+  inventado es peor que no dar ninguno.
+- **La posicion se coge en silencio SOLO si el permiso ya estaba concedido**
+  (`navigator.permissions.query`). Si esta en «preguntar» no se pide: un
+  dialogo del sistema nada mas abrir el mapa, sin que nadie lo haya pedido, es
+  lo que hace que la gente diga que no para siempre. El boton de ubicarme sigue
+  siendo el camino explicito.
+- Probado con un **build de usar y tirar** con dos locales y una posicion
+  sembrados (la red no alcanza Supabase), y revertido despues: globo
+  «🧭 a 29 km de ti» y ficha «📍 Madrid · a 29 km» para Colmenar Viejo ->
+  Azucar, que es la distancia real.
+- **Trampa al sembrar**: el primer intento puso los datos DESPUES de las
+  llamadas a Supabase y no aparecio ni un pin, porque aqui esas llamadas se
+  quedan colgadas y `setItems` no llega a ejecutarse. Hay que sembrar al
+  principio de `load()`.
+
+Ficheros: `src/index.css`, `src/hooks/useBarraInferior.ts`,
+`src/components/BarraInferiorFija.tsx`, `src/lib/geo.ts`, `src/App.tsx`,
+`MapPage`, `NearMePage`, `HomePage`, `RadioPage`, `PromocionatePage`,
+`FeedPage`, `PublicProfilePage`, `BottomNav`, `DarkModeToggle`,
+`DonationButton`, `HomeFabStack`, `LiveFab`, `ui/index.tsx`, y los tres paneles
+de administracion.
+
+## Play Store: el grupo de Google hay que AÑADIRLO a la lista de testers (31/12/2026)
+Dos personas de 24 habian aceptado y **0 instalaciones** en todo el mundo. El
+enlace de prueba cerrada solo funciona para cuentas que esten en la lista, asi
+que se creo el grupo publico `bailanow-testers@googlegroups.com`
+(`groups.google.com/g/bailanow-testers`) para que cualquiera se apunte solo,
+sin tener que recoger correos uno a uno.
+
+**El grupo no servia de nada porque nunca se añadio a la lista del canal
+Alpha.** La pista estaba en el propio panel: la lista decia **24 usuarios**, los
+mismos correos sueltos de siempre. Si el grupo estuviera dentro, diria 25.
+Añadido, Play lo acepto y ahora dice 25.
+
+- **El contador de la lista es la comprobacion**: un numero que no sube
+  significa que no se guardo, por mucho que el formulario parezca aceptarlo.
+- Los 14 dias cuentan desde que cada persona **se apunta** («ha participado»),
+  no desde que instala — corregido respecto a lo que se dijo antes, leido de la
+  pagina viva de Google. Instalar sigue importando porque hay que **resumir los
+  comentarios** de los testers para que concedan produccion.
+
+## Avisos al movil: la mitad dificil YA ESTABA hecha (31/12/2026)
+Lo pidio la propietaria: *«que si deciden alguna venta, alguna contratacion,
+algun mensaje, al usuario le salte al movil y se escuche»*. Al mirarlo, **casi
+todo existia y nadie lo habia conectado al final del camino**:
+
+| pieza | estado |
+|---|---|
+| tabla `notifications` (user_id, type, title, body, link, read) | ya estaba |
+| triggers que la rellenan (venta, reserva, consulta, retirada, mensaje) | ya estaban (`push_notification_sistema`) |
+| tiempo real por `postgres_changes` | ya estaba |
+| campana con contador y aviso visual (`NotificationsBell`) | ya estaba |
+| **que suene y vibre al llegar** | **anadido** |
+| **que avise con la app CERRADA** | **falta Firebase** |
+
+- **Con la app abierta ya funciona del todo** y no hizo falta ni un permiso:
+  `avisar()` vibra y suena cuando entra la fila. Suena **solo al anadirla de
+  verdad**, no en un reenvio del tiempo real.
+- **`@capacitor/haptics` llevaba instalado sin usarse**, como `useCapacitor` y
+  el avatar VRM. Su permiso `VIBRATE` **ya viaja dentro del APK**, asi que la
+  vibracion no cambia nada en Play ni en Seguridad de Datos.
+- **El sonido se sintetiza con Web Audio**, no es un MP3: son dos notas, pesaria
+  mas la peticion que el sonido, y un fichero mas es otra cosa que se puede
+  quedar sin desplegar. Los navegadores **bloquean el audio hasta que hay una
+  interaccion**, asi que falla en silencio a proposito.
+
+### Lo que falta es de la cuenta de Firebase, no del codigo
+Para que el movil suene con la app cerrada hace falta **FCM**, y eso son cuatro
+cosas que salen de una cuenta de Google, no del repositorio:
+
+1. Un proyecto de **Firebase** y un `google-services.json` para
+   `com.bailanow.app`. **Es un fichero de configuracion, no un secreto**, pero
+   aun asi no se commitea en un repo publico: va como secreto del workflow,
+   igual que el keystore.
+2. `@capacitor/push-notifications` instalado y sincronizado.
+3. El permiso **`POST_NOTIFICATIONS`** en el manifiesto (**obligatorio desde
+   Android 13**) y pedido en tiempo de ejecucion. **Es un permiso nuevo: no se
+   anade sin decirlo**, y obliga a repasar la ficha de Play.
+4. Una Edge Function que, al insertarse una fila en `notifications`, llame a
+   FCM con la clave de servicio. El disparador puede ser un trigger con
+   `pg_net`, que ya esta en el proyecto.
+
+**Y una tabla `push_tokens`** (user_id, token, plataforma, created_at), porque
+un token de FCM es **por dispositivo**, no por persona: quien entra desde el
+movil y la tablet tiene dos. Con RLS y sin GRANT para nadie salvo lo justo, que
+un token ajeno permite escribirle a esa persona.
+
+**Decision de producto pendiente**: si el aviso se manda siempre o solo cuando
+la persona lo activa. Lo segundo es lo correcto —y lo que pidio la
+propietaria, *«que el usuario tenga la opcion»*— y necesita una columna de
+preferencias por tipo (ventas, mensajes, reservas), no un interruptor unico:
+quien vende no quiere enterarse de cada like.
+
+## El tacto de la app, y por que no hay una regla global de `:active`
+La propietaria pidio *«una animacion al pulsar, como si fuera un videojuego»*.
+Lo evidente seria una regla global `button:active { transform: scale(.97) }`.
+**Eso romperia media app**, y conviene dejarlo escrito porque es el camino al
+que se vuelve siempre:
+
+- Decenas de botones de la app llevan ya transformaciones de Tailwind
+  (`-translate-y-1/2` para centrarse en vertical, por ejemplo). Tailwind las
+  compone con variables CSS; un `transform: scale()` escrito a mano **las pisa
+  enteras**, asi que el boton **saltaria de sitio** en lugar de botar.
+- Por eso el bote va en una clase propia (`.bn-pop`) sobre un nodo que no
+  tiene ninguna otra transformacion, y los demas toques usan el
+  `active:scale-95` de Tailwind, que ya estaba en 63 sitios.
+- La animacion se vuelve a disparar porque la `key` del nodo cambia al
+  activarse y React lo remonta. Sin eso solo se veria la primera vez.
+- Todo se calla con `prefers-reduced-motion: reduce`, la vibracion incluida:
+  quien no quiere movimiento tampoco quiere sacudidas.
+
+### 3D de verdad en la interfaz: lo que cuesta
+`three.js` ya esta en el proyecto, pero **en diferido y solo para el avatar
+VRM**: son **736 kB** que hoy no se baja nadie en una ruta normal. Meter 3D en
+la portada los pondria en la primera carga y **deshace de un golpe** los 152 kB
+que se acaban de quitar diferiendo Leaflet, que es por donde entra casi todo el
+mundo. Lo que si sale gratis son las transformaciones 3D de CSS (inclinacion,
+parallax, profundidad al pulsar): **0 kB** y las acelera la GPU. Decidir cual
+antes de empezar, porque no son lo mismo ni de lejos.
+
+## Clases, reservas y avisos: cuatro fallos, y el peor era la campana (1/1/2027)
+La propietaria preguntó si clases online, reservas, notificaciones y baile con
+IA «ya están correctas». No lo estaban, y el recuento honesto era que **yo no
+las había revisado nunca**: lo tocado esos días era diseño, mapa y la subida a
+Play.
+
+### La bandeja de avisos era falsificable
+`notifications` tenía **dos** políticas de INSERT. La buena (`notif_insert`:
+`is_admin() or auth.uid() = user_id`) no servía de nada porque la otra decía
+`auth.uid() is not null`, y **las permisivas se suman**. Es exactamente el
+fallo de `site_config`, donde tocar una sola política no arreglaba nada.
+
+- **Probado, no deducido**: con `set local role authenticated` y el JWT de un
+  usuario normal se insertó *«Has vendido un curso — cobra aquí»* con enlace
+  ajeno **en la bandeja de otra persona**. 1 fila.
+- Es phishing dentro de la propia app, con la marca y el formato de un aviso
+  legítimo. Y desde el 31/12 además **suena y vibra**, así que el cambio de
+  ese día le subió el daño a este agujero sin saberlo.
+- Revocados también los GRANT de sobra: `anon` tenía `arwdDxt` sobre la tabla
+  y `authenticated` podía DELETE y TRUNCATE. El GRANT es la bomba y el RLS
+  solo la tapa.
+- **INSERT se conserva para `authenticated`** a propósito: lo usa
+  `AdminPage.tsx:2368`, y quien manda es `notif_insert`.
+- Quedan políticas **duplicadas** (`notif_read` y `Users read own
+  notifications` son idénticas; igual en UPDATE). No estorban, pero son
+  justo lo que hace fácil no ver una de más. Si se tocan, con cuidado.
+
+### Reservas de local: cualquiera, sin cuenta, a nombre de quien fuera
+`res_insert` solo comprobaba `status = 'pending'`. Probado como `anon`, sin
+ninguna sesión: se creó una reserva de **99 personas** y otra **a nombre del
+superadmin**.
+
+- **No se exige sesión, y es deliberado**: `VenueReservationModal` manda
+  `customer_id: user?.id ?? null`, o sea que la **reserva de invitado** (con
+  email o WhatsApp de contacto) es una función del producto, no un descuido.
+  Lo que se cierra es atribuírsela a otro, que es el fallo de
+  `page_views.user_id`.
+- `anon` se queda **solo con INSERT**; lo demás, revocado.
+- **Sigue abierto y NO se tocó**: `total_amount`, `unit_price` y sobre todo
+  `payment_status` los pone el cliente, así que se puede insertar una reserva
+  marcada `paid` sin pagar. Es «el precio nunca viaja del cliente», y
+  arreglarlo exige que lo marque el webhook, como en `subscriptions`. Cerrarlo
+  desde el RLS rompería el cobro que hoy funciona.
+
+### El contador de plazas no subía nunca
+`ClassBookingModal` hacía `supabase.from('availability_slots').update(...)`
+**sin `await`**. En supabase-js la petición se envía dentro de `then()`
+(comprobado en `PostgrestBuilder.ts`), así que **ni siquiera se mandaba**. Y
+aunque se mandara, la única política de UPDATE es `auth.uid() = vendor_id`: el
+alumno no es el profesor.
+
+Resultado: una clase de 6 plazas admitía infinitas reservas.
+
+- Ahora lo lleva la BD: `trg_slot_aforo` (BEFORE, corta al llegar al aforo con
+  errcode **53400**) y `trg_slot_contador` (AFTER, suma al reservar y resta al
+  cancelar, sin bajar de cero). Misma lección que el resumen de reportes: lo
+  que depende de que lo mande el cliente es lo que se puede no mandar.
+- Probado con un hueco de aforo 5: contador **0 → 1**, corta en **5** tras 4
+  reservas más, y al cancelar baja a **4**.
+
+### Y el modal daba por buena la reserva por CUATRO caminos distintos
+Este es el fallo de fondo, y es peor que los otros tres juntos: no había un
+camino que mintiera, había cuatro. Con tiempo de espera agotado → *«✅ Reserva
+guardada (demo)»*. Sin sesión → *«✅ Reserva demo confirmada (sin login)»*.
+Con error de RLS → *«⚠ … guardado local»*. En el `catch` → *«✅ Reserva
+guardada localmente»*. **Los cuatro ponían la pantalla en «listo».**
+
+El alumno salía convencido de tener la clase y no había ni una fila. Los
+cuatro dicen ya lo que pasa, y «no quedan plazas» devuelve al paso de elegir
+horario, que es lo que esa respuesta pide.
+
+### Los avisos que la propietaria pedía no existían
+Solo había **tres** triggers de notificación, los tres de partner
+(`partner_inquiries`, `partner_withdrawals` y `escrows`, que está vacía). O
+sea que **reserva de clase, reserva de local y mensaje nuevo no avisaban de
+nada** — justo las tres cosas que pidió.
+
+Añadidos `trg_notify_class_booking`, `trg_notify_venue_reservation` y
+`trg_notify_new_message`.
+
+- **Los tres llevan `exception when others then null`**: un aviso que falla no
+  puede deshacer la reserva ni tragarse el mensaje. Es el criterio de la
+  facturación — el cobro nunca falla por falta de factura.
+- **El de mensajes agrupa**: no avisa si ya hay un aviso de mensaje sin leer de
+  las últimas 6 horas. Sin eso, una conversación viva deja 40 avisos y la
+  campana se vuelve inservible, que es la lección del resumen diario.
+- Probado: 1 mensaje → 1 aviso · 3 mensajes → **sigue 1** · reserva de clase →
+  aviso al profesor · reserva de local → aviso al dueño de la ficha.
+
+### Lo que salió de rebote: NO HAY NI UN HORARIO RESERVABLE
+Los **336** huecos de `availability_slots` son de **mayo y junio de 2026**.
+Ninguno es futuro. Así que hoy el flujo de clases online no se puede usar: no
+hay nada que reservar, y los arreglos de arriba no se notarán hasta que un
+profesor publique horarios.
+
+`class_bookings` tiene **1 fila** en todo el histórico, `courses` **3** y
+`venue_products` **0**, así que el selector de productos de la reserva de local
+sale vacío.
+
+### Baile con IA: el motor está, falta el modelo
+MediaPipe PoseLandmarker + Kalidokit + VRM, todo en el navegador, y
+`danceflow-chat` desplegada (v6). Lo único que falta sigue siendo el **VRM con
+licencia comercial**: hoy cae al modelo de muestra de pixiv enlazado en
+caliente. Eso se compra, no se programa.
+
+### Y una función desplegada que nadie mantiene
+`tmp-resend-setup` (v2, 26/12/2026) sigue **ACTIVA**. La desplegué yo para
+preguntarle a la API de Resend por el estado del dominio y se quedó. Es
+exactamente el patrón de `smart-worker`: una función viva que nadie mira acaba
+siendo el agujero. **Retirarla o apagarla con 410.**
+
+SQL: `supabase/clases-reservas-y-avisos.sql` ·
+Front: `src/components/ClassBookingModal.tsx`
+
+## Las filas de filtros escondían media navegación (1/1/2027)
+Lo vio la propietaria en el móvil: la fila de `/cerca` se corta por el borde
+derecho. No era cosmético. Son **7 filtros en 896 px dentro de una caja de
+358 px**, así que en un móvil se ven tres y **nada dice que haya más**: quien
+no prueba a deslizar con el dedo no llega nunca a **Eventos, Artistas,
+Bailarines ni DJs**. El mismo corte estaba en `/mapa` (906 px en 366 px).
+
+`src/components/ui/FilaChips.tsx` lo resuelve en un solo sitio, y son **dos
+piezas, las dos necesarias**:
+
+- **La flecha** es lo que se puede pulsar. Avanza el **80%** del ancho visible,
+  no el 100%, para que quede un chip de referencia a la vista y no parezca que
+  la lista ha cambiado de sitio. Desaparece sola al llegar al final.
+- **El desvanecido va con `mask-image`, NO con un degradado pintado encima.**
+  Es la decisión que no se deduce leyendo: esta misma fila se usa **sobre el
+  mapa**, y un degradado al color del fondo dejaría una mancha gris sobre las
+  calles. Una máscara vuelve transparente el propio contenido y no necesita
+  saber qué hay detrás.
+
+- **Los bordes se calculan con 2 px de margen** porque el redondeo de
+  subpíxeles deja un resto que no es desplazamiento de verdad. Sin ese margen
+  la flecha se queda puesta para siempre al final de la fila. Es la misma
+  trampa que ya dio «1 px de solape» entre pestañas del nav a 412 px.
+- **Se observa el CONTENIDO, no solo el contenedor.** Los rótulos llevan el
+  número dentro (`Locales (19)`) y cambian de ancho **cuando llegan los
+  datos**; un `ResizeObserver` sobre la caja exterior no se entera, porque esa
+  no se mueve.
+- **El hueco de la derecha (`pe-12`) se mantiene mientras la fila desborde, no
+  mientras la flecha se vea.** Si dependiera de la flecha, al llegar al final
+  el hueco desaparecería y la fila entera daría un salto.
+- Botón de **44 px** de área con un círculo de 32 px dentro: cumple el tamaño
+  táctil sin tapar un chip entero.
+
+Medido en un navegador a 390×844, no estimado: `/cerca` **0→286→538 (máx
+538)**, último chip dentro al final, flecha fuera al final, **0 errores JS**;
+`/mapa` igual con 540. Ninguna de las dos mete scroll horizontal en la página.
+
+**NO se tocaron** las filas de la ficha de un local (`VenuesPage` 587 y 647,
+`EventsPage` 512 y 552): son una barra de acciones y unas pestañas
+**subrayadas**, otro patrón — un círculo flotante encima quedaría fuera de
+sitio y la máscara se comería el subrayado. Quedan 57 `overflow-x-auto` más en
+la app, casi todos carruseles de tarjetas, que no son esto.
+
+### El popup del mapa abría DOS tarjetas del mismo sitio
+Salió al mirar `/mapa`. Cada pin abría **a la vez** un `Popup` de Leaflet
+arriba y la tarjeta de abajo. El popup es el que se veía roto: Leaflet lo
+ancla **encima del pin**, así que un pin de la mitad superior lo empujaba
+contra la cabecera y uno cerca de un lado lo sacaba de la pantalla. **Subirlo
+de capa no valía**: `.leaflet-container` va a `z-index: 0` a propósito (si no,
+los 200-700 que reparte Leaflet compiten con el nav y con la ficha), de modo
+que el popup no puede pasar por encima de la cabecera, que es z-1000.
+
+Quitado el popup. **No se pierde nada**: la tarjeta de abajo lleva lo mismo y
+además la nota, el distintivo de tipo y la foto de respaldo. Probado con dos
+locales sembrados: **2 pines · clic → `popupLeaflet: false` · ficha abierta
+con el nombre correcto, entera dentro de la pantalla · botón «Ver» · 0 errores**.
+
+### «AFTER PARTY» no es nuestro, y por poco lo arreglo
+La propietaria mandó una captura de `/mapa` con un recuadro de vídeo «AFTER
+PARTY» cortado por el borde derecho, y lo natural era darlo por un fallo del
+mapa. **Lo era hasta que mandó otra captura**: el mismo recuadro, movido a
+otra esquina, **encima de `play.google.com`**. Es una ventana de vídeo
+flotante (picture-in-picture) del navegador, de otra aplicación.
+
+Comprobado antes de afirmarlo, no por la pinta: `grep` de «after party» en
+`src/`, `public/` y `scripts/` → **0**; en la base de datos, **ningún evento**
+con ese nombre, **un solo** `venues.video_url` (Bar El Patio) y el único
+`video_ads` está **inactivo** y es un vídeo de muestra de Google.
+
+**Lección**: una captura enseña la pantalla entera, no solo nuestra app. Antes
+de arreglar lo que sale en una, comprobar que sale de nuestro código.
+
+Front: `src/components/ui/FilaChips.tsx`, `src/pages/NearMePage.tsx`,
+`src/pages/MapPage.tsx`
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo

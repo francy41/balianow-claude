@@ -309,7 +309,7 @@ const EntityAdminPanel: React.FC<Props> = ({ kind, id, onSaved, ownerUserId }) =
         onClick={openPanel}
         disabled={loading}
         title={`Editar ${label} (admin)`}
-        className="fixed z-[70] bottom-24 left-4 sm:bottom-8 sm:left-8 flex items-center gap-2 bg-brand-orange text-white font-black text-sm px-5 py-3.5 rounded-2xl shadow-2xl shadow-brand-secondary/40 hover:scale-105 transition-all ring-2 ring-white/40"
+        className="fixed z-[70] bottom-[calc(var(--bn-flot)+3.5rem)] left-4 sm:left-8 flex items-center gap-2 bg-brand-orange text-white font-black text-sm px-5 py-3.5 rounded-2xl shadow-2xl shadow-brand-secondary/40 hover:scale-105 transition-all ring-2 ring-white/40"
       >
         {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Settings2 className="w-5 h-5" />}
         Editar {label}
