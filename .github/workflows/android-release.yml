@@ -27,6 +27,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Necesario para el ultimo paso, que publica el .aab como Release.
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -205,3 +208,48 @@ jobs:
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+      # El .aab SUELTO, con URL directa.
+      #
+      # Por que hace falta, ademas del artefacto de arriba: el artefacto de
+      # Actions se descarga SIEMPRE como un zip, y para subirlo a Play hay que
+      # sacar el .aab de dentro. Eso deja fuera a quien opera Play Console
+      # desde un navegador sin descompresor, que es justo como se llego aqui
+      # el 1/1/2027. Desde la sesion tampoco se puede rehacer: el
+      # almacenamiento de artefactos (productionresultssa8.blob.core.windows.net)
+      # esta fuera de su red, asi que el fichero no puede pasar por ahi. Lo
+      # publica el propio runner, que ya lo tiene al lado.
+      #
+      # Es el MISMO fichero del artefacto, no otro build: se copia, no se
+      # vuelve a compilar.
+      #
+      # Va como PRERELEASE a proposito: no es una version publica del producto,
+      # es el binario para la prueba cerrada. No expone nada nuevo — el .aab
+      # lleva dentro `dist/`, que ya es la web publica, y las claves que
+      # incrusta Vite son publicables por diseno; el keystore NO viaja en el
+      # .aab y ademas este paso corre despues de borrarlo del runner.
+      # Y un .aab no se instala tocandolo: hace falta bundletool, asi que esto
+      # no es una via para saltarse la prueba cerrada.
+      - name: Publicar el AAB como Release descargable
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VN="${{ inputs.versionName }}"
+          VC="${{ inputs.versionCode }}"
+          TAG="aab-v${VN}-${VC}"
+          FICHERO="bailanow-${VN}-${VC}.aab"
+          cp android/app/build/outputs/bundle/release/app-release.aab "$FICHERO"
+
+          # Relanzar el workflow con el mismo versionCode debe reemplazar la
+          # Release, no fallar a medias dejando la anterior.
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+
+          gh release create "$TAG" "$FICHERO" \
+            --prerelease \
+            --title "BailaNow $VN (versionCode $VC) — AAB para Alpha" \
+            --notes "AAB firmado para subir a **Pruebas → Prueba cerrada → Alpha**. No es una versión pública de la app. Mismo fichero que el artefacto \`bailanow-android\` de esta ejecución, con enlace directo. Commit \`$GITHUB_SHA\`."
+
+          echo "### AAB descargable" >> "$GITHUB_STEP_SUMMARY"
+          gh release view "$TAG" --json assets \
+            --jq '.assets[] | "\(.name) — \(.size) bytes\n\(.url)"' | tee -a "$GITHUB_STEP_SUMMARY"
