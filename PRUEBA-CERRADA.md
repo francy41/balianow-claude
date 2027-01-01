@@ -1,5 +1,33 @@
 # Prueba cerrada: 12 testers, 14 días — el guion completo
 
+## ESTADO: el reloj arrancó el 1/1/2027 — 12 testers aceptados
+
+| | |
+|---|---|
+| Publicada en Alpha | 30/12/2026, 17:54 · versión 2 (1.0) |
+| **12 testers aceptados** | **1/1/2027** |
+| 14 días seguidos se cumplen | **15/1/2027** |
+| Se puede pedir producción | **a partir del 15/1/2027** |
+
+**Con 12 justos no hay margen.** Si uno se sale el día 13, esa persona no
+cuenta y hay que esperar a que otra complete sus propios 14 días: la cuenta es
+**por persona**, no del grupo. Conviene llegar a 14-16 y dejar que sobren.
+
+**Lo que hay que hacer durante estos 14 días, y no después**: recoger
+comentarios. Google pide un **resumen de las opiniones de los testers** para
+conceder producción, y no vale con enseñar el número de instalaciones. Primera
+pieza ya en la mano: la reseña de 5 estrellas de Jhon Contreras del 1/1/2027
+(*«La mejor app para encontrar donde bailar musica latina en el mundo»*).
+Se leen en Play Console → Monitorizar y mejorar → Valoraciones y reseñas →
+**Comentarios de pruebas**; lo que llegue por WhatsApp también sirve, pero hay
+que guardarlo según llega.
+
+**Dónde se mira el número**: Play Console → Prueba cerrada → **Alpha** →
+pestaña **Testers**. Ojo: los miembros del grupo de Google **no** son el
+número. El grupo solo da permiso; cuenta quien abre
+`play.google.com/apps/testing/com.bailanow.app` y acepta.
+
+
 Comprobado el 30/12/2026 leyendo la página viva de Google
 (*«Requisitos de pruebas de aplicaciones para las nuevas cuentas personales de
 desarrollador»*), no de memoria.
