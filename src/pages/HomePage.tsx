@@ -1328,41 +1328,41 @@ const DynamicCategoriesSection: React.FC<{ navigate: any }> = ({ navigate }) => 
   // lado, al nombre le quedaban 55 px en una pantalla de 360, y "Discotecas
   // Latinas" y "Bailarines" se cortaban a media palabra; en vertical dispone
   // de los 97 px de la columna entera. El de vida: nueve cajas con el mismo
-  // circulo rosa se leen como una lista administrativa. Con un tono propio
-  // por categoria, la rejilla se lee de un vistazo y parece un menu de juego,
-  // que es lo que es.
+  // circulo rosa se leen como una lista administrativa.
   //
-  // El color sale de un hash del nombre, asi que es estable: la misma
-  // categoria tiene siempre el mismo tono, hoy y manana, sin guardarlo en la
-  // base de datos ni tener que pintarlo a mano una por una.
-  // El color de la casilla ya NO lo lleva el fondo, lo lleva el ICONO.
+  // UNA SOLA CAJA, NO DOS. Hasta el 1/1/2027 esto eran tres capas metidas una
+  // dentro de otra: icono -> burbuja rosa -> tarjeta blanca. La propietaria lo
+  // senalo en produccion ("no me gusta que el icono este dentro de otro
+  // blanco"), y tiene razon tecnica ademas de visual: cada marco roba espacio
+  // al de dentro, asi que con dos el icono se queda pequeño por fuerza. Ahora
+  // la BALDOSA ES EL BOTON, el icono ocupa su interior y la etiqueta va
+  // debajo y FUERA, que es como esta montada la referencia que paso.
   //
-  // Antes cada casilla tenia su propio tono (`tonoCategoria`, un hash del
-  // nombre) porque el icono era un emoji y sin el tono las nueve se leian como
-  // una lista administrativa. Con iconos ilustrados eso se da la vuelta: nueve
-  // fondos de nueve colores distintos se leen baratos, y nueve fondos iguales
-  // con una ilustracion de color dentro se leen premium. Es lo que hacen las
-  // apps que sirvieron de referencia, y el motivo es el mismo.
+  // El color de la baldosa ya NO distingue la categoria, lo hace el ICONO.
+  // Antes cada casilla tenia su tono (`tonoCategoria`, un hash del nombre)
+  // porque el icono era un emoji. Con iconos ilustrados eso se da la vuelta:
+  // nueve fondos de nueve colores se leen baratos, y nueve iguales con una
+  // ilustracion de color dentro se leen premium.
   //
   // El hash se conserva para las categorias que NO tienen dibujo (las que cree
-  // el administrador): ahi sigue siendo el emoji quien manda y el tono propio
-  // sigue haciendo falta para distinguirlas.
+  // el administrador): ahi sigue mandando el emoji y el tono propio sigue
+  // haciendo falta para distinguirlas.
   const CategoryButton: React.FC<{ cat: HomeCategory }> = ({ cat }) => {
     const ilustrado = iconoDeCategoria(cat.route) !== null;
     const c = ilustrado ? 'rgb(var(--brand))' : tonoCategoria(cat.id || cat.name);
     return (
       <button
         onClick={() => navigate(cat.route)}
-        className="bn-toque cat-tarjeta group w-full h-full flex flex-col items-center justify-center gap-2 px-1.5 py-3.5
-          rounded-3xl bg-white text-gray-800 border shadow-sm
-          hover:shadow-lg hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200"
+        className="bn-toque group w-full flex flex-col items-center gap-2
+          transition-transform duration-200 hover:-translate-y-0.5"
         style={{ ['--tono' as any]: c }}
       >
-        <span className="cat-burbuja w-14 h-14 rounded-2xl grid place-items-center flex-shrink-0 text-lg leading-none
-            transition-transform duration-200 group-hover:scale-110">
-          <IconoCategoria route={cat.route} emoji={cat.icon} size={34} />
+        <span className="cat-burbuja w-full aspect-square rounded-[28px] grid place-items-center
+            transition-transform duration-200 group-hover:scale-[1.04]">
+          <IconoCategoria route={cat.route} emoji={cat.icon} size={52} />
         </span>
-        <span className="w-full text-xs font-extrabold leading-[1.15] text-center text-balance hyphens-auto break-words">
+        <span className="w-full text-xs font-extrabold leading-[1.15] text-center text-balance hyphens-auto break-words
+            text-ink-primary">
           {cat.name}
         </span>
       </button>

@@ -49,7 +49,7 @@
      /cerca y el FAB rosa se montaba encima del reproductor de radio en el
      Home. Con dos variables y una derivada, nadie se pisa:
 
-       --bn-nav-h : alto de BottomNav (h-14 + el área segura del móvil). En
+       --bn-nav-h : alto de BottomNav (h-16 + el área segura del móvil). En
                     escritorio la barra no existe, así que vale 0.
        --bn-bar-h : alto de la barra fija que haya encima del nav en esa
                     pantalla (reproductor de radio, CTA "Ver mapa"…). Lo
@@ -62,7 +62,12 @@
        · botón suelto → bottom: var(--bn-flot)
        · segunda fila → bottom: calc(var(--bn-flot) + 3.5rem)  (o + 4.75rem
          si debajo está el FAB grande de 64 px del Home) */
-  --bn-nav-h: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  /* 4rem = la clase `h-16` del <div> interior de BottomNav. Si se cambia una,
+     hay que cambiar la otra EN EL MISMO COMMIT: esta variable es lo que usan
+     todos los botones y barras flotantes para no montarse sobre el nav, asi
+     que una barra mas alta que su variable los deja tapados. Subio de 3.5rem
+     el 1/1/2027, al agrandar los iconos del nav de 18 a 24 px. */
+  --bn-nav-h: calc(4rem + env(safe-area-inset-bottom, 0px));
   --bn-bar-h: 0px;
   --bn-flot: calc(var(--bn-nav-h) + var(--bn-bar-h) + 1rem);
 }
@@ -665,15 +670,25 @@ html.dark .btn-pastilla-clara {
    en oscuro ese mismo velo desaparece contra el fondo, así que sube de
    intensidad y gana un halo. Sin esto las nueve casillas se ven iguales, que
    es justo lo que había que arreglar. */
+/* El velo se ACLARA al crecer la baldosa (1/1/2027). Con 36 px de burbuja, un
+   16% del tono era un toque de color; con 119 px pasa a ser un panel rosa
+   entero, y encima de el un icono rosa —"Cerca de mi", "Bailarines"— pierde
+   el perfil. Ahora el tono se mezcla con BLANCO en vez de con transparente,
+   que es lo que da la baldosa pastel de la referencia: el color sigue, pero
+   deja de competir con el dibujo que tiene dentro. */
 .cat-burbuja {
-  background: color-mix(in srgb, var(--tono) 16%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tono) 30%, transparent);
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--tono) 5%, #fff),
+    color-mix(in srgb, var(--tono) 13%, #fff));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tono) 14%, transparent);
 }
 html.dark .cat-burbuja {
-  background: color-mix(in srgb, var(--tono) 32%, transparent);
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--tono) 14%, rgb(var(--surface-elevated))),
+    color-mix(in srgb, var(--tono) 26%, rgb(var(--surface-elevated))));
   box-shadow:
-    0 0 0 1.5px color-mix(in srgb, var(--tono) 70%, transparent),
-    0 6px 20px -6px color-mix(in srgb, var(--tono) 75%, transparent);
+    inset 0 0 0 1px color-mix(in srgb, var(--tono) 45%, transparent),
+    0 8px 24px -10px color-mix(in srgb, var(--tono) 65%, transparent);
 }
 .cat-tarjeta { border-color: color-mix(in srgb, var(--tono) 22%, transparent); }
 html.dark .cat-tarjeta { border-color: color-mix(in srgb, var(--tono) 45%, transparent); }

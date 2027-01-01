@@ -10,16 +10,16 @@ const BottomNav: React.FC = () => {
   const { user, isAuthenticated } = useAuthStore();
 
   const tabs = [
-    { to: '/',             icon: <Home className="w-[18px] h-[18px]" />,        label: 'Inicio' },
-    { to: '/cerca',        icon: <Navigation2 className="w-[18px] h-[18px]" />, label: 'Cerca' },
-    { to: '/eventos',      icon: <CalendarDays className="w-[18px] h-[18px]" />,label: 'Eventos' },
-    { to: '/mapa',         icon: <Building2 className="w-[18px] h-[18px]" />,   label: 'Ciudades' },
-    { to: '/promocionate', icon: <Megaphone className="w-[18px] h-[18px]" />,   label: 'Promo', dot: true },
+    { to: '/',             icon: <Home className="w-6 h-6" />,        label: 'Inicio' },
+    { to: '/cerca',        icon: <Navigation2 className="w-6 h-6" />, label: 'Cerca' },
+    { to: '/eventos',      icon: <CalendarDays className="w-6 h-6" />,label: 'Eventos' },
+    { to: '/mapa',         icon: <Building2 className="w-6 h-6" />,   label: 'Ciudades' },
+    { to: '/promocionate', icon: <Megaphone className="w-6 h-6" />,   label: 'Promo', dot: true },
     {
       to: isAuthenticated ? '/dashboard' : '/auth',
       icon: isAuthenticated && user
-        ? <Avatar src={user.avatar} name={user.name} size="xs" />
-        : <User className="w-[18px] h-[18px]" />,
+        ? <Avatar src={user.avatar} name={user.name} size="sm" />
+        : <User className="w-6 h-6" />,
       label: isAuthenticated ? 'Perfil' : 'Entrar'
     },
   ];
@@ -37,16 +37,16 @@ const BottomNav: React.FC = () => {
       // `marginBottom`, o sea contada dos veces: en un móvil con barra de
       // gestos el botón quedaba más alto de lo previsto y se montaba con lo
       // que hubiera encima.
-      className="lg:hidden fixed bottom-[var(--bn-flot)] right-4 z-30 w-12 h-12 rounded-full bg-brand-orange text-white shadow-2xl shadow-brand/40 flex items-center justify-center active:scale-95"
+      className="lg:hidden fixed bottom-[var(--bn-flot)] right-4 z-30 w-14 h-14 rounded-full bg-brand-orange text-white shadow-2xl shadow-brand/40 flex items-center justify-center active:scale-95"
       aria-label="Buscar"
       title="Buscar"
     >
-      <Search className="w-5 h-5" />
+      <Search className="w-6 h-6" />
     </button>
     )}
     <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface-elevated/95 border-t border-hairline/10 backdrop-blur-xl shadow-elevation-2"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-      <div className="flex items-center h-14">
+      <div className="flex items-center h-16">
         {tabs.map(tab => {
           const isActive = location.pathname === tab.to ||
             (tab.to !== '/' && location.pathname.startsWith(tab.to));
@@ -62,15 +62,15 @@ const BottomNav: React.FC = () => {
               <div key={isActive ? 'on' : 'off'}
                 className={`relative grid place-items-center rounded-2xl transition-all duration-200 ${
                 isActive
-                  ? 'bg-accent/10 text-accent p-2 bn-pop'
-                  : 'p-1.5'
+                  ? 'bg-accent/10 text-accent p-1.5 bn-pop'
+                  : 'p-1'
               }`}>
                 {tab.icon}
                 {tab.dot && (
                   <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-brand rounded-full animate-pulse shadow-lg shadow-brand/50" />
                 )}
               </div>
-              <span className={`text-[8px] sm:text-[9px] font-bold ${isActive ? 'text-accent' : ''}`}>{tab.label}</span>
+              <span className={`text-[10px] sm:text-[11px] font-bold ${isActive ? 'text-accent' : ''}`}>{tab.label}</span>
             </Link>
           );
         })}

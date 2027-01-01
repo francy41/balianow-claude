@@ -140,7 +140,7 @@ const DevRoleSwitcher: React.FC = () => {
       {/* Dark Mode Toggle — visible to ALL users */}
       <button
         onClick={toggleDarkMode}
-        className="fixed bottom-24 lg:bottom-4 right-4 z-[60] w-12 h-12 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 border-2 border-brand/30 hover:border-brand hover:scale-110 active:scale-95"
+        className="fixed bottom-[var(--bn-flot)] right-4 z-[60] w-12 h-12 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300 border-2 border-brand/30 hover:border-brand hover:scale-110 active:scale-95"
         style={{
           background: darkMode
             ? 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)'
@@ -158,7 +158,7 @@ const DevRoleSwitcher: React.FC = () => {
       {isAdmin && (
         <button
           onClick={() => setOpen(v => !v)}
-          className="fixed bottom-24 lg:bottom-4 right-[4.5rem] z-[60] bg-gray-900 hover:bg-black text-white rounded-full shadow-2xl px-4 py-2.5 flex items-center gap-2 text-xs font-bold"
+          className="fixed bottom-[var(--bn-flot)] right-[4.5rem] z-[60] bg-gray-900 hover:bg-black text-white rounded-full shadow-2xl px-4 py-2.5 flex items-center gap-2 text-xs font-bold"
           title="Panel Superadmin"
         >
           <Settings className="w-4 h-4" />
