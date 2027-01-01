@@ -10,6 +10,7 @@ import { supabase, PUBLIC_PROFILE_COLUMNS } from '../lib/supabase';
 import { resolveCityCoords, formatearDistancia } from '../lib/geo';
 import LivePreviewModal, { type LiveSessionLite } from '../components/LivePreviewModal';
 import AppImage from '../components/ui/AppImage';
+import FilaChips from '../components/ui/FilaChips';
 import BarraInferiorFija from '../components/BarraInferiorFija';
 import { usePageMeta } from '../hooks/usePageMeta';
 
@@ -574,7 +575,7 @@ const NearMePage: React.FC = () => {
 
       {/* ── TABS ── */}
       <div className="px-4 mb-3">
-        <div className="flex gap-2 overflow-x-auto mb-3" style={{ scrollbarWidth: 'none' }}>
+        <FilaChips className="mb-3" etiqueta="Filtrar por tipo">
           {[
             { key: 'all',     label: `Todo (${counts.all})`,     icon: '🌍' },
             { key: 'live',    label: `En vivo (${counts.live})`,  icon: '🔴' },
@@ -593,7 +594,7 @@ const NearMePage: React.FC = () => {
               <span className="mr-1">{t.icon}</span>{t.label}
             </button>
           ))}
-        </div>
+        </FilaChips>
         {/* ── CHECKBOX: Solo abiertos ahora ── */}
         <label className="inline-flex items-center min-h-11 gap-2 text-xs font-bold text-ink-secondary cursor-pointer">
           <input

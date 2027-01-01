@@ -3742,6 +3742,81 @@ siendo el agujero. **Retirarla o apagarla con 410.**
 SQL: `supabase/clases-reservas-y-avisos.sql` ·
 Front: `src/components/ClassBookingModal.tsx`
 
+## Las filas de filtros escondían media navegación (1/1/2027)
+Lo vio la propietaria en el móvil: la fila de `/cerca` se corta por el borde
+derecho. No era cosmético. Son **7 filtros en 896 px dentro de una caja de
+358 px**, así que en un móvil se ven tres y **nada dice que haya más**: quien
+no prueba a deslizar con el dedo no llega nunca a **Eventos, Artistas,
+Bailarines ni DJs**. El mismo corte estaba en `/mapa` (906 px en 366 px).
+
+`src/components/ui/FilaChips.tsx` lo resuelve en un solo sitio, y son **dos
+piezas, las dos necesarias**:
+
+- **La flecha** es lo que se puede pulsar. Avanza el **80%** del ancho visible,
+  no el 100%, para que quede un chip de referencia a la vista y no parezca que
+  la lista ha cambiado de sitio. Desaparece sola al llegar al final.
+- **El desvanecido va con `mask-image`, NO con un degradado pintado encima.**
+  Es la decisión que no se deduce leyendo: esta misma fila se usa **sobre el
+  mapa**, y un degradado al color del fondo dejaría una mancha gris sobre las
+  calles. Una máscara vuelve transparente el propio contenido y no necesita
+  saber qué hay detrás.
+
+- **Los bordes se calculan con 2 px de margen** porque el redondeo de
+  subpíxeles deja un resto que no es desplazamiento de verdad. Sin ese margen
+  la flecha se queda puesta para siempre al final de la fila. Es la misma
+  trampa que ya dio «1 px de solape» entre pestañas del nav a 412 px.
+- **Se observa el CONTENIDO, no solo el contenedor.** Los rótulos llevan el
+  número dentro (`Locales (19)`) y cambian de ancho **cuando llegan los
+  datos**; un `ResizeObserver` sobre la caja exterior no se entera, porque esa
+  no se mueve.
+- **El hueco de la derecha (`pe-12`) se mantiene mientras la fila desborde, no
+  mientras la flecha se vea.** Si dependiera de la flecha, al llegar al final
+  el hueco desaparecería y la fila entera daría un salto.
+- Botón de **44 px** de área con un círculo de 32 px dentro: cumple el tamaño
+  táctil sin tapar un chip entero.
+
+Medido en un navegador a 390×844, no estimado: `/cerca` **0→286→538 (máx
+538)**, último chip dentro al final, flecha fuera al final, **0 errores JS**;
+`/mapa` igual con 540. Ninguna de las dos mete scroll horizontal en la página.
+
+**NO se tocaron** las filas de la ficha de un local (`VenuesPage` 587 y 647,
+`EventsPage` 512 y 552): son una barra de acciones y unas pestañas
+**subrayadas**, otro patrón — un círculo flotante encima quedaría fuera de
+sitio y la máscara se comería el subrayado. Quedan 57 `overflow-x-auto` más en
+la app, casi todos carruseles de tarjetas, que no son esto.
+
+### El popup del mapa abría DOS tarjetas del mismo sitio
+Salió al mirar `/mapa`. Cada pin abría **a la vez** un `Popup` de Leaflet
+arriba y la tarjeta de abajo. El popup es el que se veía roto: Leaflet lo
+ancla **encima del pin**, así que un pin de la mitad superior lo empujaba
+contra la cabecera y uno cerca de un lado lo sacaba de la pantalla. **Subirlo
+de capa no valía**: `.leaflet-container` va a `z-index: 0` a propósito (si no,
+los 200-700 que reparte Leaflet compiten con el nav y con la ficha), de modo
+que el popup no puede pasar por encima de la cabecera, que es z-1000.
+
+Quitado el popup. **No se pierde nada**: la tarjeta de abajo lleva lo mismo y
+además la nota, el distintivo de tipo y la foto de respaldo. Probado con dos
+locales sembrados: **2 pines · clic → `popupLeaflet: false` · ficha abierta
+con el nombre correcto, entera dentro de la pantalla · botón «Ver» · 0 errores**.
+
+### «AFTER PARTY» no es nuestro, y por poco lo arreglo
+La propietaria mandó una captura de `/mapa` con un recuadro de vídeo «AFTER
+PARTY» cortado por el borde derecho, y lo natural era darlo por un fallo del
+mapa. **Lo era hasta que mandó otra captura**: el mismo recuadro, movido a
+otra esquina, **encima de `play.google.com`**. Es una ventana de vídeo
+flotante (picture-in-picture) del navegador, de otra aplicación.
+
+Comprobado antes de afirmarlo, no por la pinta: `grep` de «after party» en
+`src/`, `public/` y `scripts/` → **0**; en la base de datos, **ningún evento**
+con ese nombre, **un solo** `venues.video_url` (Bar El Patio) y el único
+`video_ads` está **inactivo** y es un vídeo de muestra de Google.
+
+**Lección**: una captura enseña la pantalla entera, no solo nuestra app. Antes
+de arreglar lo que sale en una, comprobar que sale de nuestro código.
+
+Front: `src/components/ui/FilaChips.tsx`, `src/pages/NearMePage.tsx`,
+`src/pages/MapPage.tsx`
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo

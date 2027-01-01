@@ -9,6 +9,7 @@ import { Navigation, Star, Music, X, Search } from 'lucide-react';
 import { supabase, PUBLIC_PROFILE_COLUMNS } from '../lib/supabase';
 import MapErrorBoundary from '../components/MapErrorBoundary';
 import AppImage from '../components/ui/AppImage';
+import FilaChips from '../components/ui/FilaChips';
 import { avatarIniciales } from '../lib/avatarIniciales';
 import { distanceKm, formatearDistancia } from '../lib/geo';
 
@@ -296,7 +297,7 @@ const MapPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1 pointer-events-auto" style={{ scrollbarWidth: 'none' }}>
+        <FilaChips className="pb-1 pointer-events-auto" etiqueta="Filtrar el mapa" tono="flotante">
           {([
             { key: 'all',     label: `🌍 Todo (${items.length})` },
             { key: 'venues',  label: `💃 Locales (${counts.venues})` },
@@ -315,7 +316,7 @@ const MapPage: React.FC = () => {
               {f.label}
             </button>
           ))}
-        </div>
+        </FilaChips>
       </div>
 
       {/* ── LOADING ── */}
@@ -352,39 +353,29 @@ const MapPage: React.FC = () => {
             </Marker>
           )}
 
+          {/* Cada pin abre SOLO la tarjeta de abajo, no un popup de Leaflet.
+              Aqui habia ademas un <Popup> con la foto, el nombre, la ciudad,
+              la distancia y un boton "Ver detalles"; se quito y NO se pierde
+              nada, porque el mismo toque abre la TARJETA de abajo, que lleva
+              todo eso y ademas la nota, el distintivo de tipo y una foto de
+              respaldo cuando el sitio no tiene ninguna.
+
+              Se quito porque era lo que se veia roto. Leaflet ancla el popup
+              ENCIMA del pin, asi que un pin de la mitad superior del mapa lo
+              empujaba contra la cabecera y uno cerca de un lado lo sacaba
+              fuera de la pantalla. Subirlo de capa no valia: `.leaflet-
+              container` va a `z-index: 0` a proposito (si no, los 200-700 que
+              reparte Leaflet compiten con el nav y con la ficha), de modo que
+              el popup no puede pasar por encima de la cabecera, que es
+              z-1000. Y encima abria DOS tarjetas del mismo sitio a la vez,
+              una rota arriba y otra bien abajo. */}
           {filteredItems.map(it => (
             <Marker
               key={`${it.type}-${it.id}`}
               position={[it.lat, it.lng]}
               icon={makePin(it.color, it.emoji, selected === it.id, it.img)}
               eventHandlers={{ click: () => { setSelected(it.id); setFlyTo([it.lat, it.lng]); }}}
-            >
-              <Popup closeButton={false}>
-                <div style={{ minWidth: 180, fontFamily: 'Inter, sans-serif' }}>
-                  {it.img && <img src={it.img} alt={it.name}
-                    style={{ width: '100%', height: 80, objectFit: 'cover', borderRadius: 8, marginBottom: 8 }} />}
-                  <strong style={{ fontSize: 13, color: '#111' }}>{it.name}</strong>
-                  <p style={{ fontSize: 11, color: '#6b7280', margin: '4px 0' }}>📍 {it.city}{it.country ? `, ${it.country}` : ''}</p>
-                  {userPos && (
-                    <p style={{ fontSize: 11, color: '#111', fontWeight: 700, margin: '2px 0' }}>
-                      🧭 a {formatearDistancia(distanceKm({ lat: userPos[0], lng: userPos[1] }, { lat: it.lat, lng: it.lng }))} de ti
-                    </p>
-                  )}
-                  {it.genre && <p style={{ fontSize: 11, color: '#6b7280', margin: '2px 0' }}>🎵 {it.genre}</p>}
-                  {it.date && <p style={{ fontSize: 11, color: '#6b7280', margin: '2px 0' }}>📅 {it.date}</p>}
-                  <button
-                    onClick={() => {
-                      if (it.type === 'venue')  navigate(`/venues/${it.id}`);
-                      else if (it.type === 'event')  navigate(`/eventos/${it.id}`);
-                      else if (/^[0-9a-f-]{8,}/i.test(it.id)) navigate(`/p/${it.id}`);
-                      else navigate(`/artistas/${it.id}`);
-                    }}
-                    style={{ width: '100%', background: 'linear-gradient(135deg, #EC4899, #A855F7)', color: 'white', border: 'none', borderRadius: 8, padding: '6px 0', fontSize: 12, fontWeight: 700, cursor: 'pointer', marginTop: 6 }}>
-                    Ver detalles →
-                  </button>
-                </div>
-              </Popup>
-            </Marker>
+            />
           ))}
         </MapContainer>
         </MapErrorBoundary>

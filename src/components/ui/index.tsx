@@ -4,6 +4,7 @@ import { useUIStore } from '../../store/appStore';
 import type { Toast } from '../../store/appStore';
 import { avatarIniciales } from '../../lib/avatarIniciales';
 export { default as AppImage } from './AppImage';
+export { default as FilaChips } from './FilaChips';
 
 // ── BUTTON ─────────────────────────────────────────────────────────────────
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
