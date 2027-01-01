@@ -411,7 +411,54 @@ promete un tiempo de viaje. Darlo exigiría contratar un servicio de rutas.
 
 ---
 
-## Version 1.0.5 (versionCode 7) — 31/12/2026 · ES LA QUE HAY QUE SUBIR
+## Version 1.0.6 (versionCode 8) — 1/1/2027 · ES LA QUE HAY QUE SUBIR
+
+Contiene todo lo de la 1.0.5 **más** lo del 1/1/2027: la flecha de las filas de
+filtros (en «Cerca de mí» y en el mapa se veían 3 de 7 y nada decía que hubiera
+más), el mapa sin la tarjeta duplicada y rota al tocar un pin, y los cuatro
+arreglos de clases y reservas.
+
+**Se sube aunque la prueba cerrada esté en marcha**: subir una versión nueva al
+canal Alpha **NO reinicia los 14 días**, porque el reloj cuenta desde que cada
+persona aceptó, no desde la versión. Los testers reciben la actualización y
+opinan sobre la app ya arreglada, que es lo que interesa.
+
+**No pide ningún permiso nuevo** y la declaración de Seguridad de Datos **no
+cambia**.
+
+Artefacto: ejecución **#23** de «Android Release» → artefacto `bailanow-android`
+(29,3 MB, con el `.aab` firmado y un `.apk` de prueba). Los 19 pasos en verde,
+comprobación de firma incluida. Construida desde `c21758f`.
+
+1. Play Console → **Pruebas** → **Prueba cerrada** → pestaña **Alpha** →
+   **Crear nueva versión**
+2. Sube el `.aab` del artefacto (el `.apk` del zip **no** vale para Play)
+3. Pega las notas de abajo en **Notas de la versión** (`es-ES`)
+4. **Guardar** → **Revisar versión** → **Iniciar lanzamiento en Alpha**
+
+**Nada de producción.**
+
+```
+<es-ES>
+Mejoras de uso en el móvil.
+
+- Los filtros de "Cerca de mí" y del mapa ya no se cortan por el borde: una
+  flecha lleva a los que quedaban escondidos.
+- Al tocar un local en el mapa se abre una sola ficha, completa y bien
+  colocada.
+- Los botones flotantes ya no se montan unos encima de otros ni tapan la
+  barra de navegación de abajo.
+- Cada local dice a cuántos kilómetros está de ti.
+- Reservar una clase ya avisa al profesor y controla las plazas de verdad.
+- La app responde al tacto: vibración corta al pulsar, y los avisos suenan
+  y vibran al llegar.
+- Todos los textos y botones cumplen el contraste mínimo de accesibilidad.
+</es-ES>
+```
+
+---
+
+## Version 1.0.5 (versionCode 7) — 31/12/2026 · SUPERADA POR LA 1.0.6
 
 Lo mismo que la 1.0.4 **más** la respuesta al tacto: vibración al pulsar y
 sonido cuando llega un aviso con la app abierta. Se construyó aparte porque
