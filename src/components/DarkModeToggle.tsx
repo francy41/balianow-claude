@@ -12,9 +12,11 @@ const DarkModeToggle: React.FC = () => {
   useEffect(() => {
     if (darkMode) {
       document.documentElement.classList.add('dark');
+      document.documentElement.dataset.theme = 'dark';
       localStorage.setItem('bailanow-dark', 'true');
     } else {
       document.documentElement.classList.remove('dark');
+      document.documentElement.dataset.theme = 'light';
       localStorage.setItem('bailanow-dark', 'false');
     }
   }, [darkMode]);

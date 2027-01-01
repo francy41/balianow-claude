@@ -42,6 +42,34 @@
   /* Tinte de sombra: gris cálido, nunca negro puro */
   --shadow-tint: 82 60 74;
 
+
+  /* ── Rediseno 1/1/2027: superficies de la referencia visual ────────────
+     Valores pedidos por la propietaria con sus hex exactos. Son tokens
+     NUEVOS: no pisan --surface ni --ink-*, que sostienen el contraste AA ya
+     medido de toda la app. Quien quiera la piel nueva usa estos. */
+  --ref-fondo: 250 247 252;          /* #FAF7FC */
+  --ref-lavado: 244 232 247;         /* #F4E8F7 */
+  --ref-tarjeta: 255 255 255;        /* #FFFFFF */
+  --ref-borde: 214 51 132;           /* #D63384 con /14 de opacidad */
+  --ref-borde-alfa: 0.14;
+  --ref-texto: 24 14 36;             /* #180E24 */
+  --ref-texto-2: 94 77 110;          /* #5E4D6E */
+  --ref-sombra: 0 10px 28px rgba(42, 12, 64, 0.08);
+  --ref-vineta: transparent;
+
+  /* Degradado de marca de la referencia. OJO AL PRIMER COLOR:
+     #FF2E93 con texto blanco encima da 3,46:1 y AA pide 4,5 — es
+     exactamente el fallo de #EC4899 que se corrigio el 31/12. Por eso hay
+     DOS degradados y no uno:
+       --grad-deco  el de la referencia tal cual, para lo que NO lleva texto
+                    (vinetas, brillos, bordes, la barra del hero).
+       --grad-cta   el mismo recorrido pero arrancando en el rosa de marca,
+                    que si pasa AA. A simple vista no se distinguen.
+     Si algun dia se pone texto blanco sobre --grad-deco, vuelve el fallo. */
+  --grad-deco: linear-gradient(135deg, #FF2E93 0%, #C026D3 55%, #7C3AED 100%);
+  --grad-cta:  linear-gradient(135deg, rgb(var(--brand)) 0%, #C026D3 55%, #7C3AED 100%);
+  --grad-glow: 0 8px 24px -6px rgba(255, 46, 147, 0.45);
+
   /* ── Escalera de la zona inferior ───────────────────────────────────────
      Una sola fuente para TODO lo que flota abajo. Antes cada componente se
      inventaba su hueco (bottom-16, bottom-24, bottom-36, calc(4.5rem+safe)…)
@@ -98,7 +126,21 @@
   --brand-secondary: 192 38 211;
   --brand-dark: 131 24 67;
 
+
   --shadow-tint: 0 0 0;
+
+  /* Rediseno 1/1/2027 — superficies de la referencia, version oscura */
+  --ref-fondo: 11 7 16;              /* #0B0710 */
+  --ref-fondo-2: 18 10 25;           /* #120A19 */
+  --ref-lavado: 27 16 38;            /* #1B1026 */
+  --ref-tarjeta: 27 16 38;           /* #1B1026 */
+  --ref-borde: 255 79 163;           /* #FF4FA3 con /22 */
+  --ref-borde-alfa: 0.22;
+  --ref-texto: 255 255 255;
+  --ref-texto-2: 201 184 216;        /* #C9B8D8 */
+  --ref-sombra: 0 10px 28px rgba(0, 0, 0, 0.45);
+  /* La vineta solo existe en oscuro: sobre el fondo claro ensuciaria. */
+  --ref-vineta: radial-gradient(120% 80% at 50% 0%, rgba(192,38,211,0.16) 0%, rgba(255,46,147,0.08) 38%, transparent 72%);
 }
 
 /* ── GameHUD animations ─────────────────────────────────────────── */
@@ -812,4 +854,97 @@ html.dark .leaflet-control-attribution a { color: #9ec9ff !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-\[bn-sheet_\.28s_cubic-bezier\(\.22\2c 1\2c \.36\2c 1\)\] { animation: none; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   REDISEÑO 1/1/2027 — piel de la referencia visual
+   Clases nuevas que NO pisan nada: quien no las use se comporta igual que
+   antes. La transición de tema va aquí y no en cada componente para que
+   cambiar de claro a oscuro no dé un salto seco.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Transición suave de tema. Se excluyen transform y opacity a propósito:
+   animar el transform de TODO hace que los menús y los modales entren
+   flotando, que no es lo que se pide. */
+html[data-theme] body,
+html[data-theme] .ref-card,
+html[data-theme] .ref-superficie {
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] body,
+  html[data-theme] .ref-card,
+  html[data-theme] .ref-superficie { transition: none; }
+}
+
+/* Viñeta radial del fondo. Es un pseudoelemento fijo y `pointer-events:none`
+   para que no intercepte ni un clic. En claro la variable vale `transparent`,
+   así que la misma regla sirve para los dos temas sin un `dark:` suelto. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--ref-vineta);
+}
+
+/* Tarjeta de la referencia: cristal en oscuro, papel en claro. */
+.ref-card {
+  background: rgb(var(--ref-tarjeta) / 0.92);
+  border: 1px solid rgb(var(--ref-borde) / var(--ref-borde-alfa));
+  box-shadow: var(--ref-sombra);
+  border-radius: 1rem;
+  /* `backdrop-filter` solo donde hay algo detrás que desenfocar. En claro el
+     fondo es casi plano y el desenfoque solo cuesta GPU. */
+}
+html.dark .ref-card {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* CTA con degradado. Usa --grad-cta (el que pasa AA), nunca --grad-deco. */
+.ref-cta {
+  background-image: var(--grad-cta);
+  color: #fff;
+  box-shadow: var(--grad-glow);
+}
+.ref-cta:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) { .ref-cta:active { transform: none; } }
+
+/* Distintivo EN DIRECTO / LIVE. El punto late; el texto no se mueve, porque
+   un texto que palpita no se puede leer. */
+.ref-live { background-image: var(--grad-deco); color: #fff; }
+.ref-live > .punto { animation: refLatido 1.8s ease-in-out infinite; }
+@keyframes refLatido { 0%, 100% { opacity: 1 } 50% { opacity: 0.35 } }
+@media (prefers-reduced-motion: reduce) { .ref-live > .punto { animation: none } }
+
+/* Esqueleto con brillo del tema, no gris fijo. */
+.ref-skeleton {
+  background: linear-gradient(90deg,
+    rgb(var(--ref-lavado)) 0%,
+    rgb(var(--ref-borde) / 0.10) 50%,
+    rgb(var(--ref-lavado)) 100%);
+  background-size: 200% 100%;
+  animation: refBrillo 1.4s ease-in-out infinite;
+}
+@keyframes refBrillo { 0% { background-position: 200% 0 } 100% { background-position: -200% 0 } }
+@media (prefers-reduced-motion: reduce) { .ref-skeleton { animation: none } }
+
+/* Marco del icono 3D: iluminación interior, no un borde plano. El degradado
+   va del blanco al color del tono por dentro, así que el icono parece estar
+   dentro de una caja con luz y no pegado encima. */
+.cat-burbuja--3d {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 30% 12%, rgba(255,255,255,0.55) 0%, transparent 55%),
+    rgb(var(--ref-tarjeta));
+  border: 1px solid rgb(var(--ref-borde) / var(--ref-borde-alfa));
+  box-shadow: var(--ref-sombra);
+}
+html.dark .cat-burbuja--3d {
+  background:
+    radial-gradient(120% 90% at 30% 12%, rgba(255,79,163,0.18) 0%, transparent 58%),
+    rgb(var(--ref-tarjeta));
 }

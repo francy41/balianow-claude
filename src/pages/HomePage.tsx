@@ -33,6 +33,7 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { useHomeModules } from '../hooks/useHomeModules';
 import { useJsonLd, organizationLd, websiteLd } from '../lib/structuredData';
 import { isAdmin as isAdminUser } from '../lib/permissions';
+import Icono3D from '../components/ui/Icono3D';
 import { IconoCategoria, iconoDeCategoria } from '../components/ui/IconosCategoria';
 import { HeroIlustracion } from '../components/ui/HeroIlustracion';
 import { avatarIniciales } from '../lib/avatarIniciales';
@@ -1357,9 +1358,9 @@ const DynamicCategoriesSection: React.FC<{ navigate: any }> = ({ navigate }) => 
           transition-transform duration-200 hover:-translate-y-0.5"
         style={{ ['--tono' as any]: c }}
       >
-        <span className="cat-burbuja w-full aspect-square rounded-[28px] grid place-items-center
-            transition-transform duration-200 group-hover:scale-[1.04]">
-          <IconoCategoria route={cat.route} emoji={cat.icon} size={52} />
+        <span className="cat-burbuja cat-burbuja--3d w-full aspect-square rounded-2xl grid place-items-center
+            transition-transform duration-200 group-hover:scale-[1.03] group-active:scale-[1.03]">
+          <Icono3D route={cat.route} emoji={cat.icon} size={52} />
         </span>
         <span className="w-full text-xs font-extrabold leading-[1.15] text-center text-balance hyphens-auto break-words
             text-ink-primary">

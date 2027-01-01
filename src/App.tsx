@@ -134,6 +134,15 @@ const App: React.FC = () => {
   useEffect(() => {
     if (localStorage.getItem('bailanow-dark') === 'true') {
       document.documentElement.classList.add('dark');
+      // `data-theme` va ADEMAS de la clase `dark`, nunca en su lugar: de la
+      // clase cuelgan cientos de variantes `dark:` de Tailwind en toda la
+      // app, y cambiarla por el atributo las apagaria todas de golpe.
+      document.documentElement.dataset.theme = 'dark';
+    } else {
+      // También en claro: la transición suave de tema cuelga de
+      // `html[data-theme]`, así que sin el atributo el primer cambio de
+      // claro a oscuro daría un salto seco.
+      document.documentElement.dataset.theme = 'light';
     }
   }, []);
 
