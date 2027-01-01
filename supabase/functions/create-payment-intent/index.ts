@@ -229,6 +229,15 @@ serve(async (req) => {
           id: s.sellerId, gross: s.gross, net: s.net, rate: s.rate
         }))),
         ...(typeof metadata === 'object' && metadata !== null ? metadata as Record<string, string> : {}),
+        // EXPLÍCITO y el último, para que no pueda colarse por `metadata`.
+        // Quién vendió la operación solo puede decirlo el cliente (es quien
+        // sabe por qué enlace llegó), pero se valida la forma aquí y quien
+        // cobra de verdad se decide en la base de datos: el reparto solo paga
+        // a un vendedor con acuerdo ACEPTADO por el titular de ese servicio,
+        // así que un id inventado no cobra nada.
+        ...(typeof (metadata as any)?.vendedorId === 'string'
+            && /^[0-9a-f-]{36}$/i.test((metadata as any).vendedorId)
+          ? { vendedorId: (metadata as any).vendedorId } : {}),
       },
       description: `BailaNow — ${items.length} servicio(s)`,
       statement_descriptor_suffix: 'BAILANOW',
@@ -240,7 +249,10 @@ serve(async (req) => {
         paymentIntentId: paymentIntent.id,
         sellerBreakdown,
         amount: totalCents,
-        platformFee: Math.round(totalCents * PLATFORM_FEE_RATE),
+        // Suma exacta de las comisiones del reparto. Antes multiplicaba por un
+        // tipo plano que ya no existe: al quitarlo, esta línea habría reventado
+        // en ejecución, y `npx tsc --noEmit` NO revisa las Edge Functions.
+        platformFee: sellerBreakdown.reduce((a, s) => a + s.commission, 0),
       }),
       { headers: { ...corsH, 'Content-Type': 'application/json' } }
     );

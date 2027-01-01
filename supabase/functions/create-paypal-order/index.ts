@@ -137,7 +137,12 @@ serve(async (req) => {
       });
     }
 
-    const sellerMap = new Map<string, { name: string; gross: number }>();
+    // Agrupado por vendedor Y concepto, igual que create-payment-intent. Con
+    // una sola clave por vendedor se aplicaba el concepto del PRIMER servicio
+    // del carrito a todos los suyos: hoy no se nota porque los tipos coinciden,
+    // pero el dia que cursos suba a 20% las dos pasarelas cobrarian distinto
+    // sobre el mismo carrito.
+    const sellerMap = new Map<string, { sid: string; name: string; gross: number; concepto: string }>();
     const lineas: { nombre: string; importe: number }[] = [];
     let totalCents = 0;
     for (const id of serviceIds as string[]) {
@@ -156,9 +161,11 @@ serve(async (req) => {
       }
       const itemCents = Math.round(precio * 100);
       totalCents += itemCents;
-      const prev = sellerMap.get(sid);
+      const concepto = conceptoDe(s.category);
+      const clave = `${sid}|${concepto}`;
+      const prev = sellerMap.get(clave);
       if (prev) prev.gross += itemCents / 100;
-      else sellerMap.set(sid, { name: '', gross: itemCents / 100, category: s.category });
+      else sellerMap.set(clave, { sid, name: '', gross: itemCents / 100, concepto });
       lineas.push({ nombre: String(s.title ?? s.name ?? 'Servicio BailaNow'), importe: itemCents / 100 });
     }
 
@@ -230,18 +237,18 @@ serve(async (req) => {
     // venta por PayPal habría pagado la centésima parte de lo que toca, sin un
     // solo error a la vista. Si se vuelve a tocar, que siga en céntimos.
     const sellerBreakdown: Array<Record<string, unknown>> = [];
-    for (const [id, s] of sellerMap.entries()) {
-      const concepto = conceptoDe((s as any).category);
+    for (const [clave, s] of sellerMap.entries()) {
+      const concepto = s.concepto;
       let pct = TIPO_DE_RESPALDO;
       const { data: p, error: errP } = await admin
-        .rpc('comision_para_venta', { p_vendedor: id, p_concepto: concepto });
+        .rpc('comision_para_venta', { p_vendedor: s.sid, p_concepto: concepto });
       if (errP || p === null || p === undefined || !Number.isFinite(Number(p))) {
-        console.error('[create-paypal-order] No se pudo leer la comision de', id, errP?.message);
+        console.error('[create-paypal-order] No se pudo leer la comision de', clave, errP?.message);
       } else { pct = Number(p); }
       const grossCent = Math.round(Number(s.gross) * 100);
       const commissionCent = Math.round(grossCent * pct / 100);
       sellerBreakdown.push({
-        sellerId: id,
+        sellerId: s.sid,
         sellerName: s.name,
         gross: grossCent,
         commission: commissionCent,
