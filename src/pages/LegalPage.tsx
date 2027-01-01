@@ -1,4 +1,5 @@
 import React from 'react';
+import IdentidadLegal from '../components/IdentidadLegal';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Shield, FileText, Cookie, Building2, DollarSign, ShoppingBag, Users, UserX } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -6,8 +7,20 @@ import ELIMINAR from '../seo/eliminar-cuenta.json';
 
 type LegalType = 'terminos' | 'privacidad' | 'cookies' | 'aviso' | 'reembolsos' | 'vendedores' | 'conducta' | 'eliminar-cuenta';
 
-const LAST_UPDATE = 'Mayo 2026';
-const COMPANY_FULL = 'BailaNow SL';
+// Se actualiza CADA VEZ que cambia el texto. El 1/1/2027 se añadieron cinco
+// secciones nuevas a las condiciones de vendedores (comision modificable,
+// relaciones publicas y promotores, partners de ciudad y pais, afiliados y
+// reclamaciones) y la fecha seguia diciendo mayo. Una fecha que miente deja
+// sin valor el preaviso de 15 dias: no se puede probar cuando entro un cambio.
+const LAST_UPDATE = 'Enero 2027';
+// NO se afirma forma juridica. Decia 'BailaNow SL', o sea una sociedad
+// limitada concreta, y nadie lo habia comprobado; si el titular es autonoma,
+// eso es falso en una pagina publica. La denominacion real, el NIF y los datos
+// registrales salen de `site_config.datos_fiscales` (vista `identidad_legal`),
+// que rellena el propietario en SuperAdmin -> Facturacion. Es el mismo
+// criterio que ya seguia `emitir_factura`, que se niega a emitir sin ellos:
+// un dato fiscal inventado no es un dato incompleto, es una declaracion falsa.
+const COMPANY_FULL = 'BailaNow';
 // Las cuatro apuntan a hola@ porque es LA UNICA que existe. Comprobado contra
 // Cloudflare Email Routing el 30/12/2026: la zona tiene una sola regla activa,
 // hola@bailanow.com -> la cuenta del propietario, y la regla "catch-all" está
@@ -30,7 +43,10 @@ const COMPANY_EMAIL = 'hola@bailanow.com';
 const PRIVACY_EMAIL = 'hola@bailanow.com';
 const DPO_EMAIL = 'hola@bailanow.com';
 const SUPPORT_EMAIL = 'hola@bailanow.com';
-const COMPANY_ADDRESS = 'Madrid, España';
+// 'Madrid, España' es una ciudad, no un domicilio, y el art. 10 de la LSSI
+// pide el domicilio. El real lo pinta <IdentidadLegal/> desde la base de
+// datos; esto es solo el respaldo mientras no este relleno.
+const COMPANY_ADDRESS = 'España';
 const DOMAIN = 'bailanow.com';
 const COMMISSION_DEFAULT = '15%';
 const COMMISSION_PREMIUM = '8%';
@@ -49,7 +65,7 @@ const CONTENT: Record<LegalType, LegalDoc> = {
     sections: [
       {
         heading: '1. Identificación del Titular (LSSI-CE)',
-        body: `En cumplimiento del artículo 10 de la Ley 34/2002, de 11 de julio, de Servicios de la Sociedad de la Información y Comercio Electrónico:\n\n• Titular: ${COMPANY_FULL}\n• Domicilio: ${COMPANY_ADDRESS}\n• Email: ${COMPANY_EMAIL}\n• Dominio: ${DOMAIN}\n• Inscrita en el Registro Mercantil correspondiente.`,
+        body: `En cumplimiento del artículo 10 de la Ley 34/2002, de 11 de julio, de Servicios de la Sociedad de la Información y Comercio Electrónico:\n\n• Titular: ${COMPANY_FULL}\n• Domicilio: ${COMPANY_ADDRESS}\n• Email: ${COMPANY_EMAIL}\n• Dominio: ${DOMAIN}`,
       },
       {
         heading: '2. Descripción del Servicio',
@@ -232,7 +248,7 @@ const CONTENT: Record<LegalType, LegalDoc> = {
     sections: [
       {
         heading: 'Identificación del Titular',
-        body: `• Denominación: ${COMPANY_FULL}\n• Domicilio social: ${COMPANY_ADDRESS}\n• Correo electrónico: ${COMPANY_EMAIL}\n• Dominio web: https://${DOMAIN}\n• Inscrita en el Registro Mercantil correspondiente (datos disponibles a solicitud).`,
+        body: `• Denominación: ${COMPANY_FULL}\n• Domicilio social: ${COMPANY_ADDRESS}\n• Correo electrónico: ${COMPANY_EMAIL}\n• Dominio web: https://${DOMAIN}`,
       },
       {
         heading: 'Objeto',
@@ -516,6 +532,8 @@ const LegalPage: React.FC = () => {
         <p className="text-xs text-ink-tertiary mb-4">
           Última actualización: {LAST_UPDATE} · {COMPANY_FULL} · {COMPANY_EMAIL}
         </p>
+
+        {(legalType === 'aviso' || legalType === 'privacidad' || legalType === 'terminos') && <IdentidadLegal />}
 
         {content.intro && (
           <div className="mb-8 p-4 bg-pink-50 dark:bg-pink-900/20 border-l-4 border-brand rounded-r-lg">

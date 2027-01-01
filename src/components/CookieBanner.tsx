@@ -1,16 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { Cookie, X, Check, Settings } from 'lucide-react';
 
-const COOKIE_KEY = 'bailanow-cookie-consent';
+import { COOKIE_KEY, guardarConsentimiento, type PrefsCookies } from '../lib/consent';
 
 type ConsentState = 'accepted' | 'rejected' | 'custom' | null;
 
-interface Prefs { analytics: boolean; marketing: boolean }
+type Prefs = PrefsCookies;
 
 const CookieBanner: React.FC = () => {
   const [visible, setVisible] = useState(false);
   const [showCustom, setShowCustom] = useState(false);
-  const [prefs, setPrefs] = useState<Prefs>({ analytics: true, marketing: false });
+  // Las dos DESMARCADAS. Venia `analytics: true`, o sea premarcada, y eso no
+  // es consentimiento: el RGPD pide una accion afirmativa clara, y una casilla
+  // ya puesta no lo es. Ademas el banner tarda 1 s en salir, asi que quien
+  // cerraba antes quedaba medido sin haber tocado nada.
+  const [prefs, setPrefs] = useState<Prefs>({ analytics: false, marketing: false });
 
   useEffect(() => {
     const stored = localStorage.getItem(COOKIE_KEY);
@@ -33,10 +37,13 @@ const CookieBanner: React.FC = () => {
   }, []);
 
   const save = (state: ConsentState, customPrefs?: Prefs) => {
-    localStorage.setItem(COOKIE_KEY, JSON.stringify({ state, prefs: customPrefs || prefs, date: new Date().toISOString() }));
+    if (!state) return;
+    // Guardar y avisar van juntos en `guardarConsentimiento`, para que no
+    // pueda quedarse una cosa sin la otra. El aviso es lo que hace que la
+    // analitica arranque (o se apague y borre su identificador) al momento,
+    // sin recargar.
+    guardarConsentimiento(state, customPrefs || prefs);
     setVisible(false);
-    // Avisa a otros componentes (ej. botón de donación) que el banner ya no ocupa el borde inferior.
-    window.dispatchEvent(new Event('bn:cookie-consent'));
   };
 
   if (!visible) return null;

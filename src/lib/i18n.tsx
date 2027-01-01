@@ -145,6 +145,18 @@ const I18nContext = createContext<I18nContextValue>({
   lang: 'es', setLang: () => {}, t: (k) => k, rtl: false,
 });
 
+// ── POR QUE `lang` NO SIGUE AL IDIOMA DE LA INTERFAZ ─────────────────────
+// `lang` tiene que decir en que idioma esta EL CONTENIDO, no en cual se
+// prefiere la interfaz. Y el contenido de BailaNow esta en espanol: las
+// fichas, las descripciones, el blog y las paginas legales salen de la base
+// de datos en espanol, y aqui solo hay 9 cadenas traducidas (de, it, ja y ko
+// ni eso: caen al espanol). Poner lang="de" en una pagina entera en espanol
+// es el fallo 3.1.1 de WCAG, nivel A: un lector de pantalla pronunciaria el
+// espanol con fonetica alemana, que para una persona ciega es inservible. Y
+// le dice a Google que la pagina es alemana.
+// El dia que la traduccion sea real, que `lang` vuelva a seguir al idioma.
+const IDIOMA_DEL_CONTENIDO: LangCode = 'es';
+
 export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [lang, setLangState] = useState<LangCode>('es');
 
@@ -155,13 +167,13 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try { localStorage.setItem(STORAGE_KEY, l); } catch { /* noop */ }
     const rtl = LANGUAGES.find(x => x.code === l)?.rtl ?? false;
     document.documentElement.dir = rtl ? 'rtl' : 'ltr';
-    document.documentElement.lang = l;
+    document.documentElement.lang = IDIOMA_DEL_CONTENIDO;
   }, []);
 
   useEffect(() => {
     const rtl = LANGUAGES.find(x => x.code === lang)?.rtl ?? false;
     document.documentElement.dir = rtl ? 'rtl' : 'ltr';
-    document.documentElement.lang = lang;
+    document.documentElement.lang = IDIOMA_DEL_CONTENIDO;
   }, [lang]);
 
   const t = useCallback((key: string) => {

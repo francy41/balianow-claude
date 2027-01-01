@@ -3851,6 +3851,105 @@ de arreglar lo que sale en una, comprobar que sale de nuestro código.
 Front: `src/components/ui/FilaChips.tsx`, `src/pages/NearMePage.tsx`,
 `src/pages/MapPage.tsx`
 
+## El banner de cookies era DECORATIVO: rechazar no servía de nada (1/1/2027)
+Primer punto de la lista de cumplimiento legal que pidió la propietaria. Es el
+que tiene riesgo de sanción real en España, y el diagnóstico salió de leer tres
+ficheros, no de suponerlo:
+
+- **`initAnalytics()` se ejecutaba al cargar el módulo** en `main.tsx`, o sea
+  **antes de que el banner se enseñara** — que además espera 1 segundo. Con
+  `VITE_GA_ID` puesto, Google Analytics ya había dejado sus cookies cuando el
+  usuario veía la pregunta.
+- **`RouteAnalytics` registraba cada visita sin mirar el consentimiento**, y
+  guardaba un identificador propio (`bn_sid`) en `localStorage`.
+- **El evento `bn:cookie-consent` solo lo escuchaba el botón de donar.** La
+  analítica no se enteraba de nada.
+- **La casilla «analytics» venía PREMARCADA**, que por sí solo ya no es
+  consentimiento: el RGPD pide una acción afirmativa clara.
+
+**Medido en un navegador de verdad, antes y después** — no razonado:
+
+| | ANTES | AHORA |
+|---|---|---|
+| sin contestar nada | 2 peticiones · `bn_sid` SÍ | **0 · no** |
+| pulsando **Rechazar** | 2 peticiones · `bn_sid` SÍ | **0 · no** |
+| pulsando Aceptar | 2 peticiones · `bn_sid` SÍ | 1 · sí |
+
+O sea que medía **exactamente igual contestaras lo que contestaras**. Tener el
+banner y no respetarlo es peor que no tenerlo, porque demuestra que se sabía
+que hacía falta permiso (art. 22.2 de la LSSI).
+
+- **La analítica PROPIA también se cierra, y es lo que menos se espera.** Que
+  los datos se queden en nuestro Supabase no la hace «estrictamente necesaria»:
+  lo que la norma mira es si se guarda algo en el dispositivo, y ahí se guarda
+  `bn_sid`. **El panel de superadmin verá menos visitas, y es correcto.**
+- **Retirar el permiso borra el rastro** (`limpiarRastrosAnalitica`): sin eso,
+  revocar no quitaría el identificador que ya tiene y seguiría siendo el mismo
+  dispositivo reconocible.
+- **No hace falta recargar**: el banner avisa por el evento y la medición
+  arranca o se apaga al momento.
+- Una sola fuente, `src/lib/consent.ts`. El banner tenía su propia copia de la
+  clave de `localStorage` y de la forma del objeto.
+
+## Las páginas legales declaraban una sociedad que nadie ha comprobado
+Segundo hallazgo de la misma auditoría, y el más serio. `LegalPage.tsx`
+afirmaba en una página pública:
+
+| lo que decía | qué es |
+|---|---|
+| «BailaNow **SL**» | una forma jurídica concreta |
+| «**Inscrita en el Registro Mercantil** correspondiente» | una inscripción |
+| «Domicilio: Madrid, España» | eso es una ciudad, no un domicilio |
+| **ningún NIF** | y el art. 10 de la LSSI lo exige |
+
+Es **exactamente el criterio que el proyecto ya tenía escrito** para las
+facturas —*«una factura con un NIF inventado no es una factura incompleta, es
+un documento falso»*— aplicado al revés: ahí `emitir_factura()` se niega a
+emitir sin datos, y aquí la web los inventaba.
+
+- Ahora salen de **`site_config.datos_fiscales`**, la MISMA fila que usa la
+  facturación, por la vista pública **`identidad_legal`**. Una sola fuente: dos
+  copias se separan en la primera edición, y separarse aquí significa que la
+  factura diga una cosa y la web otra.
+- **`site_config` sigue sin ser legible entera.** La vista va con
+  `security_invoker = false` y expone SOLO los campos que la ley manda
+  publicar, que es el patrón de `tv_lessons_publicas`. Comprobado con
+  `set local role anon`: la vista **1 fila**, `site_config.datos_fiscales`
+  **0 filas**.
+- **Mientras estén vacíos no se inventa nada y se dice en la propia página**,
+  no en un panel que nadie abre. Probado en navegador los dos estados:
+  vacía → sale el aviso de datos pendientes · rellena → sale el bloque con NIF
+  y domicilio.
+- **`LAST_UPDATE` decía «Mayo 2026»** con cinco secciones añadidas el 1/1/2027.
+  Una fecha que miente **deja sin valor el preaviso de 15 días** que se acababa
+  de montar: no se puede probar cuándo entró un cambio.
+
+### `lang` decía el idioma del navegador sobre contenido en español
+`i18n.tsx` ponía `document.documentElement.lang` con el idioma detectado. Suena
+correcto y no lo es: **la traducción son 9 cadenas**, y `de`, `it`, `ja` y `ko`
+tienen **cero** (caen al español). Así que a un alemán se le declaraba
+`lang="de"` en una página entera en español.
+
+- Es el fallo **3.1.1 de WCAG, nivel A**: un lector de pantalla pronuncia el
+  español con fonética alemana, que para una persona ciega es inservible. Y le
+  dice a Google que la página es alemana.
+- `lang` pasa a ser **el idioma del CONTENIDO** (`es`). El día que la
+  traducción sea real, que vuelva a seguir al idioma elegido.
+- **`dir="rtl"` sigue como estaba y es un problema aparte**: con el navegador
+  en árabe voltea la maquetación de una página en español. Cambiarlo es tocar
+  el diseño, así que es decisión del propietario.
+
+### Lo que la auditoría comprobó y NO había que tocar
+Medido con Playwright en 7 rutas, no estimado: **0 imágenes sin ALT, 0 botones
+sin nombre accesible, 0 campos sin etiqueta, 0 enlaces sin texto** y un solo
+`<h1>` por página. Cuatro `<img>` del código no llevan `alt` y los cuatro son
+decorativos dentro de un contenedor ya etiquetado.
+
+Al formulario de newsletter se le añadió el **enlace a la política de
+privacidad** con responsable y finalidad: el art. 13 del RGPD obliga a informar
+en el momento de recoger el dato, y la AEPD lo admite «por capas» —una frase
+corta y el detalle a un clic—, pero sin el enlace la capa corta se queda sola.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo

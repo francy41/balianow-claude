@@ -4,12 +4,25 @@ import App from './App';
 import './index.css';
 import { initSentry } from './lib/sentry';
 import { initAnalytics } from './lib/analytics';
+import { hayConsentimientoAnalitica, limpiarRastrosAnalitica } from './lib/consent';
 import { I18nProvider } from './lib/i18n';
 
 // Sentry: captura errores reales en producción (no-op en DEV o si falta DSN)
 initSentry();
-// Google Analytics 4 (no-op si no hay VITE_GA_ID)
+// Google Analytics 4. No-op si no hay VITE_GA_ID y, sobre todo, no-op
+// MIENTRAS NO HAYA CONSENTIMIENTO: `initAnalytics` lo comprueba dentro. Se
+// sigue llamando aqui para el caso de quien ya lo acepto en una visita
+// anterior; el banner vuelve a llamarla al aceptar, para no obligar a
+// recargar la pagina.
 initAnalytics();
+// Si el usuario acepta (o lo retira) durante la visita, se reacciona sin
+// recargar: arranca la medicion, o se borran los rastros que hubiera.
+if (typeof window !== 'undefined') {
+  window.addEventListener('bn:cookie-consent', () => {
+    if (hayConsentimientoAnalitica()) initAnalytics();
+    else limpiarRastrosAnalitica();
+  });
+}
 
 // ── Production log suppression + Anti-tampering ────────────────────────────
 if (!import.meta.env.DEV) {

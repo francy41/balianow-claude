@@ -2,11 +2,17 @@
 // Sin esa variable, todo es no-op (no carga nada, no rastrea).
 
 import { supabase } from './supabase';
+import { hayConsentimientoAnalitica } from './consent';
 
 const GA_ID = import.meta.env.VITE_GA_ID as string | undefined;
 let inited = false;
 
 export function initAnalytics() {
+  // SIN CONSENTIMIENTO NO SE CARGA NADA. Antes esta funcion se llamaba al
+  // cargar `main.tsx`, o sea antes de que el banner se enseñara siquiera (que
+  // ademas espera 1 segundo): Google Analytics ya habia puesto sus cookies
+  // cuando el usuario veia la pregunta. Eso es el articulo 22.2 de la LSSI.
+  if (!hayConsentimientoAnalitica()) return;
   if (inited || !GA_ID || typeof window === 'undefined') return;
   inited = true;
   const s = document.createElement('script');
@@ -28,6 +34,10 @@ export function initAnalytics() {
 // bloquea la navegación ni lanza errores visibles (si la tabla aún no existe
 // o RLS lo rechaza, simplemente se ignora).
 function getSessionId(): string {
+  // El identificador de sesion ES un identificador: guardarlo en el
+  // dispositivo sin permiso es justo lo que la norma prohibe, aunque sea
+  // propio y no de Google.
+  if (!hayConsentimientoAnalitica()) return '';
   try {
     let sid = localStorage.getItem('bn_sid');
     if (!sid) {
@@ -43,6 +53,7 @@ function getSessionId(): string {
 }
 
 function trackPageviewSupabase(path: string) {
+  if (!hayConsentimientoAnalitica()) return;
   try {
     supabase
       .from('page_views')
@@ -58,7 +69,14 @@ function trackPageviewSupabase(path: string) {
 }
 
 export function trackPageview(path: string) {
-  // 1) Analítica propia (siempre activa → alimenta el panel de superadmin)
+  // Sin permiso no se mide NADA, ni siquiera la analitica propia. Que los
+  // datos se queden en nuestro servidor no la convierte en necesaria: lo que
+  // la norma mira es si se guarda o se lee algo en el dispositivo, y aqui se
+  // guarda `bn_sid`. El panel de superadmin vera menos visitas, y es correcto
+  // que asi sea.
+  if (!hayConsentimientoAnalitica()) return;
+
+  // 1) Analitica propia (alimenta el panel de superadmin)
   trackPageviewSupabase(path);
 
   // 2) Google Analytics (solo si VITE_GA_ID está definido)
@@ -72,6 +90,7 @@ export function trackPageview(path: string) {
 }
 
 export function trackEvent(name: string, params?: Record<string, unknown>) {
+  if (!hayConsentimientoAnalitica()) return;
   const w = window as any;
   if (!GA_ID || !w.gtag) return;
   w.gtag('event', name, params || {});

@@ -9,6 +9,7 @@
  *
  * Si no hay nada configurado, no se renderiza nada (return null).
  */
+import { Link } from 'react-router-dom';
 import React, { useEffect, useState } from 'react';
 import { Mail, Send, CheckCircle, Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -194,8 +195,18 @@ const NewsletterForm: React.FC<Props> = ({
         </div>
         {error && <p className="text-xs text-red-500">{error}</p>}
         {/* 10px sobre tinte rosa: ink-tertiary da 3,8:1, ink-secondary 6,1:1. */}
+        {/* El enlace a la política NO es decorativo: el artículo 13 del RGPD
+            exige informar de quién trata los datos y para qué en el mismo
+            momento de recogerlos, y la AEPD admite hacerlo "por capas" —una
+            frase corta aquí y el detalle a un clic—. Sin el enlace, la capa
+            corta se queda sola y el formulario recoge un correo sin haber
+            informado de nada. */}
         <p className="text-[10px] text-ink-secondary dark:text-gray-500">
           Al suscribirte aceptas recibir emails de BailaNow. Cancela cuando quieras.
+          Responsable: BailaNow · Finalidad: enviarte novedades ·{' '}
+          <Link to="/legal/privacidad" className="underline hover:text-accent">
+            Política de privacidad
+          </Link>
         </p>
       </form>
     </div>
