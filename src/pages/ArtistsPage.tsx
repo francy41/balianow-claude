@@ -4,7 +4,21 @@ import { MapPin, Users, CheckCircle, Radio } from 'lucide-react';
 import { supabase, PUBLIC_PROFILE_COLUMNS } from '../lib/supabase';
 import { fixText } from '../lib/text';
 
-// Etiqueta del tipo de artista en español (la BD guarda el valor en inglés)
+// Etiqueta del tipo de artista en español (la BD guarda el valor en inglés).
+//
+// ESTA TABLA ES LA UNICA FUENTE: la usan el rotulo de la tarjeta, el chip del
+// filtro y la traduccion del `?tipo=` de la URL. Hasta el 1/1/2027 habia DOS
+// tablas distintas y se contradecian: aqui `singer` era "Cantante" y en
+// `tipoToLabel` era "Artista". O sea que la tarjeta de un cantante ponia
+// "Cantante" y sin embargo solo salia al filtrar por "Artista" — y "Cantante"
+// ni siquiera estaba entre las opciones del filtro, asi que no habia forma de
+// encontrarlo. Con una sola tabla eso no puede volver a pasar.
+//
+// Los tipos que hay HOY en la base de datos (1/1/2027): dancer 25, dj 10,
+// band 3, instructor 3, singer 2 en `artists`; y artist 4, dj 2, dancer 2
+// entre los perfiles. `artist` NO existe en la tabla `artists`, asi que la
+// categoria "Artistas" del home se sostiene sobre los cantantes y los
+// perfiles, no sobre ella.
 const TYPE_LABELS: Record<string, string> = {
   dj: 'DJ', dancer: 'Bailarín/a', singer: 'Cantante', musician: 'Músico/a',
   band: 'Banda', instructor: 'Instructor/a', artist: 'Artista', animador: 'Animador/a',
@@ -43,7 +57,15 @@ interface DbArtist {
   userId?: string;
 }
 
-const TYPES = ['Todos', 'Artista', 'DJ', 'Bailarín/a', 'Músico/a', 'Banda', 'Instructor/a', 'Animador/a'];
+// Las opciones del filtro salen de TYPE_LABELS, no de una lista escrita a
+// mano: una lista aparte es como "Cantante" acabo sin chip propio pese a
+// existir en los datos. El orden se fija aqui; lo que no este, va al final.
+const ORDEN_TIPOS = ['Artista', 'Bailarín/a', 'DJ', 'Cantante', 'Banda', 'Instructor/a', 'Músico/a', 'Animador/a'];
+const TYPES = ['Todos', ...Array.from(new Set(Object.values(TYPE_LABELS)))
+  .sort((a, b) => {
+    const ia = ORDEN_TIPOS.indexOf(a), ib = ORDEN_TIPOS.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  })];
 
 const normalizeRoleToType = (role: string): DbArtist['type'] | null => {
   const r = String(role || '').toLowerCase();
@@ -97,15 +119,9 @@ const ArtistsPage: React.FC = () => {
     } catch (e: any) { log.push(`/profiles EXCEPTION: ${e.message}`); }
     setDebugInfo(log.join('\n'));
   };
-  const tipoToLabel = (tp: string) =>
-    tp === 'dj' ? 'DJ' :
-    tp === 'dancer' ? 'Bailarín/a' :
-    tp === 'artist' ? 'Artista' :
-    tp === 'singer' ? 'Artista' :   // Cantantes se fusionan en "Artistas"
-    tp === 'musician' ? 'Músico/a' :
-    tp === 'instructor' ? 'Instructor/a' :
-    tp === 'animador' ? 'Animador/a' :
-    tp === 'band' ? 'Banda' : 'Todos';
+  // Misma tabla que el rotulo de la tarjeta. Un `?tipo=` desconocido cae en
+  // 'Todos' a proposito: mejor enseñar todo que una lista vacia sin explicar.
+  const tipoToLabel = (tp: string) => TYPE_LABELS[tp] || 'Todos';
   const [selectedType, setSelectedType] = useState([tipoToLabel(initialType)]);
   // Al navegar entre categorías (DJs, Bailarines…) solo cambia el ?tipo= de la URL,
   // NO se re-monta el componente, así que hay que sincronizar el filtro con el param.
@@ -213,15 +229,11 @@ const ArtistsPage: React.FC = () => {
 
   const filtered = useMemo(() => {
     return items.filter(a => {
-      const matchType = selectedType.includes('Todos') || selectedType.some(t =>
-        (t === 'Artista' && (a.type === 'artist' || a.type === 'singer')) ||
-        (t === 'DJ' && a.type === 'dj') ||
-        (t === 'Bailarín/a' && a.type === 'dancer') ||
-        (t === 'Músico/a' && (a.type as any) === 'musician') ||
-        (t === 'Banda' && a.type === 'band') ||
-        (t === 'Instructor/a' && a.type === 'instructor') ||
-        (t === 'Animador/a' && a.type === 'animador')
-      );
+      // Se compara con la MISMA etiqueta que se pinta en la tarjeta. Antes era
+      // una cadena de comparaciones a mano que habia que ampliar por cada tipo
+      // nuevo, y `singer` estaba metido dentro de 'Artista' aunque su tarjeta
+      // dijera 'Cantante': quien filtraba por lo que leia no encontraba nada.
+      const matchType = selectedType.includes('Todos') || selectedType.includes(typeLabel(a.type));
       const matchGenre = selectedGenre.includes('Todos') || selectedGenre.some(g => a.genre.includes(g));
       const matchCity = selectedCity.includes('Todas') || selectedCity.includes(a.city);
       const matchLive = !onlyLive || a.isLive;

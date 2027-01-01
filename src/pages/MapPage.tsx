@@ -292,7 +292,7 @@ const MapPage: React.FC = () => {
             />
             {search && (
               <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-tertiary">
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             )}
           </div>
@@ -344,11 +344,15 @@ const MapPage: React.FC = () => {
 
           <FlyToPos pos={flyTo} />
 
+          {/* El aro que late vive en `.bn-puck` (src/index.css), no aqui:
+              un `@keyframes` no cabe en un atributo `style` en linea, que es
+              la razon por la que antes era un aro fijo. Azul y no rosa a
+              proposito: en rosa se confundiria con los pines de locales. */}
           {userPos && (
             <Marker position={userPos} icon={L.divIcon({
               className: '',
-              html: `<div style="width:16px;height:16px;background:#3B82F6;border-radius:50%;border:3px solid white;box-shadow:0 0 0 6px rgba(59,130,246,0.3)"></div>`,
-              iconSize: [16, 16], iconAnchor: [8, 8],
+              html: `<div class="bn-puck"></div>`,
+              iconSize: [18, 18], iconAnchor: [9, 9],
             })}>
               <Popup>📍 Estás aquí</Popup>
             </Marker>
@@ -401,7 +405,12 @@ const MapPage: React.FC = () => {
 
       {/* ── SELECTED CARD ── */}
       {selectedItem && (
-        <div className="absolute bottom-[calc(var(--bn-nav-h)+var(--bn-bar-h)+0.75rem)] left-3 right-3 z-[1000] bg-white dark:bg-gray-900 rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
+        <div className="absolute bottom-[calc(var(--bn-nav-h)+var(--bn-bar-h)+0.75rem)] left-3 right-3 z-[1000] bg-white dark:bg-gray-900 rounded-[28px] shadow-[0_20px_50px_-12px_rgba(0,0,0,.45)] border border-gray-100 dark:border-white/10 overflow-hidden animate-[bn-sheet_.28s_cubic-bezier(.22,1,.36,1)]">
+          {/* Asa de la hoja inferior. No arrastra nada —la tarjeta se cierra
+              con la X— pero es lo que hace que se lea como un panel que sube
+              desde abajo y no como un recuadro pegado encima del mapa. Es el
+              detalle de la referencia que mas cambia la sensacion. */}
+          <div className="absolute top-2 left-1/2 -translate-x-1/2 z-10 w-10 h-1 rounded-full bg-white/70" />
           <div className="relative">
             {/* La imagen va SIEMPRE, y no dentro de un `&&`, porque es lo único
                 que da altura a este contenedor: el degradado, la X y el nombre
@@ -409,11 +418,11 @@ const MapPage: React.FC = () => {
                 nombre del local, en blanco, se salía fuera del `overflow-hidden`
                 — o sea que seleccionar un local sin foto daba una tarjeta que no
                 decía de quién era. Comprobado en un navegador, no supuesto. */}
-            <AppImage src={selectedItem.img} alt={selectedItem.name} fallback="landscape" className="w-full h-28 object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+            <AppImage src={selectedItem.img} alt={selectedItem.name} fallback="landscape" className="w-full h-36 object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/25" />
             <button onClick={() => setSelected(null)}
-              className="absolute top-2 right-2 w-7 h-7 bg-black/40 rounded-full flex items-center justify-center text-white">
-              <X className="w-4 h-4" />
+              className="absolute top-2.5 right-2.5 w-9 h-9 bg-black/45 backdrop-blur-sm rounded-full flex items-center justify-center text-white active:scale-90 transition-transform">
+              <X className="w-5 h-5" />
             </button>
             <div className="absolute bottom-2 left-3 right-3 flex items-end justify-between">
               <div>
@@ -442,7 +451,7 @@ const MapPage: React.FC = () => {
                 else if (/^[0-9a-f-]{8,}/i.test(selectedItem.id)) navigate(`/p/${selectedItem.id}`);
                 else navigate(`/artistas/${selectedItem.id}`);
               }}
-              className="bg-brand-orange text-white text-xs font-bold px-4 py-2 rounded-xl active:scale-95 shadow-lg shadow-brand/30">
+              className="bn-toque bg-brand-orange text-white text-sm font-black px-5 min-h-11 rounded-2xl active:scale-95 shadow-lg shadow-brand/40">
               Ver →
             </button>
           </div>

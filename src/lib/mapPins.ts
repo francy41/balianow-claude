@@ -38,7 +38,10 @@ export interface OpcionesPin {
 
 export function pinMapa(o: OpcionesPin): L.DivIcon {
   const sel = !!o.seleccionado;
-  const ancho = sel ? 46 : 38;
+  // Subidos de 38/46 a 44/58 el 1/1/2027. A 38 px la foto del local queda en
+  // 26 px reales y no se distingue de quien sea; el salto al seleccionar era
+  // ademas de solo 8 px, o sea casi invisible. Ahora el elegido destaca.
+  const ancho = sel ? 58 : 44;
   const alto = Math.round(ancho * (56 / 44));
   const id = `bnpin${++secuencia}`;
 

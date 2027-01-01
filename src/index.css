@@ -693,6 +693,35 @@ html.dark .cat-burbuja {
 .cat-tarjeta { border-color: color-mix(in srgb, var(--tono) 22%, transparent); }
 html.dark .cat-tarjeta { border-color: color-mix(in srgb, var(--tono) 45%, transparent); }
 
+/* ── El punto "estas aqui" del mapa ──
+   Antes era un circulo azul plano con un aro fijo. El aro que late es lo que
+   lo hace leerse como una senal viva en vez de como un pin mas, que es la
+   diferencia que se ve en los mapas de las apps de referencia.
+   El aro va en un pseudoelemento y NO en el propio punto: animar el punto
+   moveria tambien su borde blanco y su sombra. Y se calla entero con
+   `prefers-reduced-motion`, igual que el resto de la app. */
+.bn-puck {
+  position: relative;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #60A5FA, #2563EB);
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.35), 0 0 0 1px rgba(37,99,235,.25);
+}
+.bn-puck::after {
+  content: ''; position: absolute; inset: -3px;
+  border-radius: 50%;
+  background: rgba(37,99,235,.28);
+  animation: bn-puck-late 2.2s cubic-bezier(.25,.6,.35,1) infinite;
+}
+@keyframes bn-puck-late {
+  0%   { transform: scale(1);   opacity: .55; }
+  70%  { transform: scale(3.4); opacity: 0; }
+  100% { transform: scale(3.4); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bn-puck::after { animation: none; transform: scale(2.2); opacity: .25; }
+}
+
 /* ── La capa flotante se aparta ──
    Los botones fijos tapaban opciones al desplazarse. Mientras se baja se
    retiran; al parar o subir vuelven. Es la razón por la que las apps esconden
@@ -774,3 +803,13 @@ html.dark [class*="text-slate-600"] {
 .leaflet-control-attribution { font-size: 10px; }
 html.dark .leaflet-control-attribution { background: rgba(10,10,15,.92) !important; color: #c4c4c4; }
 html.dark .leaflet-control-attribution a { color: #9ec9ff !important; }
+
+/* La ficha del local sube desde abajo en vez de aparecer de golpe. Es lo que
+   hace que se lea como una hoja inferior y no como un recuadro pegado. */
+@keyframes bn-sheet {
+  from { transform: translateY(14px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[bn-sheet_\.28s_cubic-bezier\(\.22\2c 1\2c \.36\2c 1\)\] { animation: none; }
+}
