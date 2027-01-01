@@ -34,6 +34,7 @@ import { useHomeModules } from '../hooks/useHomeModules';
 import { useJsonLd, organizationLd, websiteLd } from '../lib/structuredData';
 import { isAdmin as isAdminUser } from '../lib/permissions';
 import { IconoCategoria, iconoDeCategoria } from '../components/ui/IconosCategoria';
+import { HeroIlustracion } from '../components/ui/HeroIlustracion';
 import { avatarIniciales } from '../lib/avatarIniciales';
 
 // Category interface
@@ -2471,6 +2472,20 @@ const HomePage: React.FC = () => {
               <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-surface-elevated to-transparent pointer-events-none" />
             </div>
           </div>
+
+          {/* Escena ilustrada al pie del panel: skyline de noche y la pareja de
+              la marca, como la referencia que pidio la propietaria, pero de
+              nuestro nicho.
+              VA COMO BANDA REAL, NO ABSOLUTA DETRAS DEL CONTENIDO. El primer
+              intento la puso detras con `absolute bottom-0` y la pareja se
+              monto encima de la tercera linea del titular. Peor aun: la
+              medicion de contraste dijo que pasaba, porque muestreaba el CENTRO
+              del <h1> —la segunda linea, sobre blanco limpio— y la que pisaba
+              la ilustracion era la tercera. Un falso aprobado. Como banda no
+              hay nada que medir: no puede haber texto encima.
+              En movil ademas habria quedado DEBAJO del mosaico, que es opaco,
+              o sea invisible. */}
+          <HeroIlustracion className="block w-full h-16 sm:h-20" />
         </div>
       </section>
 
