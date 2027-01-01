@@ -105,7 +105,10 @@ const VenuesList: React.FC = () => {
     return c ? [c] : ['Todas'];
   })();
   const [selectedCity, setSelectedCity] = useState(initialCity);
-  const [onlyOpen, setOnlyOpen] = useState(false);
+  // `?open=true` lo manda el menu lateral ("Abiertos ahora"). El filtro y su
+  // chip ya existian; lo unico que faltaba era encenderlo desde la URL, asi
+  // que ese enlace llevaba al listado entero sin filtrar.
+  const [onlyOpen, setOnlyOpen] = useState(params.get('open') === 'true');
   const [dbVenues, setDbVenues] = useState<Venue[]>([]);
   const [loading, setLoading] = useState(true);
 

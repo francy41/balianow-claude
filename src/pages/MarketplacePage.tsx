@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Clock, ShoppingBag, Loader2, Star } from 'lucide-react';
 import { Avatar, Badge, StarRating, SearchBar, EmptyState } from '../components/ui';
 import { FilterFacet, ActiveFilterBar, FilterPanel, PriceRange } from '../components/SmartFilters';
@@ -7,7 +7,16 @@ import { useAuthStore, useCartStore } from '../store/appStore';
 import { supabase } from '../lib/supabase';
 import PaymentGateway from '../components/payment/PaymentGateway';
 
-const CATEGORIES = ['Todos', 'DJ Set', 'Clases', 'Clases Online', 'Música en Vivo', 'Show Baile', 'Producción', 'Fotografía'];
+// Semilla de categorias. NO es la lista que se pinta: la lista sale de los
+// SERVICIOS que hay de verdad, y esto solo fija el orden de las conocidas.
+//
+// Estaba escrita a mano y se habia separado de los datos (1/1/2027): las
+// cuatro de "Bachata" —la categoria con mas servicios— mas "Salsa",
+// "Artistas / Show" y "DJ / Musica" NO aparecian en el filtro, o sea que 7 de
+// 13 servicios no se podian encontrar filtrando; y se ofrecia "Produccion",
+// que no tiene ni uno. Es la misma familia que los tipos de artista: una
+// lista a mano siempre acaba mintiendo sobre los datos.
+const ORDEN_CATEGORIAS = ['DJ Set', 'Clases', 'Clases Online', 'Música en Vivo', 'Show Baile', 'Producción', 'Fotografía'];
 
 type SvcRow = {
   id: string; title: string; cover: string; category: string;
@@ -35,6 +44,11 @@ const MarketplacePage: React.FC = () => {
   const [services, setServices] = useState<SvcRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  // El `?cat=` de la URL. Lo usan el menu lateral (clases, ofertas, talleres) y
+  // dos categorias del home (Proyectos -> Produccion, Academia -> Clases).
+  // Hasta el 1/1/2027 esta pagina NO leia ningun parametro, asi que esos cinco
+  // enlaces prometian un filtro y llevaban al catalogo entero.
+  const [params] = useSearchParams();
   const [selectedCat, setSelectedCat] = useState(['Todos']);
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 0]);
   const [sortBy, setSortBy] = useState<'rating' | 'price_asc' | 'price_desc' | 'orders'>('rating');
@@ -73,6 +87,30 @@ const MarketplacePage: React.FC = () => {
     });
     setCheckoutOpen(true);
   };
+
+  // Las categorias que se ofrecen son las que EXISTEN en los servicios
+  // cargados, nunca una lista escrita a mano. Asi ningun servicio se queda
+  // fuera del filtro y no se ofrece una categoria vacia.
+  const CATEGORIES = useMemo(() => {
+    const hay = Array.from(new Set(services.map(s => s.category).filter(Boolean)));
+    hay.sort((a, b) => {
+      const ia = ORDEN_CATEGORIAS.indexOf(a), ib = ORDEN_CATEGORIAS.indexOf(b);
+      if (ia < 0 && ib < 0) return a.localeCompare(b, 'es');
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+    return ['Todos', ...hay];
+  }, [services]);
+
+  // El `?cat=` se casa SIN distinguir mayusculas ni acentos: el menu lateral
+  // manda "clases" en minuscula y el home manda "Clases". Si no casa ninguna
+  // categoria real, se deja en 'Todos' en vez de enseñar una lista vacia.
+  useEffect(() => {
+    const q = (params.get('cat') || '').trim();
+    if (!q || !CATEGORIES.length) return;
+    const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const casa = CATEGORIES.find(c => c !== 'Todos' && norm(c) === norm(q));
+    setSelectedCat([casa || 'Todos']);
+  }, [params, CATEGORIES]);
 
   const filtered = useMemo(() => {
     return services.filter(s => {

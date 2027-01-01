@@ -97,6 +97,11 @@ const EventsList: React.FC = () => {
   const [selectedCat, setSelectedCat] = useState<string[]>(catParam ? [catParam] : ['Todos']);
   const [selectedCity, setSelectedCity] = useState(['Todas']);
   const [onlyOnline, setOnlyOnline] = useState(false);
+  // `?featured=true` lo manda la categoria "Ofertas" del home. Hasta el
+  // 1/1/2027 esta pagina solo leia `cat`, asi que esa casilla llevaba al
+  // listado entero. Hay 33 eventos destacados de 67, asi que el filtro tiene
+  // contenido: no se añade una opcion vacia.
+  const [onlyFeatured, setOnlyFeatured] = useState(searchParams.get('featured') === 'true');
   const [dbEvents, setDbEvents] = useState<EventType[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -138,16 +143,20 @@ const EventsList: React.FC = () => {
         || selectedCity.includes(e.city)
         || (selectedCity.includes('Online') && e.isOnline);
       const matchOnline = !onlyOnline || e.isOnline;
-      return matchSearch && matchCat && matchCity && matchOnline;
+      const matchFeatured = !onlyFeatured || e.isFeatured;
+      return matchSearch && matchCat && matchCity && matchOnline && matchFeatured;
     });
-  }, [allEvents, search, selectedCat, selectedCity, onlyOnline]);
+  }, [allEvents, search, selectedCat, selectedCity, onlyOnline, onlyFeatured]);
 
   const activeChips: { label: string; onRemove: () => void }[] = [
     ...selectedCat.filter(c => c !== 'Todos').map(c => ({ label: c, onRemove: () => setSelectedCat(prev => { const n = prev.filter(x => x !== c && x !== 'Todos'); return n.length ? n : ['Todos']; }) })),
     ...selectedCity.filter(c => c !== 'Todas').map(c => ({ label: `📍 ${c}`, onRemove: () => setSelectedCity(prev => { const n = prev.filter(x => x !== c && x !== 'Todas'); return n.length ? n : ['Todas']; }) })),
   ];
   if (onlyOnline) activeChips.push({ label: '🌐 Online', onRemove: () => setOnlyOnline(false) });
-  const clearAll = () => { setSelectedCat(['Todos']); setSelectedCity(['Todas']); setOnlyOnline(false); setSearch(''); };
+  // El chip no es decoracion: sin el, quien entra por "Ofertas" se queda
+  // filtrado sin que nada se lo diga y sin forma de quitarlo.
+  if (onlyFeatured) activeChips.push({ label: '⭐ Destacados', onRemove: () => setOnlyFeatured(false) });
+  const clearAll = () => { setSelectedCat(['Todos']); setSelectedCity(['Todas']); setOnlyOnline(false); setOnlyFeatured(false); setSearch(''); };
 
   const handleBuyTicket = (event: EventType, e: React.MouseEvent) => {
     e.stopPropagation();
