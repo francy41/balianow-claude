@@ -338,6 +338,70 @@ const CONTENT: Record<LegalType, LegalDoc> = {
         heading: 'Suscripción Premium',
         body: `Plan Premium (49€/mes) incluye:\n\n• Comisión reducida ${COMMISSION_PREMIUM} (en lugar de ${COMMISSION_DEFAULT}).\n• Tag verificado y badge "PRO" en perfil.\n• Posicionamiento prioritario en búsquedas.\n• Estadísticas detalladas de perfil.\n• Soporte prioritario.\n• 1 destacado mensual en categorías.\n\nCancelable en cualquier momento sin penalización. El periodo en curso permanece activo.`,
       },
+      {
+        heading: 'Modificación de la comisión y de estas condiciones',
+        body: `BailaNow puede modificar la comisión y cualquier otra condición de esta política. Al aceptar estas condiciones aceptas expresamente esa posibilidad.
+
+Cómo se hace:
+
+• Te lo comunicamos con al menos 15 días naturales de antelación, en soporte duradero: correo al que tengas registrado y aviso dentro de la aplicación.
+• Si el cambio te obliga a adaptar algo técnicamente, el plazo será mayor y proporcional a esa adaptación.
+• Durante ese plazo puedes resolver el contrato sin penalización ni coste. Si sigues usando la plataforma pasada la fecha de entrada en vigor, se entiende que aceptas la nueva comisión.
+• Puedes renunciar por escrito al plazo si te interesa que el cambio entre antes (por ejemplo, una bajada).
+• El plazo no se aplica cuando el cambio venga impuesto por una obligación legal o reglamentaria, ni cuando sea necesario para afrontar un peligro imprevisto e inminente de fraude, programas maliciosos, datos no deseados o ciberseguridad.
+
+Qué tipo se te aplica:
+
+• A cada operación se le aplica el tipo que esté en vigor en el momento del cobro, y ese tipo queda registrado junto a la operación.
+• Una subida NUNCA se aplica con efecto retroactivo a operaciones ya cobradas.
+• Los tipos vigentes y desde cuándo rigen se pueden consultar en cualquier momento desde tu panel.
+
+El preaviso de 15 días no es una cortesía nuestra: lo exige el artículo 3 del Reglamento (UE) 2019/1150, que se aplica a todos los servicios de intermediación en línea con independencia de su tamaño. Una cláusula que lo incumpliera sería nula, así que respetarlo es lo que hace que este derecho a modificar la comisión sea válido y exigible.`,
+      },
+      {
+        heading: 'Relaciones públicas y promotores',
+        body: `Puedes tener vendedores que trabajen por tu cuenta dentro de la aplicación: relaciones públicas si eres un local, promotores si eres artista o bailarín.
+
+El porcentaje del RRPP o del promotor sale de TU parte, no de la de BailaNow. Primero se aplica la comisión de la plataforma sobre el importe bruto; el porcentaje pactado se calcula sobre lo que te queda.
+
+Ejemplo, una fecha de artista de 200 €:
+→ Comisión BailaNow (${COMMISSION_DEFAULT}): 30 €
+→ Queda para ti: 170 €
+→ Tu promotor, al 40% acordado: 68 €
+→ Recibes: 102 € (menos la comisión de la pasarela)
+
+• El porcentaje lo pactáis vosotros dos. BailaNow ni lo fija ni lo impone. Lo habitual se mueve entre el 30% y el 50%.
+• No hay acuerdo hasta que las dos partes lo aceptan dentro de la aplicación. Una propuesta sin aceptar no da derecho a cobrar nada.
+• El porcentaje pactado se aplica a las ventas cerradas mientras el acuerdo esté activo. Terminarlo no afecta a lo ya devengado.
+• BailaNow solo ejecuta y registra el reparto. No es parte del acuerdo entre vosotros, no responde de él y no media en vuestras diferencias sobre el porcentaje.`,
+      },
+      {
+        heading: 'Partners de ciudad y de país',
+        body: `• El partner de ciudad percibe el porcentaje pactado en su contrato sobre los ingresos que BailaNow obtiene en su ciudad.
+• El partner de país gestiona y forma a los partners de ciudad de su país, y percibe un porcentaje sobre la comisión de aquellos, no sobre el importe íntegro de cada venta.
+• Los dos porcentajes son modificables por BailaNow con el mismo preaviso de 15 días de la cláusula anterior, y con el mismo derecho a resolver sin penalización durante ese plazo.
+• La condición de partner es personal e intransferible y no otorga exclusividad territorial salvo pacto expreso y por escrito.`,
+      },
+      {
+        heading: 'Programa de afiliados',
+        body: `Cualquier usuario puede promocionar BailaNow y cobrar por lo que traiga. No hace falta ser partner, local ni artista.
+
+• Comisión: 25% recurrente sobre los ingresos netos que BailaNow perciba del cliente que hayas traído, mientras ese cliente siga pagando.
+• Atribución al primer afiliado que trae al cliente. Si intervienen dos enlaces, cobra el primero.
+• No se puede auto-referir, ni referir cuentas que controles tú o una persona vinculada.
+• Prohibidos el spam, la publicidad engañosa y pujar por la marca BailaNow en buscadores.
+• Las comisiones pasan a disponibles cuando vence el plazo de devolución de la operación que las genera, y se anulan si esa operación se reembolsa o se disputa.
+• Importe mínimo de retirada y calendario de pagos: los mismos que para el resto de vendedores.
+• El porcentaje de afiliación es modificable con el mismo preaviso de 15 días.`,
+      },
+      {
+        heading: 'Reclamaciones',
+        body: `Escribe a ${SUPPORT_EMAIL} explicando el caso. Respondemos por escrito en un plazo razonable y te damos una solución motivada.
+
+Si no quedas conforme, puedes acudir a la vía judicial o, de común acuerdo, a una mediación. BailaNow es a día de hoy una pequeña empresa a efectos del Reglamento (UE) 2019/1150, por lo que no está obligada a tener un sistema interno formal de tramitación de reclamaciones ni a designar mediadores; aun así atendemos toda reclamación por este canal.
+
+Nada de lo anterior limita tus derechos como consumidor si actúas como tal.`,
+      },
     ],
   },
 
