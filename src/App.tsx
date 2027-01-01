@@ -27,6 +27,7 @@ const DevRoleSwitcher = import.meta.env.DEV
 // Lazy load pages
 const HomePage          = lazy(() => import('./pages/HomePage'));
 const FeaturedPage      = lazy(() => import('./pages/FeaturedPage'));
+const ProbarAppPage     = lazy(() => import('./pages/ProbarAppPage'));
 const NearMePage        = lazy(() => import('./pages/NearMePage'));
 const ClassesPage       = lazy(() => import('./pages/ClassesPage'));
 const ClassRoomPage     = lazy(() => import('./pages/ClassRoomPage'));
@@ -184,6 +185,9 @@ const App: React.FC = () => {
                   <Route path="/explorar"            element={<Navigate to="/cerca" replace />} />
                   <Route path="/comunidad"           element={<ComunidadPage />} />
                   <Route path="/muro"                element={<FeedPage />} />
+                  {/* Un solo enlace para repartir a los testers de la prueba cerrada.
+                      noindex y fuera del sitemap: es reclutamiento, no catalogo. */}
+                  <Route path="/probar"              element={<ProbarAppPage />} />
                   <Route path="/destacados"          element={<FeaturedPage />} />
                   <Route path="/academia"            element={<Navigate to="/clases" replace />} />
                   <Route path="/artistas"            element={<ArtistsPage />} />
