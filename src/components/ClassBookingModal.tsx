@@ -167,10 +167,12 @@ const ClassBookingModal: React.FC<Props> = ({ offering, onClose, onBooked }) => 
     // Insertar en Supabase si es real
     try {
       // Timeout 8s para getSession + insert combinados
+      // Si tarda demasiado NO se da por buena: antes decia "Reserva guardada"
+      // y la plaza no existia. Una reserva que falla tiene que decirlo.
       const safetyTimer = setTimeout(() => {
         console.warn('[booking] timeout');
-        addToast({ message: '✅ Reserva guardada (demo)', type: 'success' });
-        setStep('done');
+        addToast({ message: 'No hemos podido confirmar la reserva. Revisa tu conexión e inténtalo otra vez.', type: 'error' });
+        setStep('confirm');
         setSubmitting(false);
       }, 8000);
 
@@ -179,8 +181,8 @@ const ClassBookingModal: React.FC<Props> = ({ offering, onClose, onBooked }) => 
 
       if (!session) {
         clearTimeout(safetyTimer);
-        addToast({ message: '✅ Reserva demo confirmada (sin login)', type: 'success' });
-        setStep('done');
+        addToast({ message: 'Entra en tu cuenta para reservar la clase', type: 'error' });
+        setStep('confirm');
         setSubmitting(false);
         return;
       }
@@ -205,15 +207,24 @@ const ClassBookingModal: React.FC<Props> = ({ offering, onClose, onBooked }) => 
       console.log('[booking] result:', { data, error });
 
       if (error) {
-        // Si falla por RLS o lo que sea → tratar como demo
-        addToast({ message: `⚠ ${error.message} — guardado local`, type: 'warning' });
-        setStep('done');
+        // El aforo lo corta la base de datos (trg_slot_aforo, errcode 53400).
+        // Hay que distinguirlo: "no quedan plazas" no es un fallo, es la
+        // respuesta, y el alumno tiene que poder elegir otro horario.
+        const sinPlazas = error.code === '53400' || /plazas|admite reservas/i.test(error.message || '');
+        addToast({
+          message: sinPlazas ? error.message : 'No se ha podido reservar. Inténtalo de nuevo.',
+          type: 'error',
+        });
+        setStep(sinPlazas ? 'select' : 'confirm');
         setSubmitting(false);
         return;
       }
 
-      // Marcar slot ocupado
-      supabase.from('availability_slots').update({ booked_count: selectedSlot.booked_count + 1 }).eq('id', selectedSlot.id);
+      // El contador de plazas lo lleva la BASE DE DATOS (trg_slot_contador).
+      // Aqui habia un update sin `await`, y en supabase-js la peticion se manda
+      // dentro de then(): sin await NI SE ENVIABA. Y aunque se enviara, la
+      // politica de UPDATE es `auth.uid() = vendor_id` y el alumno no es el
+      // profesor. Resultado: el contador no subia nunca y se sobrevendia.
 
       // Enviar email de confirmación (fire-and-forget)
       const userEmail = session.user.email;
@@ -238,8 +249,8 @@ const ClassBookingModal: React.FC<Props> = ({ offering, onClose, onBooked }) => 
       setStep('done');
     } catch (e: any) {
       console.error('[booking] catch:', e);
-      addToast({ message: '✅ Reserva guardada localmente', type: 'success' });
-      setStep('done');
+      addToast({ message: 'No se ha podido reservar. Inténtalo de nuevo.', type: 'error' });
+      setStep('confirm');
     } finally {
       setSubmitting(false);
     }

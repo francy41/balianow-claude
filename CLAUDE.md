@@ -3628,6 +3628,120 @@ mundo. Lo que si sale gratis son las transformaciones 3D de CSS (inclinacion,
 parallax, profundidad al pulsar): **0 kB** y las acelera la GPU. Decidir cual
 antes de empezar, porque no son lo mismo ni de lejos.
 
+## Clases, reservas y avisos: cuatro fallos, y el peor era la campana (1/1/2027)
+La propietaria preguntó si clases online, reservas, notificaciones y baile con
+IA «ya están correctas». No lo estaban, y el recuento honesto era que **yo no
+las había revisado nunca**: lo tocado esos días era diseño, mapa y la subida a
+Play.
+
+### La bandeja de avisos era falsificable
+`notifications` tenía **dos** políticas de INSERT. La buena (`notif_insert`:
+`is_admin() or auth.uid() = user_id`) no servía de nada porque la otra decía
+`auth.uid() is not null`, y **las permisivas se suman**. Es exactamente el
+fallo de `site_config`, donde tocar una sola política no arreglaba nada.
+
+- **Probado, no deducido**: con `set local role authenticated` y el JWT de un
+  usuario normal se insertó *«Has vendido un curso — cobra aquí»* con enlace
+  ajeno **en la bandeja de otra persona**. 1 fila.
+- Es phishing dentro de la propia app, con la marca y el formato de un aviso
+  legítimo. Y desde el 31/12 además **suena y vibra**, así que el cambio de
+  ese día le subió el daño a este agujero sin saberlo.
+- Revocados también los GRANT de sobra: `anon` tenía `arwdDxt` sobre la tabla
+  y `authenticated` podía DELETE y TRUNCATE. El GRANT es la bomba y el RLS
+  solo la tapa.
+- **INSERT se conserva para `authenticated`** a propósito: lo usa
+  `AdminPage.tsx:2368`, y quien manda es `notif_insert`.
+- Quedan políticas **duplicadas** (`notif_read` y `Users read own
+  notifications` son idénticas; igual en UPDATE). No estorban, pero son
+  justo lo que hace fácil no ver una de más. Si se tocan, con cuidado.
+
+### Reservas de local: cualquiera, sin cuenta, a nombre de quien fuera
+`res_insert` solo comprobaba `status = 'pending'`. Probado como `anon`, sin
+ninguna sesión: se creó una reserva de **99 personas** y otra **a nombre del
+superadmin**.
+
+- **No se exige sesión, y es deliberado**: `VenueReservationModal` manda
+  `customer_id: user?.id ?? null`, o sea que la **reserva de invitado** (con
+  email o WhatsApp de contacto) es una función del producto, no un descuido.
+  Lo que se cierra es atribuírsela a otro, que es el fallo de
+  `page_views.user_id`.
+- `anon` se queda **solo con INSERT**; lo demás, revocado.
+- **Sigue abierto y NO se tocó**: `total_amount`, `unit_price` y sobre todo
+  `payment_status` los pone el cliente, así que se puede insertar una reserva
+  marcada `paid` sin pagar. Es «el precio nunca viaja del cliente», y
+  arreglarlo exige que lo marque el webhook, como en `subscriptions`. Cerrarlo
+  desde el RLS rompería el cobro que hoy funciona.
+
+### El contador de plazas no subía nunca
+`ClassBookingModal` hacía `supabase.from('availability_slots').update(...)`
+**sin `await`**. En supabase-js la petición se envía dentro de `then()`
+(comprobado en `PostgrestBuilder.ts`), así que **ni siquiera se mandaba**. Y
+aunque se mandara, la única política de UPDATE es `auth.uid() = vendor_id`: el
+alumno no es el profesor.
+
+Resultado: una clase de 6 plazas admitía infinitas reservas.
+
+- Ahora lo lleva la BD: `trg_slot_aforo` (BEFORE, corta al llegar al aforo con
+  errcode **53400**) y `trg_slot_contador` (AFTER, suma al reservar y resta al
+  cancelar, sin bajar de cero). Misma lección que el resumen de reportes: lo
+  que depende de que lo mande el cliente es lo que se puede no mandar.
+- Probado con un hueco de aforo 5: contador **0 → 1**, corta en **5** tras 4
+  reservas más, y al cancelar baja a **4**.
+
+### Y el modal daba por buena la reserva por CUATRO caminos distintos
+Este es el fallo de fondo, y es peor que los otros tres juntos: no había un
+camino que mintiera, había cuatro. Con tiempo de espera agotado → *«✅ Reserva
+guardada (demo)»*. Sin sesión → *«✅ Reserva demo confirmada (sin login)»*.
+Con error de RLS → *«⚠ … guardado local»*. En el `catch` → *«✅ Reserva
+guardada localmente»*. **Los cuatro ponían la pantalla en «listo».**
+
+El alumno salía convencido de tener la clase y no había ni una fila. Los
+cuatro dicen ya lo que pasa, y «no quedan plazas» devuelve al paso de elegir
+horario, que es lo que esa respuesta pide.
+
+### Los avisos que la propietaria pedía no existían
+Solo había **tres** triggers de notificación, los tres de partner
+(`partner_inquiries`, `partner_withdrawals` y `escrows`, que está vacía). O
+sea que **reserva de clase, reserva de local y mensaje nuevo no avisaban de
+nada** — justo las tres cosas que pidió.
+
+Añadidos `trg_notify_class_booking`, `trg_notify_venue_reservation` y
+`trg_notify_new_message`.
+
+- **Los tres llevan `exception when others then null`**: un aviso que falla no
+  puede deshacer la reserva ni tragarse el mensaje. Es el criterio de la
+  facturación — el cobro nunca falla por falta de factura.
+- **El de mensajes agrupa**: no avisa si ya hay un aviso de mensaje sin leer de
+  las últimas 6 horas. Sin eso, una conversación viva deja 40 avisos y la
+  campana se vuelve inservible, que es la lección del resumen diario.
+- Probado: 1 mensaje → 1 aviso · 3 mensajes → **sigue 1** · reserva de clase →
+  aviso al profesor · reserva de local → aviso al dueño de la ficha.
+
+### Lo que salió de rebote: NO HAY NI UN HORARIO RESERVABLE
+Los **336** huecos de `availability_slots` son de **mayo y junio de 2026**.
+Ninguno es futuro. Así que hoy el flujo de clases online no se puede usar: no
+hay nada que reservar, y los arreglos de arriba no se notarán hasta que un
+profesor publique horarios.
+
+`class_bookings` tiene **1 fila** en todo el histórico, `courses` **3** y
+`venue_products` **0**, así que el selector de productos de la reserva de local
+sale vacío.
+
+### Baile con IA: el motor está, falta el modelo
+MediaPipe PoseLandmarker + Kalidokit + VRM, todo en el navegador, y
+`danceflow-chat` desplegada (v6). Lo único que falta sigue siendo el **VRM con
+licencia comercial**: hoy cae al modelo de muestra de pixiv enlazado en
+caliente. Eso se compra, no se programa.
+
+### Y una función desplegada que nadie mantiene
+`tmp-resend-setup` (v2, 26/12/2026) sigue **ACTIVA**. La desplegué yo para
+preguntarle a la API de Resend por el estado del dominio y se quedó. Es
+exactamente el patrón de `smart-worker`: una función viva que nadie mira acaba
+siendo el agujero. **Retirarla o apagarla con 410.**
+
+SQL: `supabase/clases-reservas-y-avisos.sql` ·
+Front: `src/components/ClassBookingModal.tsx`
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo
