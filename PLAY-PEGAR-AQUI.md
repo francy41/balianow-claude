@@ -438,21 +438,22 @@ comprobación de firma incluida. Construida desde `c21758f`.
 
 **Nada de producción.**
 
+**Play corta las notas en 500 caracteres** y la primera redacción se fue a 645:
+se habría pegado a medias. Esta va a **488**, contados. Si se editan, volver a
+contarlos. Y en el campo del panel se pega **solo el texto**: las etiquetas
+`<es-ES>` son del formato de la API, no del formulario.
+
 ```
 <es-ES>
 Mejoras de uso en el móvil.
 
-- Los filtros de "Cerca de mí" y del mapa ya no se cortan por el borde: una
-  flecha lleva a los que quedaban escondidos.
-- Al tocar un local en el mapa se abre una sola ficha, completa y bien
-  colocada.
-- Los botones flotantes ya no se montan unos encima de otros ni tapan la
-  barra de navegación de abajo.
+- Los filtros de "Cerca de mí" y del mapa ya no se cortan: una flecha lleva a los que quedaban escondidos.
+- Al tocar un local en el mapa se abre una sola ficha, completa y bien colocada.
+- Los botones flotantes ya no se montan unos encima de otros.
 - Cada local dice a cuántos kilómetros está de ti.
-- Reservar una clase ya avisa al profesor y controla las plazas de verdad.
-- La app responde al tacto: vibración corta al pulsar, y los avisos suenan
-  y vibran al llegar.
-- Todos los textos y botones cumplen el contraste mínimo de accesibilidad.
+- Reservar una clase avisa al profesor y controla las plazas.
+- Vibración al pulsar y sonido al llegar un aviso.
+- Mejor contraste en textos y botones.
 </es-ES>
 ```
 
