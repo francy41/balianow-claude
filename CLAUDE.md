@@ -3950,6 +3950,65 @@ privacidad** con responsable y finalidad: el art. 13 del RGPD obliga a informar
 en el momento de recoger el dato, y la AEPD lo admite «por capas» —una frase
 corta y el detalle a un clic—, pero sin el enlace la capa corta se queda sola.
 
+## Auditoría del 2/1/2027: las 14 vistas admitían escritura, y estaba cerrado por carambola
+Las vistas de `public` tenían `INSERT`, `UPDATE`, `DELETE` y `TRUNCATE`
+concedidos a `anon` y `authenticated`. Es el reparto por defecto de Supabase,
+no una decisión de nadie. Una vista **no tiene RLS propio**, así que lo que
+decide es `security_invoker`:
+
+- Las que van con `security_invoker=on` (`venues_alive`, `artists_alive`,
+  `events_alive`, `profiles_alive`, `live_sessions_enriched`…) quedaban
+  tapadas por el RLS de su tabla. Probado: `anon` recibe **42501**.
+- **`profiles_self` y `profiles_admin` van con `security_invoker=false` a
+  propósito** —si no, recursan sobre el RLS de `profiles`— y por tanto
+  escriben **como su dueño, o sea SIN RLS**.
+
+**Lo que salvaba la situación no era el permiso, y eso es lo grave:**
+
+| prueba | resultado |
+|---|---|
+| `anon` INSERT en `profiles_self` con id inventado | **23503** — clave foránea |
+| `anon` INSERT en `profiles_admin` con usuario real | **23505** — clave duplicada |
+| usuario **con sesión**, UPDATE de `role`/`wallet_balance` por `profiles_self` | **la vista lo ACEPTA** |
+
+El tercero es el que importa: la vista dejó pasar el `UPDATE` saltándose el
+RLS, y lo que impidió la escalada fue **`protect_profile_columns`**, el
+disparador BEFORE que revierte `role`, `verified` y `wallet_balance`. La
+defensa en profundidad aguantó, pero la puerta estaba abierta y lo único que
+había detrás era una carambola: una clave foránea, una clave duplicada y un
+disparador.
+
+Es la lección que este documento ya tiene escrita con
+`venues_backup_20261208`: **el GRANT es la bomba, el RLS solo la tapa.**
+
+- **Revocada la escritura sobre TODAS las vistas**, no solo las dos
+  peligrosas: el bucle recorre `pg_class` por `relkind='v'`, así que una
+  vista nueva no nace otra vez con esto.
+- **Comprobado antes de tocar nada que la app no escribe por ninguna vista**
+  (`grep` de `.insert(`/`.update(`/`.upsert(`/`.delete(` sobre las 14 en
+  `src/` y en `supabase/functions/`): **cero**. Por eso se podía revocar sin
+  romper nada.
+- Comprobado después que **leer sigue funcionando**: `anon` ve 56 locales en
+  `venues_alive`, 3 clases en `tv_lessons_publicas`, 1 fila en
+  `identidad_legal`, **0** en `profiles_self` — y escribir da 42501.
+- **Las 3 vistas `security definer` del linter siguen siendo falsos
+  positivos** y no se tocan: su filtro interno es justo por lo que existen.
+
+### `tmp-resend-setup` retirada (410)
+Desplegada el 26/12/2026 como sonda para preguntarle a la API de Resend por
+el estado real del dominio. Cumplió su cometido y **se quedó viva**. Es
+exactamente el patrón de `smart-worker` y `create-checkout`: una función que
+nadie mantiene acaba siendo el agujero. Apagada, no borrada: devuelve 410 y
+registra quién llama.
+
+### Lo que la auditoría comprobó y NO había que tocar
+- **`anon` tiene INSERT/UPDATE/DELETE/TRUNCATE sobre ~140 tablas.** Asusta y
+  es el reparto por defecto de Supabase, donde el RLS es la capa prevista.
+  Lo explotable es el cruce «permiso **y** sin RLS», y de las tablas **no hay
+  ninguna**: las 14 que salían eran las vistas de arriba.
+- Ninguna función desplegada sin fuente en el repositorio. Las 29 cuadran —
+  era un desajuste histórico y ya está cerrado.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo
