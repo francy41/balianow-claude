@@ -400,7 +400,7 @@ const NearMePage: React.FC = () => {
         </div>
         {/* Info */}
         <div className="p-2.5 flex-1 flex flex-col justify-between gap-1">
-          <h3 className="font-black text-[13px] text-ink-primary leading-tight line-clamp-2">{it.name}</h3>
+          <h3 className="font-black text-sm text-ink-primary leading-tight line-clamp-2">{it.name}</h3>
           <div className="flex items-center justify-between gap-1 mt-auto">
             <p className="text-[10px] text-ink-secondary flex items-center gap-0.5 truncate">
               <MapPin className="w-2.5 h-2.5 flex-shrink-0" />
@@ -439,7 +439,7 @@ const NearMePage: React.FC = () => {
             </div>
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-black text-[15px] text-ink-primary truncate leading-tight flex items-center gap-1.5">
+            <h3 className="font-black text-base text-ink-primary truncate leading-tight flex items-center gap-1.5">
               {it.name}
               {it.type === 'venue' && it.isOpenNow && <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" title="Abierto ahora" />}
             </h3>

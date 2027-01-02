@@ -1068,7 +1068,7 @@ const RadioHostsPanel: React.FC<{ addToast: Function }> = ({ addToast }) => {
         <div className="card-white p-5 border-2 border-amber-300/60 bg-amber-50">
           <p className="font-black text-gray-900 mb-1">Falta crear la tabla</p>
           <p className="text-sm text-gray-600">
-            Ejecuta <code className="bg-white px-1.5 py-0.5 rounded border text-[12px]">supabase/radio-hosts.sql</code> en el
+            Ejecuta <code className="bg-white px-1.5 py-0.5 rounded border text-xs">supabase/radio-hosts.sql</code> en el
             SQL Editor de Supabase y vuelve a entrar. Hasta entonces la sección de locutores no se muestra en la web,
             así que no se ve nada roto de cara al público.
           </p>

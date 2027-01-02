@@ -56,7 +56,7 @@ const PremiumBanner: React.FC<{ navigate: ReturnType<typeof useNavigate> }> = ({
           Hoy se baila
         </span>
 
-        <h2 className="mt-5 font-display font-black text-white leading-[1.05] text-[2rem] sm:text-5xl lg:text-6xl">
+        <h2 className="mt-5 font-display font-black text-white leading-[1.05] text-3xl sm:text-5xl lg:text-6xl">
           Esta noche hay dónde
           <br className="hidden sm:block" />{' '}
           <span className="bg-gradient-to-r from-brand via-fuchsia-400 to-brand-secondary bg-clip-text text-transparent">

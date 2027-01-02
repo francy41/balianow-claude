@@ -282,7 +282,7 @@ const CartDrawer: React.FC<{ open: boolean; onClose: () => void; onCheckout: () 
                         </div>
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[13px] font-bold text-white line-clamp-2 leading-snug">{item.title}</p>
+                        <p className="text-sm font-bold text-white line-clamp-2 leading-snug">{item.title}</p>
                         <p className="text-[11px] text-white/40 mt-0.5">{item.sellerName}</p>
                         <div className="flex items-center gap-1.5 mt-1.5">
                           <span className="text-[10px] bg-white/10 text-white/50 px-2 py-0.5 rounded-full">Base: €{item.price.toFixed(2)}</span>
@@ -327,10 +327,10 @@ const CartDrawer: React.FC<{ open: boolean; onClose: () => void; onCheckout: () 
                                   </svg>
                                 )}
                               </div>
-                              <span className={`text-[12px] flex-1 transition-colors ${extra.selected ? 'text-white font-semibold' : 'text-white/40 group-hover:text-white/60'}`}>
+                              <span className={`text-xs flex-1 transition-colors ${extra.selected ? 'text-white font-semibold' : 'text-white/40 group-hover:text-white/60'}`}>
                                 {extra.label}
                               </span>
-                              <span className={`text-[12px] font-black transition-colors ${extra.selected ? 'text-pink-400' : 'text-white/20'}`}>
+                              <span className={`text-xs font-black transition-colors ${extra.selected ? 'text-pink-400' : 'text-white/20'}`}>
                                 +€{extra.price}
                               </span>
                             </label>
@@ -373,7 +373,7 @@ const CartDrawer: React.FC<{ open: boolean; onClose: () => void; onCheckout: () 
                           </div>
                         </div>
                         <div className="text-right flex-shrink-0">
-                          <p className="text-[12px] font-black text-green-400">€{s.net.toFixed(2)}</p>
+                          <p className="text-xs font-black text-green-400">€{s.net.toFixed(2)}</p>
                           <p className="text-[9px] text-white/20">-€{s.commission.toFixed(2)} plataforma</p>
                         </div>
                       </div>
@@ -394,15 +394,15 @@ const CartDrawer: React.FC<{ open: boolean; onClose: () => void; onCheckout: () 
             {/* Totals */}
             <div className="rounded-2xl border border-white/10 p-4 mb-4 space-y-2.5" style={{ background: 'rgba(255,255,255,0.04)' }}>
               <div className="flex justify-between items-center">
-                <span className="text-[12px] text-white/50">Subtotal ({items.length} servicio{items.length > 1 ? 's' : ''})</span>
-                <span className="text-[13px] font-bold text-white">€{getSubtotal().toFixed(2)}</span>
+                <span className="text-xs text-white/50">Subtotal ({items.length} servicio{items.length > 1 ? 's' : ''})</span>
+                <span className="text-sm font-bold text-white">€{getSubtotal().toFixed(2)}</span>
               </div>
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[12px] text-white/50">Comisión BailaNow</span>
+                  <span className="text-xs text-white/50">Comisión BailaNow</span>
                   <span className="text-[9px] bg-yellow-500/20 text-yellow-400 px-1.5 py-0.5 rounded-full font-bold">15%</span>
                 </div>
-                <span className="text-[12px] text-white/30 line-through">€{getCommission().toFixed(2)}</span>
+                <span className="text-xs text-white/30 line-through">€{getCommission().toFixed(2)}</span>
               </div>
               <div className="h-px bg-white/5" />
               <div className="flex justify-between items-center">

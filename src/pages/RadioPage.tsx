@@ -192,8 +192,8 @@ const RadioPage: React.FC = () => {
                             : <Music2 className="w-6 h-6 text-white/40" />}
                         </span>
                         <span className="min-w-0">
-                          <span className="block font-black text-[15px] leading-tight truncate">{nowPlaying.title}</span>
-                          {nowPlaying.artist && <span className="block text-white/60 text-[13px] leading-tight truncate">{nowPlaying.artist}</span>}
+                          <span className="block font-black text-base leading-tight truncate">{nowPlaying.title}</span>
+                          {nowPlaying.artist && <span className="block text-white/60 text-sm leading-tight truncate">{nowPlaying.artist}</span>}
                         </span>
                       </div>
                     </div>
@@ -209,7 +209,7 @@ const RadioPage: React.FC = () => {
                             <span className="block font-display font-black text-2xl leading-none">
                               {nowPlaying.listeners.toLocaleString('es-ES')}
                             </span>
-                            <span className="block text-white/60 text-[12px]">
+                            <span className="block text-white/60 text-xs">
                               {nowPlaying.listeners === 1 ? 'oyente conectado' : 'oyentes conectados'}
                             </span>
                           </span>
@@ -241,8 +241,8 @@ const RadioPage: React.FC = () => {
                         <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/85 to-transparent" />
                       </span>
                       <div className="p-3 -mt-10 relative">
-                        <p className="font-black text-[14px] leading-tight truncate">{h.name}</p>
-                        {h.tagline && <p className="text-white/60 text-[12px] leading-tight truncate">{h.tagline}</p>}
+                        <p className="font-black text-sm leading-tight truncate">{h.name}</p>
+                        {h.tagline && <p className="text-white/60 text-xs leading-tight truncate">{h.tagline}</p>}
                         {h.isLive
                           ? <span className="inline-flex items-center gap-1 mt-2 bg-brand text-white text-[9px] font-black uppercase tracking-wide px-2 py-0.5 rounded">
                               <span className="w-1 h-1 rounded-full bg-white tv-halo" /> En vivo
@@ -265,7 +265,7 @@ const RadioPage: React.FC = () => {
                     <v.icon className="w-5 h-5 text-brand" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-bold text-[13px] leading-tight">{v.title}</span>
+                    <span className="block font-bold text-sm leading-tight">{v.title}</span>
                     <span className="block text-white/55 text-[11px] leading-tight">{v.sub}</span>
                   </span>
                 </div>

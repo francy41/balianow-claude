@@ -459,13 +459,13 @@ const RutasPage: React.FC = () => {
         {cities.length > 0 && (
           <div className="flex gap-2 overflow-x-auto pb-2 mb-3" style={{ scrollbarWidth: 'none' }}>
             <button onClick={() => setCityFilter('')}
-              className={`flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-[13px] font-extrabold transition-all ${!cityFilter ? 'bg-gradient-to-br from-brand to-brand text-white shadow-lg shadow-brand/30' : 'bg-surface-elevated text-ink-secondary border border-hairline/10 hover:border-pink-300'}`}>
+              className={`flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-sm font-extrabold transition-all ${!cityFilter ? 'bg-gradient-to-br from-brand to-brand text-white shadow-lg shadow-brand/30' : 'bg-surface-elevated text-ink-secondary border border-hairline/10 hover:border-pink-300'}`}>
               <RouteIcon className="w-3.5 h-3.5" /> Todos
               <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${!cityFilter ? 'bg-white/25' : 'bg-surface-elevated-2'}`}>{rutas.length}</span>
             </button>
             {cities.map(c => (
               <button key={c} onClick={() => setCityFilter(c)}
-                className={`flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-[13px] font-extrabold transition-all ${cityFilter === c ? 'bg-gradient-to-br from-brand to-brand text-white shadow-lg shadow-brand/30' : 'bg-surface-elevated text-ink-secondary border border-hairline/10 hover:border-pink-300'}`}>
+                className={`flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-sm font-extrabold transition-all ${cityFilter === c ? 'bg-gradient-to-br from-brand to-brand text-white shadow-lg shadow-brand/30' : 'bg-surface-elevated text-ink-secondary border border-hairline/10 hover:border-pink-300'}`}>
                 <MapPin className="w-3.5 h-3.5" /> {c}
                 <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${cityFilter === c ? 'bg-white/25' : 'bg-surface-elevated-2'}`}>{rutas.filter(r => r.city === c).length}</span>
               </button>

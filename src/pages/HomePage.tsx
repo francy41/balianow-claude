@@ -936,9 +936,9 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
         </span>
         <span className="flex-1 min-w-0">
           <span className="block font-display font-black text-lg text-ink-primary leading-tight">Planes de baile</span>
-          <span className="block text-[13px] text-ink-tertiary leading-tight mt-0.5">Salidas en grupo para bailar</span>
+          <span className="block text-sm text-ink-tertiary leading-tight mt-0.5">Salidas en grupo para bailar</span>
         </span>
-        <span className="inline-flex items-center gap-1.5 bg-brand text-white text-[13px] font-black px-4 py-2.5 rounded-full flex-shrink-0">
+        <span className="inline-flex items-center gap-1.5 bg-brand text-white text-sm font-black px-4 py-2.5 rounded-full flex-shrink-0">
           Ver todos <ArrowRight className="w-4 h-4" />
         </span>
       </button>
@@ -1146,7 +1146,7 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
               <div className="flex items-center gap-2 overflow-x-auto pb-3" style={{ scrollbarWidth: 'none' }}>
                 {PLAN_FILTERS.map(f => (
                   <button key={f.key} onClick={() => setPlanFilter(f.key)}
-                    className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-bold border transition-colors ${
+                    className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors ${
                       planFilter === f.key
                         ? 'bg-white text-accent border-white'
                         : 'bg-white/15 text-white border-white/30 hover:bg-white/25'
@@ -1183,7 +1183,7 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
                             </span>
                           )}
                         </div>
-                        <p className="mt-2 text-white font-black text-[13px] uppercase leading-tight truncate">{it.title}</p>
+                        <p className="mt-2 text-white font-black text-sm uppercase leading-tight truncate">{it.title}</p>
                         <p className="text-white/70 text-[11px] leading-tight truncate">
                           {[it.city, it.meta].filter(Boolean).join(' · ')}
                         </p>
@@ -1543,7 +1543,7 @@ const LiveNowHomeSection: React.FC<{ navigate: any }> = ({ navigate }) => {
                 <span className="absolute top-2 right-2 bg-black/60 text-white text-xs font-bold px-1.5 py-0.5 rounded backdrop-blur-sm">👁 {s.viewers}</span>
               )}
             </div>
-            <p className="mt-2 text-gray-900 dark:text-white font-black text-[13px] uppercase leading-tight truncate">{s.title}</p>
+            <p className="mt-2 text-gray-900 dark:text-white font-black text-sm uppercase leading-tight truncate">{s.title}</p>
             <p className="text-gray-500 dark:text-gray-400 text-[11px] leading-tight truncate capitalize">{[s.category, s.city].filter(Boolean).join(' · ')}</p>
           </button>
         ))}
@@ -1598,7 +1598,7 @@ const FeaturedTripleRow: React.FC<{ navigate: any }> = ({ navigate }) => {
                   {(e as any).cover && <img src={(e as any).cover} alt="" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none'; }} />}
                   <span className="absolute bottom-2 left-2 right-2 bg-black/75 backdrop-blur-sm text-white text-[11px] font-black text-center py-1 rounded-md">{day(e.date)} {month(e.date)}</span>
                 </div>
-                <p className="mt-2 text-gray-900 dark:text-white font-black text-[13px] uppercase leading-tight truncate">{e.title}</p>
+                <p className="mt-2 text-gray-900 dark:text-white font-black text-sm uppercase leading-tight truncate">{e.title}</p>
                 <p className="text-gray-500 dark:text-gray-400 text-[11px] leading-tight truncate">{e.venueName || e.city}</p>
               </button>
             ))}
@@ -1615,7 +1615,7 @@ const FeaturedTripleRow: React.FC<{ navigate: any }> = ({ navigate }) => {
                 <div className="card-float tile-cover relative rounded-2xl overflow-hidden bg-brand-deep">
                   {a.avatar && <img src={a.avatar} alt="" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" onError={(ev) => { ev.currentTarget.style.display = 'none'; }} />}
                 </div>
-                <p className="mt-2 text-gray-900 dark:text-white font-black text-[13px] uppercase leading-tight truncate">{a.name}</p>
+                <p className="mt-2 text-gray-900 dark:text-white font-black text-sm uppercase leading-tight truncate">{a.name}</p>
                 <p className="text-gray-500 dark:text-gray-400 text-[11px] leading-tight truncate">{a.genre.slice(0, 2).join(' · ')}</p>
               </button>
             ))}
@@ -1719,7 +1719,7 @@ const BailaNowTVRow: React.FC<{ navigate: any }> = ({ navigate }) => {
                 <span className="w-11 h-11 rounded-full bg-white/90 grid place-items-center text-brand"><Play className="w-5 h-5" fill="currentColor" /></span>
               </span>
             </div>
-            <p className="mt-2 text-gray-900 dark:text-white font-black text-[13px] uppercase leading-tight truncate">{s.title}</p>
+            <p className="mt-2 text-gray-900 dark:text-white font-black text-sm uppercase leading-tight truncate">{s.title}</p>
             {s.meta && <p className="text-gray-500 dark:text-gray-400 text-[11px] leading-tight truncate capitalize">{s.meta}</p>}
           </button>
         ))}
@@ -1955,10 +1955,10 @@ const TvPromoCard: React.FC<{ navigate: any; onOpenTv: () => void; compact?: boo
     <div className={`flex items-center gap-2 ${compact ? 'mt-2.5' : 'mt-3'}`}>
       <h3 className={`font-display font-black text-white leading-none ${compact ? 'text-xl' : 'text-2xl'}`}>BailaNow</h3>
       <span className={`grid place-items-center rounded-md bg-white font-display font-black leading-none text-brand shadow-lg shadow-black/25
-        ${compact ? 'px-1.5 py-1 text-[15px]' : 'px-2 py-1.5 text-lg'}`}>TV</span>
+        ${compact ? 'px-1.5 py-1 text-base' : 'px-2 py-1.5 text-lg'}`}>TV</span>
     </div>
 
-    <p className={`text-white/75 leading-snug ${compact ? 'mt-1.5 text-[11px] max-w-[62%]' : 'mt-2 text-[12.5px] max-w-[58%]'}`}>
+    <p className={`text-white/75 leading-snug ${compact ? 'mt-1.5 text-[11px] max-w-[62%]' : 'mt-2 text-xs max-w-[58%]'}`}>
       Vídeos, entrevistas y lo mejor del mundo del baile
     </p>
 
@@ -1966,7 +1966,7 @@ const TvPromoCard: React.FC<{ navigate: any; onOpenTv: () => void; compact?: boo
       <button onClick={onOpenTv}
         className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white pr-4 py-1.5 pl-1.5 font-black text-brand
           shadow-lg shadow-black/25 transition-transform hover:scale-[1.03] active:scale-95
-          ${compact ? 'text-[12px]' : 'text-[13px]'}`}>
+          ${compact ? 'text-xs' : 'text-sm'}`}>
         <span className={`grid place-items-center rounded-full bg-brand text-white ${compact ? 'w-6 h-6' : 'w-7 h-7'}`}>
           <Play className={compact ? 'w-3 h-3' : 'w-3.5 h-3.5'} fill="currentColor" />
         </span>
@@ -2070,10 +2070,10 @@ const RadioPromoCard: React.FC<{ onOpenRadio: () => void; navigate: any; compact
       <div className={`flex items-center gap-2 ${compact ? 'mt-2.5' : 'mt-3'}`}>
         <h3 className={`font-display font-black text-white leading-none ${compact ? 'text-xl' : 'text-2xl'}`}>BailaNow</h3>
         <span className={`grid place-items-center rounded-md bg-white font-display font-black leading-none text-brand shadow-lg shadow-black/25
-          ${compact ? 'px-1.5 py-1 text-[15px]' : 'px-2 py-1.5 text-lg'}`}>FM</span>
+          ${compact ? 'px-1.5 py-1 text-base' : 'px-2 py-1.5 text-lg'}`}>FM</span>
       </div>
 
-      <p className={`text-white/75 leading-snug ${compact ? 'mt-1.5 text-[11px] max-w-[62%]' : 'mt-2 text-[12.5px] max-w-[58%]'}`}>
+      <p className={`text-white/75 leading-snug ${compact ? 'mt-1.5 text-[11px] max-w-[62%]' : 'mt-2 text-xs max-w-[58%]'}`}>
         {station ? `${fixText(station.name)}${meta ? ` · ${meta}` : ''}` : 'Música latina sonando ahora mismo'}
       </p>
 
@@ -2081,7 +2081,7 @@ const RadioPromoCard: React.FC<{ onOpenRadio: () => void; navigate: any; compact
         <button onClick={onOpenRadio}
           className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white pr-4 py-1.5 pl-1.5 font-black text-brand
             shadow-lg shadow-black/25 transition-transform hover:scale-[1.03] active:scale-95
-            ${compact ? 'text-[12px]' : 'text-[13px]'}`}>
+            ${compact ? 'text-xs' : 'text-sm'}`}>
           <span className={`grid place-items-center rounded-full bg-brand text-white ${compact ? 'w-6 h-6' : 'w-7 h-7'}`}>
             <Play className={compact ? 'w-3 h-3' : 'w-3.5 h-3.5'} fill="currentColor" />
           </span>
@@ -2173,7 +2173,7 @@ const DiscoverySections: React.FC<{ navigate: any }> = ({ navigate }) => {
                   <span className="w-11 h-11 rounded-full bg-white/90 grid place-items-center text-brand"><Play className="w-5 h-5" fill="currentColor" /></span>
                 </span>
               </div>
-              <p className="mt-2 text-gray-900 dark:text-white font-black text-[13px] uppercase leading-tight truncate">{c.title}</p>
+              <p className="mt-2 text-gray-900 dark:text-white font-black text-sm uppercase leading-tight truncate">{c.title}</p>
               {c.meta && <p className="text-gray-500 dark:text-gray-400 text-[11px] leading-tight truncate">{c.meta}</p>}
             </button>
           ))}
@@ -2199,7 +2199,7 @@ const DiscoverySections: React.FC<{ navigate: any }> = ({ navigate }) => {
                   </span>
                 )}
               </div>
-              <p className="mt-2 text-gray-900 dark:text-white font-black text-[13px] uppercase leading-tight truncate">{t.name}</p>
+              <p className="mt-2 text-gray-900 dark:text-white font-black text-sm uppercase leading-tight truncate">{t.name}</p>
               <p className="text-gray-500 dark:text-gray-400 text-[11px] leading-tight truncate">{t.genre.slice(0, 2).join(' · ')}</p>
             </button>
           ))}
@@ -2583,11 +2583,11 @@ const HomePage: React.FC = () => {
                     {(post.user || '?').charAt(0).toUpperCase()}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-[12px] font-bold text-ink-primary truncate">{fixText(post.user || '')}</span>
+                    <span className="block text-xs font-bold text-ink-primary truncate">{fixText(post.user || '')}</span>
                     {post.location && <span className="block text-[10px] text-ink-tertiary truncate">📍 {fixText(post.location)}</span>}
                   </span>
                 </span>
-                <span className="text-[12px] text-ink-secondary leading-snug line-clamp-4 flex-1">{fixText(post.fullText || '')}</span>
+                <span className="text-xs text-ink-secondary leading-snug line-clamp-4 flex-1">{fixText(post.fullText || '')}</span>
                 <span className="text-[10px] font-black uppercase tracking-wide text-accent">Responder →</span>
               </button>
             ))}
@@ -2799,7 +2799,7 @@ const HomePage: React.FC = () => {
                       ].filter(Boolean).join(' · ')}
                     </span>
                   </div>
-                  <p className="mt-2 text-gray-900 dark:text-white font-black text-[13px] uppercase leading-tight truncate">{city.name}</p>
+                  <p className="mt-2 text-gray-900 dark:text-white font-black text-sm uppercase leading-tight truncate">{city.name}</p>
                   <p className="text-gray-500 dark:text-gray-400 text-[11px] leading-tight truncate">{city.landmark}</p>
                 </button>
               ))}
@@ -2954,7 +2954,7 @@ const VenuesHomeRow: React.FC<{ navigate: any }> = ({ navigate }) => {
                   </span>
                 )}
               </div>
-              <p className="mt-2 text-ink-primary font-black text-[13px] uppercase leading-tight truncate">{fixText(v.name)}</p>
+              <p className="mt-2 text-ink-primary font-black text-sm uppercase leading-tight truncate">{fixText(v.name)}</p>
               <p className="text-ink-tertiary text-[11px] leading-tight truncate capitalize">
                 {[fixText(v.city || ''), v.type].filter(Boolean).join(' · ')}
               </p>
@@ -3046,7 +3046,7 @@ const LiveHomeRow: React.FC<{ navigate: any }> = ({ navigate }) => {
             <Radio className="w-5 h-5" />
           </span>
           <span className="min-w-0">
-            <span className="block text-ink-primary font-black text-[13px] leading-tight">Ahora mismo no hay nadie emitiendo</span>
+            <span className="block text-ink-primary font-black text-sm leading-tight">Ahora mismo no hay nadie emitiendo</span>
             <span className="block text-ink-tertiary text-[11px] leading-tight">Clases, shows y fiestas en vivo — sé tú quien empiece</span>
           </span>
           <ChevronRight className="w-4 h-4 text-ink-tertiary ml-auto shrink-0" />
@@ -3074,7 +3074,7 @@ const LiveHomeRow: React.FC<{ navigate: any }> = ({ navigate }) => {
                   </span>
                 )}
               </div>
-              <p className="mt-2 text-ink-primary font-black text-[13px] uppercase leading-tight truncate">{fixText(s.title || 'Directo')}</p>
+              <p className="mt-2 text-ink-primary font-black text-sm uppercase leading-tight truncate">{fixText(s.title || 'Directo')}</p>
               <p className="text-ink-tertiary text-[11px] leading-tight truncate capitalize">
                 {[fixText(s.host_name || ''), fixText(s.city || '')].filter(Boolean).join(' · ')}
               </p>
@@ -3253,7 +3253,7 @@ const PartnerStatsBar: React.FC<{ navigate: any }> = ({ navigate }) => {
             <span className="block font-display font-black text-xl sm:text-2xl leading-none">
               {i.valor!.toLocaleString('es-ES')}
             </span>
-            <span className="block text-white/55 text-[12px] leading-tight">{i.label}</span>
+            <span className="block text-white/55 text-xs leading-tight">{i.label}</span>
           </span>
         </div>
       ))}
@@ -3261,8 +3261,8 @@ const PartnerStatsBar: React.FC<{ navigate: any }> = ({ navigate }) => {
       <button onClick={() => navigate('/partner/aplicar')} className="flex items-center gap-3 text-left">
         <TrendingUp className="w-6 h-6 text-brand flex-shrink-0" />
         <span className="min-w-0">
-          <span className="block font-bold text-[14px] leading-tight">Gana comisiones</span>
-          <span className="block text-white/55 text-[12px] leading-tight">por cada reserva</span>
+          <span className="block font-bold text-sm leading-tight">Gana comisiones</span>
+          <span className="block text-white/55 text-xs leading-tight">por cada reserva</span>
         </span>
       </button>
     </div>
@@ -3325,7 +3325,7 @@ const PartnerCitySection: React.FC<{ navigate: any }> = ({ navigate }) => {
           className="card-float bg-surface-elevated rounded-2xl p-3 flex items-center gap-3 text-left hover:bg-surface transition-colors">
           <span className="w-10 h-10 rounded-xl bg-accent/10 grid place-items-center text-lg flex-shrink-0">{l.icon}</span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[13px] font-extrabold text-ink-primary leading-tight truncate">{l.label}</span>
+            <span className="block text-sm font-extrabold text-ink-primary leading-tight truncate">{l.label}</span>
             <span className="block text-[11px] text-ink-tertiary leading-tight truncate">{l.desc}</span>
           </span>
           <ChevronRight className="w-4 h-4 text-ink-tertiary flex-shrink-0" />
@@ -3409,7 +3409,7 @@ const HomeSideRail: React.FC<{ navigate: any; onOpenTv: () => void; onOpenRadio:
                   <AppImage src={v.cover || v.image_url || v.avatar || ''} alt={v.name} fallback="square" className="w-full h-full object-cover" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[12px] font-bold text-ink-primary truncate">{fixText(v.name)}</span>
+                  <span className="block text-xs font-bold text-ink-primary truncate">{fixText(v.name)}</span>
                   <span className="block text-[10px] text-ink-tertiary truncate">
                     {d !== null ? (d < 1 ? `${Math.round(d * 1000)} m` : `${d.toFixed(1)} km`) : fixText(v.city || '')}
                   </span>
@@ -3445,7 +3445,7 @@ const ArtistCard: React.FC<{ artist: typeof ARTISTS[0]; onClick: () => void }> =
         </span>
       )}
     </div>
-    <p className="mt-2 text-gray-900 dark:text-white font-black text-[13px] uppercase leading-tight truncate">{artist.name}</p>
+    <p className="mt-2 text-gray-900 dark:text-white font-black text-sm uppercase leading-tight truncate">{artist.name}</p>
     <p className="text-gray-500 dark:text-gray-400 text-[11px] leading-tight truncate">{artist.city}</p>
   </div>
 );
@@ -3467,7 +3467,7 @@ const EventCard: React.FC<{ event: typeof EVENTS[0]; onClick: () => void }> = ({
           {day} {event.price === 0 ? '· GRATIS' : `· €${event.price}`}
         </span>
       </div>
-      <p className="mt-2 text-gray-900 dark:text-white font-black text-[13px] uppercase leading-tight truncate">{event.title}</p>
+      <p className="mt-2 text-gray-900 dark:text-white font-black text-sm uppercase leading-tight truncate">{event.title}</p>
       <p className="text-gray-500 dark:text-gray-400 text-[11px] leading-tight truncate">{event.venueName || event.city}</p>
     </div>
   );

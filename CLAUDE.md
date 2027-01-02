@@ -4009,6 +4009,39 @@ registra quién llama.
 - Ninguna función desplegada sin fuente en el repositorio. Las 29 cuadran —
   era un desajuste histórico y ya está cerrado.
 
+## Las seis reglas del vídeo de diseño, y cuáles NO se cumplían (2/1/2027)
+Leídas del vídeo fotograma a fotograma, no de memoria:
+
+| | regla | estado |
+|---|---|---|
+| 1/6 | **Jerarquía visual** — primero el número que importa | contrato escrito (`.cifra-principal`), **sin aplicar** |
+| 2/6 | **Cuadrícula de 8 puntos** — darle aire a todo | contrato escrito, **sin barrer** |
+| 3/6 | **Escala tipográfica** — de doce tamaños a unos pocos | **26 → 20**, el resto pendiente |
+| 4/6 | **Imagen completa** — escena a pantalla completa | pendiente, necesita fotos reales |
+| 5/6 | **Vidrio en capas** | **hecho** (`.ref-card`, `backdrop-blur(14px)`) |
+| 6/6 | **Luz ambiental** | **hecho** (viñeta radial, solo en oscuro) |
+
+**El dato que importa y que nadie había medido**: la app usaba **26 tamaños
+de letra distintos**. El vídeo llama «malo» a doce, así que íbamos por más
+del doble. Se colapsaron los sueltos que caían sobre un paso existente
+(`text-[12px]`→`xs` y `text-[14px]`→`sm` son **idénticos**, 0 cambio visual;
+`13px`, `15px`, `12.5px` y `2rem` se mueven entre 0,5 y 2 px). **20** ahora.
+
+- **No se barrió el resto a ciegas, y es deliberado**: quedan ~3.400 clases
+  de separación fuera de la rejilla de 8 (`gap-1`, `px-3`, `p-5`…) y la
+  mayoría de las pantallas **no se pueden renderizar en sesión** porque
+  necesitan Supabase. Un cambio de maquetación que no se puede mirar es el
+  que rompe en silencio. El contrato queda escrito en `src/index.css` para
+  que el código nuevo tenga dónde mirar.
+- **Hallazgo aparte, y es un defecto real**: **92 usos de texto a 7, 8 y 9
+  px**, por debajo de cualquier suelo de legibilidad. No se cambian a ciegas
+  porque casi todos viven dentro de círculos de tamaño fijo (`w-3.5 h-3.5`)
+  que un dígito más grande desborda. Hay que repasarlos uno a uno.
+
+Comprobado tras el cambio a 360, 390 y 430 px en claro y oscuro: **0
+desbordamientos, 0 errores de JavaScript**, las 9 casillas y el logotipo en
+su sitio en las seis combinaciones.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo
