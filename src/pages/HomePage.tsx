@@ -929,7 +929,8 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
     <section className="mx-3 sm:mx-4 mt-8">
       {/* Banner del módulo — tarjeta horizontal con icono grande, como en la referencia */}
       <button onClick={() => navigate('/rutas')}
-        className="card-float w-full flex items-center gap-4 p-3.5 sm:p-4 rounded-3xl bg-surface-elevated text-left mb-3 hover:bg-surface transition-colors">
+        className="ref-card w-full flex items-center gap-4 p-3.5 sm:p-4 rounded-3xl text-left mb-3
+          transition-transform hover:scale-[1.01] active:scale-[0.99]">
         <span className="relative w-14 h-14 rounded-2xl bg-accent/10 grid place-items-center flex-shrink-0">
           <RouteIcon className="w-7 h-7 text-accent" />
           {stats.plan > 0 && <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-accent ring-2 ring-surface-elevated" />}
@@ -938,7 +939,7 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
           <span className="block font-display font-black text-lg text-ink-primary leading-tight">Planes de baile</span>
           <span className="block text-sm text-ink-tertiary leading-tight mt-0.5">Salidas en grupo para bailar</span>
         </span>
-        <span className="inline-flex items-center gap-1.5 bg-brand text-white text-sm font-black px-4 py-2.5 rounded-full flex-shrink-0">
+        <span className="ref-cta inline-flex items-center gap-1.5 text-white text-sm font-black px-4 py-2.5 rounded-full flex-shrink-0 min-h-11">
           Ver todos <ArrowRight className="w-4 h-4" />
         </span>
       </button>
@@ -959,16 +960,30 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
           { icon: GraduationCap,  label: 'Eventos',         sub: 'Próximos',                         val: stats.evento },
         ].filter(m => m.val > 0).map(m => {
           const Icon = m.icon;
+          // El distintivo EN VIVO solo en lo que de verdad esta pasando ahora
+          // mismo. Ponerlo en "Eventos · Proximos" seria mentir con un adorno.
+          const enVivo = m.label === 'Abiertos ahora' || m.label === 'Eventos en vivo';
           return (
-            <div key={m.label} className="card-float bg-surface-elevated rounded-2xl p-3 flex items-center gap-3">
-              <span className="w-10 h-10 rounded-xl bg-accent/10 grid place-items-center flex-shrink-0">
+            <div key={m.label} className="ref-card rounded-2xl p-3 flex items-center gap-3">
+              <span className="w-10 h-10 rounded-xl bg-[rgb(var(--ref-lavado))] dark:bg-accent/10 grid place-items-center flex-shrink-0">
                 <Icon className="w-5 h-5 text-accent" />
               </span>
               <span className="min-w-0">
-                <span className="block font-display font-black text-xl text-ink-primary leading-none tabular-nums">
+                <span className="cifra-principal block text-ink-primary">
                   <Contador valor={m.val} />
                 </span>
-                <span className="block text-[11px] font-bold text-ink-secondary leading-tight mt-0.5 truncate">{m.label}</span>
+                {/* Se deja envolver en vez de recortar: con el distintivo al
+                    lado, "Abiertos ahora" se quedaba en "Abie...". Un rotulo
+                    cortado no dice de que es el numero que tiene encima. */}
+                <span className="cifra-etiqueta flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-ink-secondary mt-0.5">
+                  <span>{m.label}</span>
+                  {enVivo && (
+                    <span className="ref-live inline-flex items-center gap-1 rounded-full px-1.5 py-[1px]
+                      text-[9px] font-black uppercase tracking-wider flex-shrink-0">
+                      <span className="punto" aria-hidden />En vivo
+                    </span>
+                  )}
+                </span>
                 <span className="hidden sm:block text-[10px] text-ink-tertiary leading-tight truncate">{m.sub}</span>
               </span>
             </div>
@@ -3089,54 +3104,88 @@ const LiveHomeRow: React.FC<{ navigate: any }> = ({ navigate }) => {
 
 const VenueSocialSection: React.FC<{ navigate: any }> = ({ navigate }) => (
   <section className="mx-3 sm:mx-4 mt-8">
-    <div className="card-float relative overflow-hidden rounded-3xl bg-[#0E0418] text-white ring-1 ring-brand/50">
-      <span aria-hidden className="pointer-events-none absolute -top-24 -right-20 w-72 h-72 rounded-full bg-brand/30 blur-3xl" />
-      <span aria-hidden className="pointer-events-none absolute -bottom-28 -left-24 w-80 h-80 rounded-full bg-brand-secondary/25 blur-3xl" />
+    {/* La tarjeta sigue al tema, no va clavada en oscuro. En claro es blanca
+        sobre el lavado rosa de la página, como en la referencia; en oscuro
+        conserva el panel casi negro con los dos halos, que es lo que la hacía
+        destacar. Los halos se apagan en claro: sobre blanco no se ven y solo
+        ensucian el borde. */}
+    <div className="ref-card relative overflow-hidden rounded-3xl
+        bg-white text-ink-primary
+        dark:bg-[#0E0418] dark:text-white dark:ring-1 dark:ring-brand/50">
+      <span aria-hidden className="pointer-events-none absolute -top-24 -right-20 w-72 h-72 rounded-full bg-brand/30 blur-3xl opacity-0 dark:opacity-100" />
+      <span aria-hidden className="pointer-events-none absolute -bottom-28 -left-24 w-80 h-80 rounded-full bg-brand-secondary/25 blur-3xl opacity-0 dark:opacity-100" />
 
       <div className="relative p-5 sm:p-8">
-        <span className="inline-flex items-center gap-2 rounded-full border border-brand/70 px-3.5 py-1.5
-          text-[10px] sm:text-[11px] font-black uppercase tracking-[0.14em] text-white/90">
+        <span className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5
+          text-[10px] sm:text-[11px] font-black uppercase tracking-[0.14em]
+          border border-brand/30 bg-[rgb(var(--ref-lavado))] text-accent
+          dark:border-brand/70 dark:bg-transparent dark:text-white/90">
           <Sparkles className="w-4 h-4 text-brand" /> Nuevo · Quién estuvo aquí
         </span>
 
         <h2 className="font-display font-black text-[26px] leading-[1.1] sm:text-5xl sm:leading-[1.05] mt-4 max-w-[20ch]">
           Bailaste con alguien y te fuiste{' '}
-          <span className="text-brand">sin saber su nombre</span>
+          <span className="text-accent dark:text-brand">sin saber su nombre</span>
         </h2>
 
-        <p className="text-white/70 mt-4 text-sm sm:text-base leading-relaxed max-w-[46ch] text-balance">
+        <p className="text-ink-secondary dark:text-white/70 mt-4 text-sm sm:text-base leading-relaxed max-w-[46ch] text-balance">
           Marca que estás en el local y mira quién más estuvo esa noche. Si os interesáis los dos,
           podéis hablar.
         </p>
 
-        <ol className="flex flex-wrap gap-2 mt-5">
+        {/* El banner es lo que explica el módulo de un vistazo: dos personas
+            bailando en un local. Va con `aria-hidden` y sin `alt` porque el
+            titular de al lado ya dice exactamente lo mismo; describirlo otra
+            vez se lo haría leer dos veces a un lector de pantalla.
+            `aspect-[2/1]` es la proporción real del fichero: sin ella el
+            bloque salta de alto cuando la imagen termina de cargar. */}
+        <img
+          src="/banners/quien-estuvo.webp"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          className="w-full mt-5 rounded-2xl object-cover aspect-[2/1]
+            border border-[rgb(var(--ref-borde)/var(--ref-borde-alfa))]"
+        />
+
+        {/* Apilados y a ancho completo, no píldoras sueltas: son tres PASOS en
+            orden, y envueltos se leen como etiquetas sin secuencia. */}
+        <ol className="flex flex-col gap-2 mt-5 sm:flex-row sm:flex-wrap">
           {PASOS_SOCIAL.map(({ icon: Icon, texto }, i) => (
-            <li key={texto} className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-2
-              text-[11px] sm:text-xs font-bold text-white/90 backdrop-blur-sm">
-              <span className="grid place-items-center w-5 h-5 rounded-full bg-brand text-white text-[10px] font-black flex-shrink-0">
+            <li key={texto} className="inline-flex items-center gap-2.5 rounded-2xl sm:rounded-full
+              px-3.5 py-3 sm:py-2 text-xs sm:text-xs font-bold
+              bg-[rgb(var(--ref-lavado))] text-ink-primary
+              dark:bg-white/10 dark:text-white/90 dark:backdrop-blur-sm">
+              <span className="grid place-items-center w-6 h-6 sm:w-5 sm:h-5 rounded-full bg-brand text-white text-[11px] sm:text-[10px] font-black flex-shrink-0">
                 {i + 1}
               </span>
-              <Icon className="w-4 h-4 text-brand flex-shrink-0" aria-hidden />
+              <Icon className="w-4 h-4 text-accent dark:text-brand flex-shrink-0" aria-hidden />
               {texto}
             </li>
           ))}
         </ol>
 
-        <div className="flex flex-wrap items-center gap-2.5 mt-6">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 mt-6">
           <button onClick={() => navigate('/venues')}
-            className="inline-flex items-center gap-3 rounded-full px-7 py-3.5 font-black text-white
-              bg-gradient-to-r from-brand to-brand-secondary shadow-lg shadow-brand/30
+            className="ref-cta inline-flex items-center justify-center gap-3 rounded-full px-7 py-3.5 font-black text-white
+              w-full sm:w-auto min-h-11
               transition-transform hover:scale-[1.03] active:scale-95">
             Elegir mi local <ArrowRight className="w-5 h-5" />
           </button>
           <button onClick={() => navigate('/mapa')}
-            className="inline-flex items-center gap-2 rounded-full px-5 py-3.5 font-bold text-white/85
-              border border-white/25 hover:bg-white/10 transition-colors">
+            className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-3.5 font-bold
+              w-full sm:w-auto min-h-11
+              border border-[rgb(var(--ref-borde)/0.35)] text-ink-secondary hover:bg-[rgb(var(--ref-lavado))]
+              dark:border-white/25 dark:text-white/85 dark:hover:bg-white/10 transition-colors">
             <MapPin className="w-4 h-4" /> Ver el mapa
           </button>
         </div>
 
-        <p className="flex items-start gap-2 text-[11px] sm:text-xs text-white/55 mt-5 max-w-[56ch] leading-relaxed">
+        <p className="flex items-start gap-2 text-[11px] sm:text-xs mt-5 max-w-[56ch] leading-relaxed
+          rounded-2xl px-3.5 py-3
+          bg-[rgb(var(--ref-lavado))] text-ink-secondary
+          dark:bg-transparent dark:px-0 dark:py-0 dark:text-white/55">
           <Shield className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden />
           Solo te ve quien también se marcó en ese local, tu presencia caduca a las 12 horas y puedes
           borrarla cuando quieras. Nadie aparece por geolocalización: solo sales si lo marcas tú.

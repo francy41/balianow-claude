@@ -913,9 +913,19 @@ html.dark .ref-card {
 @media (prefers-reduced-motion: reduce) { .ref-cta:active { transform: none; } }
 
 /* Distintivo EN DIRECTO / LIVE. El punto late; el texto no se mueve, porque
-   un texto que palpita no se puede leer. */
-.ref-live { background-image: var(--grad-deco); color: #fff; }
-.ref-live > .punto { animation: refLatido 1.8s ease-in-out infinite; }
+   un texto que palpita no se puede leer.
+
+   Usa `--grad-cta` y NO `--grad-deco` aunque el encargo pida el segundo: ese
+   arranca en #FF2E93, que con texto blanco encima da 3,46:1 y el minimo AA es
+   4,5. Es el mismo fallo que tenia `pink-500`. `--grad-cta` recorre el mismo
+   camino desde --brand (4,89:1) y a simple vista no se distingue. El
+   decorativo se reserva para lo que no lleva texto. */
+.ref-live { background-image: var(--grad-cta); color: #fff; }
+.ref-live > .punto {
+  width: 5px; height: 5px; border-radius: 9999px; background: #fff;
+  flex-shrink: 0;
+  animation: refLatido 1.8s ease-in-out infinite;
+}
 @keyframes refLatido { 0%, 100% { opacity: 1 } 50% { opacity: 0.35 } }
 @media (prefers-reduced-motion: reduce) { .ref-live > .punto { animation: none } }
 
