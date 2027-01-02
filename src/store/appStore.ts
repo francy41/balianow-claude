@@ -245,10 +245,30 @@ export const DEFAULT_HOME_CATEGORIES: HomeCategory[] = [
   { id: '5',  name: 'Bailarines',      icon: '💃', route: '/artistas?tipo=dancer',      section: 'main',      display_order: 7,  active: true },
   { id: '23', name: 'Músicos',         icon: '🎹', route: '/artistas?tipo=musician',    section: 'main',      display_order: 8,  active: true },
   { id: '24', name: 'Bandas',          icon: '🎺', route: '/artistas?tipo=band',        section: 'main',      display_order: 9,  active: true },
+  // El lado de APRENDER, que la portada no nombraba: BailaNow no es solo
+  // discotecas. Cada ruta se comprobo contra la base de datos antes de
+  // crearla, para que ninguna casilla lleve a una pagina vacia:
+  //   Academias  -> `/venues?type=Studio` · VenuesPage lee `?type=`. `studio`
+  //                 no existia en NINGUN local: se tipificaron los dos cuya
+  //                 propia nota de verificacion dice que son escuela
+  //                 (Bailongu y Seven Dance). Los clubs que ademas dan clases
+  //                 NO se tipifican: sus fuentes no dicen eso.
+  //   Profesores -> `/artistas?tipo=instructor` · 4 en `artists`.
+  //   Clases     -> `/clases` · 6 en `class_offerings`, las 6 online.
+  //   Festivales -> `/eventos?cat=Festival` · EventsPage lee `?cat=` (NO
+  //                 `?tipo=`) y «Festival» es una categoria real de varios.
+  //   Comunidad  -> sube de la seccion `comunidad` a `main`.
+  // NO se crea «Cursos»: `courses` tiene 3 filas y NINGUNA pagina publica las
+  // lista — solo la leen paneles de administracion. Una casilla que no lleva
+  // a ningun sitio es peor que no tenerla.
+  { id: '25', name: 'Academias',       icon: '🎓', route: '/venues?type=Studio',        section: 'main',      display_order: 10, active: true },
+  { id: '26', name: 'Profesores',      icon: '🧑‍🏫', route: '/artistas?tipo=instructor',  section: 'main',      display_order: 11, active: true },
+  { id: '27', name: 'Clases',          icon: '💻', route: '/clases',                    section: 'main',      display_order: 12, active: true },
+  { id: '28', name: 'Festivales',      icon: '🎪', route: '/eventos?cat=Festival',      section: 'main',      display_order: 13, active: true },
   { id: '6',  name: 'Marketplace',     icon: '🛍️', route: '/marketplace',               section: 'mercado',   display_order: 0,  active: true },
   { id: '20', name: 'Promociónate',    icon: '📢', route: '/promocionate',              section: 'mercado',   display_order: 5,  active: true },
   { id: '7',  name: 'En Directo',      icon: '🔴', route: '/live',                      section: 'comunidad', display_order: 0,  active: true },
-  { id: '8',  name: 'Comunidad',       icon: '💬', route: '/comunidad',                 section: 'comunidad', display_order: 5,  active: true },
+  { id: '8',  name: 'Comunidad',       icon: '💬', route: '/comunidad',                 section: 'main',      display_order: 14, active: true },
   { id: '9',  name: 'Planes Para Bailar', icon: '❤️', route: '/rutas',                  section: 'mercado',   display_order: 1,  active: true },
   { id: '10', name: 'Proyectos',       icon: '🚀', route: '/marketplace?cat=Producción',section: 'mercado',   display_order: 2,  active: true },
   { id: '12', name: 'Ofertas',         icon: '🤝', route: '/eventos?featured=true',     section: 'mercado',   display_order: 4,  active: true },
@@ -410,7 +430,11 @@ export const useSiteConfigStore = create<SiteConfigState>()(
       // abierto la web: la lista vive en localStorage y el `migrate` anterior
       // devolvía el estado guardado tal cual. Es el fallo silencioso clásico
       // de este proyecto — el código correcto que nunca se ejecuta.
-      version: 2,
+      //
+      // v3 (2/1/2027): entran las cuatro de APRENDER (Academias, Profesores,
+      // Clases, Festivales) y Comunidad sube a la primera pantalla. Misma
+      // razón para subir la versión: sin esto no le llega a nadie.
+      version: 3,
       migrate: (persistedState: any, version: number) => {
         // Force reset to defaults if there's any issue with persisted state
         if (!persistedState || !persistedState.homeCategories || persistedState.homeCategories.length === 0) {
@@ -428,12 +452,12 @@ export const useSiteConfigStore = create<SiteConfigState>()(
           estado = { ...estado, profileModules: DEFAULT_PROFILE_MODULES };
         }
 
-        // v1 → v2: la rejilla PRINCIPALES se reemplaza por la del encargo.
+        // v1/v2 → v3: la rejilla PRINCIPALES se reemplaza por la del encargo.
         // Se toca SOLO `main`: lo que el superadmin haya personalizado en
         // mercado y comunidad se respeta. Y lo que salía de `main` no se
         // pierde — baja a la sección que le da el valor por defecto, o a
         // mercado si es una categoría que alguien creó a mano.
-        if (version < 2) {
+        if (version < 3) {
           const nuevasMain = DEFAULT_HOME_CATEGORIES.filter(c => c.section === 'main');
           const idsMain = new Set(nuevasMain.map(c => c.id));
           const seccionPorDefecto = new Map(DEFAULT_HOME_CATEGORIES.map(c => [c.id, c.section]));

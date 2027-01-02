@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Morado profundo de la paleta: el fondo de la bienvenida en modo oscuro. -->
+<resources>
+    <color name="bn_splash_fondo">#291052</color>
+</resources>

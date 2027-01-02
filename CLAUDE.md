@@ -4168,6 +4168,91 @@ La primera venía **dentro del marco de un móvil** y la pantalla útil medía
 - Recursos de Android: 29 -> **37 MB**. Es una foto, no un degradado plano. No
   es coste de descarga: el AAB reparte por densidad.
 
+### El icono del arranque NO era un icono viejo: era otra pantalla (2/1/2027)
+La propietaria lo dijo dos veces: «sigue apareciendo el icono anterior en el
+inicio». La lectura facil es que el launcher quedo cacheado. **Es falso**, y se
+vio leyendo el codigo del plugin, no suponiendolo:
+`@capacitor/splash-screen/.../SplashScreen.java:99` llama a
+`androidx.core.splashscreen.SplashScreen.installSplashScreen(activity)`.
+
+Esa API es la pantalla de arranque **del sistema**, y en **Android 12 (API 31)
+o superior** el `android:background` de `values/styles.xml` **se ignora**. O
+sea que en casi todos los moviles de hoy **`assets/splash.png` NO se pinta
+nunca**: lo que se ve es el **icono de la app sobre un color liso**, y despues
+la bienvenida animada. Las 136 imagenes de splash solo las ve Android 11 o
+anterior.
+
+- Android **no deja poner una foto a sangre ahi**: su pantalla es siempre un
+  icono centrado sobre un color. Lo unico que se puede hacer es que ese color
+  sea el mismo con el que sigue la bienvenida, para que el salto no se note.
+- Creado `android/app/src/main/res/values-v31/styles.xml` con
+  `windowSplashScreenBackground`, `windowSplashScreenAnimatedIcon` y
+  `postSplashScreenTheme`, y el color en `values/bn_splash.xml` (#F8F6FB) y
+  `values-night/bn_splash.xml` (#291052), los dos de su paleta.
+- **`cap sync` no toca `res/values`**, asi que esto no se pisa al regenerar,
+  al contrario que el `inset` del icono adaptativo.
+- **Lo que esto NO hace**: quitar el icono. No se puede. Lo que se quita es el
+  salto de color entre las dos pantallas.
+
+## Las cinco categorias de APRENDER, y las dos que salian iguales (2/1/2027)
+La portada nombraba nueve categorias y **ninguna era de aprender**: el encargo
+dice «no quiero que BailaNow parezca exclusivamente una aplicacion de
+discotecas» y lo parecia. Entran **Academias, Profesores, Clases, Festivales**
+y **Comunidad** sube de su seccion a la primera pantalla. `main` pasa de 9 a
+**14** y `VISIBLES` de 9 a 14, porque dejarlo en 9 habria escondido justo lo
+que se acababa de añadir.
+
+**Cada ruta se comprobo contra la base de datos ANTES de crear la casilla**,
+que es lo que evita una casilla que no lleva a ningun sitio:
+
+| casilla | ruta | lo que hay |
+|---|---|---|
+| Academias | `/venues?type=Studio` | 2 |
+| Profesores | `/artistas?tipo=instructor` | 4 |
+| Clases | `/clases` | 6 en `class_offerings`, las 6 online |
+| Festivales | `/eventos?cat=Festival` | varios |
+| Comunidad | `/comunidad` | — |
+
+- **`studio` no existia en NINGUN local.** Los tipos eran bar, club, lounge,
+  rooftop y nulos, asi que «Academias» habria llevado a una pagina vacia. Se
+  tipificaron los **dos** cuya propia nota de verificacion dice que son una
+  escuela: **Bailongu** (desde 1989) y **Seven Dance**. Antilla, Mama Rumba,
+  La Pachanga, Asucar, La 57 y Noches de Salsa **dan clases pero son salas**:
+  marcarlas como academia seria decir algo que sus fuentes no dicen.
+- **NO se crea «Cursos»**, aunque estaba en el encargo: `courses` tiene 3
+  filas y **ninguna pagina publica las lista** — solo la leen paneles de
+  administracion. Una casilla que no lleva a ningun sitio es peor que no
+  tenerla. Para que exista hace falta una pagina de cursos.
+- **`EventsPage` lee `?cat=`, no `?tipo=`.** Es el detalle que se habria
+  comido el filtro sin dar ningun error: la pagina habria salido entera.
+
+### Dos iconos salian IDENTICOS a otra categoria
+Es literalmente la queja de «artistas, bailarines y DJs aparecen iguales», en
+otro sitio. `iconoDeCategoria` resuelve por **expresion regular sobre la
+ruta**, devolviendo **la primera que casa**, asi que `^\/artistas` se comia
+`?tipo=instructor` (Profesores salia con el **microfono de Artistas**) y
+`^\/eventos` se comia `?cat=Festival` (Festivales salia con **la entrada VIP
+de Eventos**). `/clases` no casaba con nada y caia al emoji 💻 en crudo.
+
+- Dibujados `IcAcademias` (birrete), `IcProfesores` (pizarra con la figura),
+  `IcClases` (pantalla con el play) y `IcFestivales` (carpa con banderines),
+  en el mismo estilo de volumen por degradado del resto.
+- **Las entradas especificas van ANTES que las genericas** en `POR_RUTA`. Con
+  el orden al reves no falla nada a la vista: simplemente sale el icono de
+  otra categoria, que es como llego este fallo.
+
+### Y la prueba de maquetacion daba rojos falsos que cambiaban de sitio
+`final.cjs` medi­a el banner de «quien estuvo» con `naturalWidth>0` tras una
+espera a ojo. Con la rejilla cinco filas mas alta, esa imagen —que va con
+`loading="lazy"`— entra en pantalla mas tarde y el rojo aparecia en 3 o 4
+combinaciones **distintas en cada pasada**.
+
+**No se dio por sabido: se comprobo.** Una sonda aparte enseño que en las tres
+que fallaban la imagen existe, es `lazy`, y **tras bajar carga** (452 px). O
+sea que el defecto estaba en la prueba. Cambiada la espera a ojo por un
+`waitForFunction` sobre `complete && naturalWidth>0`: **8 de 8**, y ya no se
+mueve. Una prueba que da rojos falsos acaba en que nadie mira el verde.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo

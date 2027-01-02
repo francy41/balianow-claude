@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lavanda de la paleta: el fondo de la bienvenida en modo claro. -->
+<resources>
+    <color name="bn_splash_fondo">#F8F6FB</color>
+</resources>

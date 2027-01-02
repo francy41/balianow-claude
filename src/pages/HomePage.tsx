@@ -1398,8 +1398,11 @@ const DynamicCategoriesSection: React.FC<{ navigate: any }> = ({ navigate }) => 
     return bySection !== 0 ? bySection : a.display_order - b.display_order;
   });
 
-  // Se muestran 9 (3 filas de 3) y el resto queda tras "Ver todas".
-  const VISIBLES = 9;
+  // Se muestran las 14 de `main` y el resto queda tras
+  // "Ver todas". Eran 9, pero con las cuatro de aprender y Comunidad dentro,
+  // dejarlo en 9 habría escondido justo lo que se acaba de añadir — y el
+  // encargo es que BailaNow no parezca solo discotecas.
+  const VISIBLES = 14;
 
   // Mismo formato que las píldoras compactas del menú de "Planes de baile":
   // misma forma, color, tamaño e icono en círculo rosa.

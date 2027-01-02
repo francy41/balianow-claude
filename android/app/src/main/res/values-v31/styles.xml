@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12 (API 31) y superior pintan la pantalla de arranque ELLOS, con la
+  API del sistema, y el `android:background` de `values/styles.xml` se ignora:
+  lo comprobamos leyendo el plugin, que en esas versiones llama a
+  `SplashScreen.installSplashScreen(activity)`
+  (node_modules/@capacitor/splash-screen/.../SplashScreen.java:99).
+
+  O sea que en casi todos los moviles de hoy NUNCA se ve `assets/splash.png`.
+  Lo que se ve es el ICONO DE LA APP sobre un color liso, y eso es lo que la
+  propietaria describio como "sigue apareciendo el icono anterior en el
+  inicio". No era un icono viejo sin actualizar: es otra pantalla.
+
+  Android no deja poner una foto a sangre aqui: la pantalla del sistema es
+  siempre un icono centrado sobre un color. Lo unico que se puede hacer es que
+  ese color sea el MISMO con el que sigue la bienvenida, para que el salto no
+  se note. Claro #F8F6FB, oscuro #291052, los dos de su paleta.
+-->
+<resources>
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/bn_splash_fondo</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>

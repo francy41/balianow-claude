@@ -290,13 +290,103 @@ export const IcComunidad: React.FC<PropsIcono> = ({ size = 32, className }) => (
 //
 // Si no casa ninguna, se devuelve null y quien llama pinta el emoji. Una
 // categoria nueva nunca se queda sin nada.
+// ── Academias ─────────────────────────────────────────────────────────────
+// Un birrete, no otro edificio. `/venues?type=Studio` casa con `^\/venues`,
+// asi que sin una entrada propia ANTES de esa, Academias pintaria el mismo
+// dibujo que Discotecas: justo la queja de "todas las categorias iguales".
+export const IcAcademias: React.FC<PropsIcono> = ({ size = 32, className }) => (
+  <Lienzo t={TONOS.indigo} size={size} className={className}>
+    {uid => (
+      <>
+        <ellipse cx="24" cy="41" rx="12" ry="3.4" fill={TONOS.indigo.o} opacity=".2" />
+        <path d="M24 9 44 18.5 24 28 4 18.5 24 9Z" fill={`url(#${uid}g)`} />
+        <path d="M24 9 44 18.5 24 23 4 18.5 24 9Z" fill={`url(#${uid}h)`} />
+        <path d="M12 23v8.5c0 3.6 5.4 6.5 12 6.5s12-2.9 12-6.5V23l-12 5.6L12 23Z" fill={TONOS.indigo.o} />
+        <path d="M12 23v3.4c0 3.6 5.4 6.5 12 6.5s12-2.9 12-6.5V23l-12 5.6L12 23Z" fill="#fff" opacity=".16" />
+        <path d="M41 20v9" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" opacity=".9" />
+        <circle cx="41" cy="30.6" r="2.4" fill="#fff" />
+      </>
+    )}
+  </Lienzo>
+);
+
+// ── Profesores ────────────────────────────────────────────────────────────
+// Pizarra con la figura que explica. NO un microfono: `/artistas?tipo=...`
+// caia en IcArtistas y Profesores salia identico a Artistas.
+export const IcProfesores: React.FC<PropsIcono> = ({ size = 32, className }) => (
+  <Lienzo t={TONOS.verde} size={size} className={className}>
+    {uid => (
+      <>
+        <ellipse cx="24" cy="41.5" rx="13" ry="3.4" fill={TONOS.verde.o} opacity=".2" />
+        <rect x="9" y="6" width="30" height="21" rx="3" fill={`url(#${uid}g)`} />
+        <rect x="9" y="6" width="30" height="9" rx="3" fill={`url(#${uid}h)`} />
+        <g stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".75">
+          <path d="M14 13h13M14 18h9" />
+        </g>
+        <path d="M31.5 19.5a3.5 3.5 0 1 1 0-.01Z" fill="#fff" opacity=".85" />
+        <circle cx="18" cy="31.5" r="4.2" fill={TONOS.verde.o} />
+        <path d="M11.5 41.5v-3.2a6.5 6.5 0 0 1 13 0v3.2Z" fill={TONOS.verde.o} />
+        <path d="M26 33.5 35 28" stroke={TONOS.verde.o} strokeWidth="2.8" strokeLinecap="round" />
+      </>
+    )}
+  </Lienzo>
+);
+
+// ── Clases ────────────────────────────────────────────────────────────────
+// Pantalla con el boton de reproducir: las 6 de `class_offerings` son online.
+export const IcClases: React.FC<PropsIcono> = ({ size = 32, className }) => (
+  <Lienzo t={TONOS.cielo} size={size} className={className}>
+    {uid => (
+      <>
+        <ellipse cx="24" cy="41" rx="14" ry="3.2" fill={TONOS.cielo.o} opacity=".2" />
+        <rect x="6" y="8" width="36" height="24" rx="3.5" fill={`url(#${uid}g)`} />
+        <rect x="6" y="8" width="36" height="10" rx="3.5" fill={`url(#${uid}h)`} />
+        <rect x="9.5" y="11.5" width="29" height="17" rx="1.8" fill="#fff" opacity=".2" />
+        <path d="M21 15.5 30.5 20 21 24.5Z" fill="#fff" />
+        <path d="M14 38h20" stroke={TONOS.cielo.o} strokeWidth="3.4" strokeLinecap="round" />
+        <path d="M24 32v6" stroke={TONOS.cielo.o} strokeWidth="3.4" strokeLinecap="round" />
+      </>
+    )}
+  </Lienzo>
+);
+
+// ── Festivales ────────────────────────────────────────────────────────────
+// Carpa con banderines. NO una entrada: `/eventos?cat=Festival` casa con
+// `^\/eventos` y saldria el mismo boleto VIP que Eventos.
+export const IcFestivales: React.FC<PropsIcono> = ({ size = 32, className }) => (
+  <Lienzo t={TONOS.ambar} size={size} className={className}>
+    {uid => (
+      <>
+        <ellipse cx="24" cy="41" rx="14" ry="3.2" fill={TONOS.ambar.o} opacity=".2" />
+        <path d="M24 5v5" stroke={TONOS.ambar.o} strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="24" cy="4.5" r="2.4" fill={TONOS.ambar.a} />
+        <path d="M24 9 43 24v14H5V24L24 9Z" fill={`url(#${uid}g)`} />
+        <path d="M24 9 43 24H5L24 9Z" fill={`url(#${uid}h)`} />
+        <path d="M24 9 33 24h-6l-3 14-3-14h-6L24 9Z" fill="#fff" opacity=".28" />
+        <path d="M18 38V26a6 6 0 0 1 12 0v12Z" fill={TONOS.ambar.o} />
+        <path d="M18 38V28a6 6 0 0 1 12 0v10Z" fill="#fff" opacity=".18" />
+        <g fill={TONOS.ambar.a}>
+          <circle cx="9.5" cy="30" r="2" /><circle cx="38.5" cy="30" r="2" />
+        </g>
+      </>
+    )}
+  </Lienzo>
+);
+
 const POR_RUTA: Array<[RegExp, React.FC<PropsIcono>]> = [
   [/^\/cerca/,                   IcCerca],
   [/^\/mapa/,                    IcCerca],
+  // Las entradas MAS ESPECIFICAS van primero: el bucle devuelve la primera
+  // que casa, asi que `^\/venues` se comeria `/venues?type=Studio` y
+  // `^\/artistas` se comeria `?tipo=instructor`.
+  [/^\/venues\?type=Studio/i,    IcAcademias],
   [/^\/venues/,                  IcCiudades],
+  [/^\/eventos\?cat=Festival/i,  IcFestivales],
   [/^\/eventos/,                 IcEventos],
   [/^\/artistas\?tipo=dancer/,   IcBailarines],
+  [/^\/artistas\?tipo=instructor/, IcProfesores],
   [/^\/artistas/,                IcArtistas],
+  [/^\/clases/,                  IcClases],
   [/^\/marketplace/,             IcMarketplace],
   [/^\/promocionate/,            IcPromociona],
   [/^\/live/,                    IcDirecto],
