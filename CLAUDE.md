@@ -4042,6 +4042,28 @@ Comprobado tras el cambio a 360, 390 y 430 px en claro y oscuro: **0
 desbordamientos, 0 errores de JavaScript**, las 9 casillas y el logotipo en
 su sitio en las seis combinaciones.
 
+### El logo del panel tapaba el de la cabecera (2/1/2027)
+La propietaria mandó una captura diciendo «la web sigue igual» y tenía razón
+en el síntoma, no en la causa. **Producción sí estaba desplegada**: pedida con
+`net.http_get`, servía `wCEjOESN.js` y `BSfuDGqU.css`, el **mismo hash byte a
+byte** que el build local. Lo que pasaba eran dos cosas distintas:
+
+1. **`site_config.site_logo` tenía una URL**, y `Navbar` hace
+   `siteLogo ? <img> : <emblema + texto>`. La rama nueva **no se pintaba
+   jamás**. Vaciado a petición suya.
+2. **Los tokens estaban definidos y casi no se aplicaban.** El único sitio que
+   usaba `.ref-card` era la rejilla de categorías, que queda por debajo de la
+   primera pantalla. Era construir los cimientos y llamarlo casa. El panel del
+   hero y las piezas del mosaico ya los usan.
+
+- **No se borró la fila**, que es lo que lee `AdminPage` con `maybeSingle()`:
+  se puso `url` a cadena vacía, que es lo que `useSiteConfig` comprueba
+  (`row.value?.url`). La URL anterior queda en la **propia fila**, en
+  `url_anterior`, con la fecha y el motivo. Restaurar es devolverla a `url`.
+- **Es efectivo sin desplegar**: `site_config` se lee en caliente.
+- Comprobado con `set local role anon`: el visitante lee la URL vacía y cae al
+  respaldo.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo
