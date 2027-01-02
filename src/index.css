@@ -1013,3 +1013,178 @@ html.dark .cat-burbuja--3d {
   color: rgb(var(--ink-secondary));
   margin-bottom: var(--paso);
 }
+
+/* ── PANTALLA DE BIENVENIDA ANIMADA ────────────────────────────────────────
+   Ver `src/components/SplashBienvenida.tsx`. Las piezas son las del diseño
+   oficial: la foto recortada de él y el emblema real. Todo el movimiento se
+   apaga con `prefers-reduced-motion`.
+
+   Los colores salen medidos de la imagen de la propietaria, no elegidos:
+   el lienzo claro es rgb(248,246,251) y el morado profundo de marca #291052. */
+.bn-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #F8F6FB;
+  /* Las barras del sistema no deben comerse el pie. */
+  padding-bottom: calc(env(safe-area-inset-bottom) + 1.25rem);
+  overflow: hidden;
+  animation: bnSplashEntra 220ms ease-out both;
+}
+.dark .bn-splash { background: #291052; }
+
+.bn-splash--fuera {
+  animation: bnSplashSale 420ms cubic-bezier(.4, 0, .2, 1) both;
+  pointer-events: none;
+}
+
+/* La foto ocupa la mitad de arriba y respira muy despacio. `top center` y no
+   `center`: al recortar por los lados interesa conservar las caras. */
+/* La foto va DENTRO de una caja que la recorta, y el zoom lo hace el
+   pseudoelemento. Sin esto, al escalar crecia por debajo de su propia caja
+   (medido: 620 px de alto contra los 604 del velo) y asomaban 8 px de foto
+   sin cubrir: una linea horizontal dura, visible solo MIENTRAS la animacion
+   corre, que es justo cuando se mira. */
+.bn-splash__foto {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 62%;
+  overflow: hidden;
+}
+.bn-splash__foto::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/splash/fondo.webp') top center / cover no-repeat;
+  transform-origin: 50% 35%;
+  animation: bnSplashRespira 9s ease-out both;
+}
+/* Degradado al color del lienzo: así la foto muere en el fondo en vez de
+   cortarse en seco, que es como está en el diseño. */
+.bn-splash__velo {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 62%;
+  /* El desvanecido tiene que llegar a OPACO bastante antes del borde de la
+     foto. Con el 97% de antes quedaba un corte horizontal visible: a esa
+     altura el velo todavia dejaba ver el vestido y justo debajo empezaba el
+     color plano. Medido en los pixeles, no juzgado a ojo. */
+  background: linear-gradient(to bottom,
+    transparent 38%, rgba(248,246,251,.5) 72%, #F8F6FB 96%, #F8F6FB 100%);
+}
+.dark .bn-splash__velo {
+  background: linear-gradient(to bottom,
+    transparent 38%, rgba(41,16,82,.5) 72%, #291052 96%, #291052 100%);
+}
+
+.bn-splash__centro {
+  position: relative;
+  margin-top: 41vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 1.5rem;
+  text-align: center;
+}
+
+.bn-splash__logo {
+  position: relative;
+  width: min(56vw, 224px);
+  animation: bnSplashLogo 760ms cubic-bezier(.16, 1, .3, 1) both;
+}
+.bn-splash__logo img { width: 100%; height: auto; display: block; }
+
+/* Un brillo que cruza el emblema UNA vez.
+   SE RECORTA CON LA FORMA DEL LOGOTIPO (`mask-image` con el propio PNG).
+   `mix-blend-mode` solo no basta: pintaba un RECTANGULO visible encima de la
+   foto, porque el elemento es una caja y el modo de fusion no la recorta.
+   Se vio en la captura, no leyendo el codigo. */
+.bn-splash__brillo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.9) 50%, transparent 62%);
+  background-size: 260% 100%;
+  -webkit-mask-image: url('/logo-emblema.png');
+          mask-image: url('/logo-emblema.png');
+  -webkit-mask-size: 100% 100%;
+          mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  animation: bnSplashBrillo 1500ms 520ms ease-in-out both;
+}
+
+.bn-splash__marca {
+  font-family: Montserrat, system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  line-height: 1.1;
+  color: #291052;
+  margin-top: 1rem;
+  animation: bnSplashSube 620ms 260ms cubic-bezier(.16, 1, .3, 1) both;
+}
+.dark .bn-splash__marca { color: #fff; }
+
+.bn-splash__lema {
+  font-size: clamp(.95rem, 4vw, 1.125rem);
+  font-weight: 600;
+  color: #8E2C6B;
+  margin-top: .35rem;
+  animation: bnSplashSube 620ms 380ms cubic-bezier(.16, 1, .3, 1) both;
+}
+.dark .bn-splash__lema { color: #F8C7E5; }
+
+/* Barra REAL, no la del dibujo: avanza mientras la app arranca. Es
+   indeterminada a propósito — fingir un porcentaje que no se mide es mentir. */
+.bn-splash__barra {
+  width: min(72vw, 320px);
+  height: 10px;
+  margin-top: 4.5rem;
+  border-radius: 9999px;
+  background: rgba(41, 16, 82, .10);
+  overflow: hidden;
+  animation: bnSplashSube 620ms 480ms cubic-bezier(.16, 1, .3, 1) both;
+}
+.dark .bn-splash__barra { background: rgba(255, 255, 255, .14); }
+.bn-splash__barra > span {
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #EC168D, #D91491 55%, #7028E8);
+  animation: bnSplashBarra 1400ms 520ms cubic-bezier(.65, 0, .35, 1) infinite;
+}
+
+.bn-splash__pie {
+  margin-top: auto;
+  font-size: .8125rem;
+  color: #6B5B7B;
+  animation: bnSplashSube 620ms 620ms cubic-bezier(.16, 1, .3, 1) both;
+}
+.dark .bn-splash__pie { color: #C9B8D8; }
+
+@keyframes bnSplashEntra   { from { opacity: 0 } to { opacity: 1 } }
+@keyframes bnSplashSale    { from { opacity: 1; transform: scale(1) }
+                             to   { opacity: 0; transform: scale(1.03) } }
+@keyframes bnSplashRespira { from { transform: scale(1.06) } to { transform: scale(1) } }
+@keyframes bnSplashLogo    { from { opacity: 0; transform: scale(.9) }
+                             to   { opacity: 1; transform: scale(1) } }
+@keyframes bnSplashBrillo  { from { background-position: 180% 0 } to { background-position: -80% 0 } }
+@keyframes bnSplashSube    { from { opacity: 0; transform: translateY(14px) }
+                             to   { opacity: 1; transform: none } }
+@keyframes bnSplashBarra   { 0% { transform: translateX(-110%) } 100% { transform: translateX(240%) } }
+
+/* Quien no quiere movimiento ve la misma pantalla, quieta. La salida conserva
+   el desvanecido: sin él la bienvenida desaparecería de golpe. */
+@media (prefers-reduced-motion: reduce) {
+  .bn-splash,
+  .bn-splash__foto, .bn-splash__logo, .bn-splash__marca,
+  .bn-splash__lema, .bn-splash__barra, .bn-splash__pie { animation: none }
+  .bn-splash__brillo { display: none }
+  .bn-splash__barra > span { width: 100%; animation: none }
+  .bn-splash--fuera { animation: bnSplashEntra 420ms reverse both }
+}

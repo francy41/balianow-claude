@@ -10,6 +10,7 @@ import GlobalSearch from './components/GlobalSearch';
 import DarkModeToggle from './components/DarkModeToggle';
 import GhlChatWidget from './components/GhlChatWidget';
 import RouteErrorBoundary from './components/RouteErrorBoundary';
+import SplashBienvenida from './components/SplashBienvenida';
 import RouteAnalytics from './components/RouteAnalytics';
 import RouteSeo from './components/RouteSeo';
 import { captureError } from './lib/sentry';
@@ -163,6 +164,9 @@ const App: React.FC = () => {
 
   return (
     <BrowserRouter>
+      {/* Va FUERA del ErrorBoundary y antes que nada: es lo primero que se
+          ve y no debe depender de que el resto del arbol monte bien. */}
+      <SplashBienvenida />
       <RouteAnalytics />
       <RouteSeo />
       <StreamingAds />

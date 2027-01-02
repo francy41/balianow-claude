@@ -22,6 +22,13 @@ const F = (p) => resolve(raiz, p);
 console.log('1/3 · Renderizando los PNG desde los SVG…');
 execFileSync('node', [F('scripts/render-store-assets.mjs')], { stdio: 'inherit' });
 
+// Las pantallas de inicio van aparte desde el 2/1/2027: son una composición
+// fotográfica (el diseño oficial de la propietaria) y no se dibujan en SVG.
+// Tiene que ir DESPUÉS del render y ANTES del generate, o el generate
+// repartiría por las densidades la imagen que no toca.
+console.log('\n1b/3 · Componiendo la pantalla de bienvenida…');
+execFileSync('node', [F('scripts/splash-bienvenida.mjs')], { stdio: 'inherit' });
+
 console.log('\n2/3 · Generando los recursos de Android…');
 execFileSync('npx', ['@capacitor/assets', 'generate', '--android'], { stdio: 'inherit', cwd: raiz });
 

@@ -32,13 +32,19 @@ const TRABAJOS = [
   // 66%): los lanzadores de Android recortan todo lo que sobresalga.
   { svg: 'store-assets/fuentes/icono-foreground.svg', png: 'assets/icon-foreground.png',                w: 1024, h: 1024 },
   { svg: 'store-assets/fuentes/icono-background.svg', png: 'assets/icon-background.png',                w: 1024, h: 1024 },
-  // Pantallas de inicio, 2732x2732 porque `@capacitor/assets` genera desde ahí
-  // todas las densidades y las dos orientaciones. `splash.png` es la CLARA y
-  // `splash-dark.png` la oscura: Android elige por el tema del sistema. Antes
-  // eran el mismo fichero byte a byte, así que el modo claro no tenía la suya
-  // y se veía un destello negro antes de una app blanca.
-  { svg: 'store-assets/fuentes/splash.svg',           png: 'assets/splash.png',                         w: 2732, h: 2732 },
-  { svg: 'store-assets/fuentes/splash-oscuro.svg',    png: 'assets/splash-dark.png',                    w: 2732, h: 2732 },
+  // LAS PANTALLAS DE INICIO YA NO SE GENERAN AQUÍ (2/1/2027).
+  //
+  // Pasaron a ser una composición fotográfica —el diseño oficial que entregó
+  // la propietaria, con la pareja y el logotipo— y eso no se dibuja en SVG.
+  // Las hace `scripts/splash-bienvenida.mjs` desde
+  // `store-assets/fuentes/bienvenida-oficial.jpg`.
+  //
+  // SI SE VUELVEN A PONER AQUÍ, se pisan: este script escribe
+  // `assets/splash.png` y lo haría en silencio, sin error, y el arranque de la
+  // app volvería al dibujo anterior sin que nadie se entere.
+  //
+  // `splash.svg` y `splash-oscuro.svg` se quedan en la carpeta a propósito,
+  // por si hay que volver atrás; ya no los usa nadie.
   { svg: 'store-assets/fuentes/portada.svg',          png: 'store-assets/feature-1024x500.png',         w: 1024, h: 500 },
   { svg: 'store-assets/fuentes/portada.svg',          png: 'store-assets/android/cabecera-1024x500.png',w: 1024, h: 500 },
 ];

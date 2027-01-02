@@ -4064,6 +4064,71 @@ byte** que el build local. Lo que pasaba eran dos cosas distintas:
 - Comprobado con `set local role anon`: el visitante lee la URL vacía y cae al
   respaldo.
 
+## La pantalla de bienvenida, y por que va por capas (2/1/2027)
+Encargo de la propietaria con su diseño adjunto: la pareja bailando, el
+emblema circular, «Conecta · Aprende · Baila» y «Tu app de baile en un solo
+lugar». Instrucción expresa: **no inventar otro logotipo ni sustituir la
+pareja**. Una de las referencias que mandó después lleva un logotipo distinto
+(una «b» morada); **se ignoró a propósito** y se usa el circular, que es el
+que ella llamó oficial y el que ya está en la cabecera.
+
+**Hay DOS pantallas y se relevan, no se suman:**
+
+1. **La nativa de Android** (`assets/splash.png` / `splash-dark.png`), que es
+   un PNG y por tanto **no se puede animar**. Sale del diseño oficial,
+   recortando la pantalla de dentro del marco del móvil del mockup.
+2. **La animada de la web** (`SplashBienvenida.tsx`), que se monta encima en
+   cuanto React arranca y pide a Android que retire la suya.
+
+- **`launchAutoHide` NO se toca.** La web pide retirar la nativa, pero si esa
+  llamada falla o el plugin no está, los 2,5 s la quitan igual. El peligro
+  documentado es el contrario: dejar la app congelada detrás de una pantalla
+  que no se levanta. Y la de la web tiene **tope duro de 3,5 s**.
+- **Va por capas porque un PNG no se anima.** Las piezas son las MISMAS del
+  diseño: la foto recortada de él (`public/splash/fondo.webp`, cortada en
+  y=470, justo encima del logotipo) y el emblema real. No se redibuja nada.
+- **En la web solo sale una vez por sesión del navegador**; en la app,
+  siempre. Taparle la portada a cada visita cuesta visitas.
+
+### La zona segura está MEDIDA, y el generador pisaba la imagen
+- `androidScaleType: CENTER_CROP` deja ver **solo el 45% central del ancho**
+  en un móvil 1080x2400. Todo el contenido vive en 1366 ± 575. Comprobado
+  simulando el recorte en móvil estrecho, 16:9 y tablet horizontal: nada se
+  corta en ninguno.
+- **`render-store-assets.mjs` regeneraba `assets/splash.png` desde un SVG.**
+  Dejar ahí un PNG a mano habría funcionado hasta que alguien volviera a
+  ejecutar ese script, que lo habría pisado **en silencio**. Las dos entradas
+  del splash se quitaron de allí y ahora la fuente es
+  `scripts/splash-bienvenida.mjs`, encadenado dentro de `npm run assets:android`.
+  Es además la lección del 29/12: las pantallas anteriores no tenían fichero
+  de origen y por eso no se podían regenerar.
+- **Los recursos pasan de 11 MB a 29 MB** porque ahora es una foto y no un
+  degradado plano. No es coste de descarga: el AAB reparte por densidad.
+
+### Cuatro fallos que solo aparecieron ejecutándolo
+- **La bienvenida se quedaba en el DOM para siempre.** El efecto tenía
+  `saliendo` en sus dependencias: al ponerlo a true el efecto se reiniciaba,
+  la limpieza borraba el temporizador que la desmonta y la pasada nueva salía
+  antes por su propio guardia. El guardia pasó a un `ref`.
+- **El brillo pintaba un RECTÁNGULO** sobre la foto: `mix-blend-mode` no
+  recorta la caja. Se recorta con `mask-image` usando el propio logotipo.
+- **La foto asomaba por debajo de su velo.** Al escalar con el zoom lento
+  medía 620 px contra los 604 del velo, y esos 8 px daban una línea
+  horizontal dura — visible solo MIENTRAS la animación corre, que es cuando
+  se mira. La foto va ahora dentro de una caja con `overflow: hidden` y el
+  zoom lo hace el pseudoelemento.
+- **`margin-top: 40%` en un hijo de un flex en columna se resuelve contra el
+  ANCHO**, no contra el alto: 40% de 412 px son 165 px, o sea un 18% de la
+  pantalla. Por eso todo el bloque salía muy alto. En `vh` cae donde lo pone
+  el diseño.
+
+### Lo que NO se pudo comprobar aquí
+El relevo entre la pantalla nativa y la de la web solo se ve en un móvil de
+verdad: esta sesión no ejecuta Android. Lo que sí está probado en navegador es
+que la de la web aparece, se va sola, **no deja ningún nodo** y no tapa la
+página después. El workflow `android-arranca.yml` mide que el arranque no sale
+en blanco, pero no distingue una pantalla de otra.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo
