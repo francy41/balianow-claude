@@ -223,16 +223,32 @@ export interface HomeCategory {
   image_url?: string;
 }
 
+// ── PRINCIPALES ───────────────────────────────────────────────────────────
+// Las nueve de `main` son EXACTAMENTE las del encargo de diseño: Cerca de mí,
+// Ciudades, Discotecas, Eventos, Artistas, DJs, Bailarines, Músicos, Bandas.
+// Cada una tiene su icono 3D en `public/icons-3d/`, atado por NOMBRE.
+//
+// Ciudades va a `/mapa` y no a `/venues`, que es donde iba antes: ahora
+// Discotecas ocupa `/venues` y las dos tienen que llevar a sitios distintos.
+// `/mapa` es además lo que ya usa la barra inferior para Ciudades.
+//
+// Marketplace, Promociónate, En Directo y Comunidad NO se borran: salen de la
+// primera pantalla y bajan a sus secciones, donde siguen alcanzándose con
+// "Ver todas". Quitar una categoría de `main` no es quitar la función.
 export const DEFAULT_HOME_CATEGORIES: HomeCategory[] = [
   { id: '1',  name: 'Cerca de mí',    icon: '📍', route: '/cerca',                     section: 'main',      display_order: 1,  active: true },
-  { id: '2',  name: 'Ciudades',        icon: '🏙️', route: '/venues',                    section: 'main',      display_order: 2,  active: true },
-  { id: '3',  name: 'Eventos',         icon: '🎫', route: '/eventos',                   section: 'main',      display_order: 3,  active: true },
-  { id: '4',  name: 'Artistas',        icon: '🎤', route: '/artistas?tipo=artist',                  section: 'main',      display_order: 4,  active: true },
-  { id: '5',  name: 'Bailarines',      icon: '💃', route: '/artistas?tipo=dancer',      section: 'main',      display_order: 5,  active: true },
-  { id: '6',  name: 'Marketplace',     icon: '🛍️', route: '/marketplace',               section: 'main',      display_order: 6,  active: true },
-  { id: '20', name: 'Promociónate',    icon: '📢', route: '/promocionate',              section: 'main',      display_order: 7,  active: true },
-  { id: '7',  name: 'En Directo',      icon: '🔴', route: '/live',                      section: 'main',      display_order: 8,  active: true },
-  { id: '8',  name: 'Comunidad',       icon: '💬', route: '/comunidad',                 section: 'main',      display_order: 9,  active: true },
+  { id: '2',  name: 'Ciudades',        icon: '🏙️', route: '/mapa',                      section: 'main',      display_order: 2,  active: true },
+  { id: '21', name: 'Discotecas',      icon: '🪩', route: '/venues',                    section: 'main',      display_order: 3,  active: true },
+  { id: '3',  name: 'Eventos',         icon: '🎫', route: '/eventos',                   section: 'main',      display_order: 4,  active: true },
+  { id: '4',  name: 'Artistas',        icon: '🎤', route: '/artistas?tipo=artist',      section: 'main',      display_order: 5,  active: true },
+  { id: '22', name: 'DJs',             icon: '🎧', route: '/artistas?tipo=dj',          section: 'main',      display_order: 6,  active: true },
+  { id: '5',  name: 'Bailarines',      icon: '💃', route: '/artistas?tipo=dancer',      section: 'main',      display_order: 7,  active: true },
+  { id: '23', name: 'Músicos',         icon: '🎹', route: '/artistas?tipo=musician',    section: 'main',      display_order: 8,  active: true },
+  { id: '24', name: 'Bandas',          icon: '🎺', route: '/artistas?tipo=band',        section: 'main',      display_order: 9,  active: true },
+  { id: '6',  name: 'Marketplace',     icon: '🛍️', route: '/marketplace',               section: 'mercado',   display_order: 0,  active: true },
+  { id: '20', name: 'Promociónate',    icon: '📢', route: '/promocionate',              section: 'mercado',   display_order: 5,  active: true },
+  { id: '7',  name: 'En Directo',      icon: '🔴', route: '/live',                      section: 'comunidad', display_order: 0,  active: true },
+  { id: '8',  name: 'Comunidad',       icon: '💬', route: '/comunidad',                 section: 'comunidad', display_order: 5,  active: true },
   { id: '9',  name: 'Planes Para Bailar', icon: '❤️', route: '/rutas',                  section: 'mercado',   display_order: 1,  active: true },
   { id: '10', name: 'Proyectos',       icon: '🚀', route: '/marketplace?cat=Producción',section: 'mercado',   display_order: 2,  active: true },
   { id: '12', name: 'Ofertas',         icon: '🤝', route: '/eventos?featured=true',     section: 'mercado',   display_order: 4,  active: true },
@@ -389,7 +405,12 @@ export const useSiteConfigStore = create<SiteConfigState>()(
     }),
     {
       name: 'bailanow-site-config-v2',
-      version: 1,
+      // v2 (2/1/2027): la rejilla PRINCIPALES pasa a las nueve del encargo de
+      // diseño. SIN subir la versión el cambio no le llega a NADIE que ya haya
+      // abierto la web: la lista vive en localStorage y el `migrate` anterior
+      // devolvía el estado guardado tal cual. Es el fallo silencioso clásico
+      // de este proyecto — el código correcto que nunca se ejecuta.
+      version: 2,
       migrate: (persistedState: any, version: number) => {
         // Force reset to defaults if there's any issue with persisted state
         if (!persistedState || !persistedState.homeCategories || persistedState.homeCategories.length === 0) {
@@ -400,11 +421,33 @@ export const useSiteConfigStore = create<SiteConfigState>()(
             profileModules: persistedState?.profileModules || DEFAULT_PROFILE_MODULES,
           };
         }
+        let estado = persistedState;
+
         // Asegura módulos por defecto en estados persistidos antiguos
-        if (!persistedState.profileModules || persistedState.profileModules.length === 0) {
-          return { ...persistedState, profileModules: DEFAULT_PROFILE_MODULES };
+        if (!estado.profileModules || estado.profileModules.length === 0) {
+          estado = { ...estado, profileModules: DEFAULT_PROFILE_MODULES };
         }
-        return persistedState;
+
+        // v1 → v2: la rejilla PRINCIPALES se reemplaza por la del encargo.
+        // Se toca SOLO `main`: lo que el superadmin haya personalizado en
+        // mercado y comunidad se respeta. Y lo que salía de `main` no se
+        // pierde — baja a la sección que le da el valor por defecto, o a
+        // mercado si es una categoría que alguien creó a mano.
+        if (version < 2) {
+          const nuevasMain = DEFAULT_HOME_CATEGORIES.filter(c => c.section === 'main');
+          const idsMain = new Set(nuevasMain.map(c => c.id));
+          const seccionPorDefecto = new Map(DEFAULT_HOME_CATEGORIES.map(c => [c.id, c.section]));
+
+          const resto = (estado.homeCategories as HomeCategory[])
+            .filter(c => !idsMain.has(c.id))
+            .map(c => c.section === 'main'
+              ? { ...c, section: (seccionPorDefecto.get(c.id) as HomeCategory['section']) || 'mercado' }
+              : c);
+
+          estado = { ...estado, homeCategories: [...nuevasMain, ...resto] };
+        }
+
+        return estado;
       },
     }
   )

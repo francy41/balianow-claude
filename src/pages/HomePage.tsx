@@ -1360,7 +1360,7 @@ const DynamicCategoriesSection: React.FC<{ navigate: any }> = ({ navigate }) => 
       >
         <span className="cat-burbuja cat-burbuja--3d w-full aspect-square rounded-2xl grid place-items-center
             transition-transform duration-200 group-hover:scale-[1.03] group-active:scale-[1.03]">
-          <Icono3D route={cat.route} emoji={cat.icon} size={52} />
+          <Icono3D route={cat.route} name={cat.name} emoji={cat.icon} size={64} />
         </span>
         <span className="w-full text-xs font-extrabold leading-[1.15] text-center text-balance hyphens-auto break-words
             text-ink-primary">
