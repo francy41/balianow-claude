@@ -224,9 +224,11 @@ export const HeroMosaico: React.FC<{
             onClick={() => onAbrir(p.ruta)}
             title={`${et.texto}: ${p.nombre}`}
             aria-label={`${et.texto}: ${p.nombre}`}
-            className="group relative rounded-2xl overflow-hidden bg-brand-deep ring-1 ring-black/5
+            className="group relative rounded-2xl overflow-hidden bg-brand-deep
+              border border-[rgb(var(--ref-borde)/var(--ref-borde-alfa))]
+              shadow-[var(--ref-sombra)]
               focus:outline-none focus-visible:ring-2 focus-visible:ring-brand
-              transition-transform duration-300 hover:-translate-y-0.5"
+              transition-transform duration-300 hover:scale-[1.03] active:scale-[1.03]"
           >
             {/* key en la imagen: al cambiar de pieza, React la remonta y la
                 animación de entrada se vuelve a ejecutar. */}

@@ -2436,7 +2436,7 @@ const HomePage: React.FC = () => {
       {/* ── HERO PRINCIPAL — panel claro, mensaje a la izquierda y foto a la derecha.
              Las métricas viven dentro del propio hero, como en la referencia. ── */}
       <section className="mx-3 sm:mx-4 mt-4">
-        <div className="card-float relative overflow-hidden rounded-3xl bg-surface-elevated">
+        <div className="ref-card relative overflow-hidden rounded-3xl">
           <div className="relative flex items-stretch">
             <div className="relative z-10 p-5 sm:p-8 flex-1 min-w-0">
               <p className="font-display font-black text-sm sm:text-base tracking-tight">
