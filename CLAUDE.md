@@ -4129,6 +4129,45 @@ que la de la web aparece, se va sola, **no deja ningún nodo** y no tapa la
 página después. El workflow `android-arranca.yml` mide que el arranque no sale
 en blanco, pero no distingue una pantalla de otra.
 
+### Eran DOS banners seguidos, no un fallo de carga (2/1/2027)
+La propietaria: *«cuando entra en la web, primero carga otro banner y luego
+aparece el que finalmente está»*. No era carga diferida ni un salto de
+maquetación: la portada montaba **dos bloques seguidos del mismo tamaño y la
+misma intención** — un panel blanco con «Todo el baile latino, en un solo
+lugar» y justo debajo `PremiumBanner`, negro, con «Esta noche hay dónde bailar
+cerca de ti». Dos titulares gigantes y dos llamadas a la acción compitiendo.
+
+- Ahora hay **uno**, con la pareja del diseño oficial. `PremiumBanner` y
+  `HeroIlustracion` **siguen en el repositorio y sin tocar**; lo que cambia es
+  que la portada ya no los monta.
+- **El buscador de ciudad subió al banner** desde el hub de «Planes de baile».
+  Es el mismo estado `homeCity` y sigue filtrando el mapa y los contadores de
+  abajo; lo único que cambia es que está por donde se entra. Donde estaba
+  queda una línea «Filtrando por X · Quitar», para que no parezca que faltan
+  datos.
+- `HeroMosaico` **no se elimina**: baja bajo las categorías, con su propio
+  encabezado. Dentro del banner competía con el titular y con el buscador.
+
+### La segunda versión del diseño es la buena: 852x1846
+La primera venía **dentro del marco de un móvil** y la pantalla útil medía
+547x1150. La propietaria mandó después el render a pantalla completa, de
+**852x1846**: un 56% más de píxeles por lado y sin marco que recortar.
+
+- **Las TRES piezas salen ahora del mismo fichero** y del mismo script
+  (`scripts/splash-bienvenida.mjs`): las dos pantallas nativas de Android,
+  `public/splash/fondo.webp` (la bienvenida animada de la web) y
+  `public/banners/home.webp` (el banner de la portada). Tres recortes a mano
+  por separado se separan en la primera edición.
+- **Los límites se leyeron en los píxeles, no se estimaron**: la barra de
+  estado falsa (9:41, cobertura, batería) ocupa hasta y=100 y se deja fuera
+  —en un arranque real la pinta el sistema y habría dos relojes—, y el
+  resplandor del logotipo empieza sobre y=760.
+- **La banda de la web se estrecha a 612 px de ancho a propósito.** Con los
+  852 completos, el recorte `cover` de una caja vertical se comía 163 px por
+  lado y con ellos media pareja; a 612 se pierden 54.
+- Recursos de Android: 29 -> **37 MB**. Es una foto, no un degradado plano. No
+  es coste de descarga: el AAB reparte por densidad.
+
 ## Pendiente de producto (no bloquea nada)
 - **Play Store**: **ya está publicada en Alpha** desde el 30/12/2026 17:54 (ver
   «Enviada a revisión y PUBLICADA»). Del lado del código **no falta nada**. Lo

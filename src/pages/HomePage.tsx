@@ -21,7 +21,6 @@ import { supabase } from '../lib/supabase';
 import { fixText } from '../lib/text';
 import NewsletterForm from '../components/NewsletterForm';
 import HomeFabStack from '../components/HomeFabStack';
-import PremiumBanner from '../components/PremiumBanner';
 import HeroMosaico from '../components/HeroMosaico';
 import Contador from '../components/Contador';
 import useRevealOnScroll from '../hooks/useRevealOnScroll';
@@ -35,7 +34,6 @@ import { useJsonLd, organizationLd, websiteLd } from '../lib/structuredData';
 import { isAdmin as isAdminUser } from '../lib/permissions';
 import Icono3D from '../components/ui/Icono3D';
 import { IconoCategoria, iconoDeCategoria } from '../components/ui/IconosCategoria';
-import { HeroIlustracion } from '../components/ui/HeroIlustracion';
 import { avatarIniciales } from '../lib/avatarIniciales';
 
 // Category interface
@@ -944,10 +942,19 @@ const PlanesDeBaileHomeSection: React.FC<{ navigate: any; cityFilter?: string; o
         </span>
       </button>
 
-      {/* Súper buscador de ciudad — filtra el mapa y los contadores de abajo */}
-      <div className="mb-3">
-        <SuperSearchBar cityValue={cityFilter || ''} onCitySelect={onCityChange} />
-      </div>
+      {/* El buscador de ciudad SUBIÓ al banner de la portada. Sigue filtrando
+          este mapa y estos contadores —es el mismo estado `homeCity`—, pero ya
+          no se repite aquí: dos buscadores en una misma página no se entienden
+          y el de arriba es el que se encuentra al entrar. Cuando hay ciudad
+          elegida se dice, para que no parezca que faltan datos. */}
+      {cityFilter?.trim() && (
+        <div className="mb-3 flex items-center gap-2 text-sm text-ink-secondary">
+          <MapPin className="w-4 h-4 text-brand flex-shrink-0" />
+          <span>Filtrando por <strong className="text-ink-primary">{cityFilter}</strong></span>
+          <button onClick={() => onCityChange('')}
+            className="ml-auto min-h-11 px-3 font-bold text-brand">Quitar</button>
+        </div>
+      )}
 
       {/* Fila de métricas — todas se calculan con consultas reales ya cargadas
           (count exact sobre venues abiertos, live_sessions, eventos y planes).
@@ -1290,7 +1297,7 @@ const SuperSearchBar: React.FC<{ cityValue: string; onCitySelect: (city: string)
           onFocus={() => setShowList(true)}
           onBlur={() => setTimeout(() => setShowList(false), 150)}
           onKeyDown={e => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') setShowList(false); }}
-          placeholder="¿En qué ciudad quieres bailar hoy?"
+          placeholder="¿Dónde quieres bailar?"
           className="flex-1 min-w-0 bg-transparent outline-none text-gray-900 placeholder-gray-400 text-sm sm:text-base font-bold"
         />
         {query && (
@@ -1319,6 +1326,64 @@ const SuperSearchBar: React.FC<{ cityValue: string; onCitySelect: (city: string)
     </div>
   );
 };
+
+/* ── BANNER DE PORTADA ──────────────────────────────────────────────────
+   UN solo banner, no dos. La portada abria con un panel blanco ("Todo el
+   baile latino") y justo debajo otro negro ("Esta noche hay donde bailar"):
+   dos bloques del mismo tamano y la misma intencion, uno detras de otro. Eso
+   es lo que la propietaria describio como "primero carga un banner y luego
+   aparece el que finalmente esta" — no era un fallo de carga, era el diseno.
+
+   La foto sale de SU diseno oficial (store-assets/fuentes/bienvenida-oficial.jpg):
+   la misma pareja de la pantalla de bienvenida, asi que el arranque de la app
+   y la portada cuentan lo mismo. No se ilustra nada ni se sustituye la pareja
+   por dibujos, que es lo que pidio expresamente.
+
+   El buscador de ciudad SUBE aqui desde el hub de "Planes de baile". Sigue
+   habiendo uno solo en toda la portada y sigue filtrando lo de abajo; lo
+   unico que cambia es que ahora esta por donde se entra. */
+const BannerHome: React.FC<{ navigate: any; city: string; onCity: (c: string) => void }> = ({ navigate, city, onCity }) => (
+  <section className="mx-3 sm:mx-4 mt-4">
+    <div className="relative overflow-hidden rounded-[28px] bg-[#291052] shadow-[var(--ref-sombra)]">
+      <img
+        src="/banners/home.webp"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover object-[50%_26%]"
+      />
+      {/* El degradado no es adorno: es lo unico que hace legible el titular
+          sobre una foto cuyo brillo no controlamos. Opaco abajo y transparente
+          antes de llegar a las caras. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{ background: 'linear-gradient(to top, #291052 15%, rgba(41,16,82,.84) 40%, rgba(41,16,82,.10) 72%, transparent 100%)' }}
+      />
+
+      <div className="relative px-5 pt-32 pb-5 sm:px-8 sm:pt-52 sm:pb-7">
+        <h1 className="font-display font-black text-white leading-[1.05] text-[28px] sm:text-5xl">
+          Todo el baile<br />
+          <span className="text-[#F8C7E5]">en un solo lugar</span>
+        </h1>
+        <p className="mt-2 max-w-md text-[13px] sm:text-base leading-snug text-white/75">
+          Locales, clases, eventos y quién sale esta noche.
+        </p>
+
+        <div className="mt-4">
+          <SuperSearchBar cityValue={city} onCitySelect={onCity} />
+        </div>
+
+        <button
+          onClick={() => navigate('/cerca')}
+          className="bn-pop mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-6 font-display text-[15px] font-black text-white transition active:scale-95 sm:w-auto"
+          style={{ minHeight: '3rem', backgroundImage: 'var(--grad-cta)' }}
+        >
+          <MapPin className="w-4 h-4" /> Bailar esta noche
+        </button>
+      </div>
+    </div>
+  </section>
+);
 
 const DynamicCategoriesSection: React.FC<{ navigate: any }> = ({ navigate }) => {
   const { homeCategories } = useSiteConfigStore();
@@ -2448,75 +2513,29 @@ const HomePage: React.FC = () => {
       <div className="xl:flex xl:gap-4 xl:items-start xl:pr-4">
       <div className="min-w-0 flex-1">
 
-      {/* ── HERO PRINCIPAL — panel claro, mensaje a la izquierda y foto a la derecha.
-             Las métricas viven dentro del propio hero, como en la referencia. ── */}
-      <section className="mx-3 sm:mx-4 mt-4">
-        <div className="ref-card relative overflow-hidden rounded-3xl">
-          <div className="relative flex items-stretch">
-            <div className="relative z-10 p-5 sm:p-8 flex-1 min-w-0">
-              <p className="font-display font-black text-sm sm:text-base tracking-tight">
-                <span className="text-brand">VIVE.</span> <span className="text-ink-primary">CONECTA.</span> <span className="text-brand">BAILA.</span>
-              </p>
-              <h1 className="font-display font-black text-2xl sm:text-4xl text-ink-primary leading-[1.1] mt-1">
-                Todo el baile latino,<br />
-                <span className="text-brand">en un solo lugar</span>
-              </h1>
-
-              {/* Aquí había cuatro botones (Bailar esta noche · Eventos ·
-                  Pareja de baile · Clases). Se quitaron por dos razones:
-                  "Bailar esta noche" repetía la acción del banner que va justo
-                  debajo, y dos botones primarios seguidos se anulan entre sí;
-                  y los otros tres ya están en la barra de categorías, que
-                  ahora también va en la primera pantalla. El hero se queda con
-                  el titular, que es su trabajo. */}
-
-              {/* En móvil, dos filas de tres piezas reales del catálogo
-                  —local, bailarín, evento, clase...— cada una etiquetada y con
-                  su enlace. El vídeo que había aquí ocupaba un 4/3 entero:
-                  empujaba todo lo demás fuera de la primera pantalla y lo
-                  primero que veía el usuario era un logotipo, no el producto. */}
-              <HeroMosaico columnas={3} filas={2} onAbrir={ruta => navigate(ruta)}
-                className="md:hidden w-full mt-5 [&>button]:h-28" />
-            </div>
-
-            {/* En escritorio ocupa la columna derecha, en vertical, con el
-                mismo difuminado de antes para que no haya corte duro contra
-                el panel. */}
-            <div className="hidden md:block relative w-[42%] flex-shrink-0 p-3">
-              <HeroMosaico columnas={3} filas={2} onAbrir={ruta => navigate(ruta)}
-                className="h-full min-h-[240px]" />
-              <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-surface-elevated to-transparent pointer-events-none" />
-            </div>
-          </div>
-
-          {/* Escena ilustrada al pie del panel: skyline de noche y la pareja de
-              la marca, como la referencia que pidio la propietaria, pero de
-              nuestro nicho.
-              VA COMO BANDA REAL, NO ABSOLUTA DETRAS DEL CONTENIDO. El primer
-              intento la puso detras con `absolute bottom-0` y la pareja se
-              monto encima de la tercera linea del titular. Peor aun: la
-              medicion de contraste dijo que pasaba, porque muestreaba el CENTRO
-              del <h1> —la segunda linea, sobre blanco limpio— y la que pisaba
-              la ilustracion era la tercera. Un falso aprobado. Como banda no
-              hay nada que medir: no puede haber texto encima.
-              En movil ademas habria quedado DEBAJO del mosaico, que es opaco,
-              o sea invisible. */}
-          <HeroIlustracion className="block w-full h-16 sm:h-20" />
-        </div>
-      </section>
-
-      {/* ── TV + RADIO (solo por debajo de xl: en xl ya viven en el raíl) —
-             van pegados al hero para igualar la jerarquía del escritorio, donde
-             encabezan el raíl. ── */}
-      {/* ── BANNER PRINCIPAL — una promesa y UNA acción. Va antes que nada
-             porque es lo único de la portada que no compite con el resto. ── */}
-      <PremiumBanner navigate={navigate} />
+      {/* ── BANNER DE PORTADA — UNO, con la pareja del diseño oficial.
+             Aquí había DOS bloques seguidos del mismo tamaño y la misma
+             intención: un panel blanco con "Todo el baile latino" y justo
+             debajo otro negro con "Esta noche hay dónde bailar". Eso es lo que
+             se veía entrar uno detrás de otro.
+             `PremiumBanner` y `HeroIlustracion` siguen en el repositorio y no
+             se han tocado; lo que cambia es que la portada ya no los monta. ── */}
+      <BannerHome navigate={navigate} city={homeCity} onCity={setHomeCity} />
 
       {/* ── MENÚ DE CATEGORÍAS — sube aquí desde la posición 8, donde quedaba
              enterrado bajo siete secciones de contenido. Uber Eats, Airbnb y
              Booking ponen las categorías en la primera pantalla: quien llega
              sabiendo lo que busca no debería tener que bajar a encontrarlo. ── */}
       <DynamicCategoriesSection navigate={navigate} />
+
+      {/* El mosaico de piezas reales del catálogo NO se elimina: baja aquí.
+          Dentro del banner competía con el titular y con el buscador; debajo
+          de las categorías hace lo que sabe hacer, que es enseñar qué hay. */}
+      <section className="mx-3 sm:mx-4 mt-6">
+        <h2 className="font-display font-black text-ink-primary text-lg mb-3">Para empezar</h2>
+        <HeroMosaico columnas={3} filas={2} onAbrir={ruta => navigate(ruta)}
+          className="w-full [&>button]:h-28 sm:[&>button]:h-36" />
+      </section>
 
       <TvRadioStrip navigate={navigate} onOpenTv={() => setTvWidgetOpen(true)} onOpenRadio={() => setRadioWidgetOpen(true)} />
 

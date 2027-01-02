@@ -2,9 +2,15 @@
 /**
  * Pantalla de bienvenida (splash) de BailaNow.
  *
- * ORIGEN OFICIAL: `store-assets/fuentes/bienvenida-oficial.jpg`, el diseño que
+ * ORIGEN OFICIAL: `store-assets/fuentes/bienvenida-oficial.png`, el diseño que
  * entregó la propietaria. NO se redibuja ni se sustituye la pareja ni el
  * logotipo: la imagen se usa tal cual, solo recortada y encajada.
+ *
+ * La primera versión venía dentro del marco de un móvil y la pantalla útil
+ * medía 547x1150. La propietaria mandó después este render a pantalla
+ * completa, de 852x1846: un 56% más de píxeles por lado y sin marco que
+ * recortar. Es la fuente buena y de aquí salen las TRES piezas, para que no
+ * puedan separarse.
  *
  * POR QUÉ ESTE SCRIPT EXISTE Y NO UN PNG SUELTO. `render-store-assets.mjs`
  * generaba `assets/splash.png` desde `store-assets/fuentes/splash.svg`. Dejar
@@ -29,19 +35,30 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ORIGEN = path.join(RAIZ, 'store-assets/fuentes/bienvenida-oficial.jpg');
+const ORIGEN = path.join(RAIZ, 'store-assets/fuentes/bienvenida-oficial.png');
 const DESTINO = path.join(RAIZ, 'assets');
+const PUBLICO = path.join(RAIZ, 'public');
 
 const LADO = 2732;          // lo que pide @capacitor/assets
 const CENTRO = LADO / 2;
 const SEGURO = 575;         // medido, ver arriba
 const ANCHO = SEGURO * 2;   // 1150 px
 
-// Recorte de la PANTALLA dentro del marco del móvil del mockup. Los bordes se
-// localizaron leyendo los píxeles: el marco es casi negro y la pantalla
-// empieza donde deja de serlo. Se dejan fuera la barra de estado falsa (9:41)
-// y la barra de gestos: en un arranque real las pinta el sistema.
-const PANTALLA = { left: 104, top: 122, width: 547, height: 1150 };
+// El render ya es la pantalla entera. Lo único que se recorta es la barra de
+// estado falsa de arriba (9:41, cobertura, batería): en un arranque real la
+// pinta el sistema, y dejarla dibujada daría dos relojes.
+const PANTALLA = { left: 0, top: 100, width: 852, height: 1746 };
+
+// Banda de foto que usa la bienvenida ANIMADA de la web: desde debajo de la
+// barra de estado hasta justo encima del resplandor del logotipo, que empieza
+// sobre y=760 (localizado leyendo los píxeles, no a ojo). Se estrecha por los
+// lados para que el recorte `cover` de una caja vertical no se coma a la
+// pareja: a 852 de ancho se perdían 163 px por lado, a 612 se pierden 54.
+const FOTO = { left: 120, top: 100, width: 612, height: 628 };
+
+// Banner de la portada web. Misma pareja que el arranque, así que la app y la
+// web cuentan lo mismo.
+const BANNER = { left: 0, top: 110, width: 852, height: 560 };
 
 // Morado profundo de la marca, para el tema oscuro del sistema.
 const MORADO = { r: 41, g: 16, b: 82 };
@@ -93,6 +110,18 @@ for (const [oscuro, nombre] of [[false, 'splash.png'], [true, 'splash-dark.png']
   await writeFile(ruta, await componer(oscuro));
   const { width, height } = await sharp(ruta).metadata();
   console.log(`${nombre.padEnd(16)} ${width}x${height}  ${(statSync(ruta).size / 1024).toFixed(0)} kB`);
+}
+
+// Las dos piezas de la web salen del MISMO fichero que las de Android. Dos
+// recortes hechos a mano por separado se separan en la primera edición.
+for (const [recorte, destino] of [
+  [FOTO,   path.join(PUBLICO, 'splash/fondo.webp')],
+  [BANNER, path.join(PUBLICO, 'banners/home.webp')],
+]) {
+  await mkdir(path.dirname(destino), { recursive: true });
+  await sharp(ORIGEN).extract(recorte).webp({ quality: 86 }).toFile(destino);
+  const { width, height } = await sharp(destino).metadata();
+  console.log(`${path.relative(RAIZ, destino).padEnd(26)} ${width}x${height}  ${(statSync(destino).size / 1024).toFixed(0)} kB`);
 }
 
 const izq = CENTRO - ANCHO / 2, der = CENTRO + ANCHO / 2;
