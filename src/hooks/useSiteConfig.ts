@@ -26,8 +26,15 @@ export function useSiteConfigLoader() {
           if (row.key === 'hero_media' && row.value?.url) {
             setHeroMedia(row.value);
           }
-          if (row.key === 'site_logo' && row.value?.url) {
-            setSiteLogo(row.value.url);
+          // Se acepta cadena VACÍA a propósito, igual que `home_tv_hero` justo
+          // debajo: es como el admin vuelve al emblema + "BailaNow" de la
+          // cabecera. Con el `&& row.value?.url` que había antes, vaciar el
+          // campo en el panel no borraba nada — `siteLogo` se guarda en el
+          // localStorage del visitante, así que el logo anterior se quedaba
+          // puesto para siempre en todo navegador que ya hubiera abierto la
+          // web. El cambio en la base de datos no llegaba a nadie.
+          if (row.key === 'site_logo' && row.value && typeof row.value === 'object') {
+            setSiteLogo(typeof row.value.url === 'string' ? row.value.url : '');
           }
           if (row.key === 'profile_modules' && Array.isArray(row.value) && row.value.length > 0) {
             setProfileModules(row.value as ProfileModule[]);
