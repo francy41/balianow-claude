@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { useAuthStore, useUIStore } from '../store/appStore';
 import { useSaleFees } from '../lib/saleFees';
 import { getStripe, createStripePaymentIntent } from '../lib/payments';
+import { PAGO_DEMO_DISPONIBLE, AVISO_SIN_PASARELA } from '../lib/pagoDemo';
 import StripePayment from './payment/StripePayment';
 import { QRCodeCanvas } from './QRTicket';
 import { X, Loader2, CheckCircle, CalendarDays, Users, Wine, FileText, CreditCard, AlertCircle } from 'lucide-react';
@@ -165,15 +166,24 @@ const VenueReservationModal: React.FC<Props> = ({ open, onClose, venueId, venueN
             {clientSecret && stripeReady ? (
               <StripePayment clientSecret={clientSecret} total={total} onSuccess={(pid: string) => createReservation(pid)} onError={(e: string) => addToast({ type: 'error', message: e })} />
             ) : (
+              PAGO_DEMO_DISPONIBLE ? (
               <div className="space-y-3">
                 <div className="flex items-start gap-2 p-3 bg-amber-50 border border-amber-200 rounded-xl">
                   <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-xs text-amber-700">Modo demo. En producción configura <code>VITE_STRIPE_PUBLISHABLE_KEY</code> para pagos reales.</p>
+                  <p className="text-xs text-amber-700">Modo demo. Solo en desarrollo: en producción este botón no existe.</p>
                 </div>
                 <button onClick={() => createReservation(`demo-${Date.now()}`)} disabled={saving} className="btn-orange w-full py-3 flex items-center justify-center gap-2 disabled:opacity-50">
                   {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <CreditCard className="w-5 h-5" />} Pagar €{total.toFixed(2)} (Demo)
                 </button>
               </div>
+              ) : (
+              <div className="space-y-3">
+                <div className="flex items-start gap-2 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
+                  <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                  <p className="text-xs text-amber-700 dark:text-amber-300">{AVISO_SIN_PASARELA}</p>
+                </div>
+              </div>
+              )
             )}
             <button onClick={() => setStep('form')} className="w-full text-center text-sm text-gray-500 mt-3">← Volver</button>
           </div>

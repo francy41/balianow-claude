@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuthStore, useUIStore, getYouTubeId } from '../store/appStore';
 import { getStripe, createStripePaymentIntent } from '../lib/payments';
+import { PAGO_DEMO_DISPONIBLE, AVISO_SIN_PASARELA } from '../lib/pagoDemo';
 import StripePayment from './payment/StripePayment';
 import { Loader2, X, CreditCard, AlertCircle, CheckCircle, ShoppingBag, Upload, Link2, Phone, Play } from 'lucide-react';
 import GhlBookingWidget from './GhlBookingWidget';
@@ -216,15 +217,22 @@ const BuyModal: React.FC<{ service: Service; userId: string; onClose: () => void
             {clientSecret && stripeReady ? (
               <StripePayment clientSecret={clientSecret} total={service.price} onSuccess={(pid: string) => createOrder(pid)} onError={(e: string) => addToast({ type: 'error', message: e })} />
             ) : (
+              PAGO_DEMO_DISPONIBLE ? (
               <div className="space-y-3">
                 <div className="flex items-start gap-2 p-3 bg-amber-50 border border-amber-200 rounded-xl">
                   <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-xs text-amber-700">Modo demo. En producción configura <code>VITE_STRIPE_PUBLISHABLE_KEY</code>.</p>
+                  <p className="text-xs text-amber-700">Modo demo. Solo en desarrollo: en producción este botón no existe.</p>
                 </div>
                 <button onClick={() => createOrder(`demo-${Date.now()}`)} disabled={saving} className="btn-orange w-full py-3 flex items-center justify-center gap-2 disabled:opacity-50">
                   {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <CreditCard className="w-5 h-5" />} Pagar €{Number(service.price).toFixed(2)} (Demo)
                 </button>
               </div>
+              ) : (
+              <div className="flex items-start gap-2 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
+                <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                <p className="text-xs text-amber-700 dark:text-amber-300">{AVISO_SIN_PASARELA}</p>
+              </div>
+              )
             )}
           </>
         ) : step === 'schedule' ? (

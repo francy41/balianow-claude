@@ -4,6 +4,7 @@ import { X, Ticket, CreditCard, CheckCircle, Loader2, ChevronRight, Minus, Plus,
 import { supabase } from '../lib/supabase';
 import { useAuthStore, useUIStore } from '../store/appStore';
 import { getStripe, createStripePaymentIntent } from '../lib/payments';
+import { PAGO_DEMO_DISPONIBLE, AVISO_SIN_PASARELA } from '../lib/pagoDemo';
 import StripePayment from './payment/StripePayment';
 import { QRCodeCanvas, downloadTicketQR } from './QRTicket';
 import { useCommissionPercent } from '../lib/commission';
@@ -299,10 +300,11 @@ const EventTicketModal: React.FC<Props> = ({
                   onError={e => addToast({ type: 'error', message: e })}
                 />
               ) : (
+                PAGO_DEMO_DISPONIBLE ? (
                 <div className="space-y-3">
                   <div className="flex items-start gap-2 p-3 bg-amber-50 border border-amber-200 rounded-xl">
                     <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-                    <p className="text-xs text-amber-700">Modo demo activo. En producción, configura <code>VITE_STRIPE_PUBLISHABLE_KEY</code> para pagos reales.</p>
+                    <p className="text-xs text-amber-700">Modo demo. Solo en desarrollo: en producción este botón no existe.</p>
                   </div>
                   <button
                     onClick={payDemo}
@@ -313,6 +315,12 @@ const EventTicketModal: React.FC<Props> = ({
                     {loading ? 'Procesando…' : `Pagar €${total.toFixed(2)} (Demo)`}
                   </button>
                 </div>
+                ) : (
+                <div className="flex items-start gap-2 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
+                  <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                  <p className="text-xs text-amber-700 dark:text-amber-300">{AVISO_SIN_PASARELA}</p>
+                </div>
+                )
               )}
             </div>
           )}

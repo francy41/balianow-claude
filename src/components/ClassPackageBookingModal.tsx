@@ -10,6 +10,7 @@ import { supabase } from '../lib/supabase';
 import { useAuthStore, useUIStore } from '../store/appStore';
 import { useCommissionPercent, splitAmount } from '../lib/commission';
 import { getStripe, createStripePaymentIntent } from '../lib/payments';
+import { PAGO_DEMO_DISPONIBLE, AVISO_SIN_PASARELA } from '../lib/pagoDemo';
 import StripePayment from './payment/StripePayment';
 
 export interface ClassPkg {
@@ -200,18 +201,27 @@ const ClassPackageBookingModal: React.FC<Props> = ({ artist, onClose }) => {
                     onSuccess={(pi) => createBooking(`stripe-${pi}`)}
                     onError={(msg) => addToast({ type: 'error', message: msg })}
                   />
-                ) : (
+                ) : PAGO_DEMO_DISPONIBLE ? (
                   <>
-                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-700">🧪 Pago en modo demo — no se cobra dinero real. Añade <code>VITE_STRIPE_PUBLISHABLE_KEY</code> para activar el cobro real.</div>
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-700">🧪 Pago en modo demo. Solo en desarrollo: en producción este botón no existe.</div>
                     <button onClick={payDemo} disabled={submitting} className="w-full bg-brand-orange text-white font-black py-3.5 rounded-2xl flex items-center justify-center gap-2 disabled:opacity-50">
                       {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <CreditCard className="w-5 h-5" />} Pagar €{(selected?.price ?? 0).toFixed(2)}
                     </button>
                   </>
+                ) : (
+                  <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-3 text-[11px] text-amber-700 dark:text-amber-300">{AVISO_SIN_PASARELA}</div>
                 )
               ) : (
-                <button onClick={payDemo} disabled={submitting} className="w-full bg-brand-orange text-white font-black py-3.5 rounded-2xl flex items-center justify-center gap-2 disabled:opacity-50">
-                  {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <CreditCard className="w-5 h-5" />} Pagar €{(selected?.price ?? 0).toFixed(2)} con Wallet
-                </button>
+                /* El monedero NO se puede cobrar desde el navegador: `add_to_wallet`
+                   esta revocada a `anon` y `authenticated` a proposito, porque la
+                   llama el webhook de Stripe con la clave de servicio. Este boton
+                   llamaba al MISMO `payDemo` que el de tarjeta, asi que reservaba
+                   la clase sin descontar un solo euro del saldo. Queda anunciado
+                   como no disponible hasta que haya una funcion de servidor que
+                   compruebe el saldo y lo descuente en una sola transaccion. */
+                <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-3 text-[11px] text-amber-700 dark:text-amber-300">
+                  El pago con monedero aún no está disponible. Paga con tarjeta.
+                </div>
               )}
             </div>
           ) : step === 'done' ? (

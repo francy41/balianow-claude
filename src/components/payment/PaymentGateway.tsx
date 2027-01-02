@@ -3,10 +3,11 @@
  * Stripe · PayPal · Wallet BailaNow
  */
 import React, { useState, useEffect } from 'react';
+import { PAGO_DEMO_DISPONIBLE, AVISO_SIN_PASARELA } from '../../lib/pagoDemo';
 import { useNavigate } from 'react-router-dom';
 import {
   X, CreditCard, Wallet, ShieldCheck, ChevronDown, ChevronUp,
-  CheckCircle, Lock, Sparkles, ArrowRight,
+  CheckCircle, Lock, Sparkles, ArrowRight, AlertCircle,
 } from 'lucide-react';
 import { useAuthStore, useUIStore, useCartStore, useOrdersStore } from '../../store/appStore';
 import { calcSellerBreakdown, fmtEur, createStripePaymentIntent } from '../../lib/payments';
@@ -181,9 +182,15 @@ const PaymentGateway: React.FC<{ open: boolean; onClose: () => void }> = ({ open
     addToast({ message: '¡Pago completado! Los vendedores han sido notificados.', type: 'success' });
   };
 
+  /* El monedero NO se puede cobrar desde el navegador. `add_to_wallet` esta
+     revocada a `anon` y `authenticated` A PROPOSITO: la llama el webhook de
+     Stripe con la clave de servicio, para que el saldo no dependa del cliente.
+     Esto era un `setTimeout` de 1,8 s que daba el pedido por pagado SIN
+     descontar un solo euro — y la pantalla llegaba a decir «Quedaran X tras el
+     pago». Queda anunciado como no disponible hasta que exista una funcion de
+     servidor que compruebe el saldo y lo descuente en una sola transaccion. */
   const handleWalletPay = () => {
-    setWalletLoading(true);
-    setTimeout(() => { setWalletLoading(false); handleSuccess('Wallet BailaNow'); }, 1800);
+    addToast({ message: 'El pago con monedero aun no esta disponible. Paga con tarjeta.', type: 'warning' });
   };
 
   if (!open) return null;
@@ -339,21 +346,30 @@ const PaymentGateway: React.FC<{ open: boolean; onClose: () => void }> = ({ open
                       <div className="bg-gray-50 border border-gray-200 rounded-2xl p-3 flex items-center gap-3">
                         <div className="w-5 h-5 border-2 border-brand border-t-transparent rounded-full animate-spin flex-shrink-0" />
                         <p className="text-xs text-gray-500 flex-1">Verificando pasarela…</p>
-                        <button onClick={() => { setIntentError('Demo'); setLoadingIntent(false); }}
-                          className="text-[10px] text-brand font-bold underline">
-                          Saltar
-                        </button>
+                        {PAGO_DEMO_DISPONIBLE && (
+                          <button onClick={() => { setIntentError('Demo'); setLoadingIntent(false); }}
+                            className="text-[10px] text-brand font-bold underline">
+                            Saltar
+                          </button>
+                        )}
                       </div>
                     )}
-                    {/* Botón de simulación SIEMPRE visible para pruebas */}
-                    {!loadingIntent && !clientSecret && (
+                    {/* Boton de simulacion: SOLO en desarrollo. Antes iba
+                        «SIEMPRE visible para pruebas» y completaba el pedido de
+                        verdad sin cobrar — ver src/lib/pagoDemo.ts. */}
+                    {!loadingIntent && !clientSecret && !PAGO_DEMO_DISPONIBLE && (
+                      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-3">
+                        <p className="text-xs text-amber-700 dark:text-amber-300">{AVISO_SIN_PASARELA}</p>
+                      </div>
+                    )}
+                    {!loadingIntent && !clientSecret && PAGO_DEMO_DISPONIBLE && (
                       <>
                         <div className="bg-amber-500 border border-amber-200 rounded-2xl p-3 mb-2">
                           <div className="flex items-start gap-2 mb-2">
                             <span className="text-lg">🧪</span>
                             <div>
                               <p className="text-xs font-bold text-amber-800">Modo de pruebas activo</p>
-                              <p className="text-[11px] text-amber-700">Pago simulado — no se cobra dinero real. Stripe se conectará automáticamente cuando esté configurado.</p>
+                              <p className="text-[11px] text-amber-700">Pago simulado. Solo en desarrollo: en producción este botón no existe.</p>
                             </div>
                           </div>
                         </div>
@@ -417,12 +433,12 @@ const PaymentGateway: React.FC<{ open: boolean; onClose: () => void }> = ({ open
                     {/* Balance check */}
                     {hasEnoughWallet ? (
                       <div>
-                        <div className="bg-green-50 border border-green-200 rounded-xl p-3 flex items-center gap-2 mb-3">
-                          <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
+                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center gap-2 mb-3">
+                          <AlertCircle className="w-4 h-4 text-amber-500 flex-shrink-0" />
                           <div>
-                            <p className="text-xs font-bold text-green-800">Saldo suficiente</p>
-                            <p className="text-[11px] text-green-600">
-                              Quedarán {fmtEur(walletBalance - subtotal)} tras el pago
+                            <p className="text-xs font-bold text-amber-800">Pago con monedero no disponible</p>
+                            <p className="text-[11px] text-amber-700">
+                              Tienes {fmtEur(walletBalance)} de saldo, pero todavía no se puede usar para pagar. Paga con tarjeta.
                             </p>
                           </div>
                         </div>
